@@ -56,6 +56,16 @@
 #   column (other spellings likewise), so new positions get a GCB;
 #   a BLANK in HC / Appian never wipes the value already in the
 #   Reference (kept values listed on "Blank values kept").
+# Appian rule (APPIAN_CONFIG sheet of the Reference Data file):
+#   Each field listed is copied from the Appian extract. An Appian row
+#   is matched to a position on Position ID; if blank -> New_Migrations
+#   (by FRC Code), else Existing Position ID for Replacement roles,
+#   else the one position in the Reference / HC with the same FRC Code
+#   (new migration roles before Appian has a Position ID). Field names
+#   are matched ignoring case, spaces, "_" and "-"; an "Appian Field"
+#   column on APPIAN_CONFIG gives the Appian name when it differs.
+#   See "Appian field check", "Appian changes", "Appian not matched"
+#   and "Appian match" on "new positions added in CM".
 # Committed offer rule:
 #   Comments_RD = OFFERED                          -> Committed Offer = YES
 #   (all Committed Offer = YES positions listed on "Committed Offers")
@@ -763,6 +773,60 @@ def get_appian_config(appian_config_df):
     return primary_key, fields
 
 
+def loose_name(name):
+    # Column name with case, spaces, "_" and "-" ignored
+    return re.sub(r"[^a-z0-9]", "", str(name).lower())
+
+
+# APPIAN_CONFIG columns: the field names ("Field", or else the first
+# column) and, optionally, the Appian column name when it differs
+APPIAN_FIELD_COLUMN_CANDIDATES = [
+    "Field", "Fields", "Field Name", "Reference Field", "Reference Column",
+    "Column", "Column Name",
+]
+APPIAN_NAME_CANDIDATES = [
+    "Appian Field", "Appian Column", "Appian Name", "Appian Field Name",
+    "Appian Column Name", "Source Field", "Source Column",
+]
+
+
+def get_appian_field_map(appian_config_df, appian_columns):
+    # APPIAN_CONFIG -> [(field, Appian column name or None)], in sheet
+    # order. A sheet without a header row loses its first field to the
+    # header, so the header is kept as a field when the Appian extract
+    # has a column of that name.
+    config = clean_columns(appian_config_df)
+    if len(config.columns) == 0:
+        return []
+    field_col = find_column_loose(config, APPIAN_FIELD_COLUMN_CANDIDATES)
+    has_header = field_col is not None
+    if field_col is None:
+        field_col = config.columns[0]
+    name_col = find_column_loose(config, APPIAN_NAME_CANDIDATES)
+    if name_col == field_col:
+        name_col = None
+
+    pairs = []
+    if not has_header and loose_name(field_col) in {loose_name(c) for c in appian_columns}:
+        pairs.append((str(field_col).strip(), None))
+    for _, row in config.iterrows():
+        field = row.get(field_col)
+        if pd.isna(field) or not str(field).strip():
+            continue
+        name = row.get(name_col) if name_col is not None else None
+        if (name is None or pd.isna(name) or not str(name).strip()
+                or str(name).strip().lower() == "primary_key"):
+            name = None
+        pairs.append((str(field).strip(), None if name is None else str(name).strip()))
+
+    unique, seen = [], set()
+    for field, name in pairs:
+        if loose_name(field) not in seen:
+            seen.add(loose_name(field))
+            unique.append((field, name))
+    return unique
+
+
 def get_job_summary_exclusions(config_df):
     # Add a "Job Summary Exclusions" column on the Config sheet to
     # maintain this list without editing the script.
@@ -1198,6 +1262,11 @@ appian_df.loc[blank_position, POSITION_ID_COL] = (
 
 after_blank = appian_df[POSITION_ID_COL].isna().sum()
 
+# How each Appian row is matched to a position (shown on the Appian sheets)
+appian_match_how = pd.Series("", index=appian_df.index, dtype=object)
+appian_match_how[~blank_position] = "Position ID"
+appian_match_how[blank_position & appian_df[POSITION_ID_COL].notna()] = "New_Migrations (FRC Code)"
+
 print(f"Position ID blanks before update : {before_blank}")
 print(f"Position ID blanks after update  : {after_blank}")
 print(f"Rows updated from New_Migrations : {before_blank - after_blank}")
@@ -1210,7 +1279,9 @@ print(f"Matching FRC Codes found: {matches}")
 # 9A.1 APPIAN DERIVED LOOKUP KEY
 #
 # If Position ID is blank AND Role Type contains Replacement,
-# use Existing Position ID
+# use Existing Position ID. Still no Position ID (or one that is
+# not in the Reference / HC) -> matched on FRC Code to the one
+# position in the Reference / HC with that FRC Code.
 # ============================================================
 
 APPIAN_KEY_COL = "Position ID"
@@ -1234,6 +1305,40 @@ replacement_mask = (
 appian_df.loc[replacement_mask, APPIAN_LOOKUP_KEY_COL] = (
     appian_df.loc[replacement_mask, APPIAN_EXISTING_POS_COL]
 )
+appian_match_how[replacement_mask & appian_df[APPIAN_LOOKUP_KEY_COL].notna()] = (
+    "Existing Position ID (Replacement)"
+)
+
+# ------------------------------------------------------------
+# FRC CODE MATCH
+# Still no key, or a Position ID that is not in the Reference / HC
+# (e.g. new migration roles: Appian has no Position ID yet and the
+# FRC Code is not on New_Migrations) -> the position in the Reference
+# / this month's HC with the same FRC Code. Only when exactly one
+# position has that FRC Code and no other Appian row already matches
+# that position on its Position ID.
+# ------------------------------------------------------------
+_ref_frc_col = find_column_loose(updated_ref_df, [FRC_COL])
+ref_frc = (
+    clean_frc_series(updated_ref_df[_ref_frc_col])
+    if _ref_frc_col is not None
+    else pd.Series("", index=updated_ref_df.index)
+)
+ref_frc_count = ref_frc[ref_frc != ""].value_counts()
+ref_frc_to_key = {
+    f: k for f, k in zip(ref_frc, updated_ref_df[KEY_COL])
+    if f and pd.notna(k) and ref_frc_count.get(f, 0) == 1
+}
+_had_key = appian_df[APPIAN_LOOKUP_KEY_COL].notna()
+_key_in_ref = appian_df[APPIAN_LOOKUP_KEY_COL].isin(set(updated_ref_df[KEY_COL].dropna()))
+appian_direct_keys = set(appian_df.loc[_key_in_ref, APPIAN_LOOKUP_KEY_COL])
+_frc_key = appian_df[FRC_COL].map(ref_frc_to_key)
+frc_match = ~_key_in_ref & _frc_key.notna() & ~_frc_key.isin(appian_direct_keys)
+appian_df.loc[frc_match, APPIAN_LOOKUP_KEY_COL] = _frc_key[frc_match]
+appian_match_how[frc_match & ~_had_key] = "FRC Code (no Position ID in Appian)"
+appian_match_how[frc_match & _had_key] = "FRC Code (Appian Position ID not in the Reference / HC)"
+print(f"Appian rows matched on FRC Code (no Position ID, or one not in the "
+      f"Reference / HC): {int(frc_match.sum())}")
 
 
 # ============================================================
@@ -1241,15 +1346,27 @@ appian_df.loc[replacement_mask, APPIAN_LOOKUP_KEY_COL] = (
 #
 # A separate lookup table is used so that appian_df keeps every
 # row for the FRC reconciliation in section 12A.
+# Each field on the APPIAN_CONFIG sheet is matched to the Reference
+# and Appian columns ignoring case, spaces, "_" and "-" ("coo status"
+# = "COO Status", "Sub-Function Head Status" = "Sub Function Head
+# Status"). When the Appian column has another name, put it in an
+# "Appian Field" column on APPIAN_CONFIG, next to the field.
+# Result per field -> "Appian field check" sheet, values changed ->
+# "Appian changes", Appian rows not used -> "Appian not matched".
 # ============================================================
 
-_, appian_fields = get_appian_config(appian_config_df)
+appian_primary_key, _ = get_appian_config(appian_config_df)
+appian_field_map = get_appian_field_map(appian_config_df, appian_df.columns)
 
 appian_lookup_df = drop_duplicate_keys(
     appian_df.dropna(subset=[APPIAN_LOOKUP_KEY_COL]),
     APPIAN_LOOKUP_KEY_COL,
     "Appian",
 )
+# Position -> how its Appian row was found
+appian_how_by_key = dict(zip(
+    appian_lookup_df[APPIAN_LOOKUP_KEY_COL], appian_match_how[appian_lookup_df.index]
+))
 
 updated_ref_df = updated_ref_df.set_index(KEY_COL)
 appian_indexed = appian_lookup_df.set_index(APPIAN_LOOKUP_KEY_COL)
@@ -1260,16 +1377,93 @@ appian_common_keys = (
 
 print(f"Appian Position IDs matched to Reference: {len(appian_common_keys)}")
 
-appian_update_cols = [
-    c for c in appian_fields
-    if c in updated_ref_df.columns and c in appian_indexed.columns
-    and not is_protected(c)  # DO_NOT_UPDATE_FIELDS (e.g. LV 2027)
+# ------------------------------------------------------------
+# APPIAN_CONFIG field -> Reference column + Appian column
+# ------------------------------------------------------------
+APPIAN_MATCH_ONLY = [  # identify the Appian row - not copied
+    appian_primary_key, APPIAN_KEY_COL, APPIAN_EXISTING_POS_COL,
+    APPIAN_LOOKUP_KEY_COL, KEY_COL, FRC_COL,
 ]
+APPIAN_LATER_RULES = {  # fields a later rule also sets
+    "STATUS_APPROVAL": "Recalculated in 9D from Sub Function Head / COO / OPCO Status",
+    "OPCO Status": "Set to COMPLETED in 9C when the FRC Code ends in _OLD",
+    "Role Movement": "Filled in 9B when blank (NEW/BTO, NEW/MIGRATIONS FRC Codes)",
+    COMMENTS_RD_COL: "Also set by the Comments_RD rules (9D.1, filled positions, "
+                     "Sub Function Head / DEMISE)",
+    "HIRING_FLG": "Also set by the hiring flag rules (9E / 9E.1)",
+    "HIRING AGAINST PHYSICAL_RD": "Also set by the hiring flag rules (9E), cleared for "
+                                  "filled positions",
+    "JOINERS": "Also set by the Sub Function Head rule (9E), cleared for filled positions (9D.2)",
+    "Leaver": "Cleared for vacant positions (9F), set by the Sub Function Head / DEMISE rule",
+    "LWD": "Set from MR_Leavers_CM (9G)",
+    "NEW_POSITION_FLAG": "Set to DEMISE by the DEMISE rule (9E)",
+}
+_match_only = {loose_name(n) for n in APPIAN_MATCH_ONLY}
+
+appian_field_check = []   # "Appian field check" sheet
+appian_update_pairs = []  # (Reference column, Appian column)
+_ref_used = {}
+for _field, _appian_name in appian_field_map:
+    _ref_col = find_column_loose(updated_ref_df, [_field])
+    _app_col = find_column_loose(appian_indexed, [n for n in (_appian_name, _field) if n])
+    if _ref_col is None and loose_name(_field) in _match_only:
+        _result = "Matching key only - not a Reference Data column"
+    elif _ref_col is None:
+        _result = f"NOT UPDATED - no column like '{_field}' in the Reference Data"
+    elif is_protected(_ref_col):
+        _result = "NOT UPDATED - never updated (DO_NOT_UPDATE_FIELDS, e.g. LV 2027)"
+    elif _app_col is None:
+        _result = f"NOT UPDATED - no column like '{_appian_name or _field}' in the Appian extract"
+    elif _ref_col in _ref_used:
+        _result = f"NOT UPDATED - same Reference column as '{_ref_used[_ref_col]}' (listed twice)"
+    else:
+        _result = "Updated from Appian"
+        _ref_used[_ref_col] = _field
+        appian_update_pairs.append((_ref_col, _app_col))
+    appian_field_check.append({
+        "APPIAN_CONFIG field": _field,
+        "Appian Field (if given)": _appian_name or "",
+        "Reference Data column": _ref_col or "",
+        "Appian column": _app_col or "",
+        "Result": _result,
+    })
+
+# Columns in both files that are not on APPIAN_CONFIG (never updated
+# from Appian) - listed so a missing field is easy to spot
+_listed = {loose_name(f) for f, _ in appian_field_map}
+_app_used = {a for _, a in appian_update_pairs}
+appian_not_listed = []
+for _a in appian_indexed.columns:
+    if _a in _app_used or loose_name(_a) in _listed or loose_name(_a) in _match_only:
+        continue
+    _r = find_column_loose(updated_ref_df, [_a])
+    if _r is None or _r in _ref_used or is_protected(_r):
+        continue
+    appian_not_listed.append(_a)
+    appian_field_check.append({
+        "APPIAN_CONFIG field": "",
+        "Appian Field (if given)": "",
+        "Reference Data column": _r,
+        "Appian column": _a,
+        "Result": "Not on APPIAN_CONFIG - not updated from Appian "
+                  "(add it to APPIAN_CONFIG if it should be)",
+    })
+
+# Object columns, so text can go into a column that is blank or numeric
+# in the Reference (newer pandas versions refuse mixed types otherwise)
+for _c, _ in appian_update_pairs:
+    updated_ref_df[_c] = updated_ref_df[_c].astype(object)
+
+appian_changes = {}  # position -> {"<field>_Pre": ..., "<field>_Post": ...}
+appian_stats = {c: {"with_value": 0, "changed": 0, "kept": 0, "later": 0}
+                for c, _ in appian_update_pairs}
 
 for pos in appian_common_keys:
-    for col in appian_update_cols:
+    for col, app_col in appian_update_pairs:
         old_val = updated_ref_df.at[pos, col]
-        new_val = appian_indexed.at[pos, col]
+        new_val = appian_indexed.at[pos, app_col]
+        if clean_compare_value(new_val) != "":
+            appian_stats[col]["with_value"] += 1
 
         if values_differ(old_val, new_val):
             # Position attribute blank in Appian -> Reference value kept
@@ -1285,8 +1479,77 @@ for pos in appian_common_keys:
                     "Value kept": clean_compare_value(old_val),
                     "Blank in": "Appian",
                 })
+                appian_stats[col]["kept"] += 1
                 continue
+            _rec = appian_changes.setdefault(pos, {})
+            _rec[f"{col}_Pre"] = clean_compare_value(old_val)
+            _rec[f"{col}_Post"] = clean_compare_value(new_val)
             updated_ref_df.at[pos, col] = clean_compare_value(new_val)
+            appian_stats[col]["changed"] += 1
+
+# Values right after the Appian update - compared with the final
+# values in 9J to show the ones a later rule changed again
+appian_after = updated_ref_df.loc[
+    sorted(appian_common_keys, key=str), [c for c, _ in appian_update_pairs]
+].copy()
+
+_not_updated = [r for r in appian_field_check if r["Result"].startswith("NOT UPDATED")]
+print(f"APPIAN_CONFIG fields: {len(appian_field_map)} listed, {len(appian_update_pairs)} "
+      f"updated from Appian, {len(_not_updated)} NOT UPDATED")
+for _r in appian_field_check:
+    if not _r["APPIAN_CONFIG field"]:
+        continue
+    if _r["Result"] == "Updated from Appian":
+        _st = appian_stats[_r["Reference Data column"]]
+        print(f"  {_r['APPIAN_CONFIG field']}: Reference '{_r['Reference Data column']}' <- "
+              f"Appian '{_r['Appian column']}' - {_st['changed']} value(s) changed"
+              + (f", {_st['kept']} blank in Appian (Reference value kept)" if _st["kept"] else ""))
+    else:
+        print(f"  {_r['APPIAN_CONFIG field']}: {_r['Result']}")
+if _not_updated:
+    print(f"WARNING: {len(_not_updated)} APPIAN_CONFIG field(s) NOT UPDATED - "
+          "see the 'Appian field check' sheet")
+if appian_not_listed:
+    print("Note: in both the Appian extract and the Reference Data but not on "
+          f"APPIAN_CONFIG (not updated from Appian): {', '.join(appian_not_listed)}")
+
+# ------------------------------------------------------------
+# APPIAN ROWS NOT USED -> "Appian not matched" sheet, with the reason
+# ------------------------------------------------------------
+_key = appian_df[APPIAN_LOOKUP_KEY_COL]
+_in_ref = _key.isin(set(updated_ref_df.index.dropna()))
+_frc = appian_df[FRC_COL]
+_n_frc = _frc.map(ref_frc_count).fillna(0).astype(int)
+_why = pd.Series("", index=appian_df.index, dtype=object)
+_why[~_in_ref & _frc.eq("")] = (
+    "Not found - Position ID blank or not in the Reference Data / HC, and no FRC Code")
+_why[~_in_ref & _frc.ne("") & _n_frc.eq(0)] = (
+    "Not found - no position in the Reference Data / HC with this Position ID or FRC Code")
+_why[~_in_ref & _n_frc.gt(1)] = (
+    "FRC Code is on more than one position in the Reference Data / HC - "
+    "add the FRC Code and Position ID to New_Migrations")
+_why[~_in_ref & _n_frc.eq(1)] = (
+    "The position with this FRC Code is already matched by another Appian row")
+_why[_in_ref & _key.duplicated(keep="first")] = (
+    "Duplicate - an earlier Appian row for this position was used")
+
+appian_not_matched_df = appian_df[_why != ""].copy()
+appian_not_matched_df.insert(0, "Why not used", _why[_why != ""])
+appian_not_matched_df = appian_not_matched_df.rename(
+    columns={APPIAN_LOOKUP_KEY_COL: "Key used to match"}
+)
+appian_not_matched_df["Key used to match"] = [
+    int(v) if isinstance(v, str) and v.isdigit() else v
+    for v in appian_not_matched_df["Key used to match"]
+]
+_first = ["Why not used", "Key used to match"]
+appian_not_matched_df = appian_not_matched_df[
+    _first + [c for c in appian_not_matched_df.columns if c not in _first]
+]
+print(f"Appian rows not used: {len(appian_not_matched_df)} "
+      "(reasons on the 'Appian not matched' sheet)")
+for _reason, _n in _why[_why != ""].value_counts().items():
+    print(f"  {_n} - {_reason}")
 
 updated_ref_df = updated_ref_df.reset_index()
 
@@ -2225,6 +2488,78 @@ if protected_cols:
           f"Reference Data - {_restored} value(s) corrected")
 
 # ============================================================
+# 9J. APPIAN CHECK SHEETS
+#
+# Value right after the Appian update (9A.2) vs the final value: a
+# difference means a later rule (STATUS_APPROVAL, Comments_RD, hiring
+# flags, ...) changed the Appian value again.
+# ============================================================
+
+_final = (
+    updated_ref_df.dropna(subset=[KEY_COL]).drop_duplicates(KEY_COL).set_index(KEY_COL)
+)
+appian_later = {}  # position -> ["<field> = <final value>", ...]
+for _c in appian_after.columns:
+    if _c not in _final.columns:
+        continue
+    for _pos, _after in appian_after[_c].items():
+        if _pos in _final.index and values_differ(_after, _final.at[_pos, _c]):
+            appian_later.setdefault(_pos, []).append(
+                f"{_c} = {clean_compare_value(_final.at[_pos, _c])}"
+            )
+            appian_stats[_c]["later"] += 1
+_later = {c: s["later"] for c, s in appian_stats.items() if s["later"]}
+if _later:
+    print("Appian values changed again by a later rule: "
+          + ", ".join(f"{c} {n}" for c, n in _later.items())
+          + " (see the 'Appian changes' sheet)")
+
+# "Appian field check": one row per APPIAN_CONFIG field, plus the
+# columns in both files that are not listed
+for _r in appian_field_check:
+    _st = (appian_stats.get(_r["Reference Data column"])
+           if _r["Result"] == "Updated from Appian" else None)
+    _note = next((t for n, t in APPIAN_LATER_RULES.items()
+                  if _r["Reference Data column"]
+                  and loose_name(n) == loose_name(_r["Reference Data column"])), "")
+    if _st is not None:
+        _r["Positions with an Appian value"] = _st["with_value"]
+        _r["Values changed"] = _st["changed"]
+        _r["Blank in Appian - Reference value kept"] = _st["kept"]
+        _r["Changed again by a later rule"] = _st["later"]
+        if _st["later"] and not _note:
+            _note = "Changed by a later rule - see the 'Appian changes' sheet"
+    _r["Note"] = _note
+appian_field_check_df = pd.DataFrame(appian_field_check, columns=[
+    "APPIAN_CONFIG field", "Appian Field (if given)", "Reference Data column",
+    "Appian column", "Result", "Positions with an Appian value", "Values changed",
+    "Blank in Appian - Reference value kept", "Changed again by a later rule", "Note",
+])
+
+# "Appian changes": one row per position - <field>_Pre / <field>_Post
+# for each value Appian changed, and the values a later rule changed
+_rows = []
+for _pos in sorted(set(appian_changes) | set(appian_later), key=str):
+    _row = {
+        KEY_COL: clean_compare_value(_pos),
+        EMPLOYEE_NAME_COL: (
+            clean_compare_value(_final.at[_pos, EMPLOYEE_NAME_COL])
+            if _pos in _final.index and EMPLOYEE_NAME_COL in _final.columns else ""
+        ),
+        "Matched on": appian_how_by_key.get(_pos, ""),
+    }
+    _row.update(appian_changes.get(_pos, {}))
+    _row["Changed again by a later rule"] = "; ".join(appian_later.get(_pos, []))
+    _rows.append(_row)
+_change_cols = [f"{c}_{s}" for c, _ in appian_update_pairs for s in ("Pre", "Post")]
+appian_changes_df = pd.DataFrame(_rows, columns=(
+    [KEY_COL, EMPLOYEE_NAME_COL, "Matched on"]
+    + [c for c in _change_cols if any(c in r for r in _rows)]
+    + ["Changed again by a later rule"]
+))
+
+
+# ============================================================
 # 10. COLUMN SEQUENCING FROM CONFIG
 # ============================================================
 
@@ -2237,6 +2572,35 @@ positions_removed_df = positions_removed_df.reindex(
 # "new positions added in CM" shows the new rows as they are in the
 # Reference output (status flag, GCB, flags and comments included)
 new_positions_df = updated_ref_df[updated_ref_df[KEY_COL].isin(new_keys)].copy()
+# How each new position was matched to Appian (its Appian fields stay
+# blank when no Appian row was found)
+_appian_frcs = set(appian_df[FRC_COL]) - {""}
+_np_frc_col = find_column_loose(new_positions_df, [FRC_COL])
+_np_frc = (
+    clean_frc_series(new_positions_df[_np_frc_col])
+    if _np_frc_col is not None
+    else pd.Series("", index=new_positions_df.index)
+)
+
+
+def appian_match_text(key, frc):
+    if key in appian_how_by_key:
+        return appian_how_by_key[key]
+    if frc and frc in _appian_frcs:
+        if ref_frc_count.get(frc, 0) > 1:
+            return ("NOT MATCHED - Appian has this FRC Code but it is on more than one "
+                    "position: add the FRC Code and Position ID to New_Migrations")
+        return ("NOT MATCHED - the Appian row with this FRC Code is matched to another "
+                "position on its Position ID")
+    return "NOT FOUND in Appian (no row with this Position ID or FRC Code)"
+
+
+new_positions_df["Appian match"] = [
+    appian_match_text(k, f) for k, f in zip(new_positions_df[KEY_COL], _np_frc)
+]
+_nf = int(new_positions_df["Appian match"].str.startswith("NOT").sum())
+print(f"New positions with no Appian row: {_nf} of {len(new_positions_df)} "
+      "(see 'Appian match' on the 'new positions added in CM' sheet)")
 
 if not other_changes_df.empty:
     ordered_cols = [
@@ -2377,6 +2741,9 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
     positions_removed_df.to_excel(writer, index=False, sheet_name="positions removed")
     new_positions_df.to_excel(writer, index=False, sheet_name="new positions added in CM")
     other_changes_df.to_excel(writer, index=False, sheet_name="Other changes")
+    appian_field_check_df.to_excel(writer, index=False, sheet_name="Appian field check")
+    apply_data_types(appian_changes_df).to_excel(writer, index=False, sheet_name="Appian changes")
+    apply_data_types(appian_not_matched_df).to_excel(writer, index=False, sheet_name="Appian not matched")
     job_summary_exceptions_df.to_excel(writer, index=False, sheet_name="Job Summary Exceptions")
     apply_data_types(lwd_updates_df).to_excel(writer, index=False, sheet_name="LWD updates")
     apply_data_types(leavers_unmatched_df).to_excel(writer, index=False, sheet_name="Leavers not matched")
