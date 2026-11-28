@@ -59,13 +59,16 @@
 # Appian rule (APPIAN_CONFIG sheet of the Reference Data file):
 #   Each field listed is copied from the Appian extract. An Appian row
 #   is matched to a position on Position ID; if blank -> New_Migrations
-#   (by FRC Code), else Existing Position ID for Replacement roles,
-#   else the one position in the Reference / HC with the same FRC Code
-#   (new migration roles before Appian has a Position ID). Field names
-#   are matched ignoring case, spaces, "_" and "-"; an "Appian Field"
-#   column on APPIAN_CONFIG gives the Appian name when it differs.
-#   See "Appian field check", "Appian changes", "Appian not matched"
-#   and "Appian match" on "new positions added in CM".
+#   (by FRC Code), else Existing Position ID for Replacement roles.
+#   Still no position, or one that is not in this month's HC -> the one
+#   position in this month's HC with the same FRC Code (e.g. new
+#   migration roles before Appian has a Position ID). Two Appian rows
+#   for one position -> the row with the position's own FRC Code.
+#   Field names are matched ignoring case, spaces, "_" and "-"; an
+#   "Appian Field" column on APPIAN_CONFIG gives the Appian name when
+#   it differs. See "Appian field check", "Appian changes", "Appian not
+#   matched", "Appian FRC check" and "Appian match" on "new positions
+#   added in CM".
 # Committed offer rule:
 #   Comments_RD = OFFERED                          -> Committed Offer = YES
 #   (all Committed Offer = YES positions listed on "Committed Offers")
@@ -1279,9 +1282,9 @@ print(f"Matching FRC Codes found: {matches}")
 # 9A.1 APPIAN DERIVED LOOKUP KEY
 #
 # If Position ID is blank AND Role Type contains Replacement,
-# use Existing Position ID. Still no Position ID (or one that is
-# not in the Reference / HC) -> matched on FRC Code to the one
-# position in the Reference / HC with that FRC Code.
+# use Existing Position ID. Still no position (or one that is not
+# in this month's HC) -> matched on FRC Code to the one position in
+# this month's HC with that FRC Code.
 # ============================================================
 
 APPIAN_KEY_COL = "Position ID"
@@ -1311,34 +1314,52 @@ appian_match_how[replacement_mask & appian_df[APPIAN_LOOKUP_KEY_COL].notna()] = 
 
 # ------------------------------------------------------------
 # FRC CODE MATCH
-# Still no key, or a Position ID that is not in the Reference / HC
-# (e.g. new migration roles: Appian has no Position ID yet and the
-# FRC Code is not on New_Migrations) -> the position in the Reference
-# / this month's HC with the same FRC Code. Only when exactly one
-# position has that FRC Code and no other Appian row already matches
-# that position on its Position ID.
+# Still no key, or a key (Position ID / Existing Position ID) that is
+# not a position in this month's HC (e.g. new migration roles: Appian
+# has no Position ID yet; a replacement whose old position has left
+# the HC) -> the position in this month's HC with the same FRC Code.
+# Only when exactly one position has that FRC Code and no other Appian
+# row already matches that position on its own key.
+# A position's FRC Code = its FRC Code in this month's HC, else (blank
+# in HC) the one kept in the Reference. Positions no longer in the HC
+# are left out, so an old FRC Code kept there does not get in the way.
 # ------------------------------------------------------------
 _ref_frc_col = find_column_loose(updated_ref_df, [FRC_COL])
-ref_frc = (
-    clean_frc_series(updated_ref_df[_ref_frc_col])
-    if _ref_frc_col is not None
-    else pd.Series("", index=updated_ref_df.index)
+_hc_frc_col = find_column_loose(hc_df, [FRC_COL])
+pos_frc_ref = (
+    dict(zip(updated_ref_df[KEY_COL], clean_frc_series(updated_ref_df[_ref_frc_col])))
+    if _ref_frc_col is not None else {}
 )
-ref_frc_count = ref_frc[ref_frc != ""].value_counts()
-ref_frc_to_key = {
-    f: k for f, k in zip(ref_frc, updated_ref_df[KEY_COL])
-    if f and pd.notna(k) and ref_frc_count.get(f, 0) == 1
-}
+pos_frc_hc = (
+    {k: f for k, f in zip(hc_df[KEY_COL], clean_frc_series(hc_df[_hc_frc_col]))
+     if pd.notna(k) and f}
+    if _hc_frc_col is not None else {}
+)
+pos_frc = {**{k: f for k, f in pos_frc_ref.items() if f}, **pos_frc_hc}  # HC value first
+_hc_frc_live = {k: f for k, f in pos_frc_hc.items() if k in hc_keys}
+_kept_frc_live = {k: f for k, f in pos_frc_ref.items()
+                  if f and k in hc_keys and k not in _hc_frc_live}
+_n_hc = pd.Series(list(_hc_frc_live.values()), dtype=object).value_counts().to_dict()
+_n_kept = pd.Series(list(_kept_frc_live.values()), dtype=object).value_counts().to_dict()
+ref_frc_count = {**_n_kept, **_n_hc}  # positions in this month's HC per FRC Code
+ref_frc_to_key = {f: k for k, f in _kept_frc_live.items() if f not in _n_hc and _n_kept[f] == 1}
+ref_frc_to_key.update({f: k for k, f in _hc_frc_live.items() if _n_hc[f] == 1})
+
 _had_key = appian_df[APPIAN_LOOKUP_KEY_COL].notna()
-_key_in_ref = appian_df[APPIAN_LOOKUP_KEY_COL].isin(set(updated_ref_df[KEY_COL].dropna()))
-appian_direct_keys = set(appian_df.loc[_key_in_ref, APPIAN_LOOKUP_KEY_COL])
+_key_live = appian_df[APPIAN_LOOKUP_KEY_COL].isin(hc_keys)
+appian_direct_keys = set(appian_df.loc[_key_live, APPIAN_LOOKUP_KEY_COL])
 _frc_key = appian_df[FRC_COL].map(ref_frc_to_key)
-frc_match = ~_key_in_ref & _frc_key.notna() & ~_frc_key.isin(appian_direct_keys)
+frc_match = ~_key_live & _frc_key.notna() & ~_frc_key.isin(appian_direct_keys)
 appian_df.loc[frc_match, APPIAN_LOOKUP_KEY_COL] = _frc_key[frc_match]
 appian_match_how[frc_match & ~_had_key] = "FRC Code (no Position ID in Appian)"
-appian_match_how[frc_match & _had_key] = "FRC Code (Appian Position ID not in the Reference / HC)"
-print(f"Appian rows matched on FRC Code (no Position ID, or one not in the "
-      f"Reference / HC): {int(frc_match.sum())}")
+appian_match_how[frc_match & _had_key & replacement_mask] = (
+    "FRC Code (Existing Position ID not in this month's HC)"
+)
+appian_match_how[frc_match & _had_key & ~replacement_mask] = (
+    "FRC Code (Appian Position ID not in this month's HC)"
+)
+print(f"Appian rows matched on FRC Code (no Position ID, or one not in this "
+      f"month's HC): {int(frc_match.sum())}")
 
 
 # ============================================================
@@ -1358,11 +1379,20 @@ print(f"Appian rows matched on FRC Code (no Position ID, or one not in the "
 appian_primary_key, _ = get_appian_config(appian_config_df)
 appian_field_map = get_appian_field_map(appian_config_df, appian_df.columns)
 
-appian_lookup_df = drop_duplicate_keys(
-    appian_df.dropna(subset=[APPIAN_LOOKUP_KEY_COL]),
-    APPIAN_LOOKUP_KEY_COL,
-    "Appian",
+# One Appian row per position. More than one row for the same position
+# -> the row whose FRC Code is the position's own FRC Code, else the
+# first (the others are listed on "Appian not matched").
+_cand = appian_df.dropna(subset=[APPIAN_LOOKUP_KEY_COL])
+_own_frc = _cand[FRC_COL].ne("") & _cand[FRC_COL].eq(
+    _cand[APPIAN_LOOKUP_KEY_COL].map(pos_frc)
 )
+_cand = pd.concat([_cand[_own_frc], _cand[~_own_frc]])
+_dupe = _cand[APPIAN_LOOKUP_KEY_COL].duplicated(keep="first")
+if _dupe.any():
+    print(f"WARNING: {int(_dupe.sum())} more Appian row(s) for a position that already "
+          "has one - the row with the position's own FRC Code is used, else the first "
+          "(see 'Appian not matched')")
+appian_lookup_df = _cand[~_dupe].sort_index()
 # Position -> how its Appian row was found
 appian_how_by_key = dict(zip(
     appian_lookup_df[APPIAN_LOOKUP_KEY_COL], appian_match_how[appian_lookup_df.index]
@@ -1524,14 +1554,17 @@ _why = pd.Series("", index=appian_df.index, dtype=object)
 _why[~_in_ref & _frc.eq("")] = (
     "Not found - Position ID blank or not in the Reference Data / HC, and no FRC Code")
 _why[~_in_ref & _frc.ne("") & _n_frc.eq(0)] = (
-    "Not found - no position in the Reference Data / HC with this Position ID or FRC Code")
+    "Not found - no position with this Position ID in the Reference Data / HC, "
+    "and no position with this FRC Code in this month's HC")
 _why[~_in_ref & _n_frc.gt(1)] = (
-    "FRC Code is on more than one position in the Reference Data / HC - "
+    "FRC Code is on more than one position in this month's HC - "
     "add the FRC Code and Position ID to New_Migrations")
 _why[~_in_ref & _n_frc.eq(1)] = (
     "The position with this FRC Code is already matched by another Appian row")
-_why[_in_ref & _key.duplicated(keep="first")] = (
-    "Duplicate - an earlier Appian row for this position was used")
+_why[_in_ref & ~appian_df.index.isin(appian_lookup_df.index)] = (
+    "Duplicate - another Appian row for this position was used (the one with the "
+    "position's own FRC Code, else the first)")
+appian_row_reason = _why  # used again for the 'Appian FRC check' sheet (9J)
 
 appian_not_matched_df = appian_df[_why != ""].copy()
 appian_not_matched_df.insert(0, "Why not used", _why[_why != ""])
@@ -1959,9 +1992,10 @@ if HIRING_FLG_COL in updated_ref_df.columns:
     # BLANK in the PM file AND is Completed in Appian now
     # -> HIRING_FLG = YES. Any other PM value (In Progress, Completed,
     # ...) means no change.
-    # Appian is matched on its lookup key (Position ID, or Existing
-    # Position ID for replacements); if Appian has no such column the
-    # Reference's own Sub Function Head Status is used instead.
+    # Appian is matched on its lookup key (Position ID, Existing
+    # Position ID for replacements, or FRC Code - see 9A.1); if Appian
+    # has no such column the Reference's own Sub Function Head Status
+    # is used instead.
     # --------------------------------------------------------
     sfh_appian_col = find_column_loose(appian_lookup_df, [SUB_FUNCTION_HEAD_COL, "Sub Function Head"])
     if sfh_appian_col is not None:
@@ -2492,7 +2526,9 @@ if protected_cols:
 #
 # Value right after the Appian update (9A.2) vs the final value: a
 # difference means a later rule (STATUS_APPROVAL, Comments_RD, hiring
-# flags, ...) changed the Appian value again.
+# flags, ...) changed the Appian value again. Also the "Appian FRC
+# check" sheet: positions whose FRC Code is in Appian but which did
+# not get that Appian row, with the reason.
 # ============================================================
 
 _final = (
@@ -2558,6 +2594,63 @@ appian_changes_df = pd.DataFrame(_rows, columns=(
     + ["Changed again by a later rule"]
 ))
 
+# "Appian FRC check": positions whose FRC Code is in the Appian extract
+# but which were not updated from the Appian row with that FRC Code,
+# and why (e.g. that row was matched to another position on its
+# Existing Position ID, or the FRC Code is on two positions)
+_used_frc_by_key = dict(zip(appian_lookup_df[APPIAN_LOOKUP_KEY_COL], appian_lookup_df[FRC_COL]))
+appian_rows_by_frc = {}
+for _i, _f in appian_df[FRC_COL].items():
+    if _f:
+        appian_rows_by_frc.setdefault(_f, []).append(_i)
+
+
+def frc_row_reasons(pos, frc):
+    # Why position <pos> was not updated from the Appian row(s) with FRC Code <frc>
+    reasons = []
+    if pos in _used_frc_by_key:
+        reasons.append(f"Updated from another Appian row (FRC Code "
+                       f"{_used_frc_by_key[pos] or 'blank'}, matched on "
+                       f"{appian_how_by_key.get(pos, '')})")
+    for i in appian_rows_by_frc.get(frc, []):
+        k = appian_df.at[i, APPIAN_LOOKUP_KEY_COL]
+        if appian_row_reason[i]:
+            reasons.append(f"Appian row not used: {appian_row_reason[i]}")
+        elif pd.notna(k) and k != pos:
+            reasons.append(f"Appian row matched to position {clean_compare_value(k)} "
+                           f"- matched on {appian_match_how[i]}")
+    return reasons
+
+
+def join_values(values):
+    return " | ".join(str(clean_compare_value(v)) for v in values if clean_compare_value(v) != "")
+
+
+_frc_rows = []
+_frc_out_col = find_column_loose(_final, [FRC_COL])
+if _frc_out_col is not None:
+    for _pos, _f in zip(_final.index, clean_frc_series(_final[_frc_out_col])):
+        if not _f or _f not in appian_rows_by_frc or _used_frc_by_key.get(_pos) == _f:
+            continue
+        _ap = appian_df.loc[appian_rows_by_frc[_f]]
+        _frc_rows.append({
+            KEY_COL: clean_compare_value(_pos),
+            EMPLOYEE_NAME_COL: (clean_compare_value(_final.at[_pos, EMPLOYEE_NAME_COL])
+                                if EMPLOYEE_NAME_COL in _final.columns else ""),
+            FRC_COL: _f,
+            "In this month's HC": "YES" if _pos in hc_keys else "NO",
+            "Appian Position ID": join_values(_ap[APPIAN_KEY_COL]),
+            "Appian Existing Position ID": join_values(_ap[APPIAN_EXISTING_POS_COL]),
+            "Appian Role Type": join_values(_ap[ROLE_TYPE_COL]),
+            "Why not updated from this Appian row": "; ".join(frc_row_reasons(_pos, _f)),
+        })
+appian_frc_check_df = pd.DataFrame(_frc_rows, columns=[
+    KEY_COL, EMPLOYEE_NAME_COL, FRC_COL, "In this month's HC", "Appian Position ID",
+    "Appian Existing Position ID", "Appian Role Type", "Why not updated from this Appian row",
+])
+print(f"Positions whose FRC Code is in Appian but which were not updated from that "
+      f"Appian row: {len(appian_frc_check_df)} (see the 'Appian FRC check' sheet)")
+
 
 # ============================================================
 # 10. COLUMN SEQUENCING FROM CONFIG
@@ -2574,7 +2667,6 @@ positions_removed_df = positions_removed_df.reindex(
 new_positions_df = updated_ref_df[updated_ref_df[KEY_COL].isin(new_keys)].copy()
 # How each new position was matched to Appian (its Appian fields stay
 # blank when no Appian row was found)
-_appian_frcs = set(appian_df[FRC_COL]) - {""}
 _np_frc_col = find_column_loose(new_positions_df, [FRC_COL])
 _np_frc = (
     clean_frc_series(new_positions_df[_np_frc_col])
@@ -2586,12 +2678,8 @@ _np_frc = (
 def appian_match_text(key, frc):
     if key in appian_how_by_key:
         return appian_how_by_key[key]
-    if frc and frc in _appian_frcs:
-        if ref_frc_count.get(frc, 0) > 1:
-            return ("NOT MATCHED - Appian has this FRC Code but it is on more than one "
-                    "position: add the FRC Code and Position ID to New_Migrations")
-        return ("NOT MATCHED - the Appian row with this FRC Code is matched to another "
-                "position on its Position ID")
+    if frc and frc in appian_rows_by_frc:
+        return "NOT MATCHED - " + "; ".join(frc_row_reasons(key, frc))
     return "NOT FOUND in Appian (no row with this Position ID or FRC Code)"
 
 
@@ -2744,6 +2832,7 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
     appian_field_check_df.to_excel(writer, index=False, sheet_name="Appian field check")
     apply_data_types(appian_changes_df).to_excel(writer, index=False, sheet_name="Appian changes")
     apply_data_types(appian_not_matched_df).to_excel(writer, index=False, sheet_name="Appian not matched")
+    apply_data_types(appian_frc_check_df).to_excel(writer, index=False, sheet_name="Appian FRC check")
     job_summary_exceptions_df.to_excel(writer, index=False, sheet_name="Job Summary Exceptions")
     apply_data_types(lwd_updates_df).to_excel(writer, index=False, sheet_name="LWD updates")
     apply_data_types(leavers_unmatched_df).to_excel(writer, index=False, sheet_name="Leavers not matched")
