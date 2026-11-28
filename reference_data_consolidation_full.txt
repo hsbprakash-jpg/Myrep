@@ -329,6 +329,11 @@ print(f"Appian file    : {appian_file}")
 KEY_COL = "Position Number"
 EMPLOYEE_NAME_COL = "Employee Name"
 OLD_EMP_RD_COL = "OLD_EMP_RD"
+# Other spellings of the OLD_EMP_RD column (case, spaces, "_" and "-" ignored)
+OLD_EMP_RD_CANDIDATES = [
+    OLD_EMP_RD_COL, "OLD_EMPLOYEE_RD", "OLD EMPLOYEE RD", "OLD EMP", "OLD EMPLOYEE",
+    "OLD EMP NAME", "OLD EMPLOYEE NAME", "OLD_EMP_NAME_RD",
+]
 COMMENTS_RD_COL = "Comments_RD"
 ONBOARDED_COMMENT = "Onboarded"
 NEW_POSITION_FLAG_COL = "NEW_POSITION_FLAG"
@@ -1147,6 +1152,16 @@ def is_vacant_or_blank(value):
     return is_vacant(value) or clean_compare_value(value) == ""
 
 
+# OLD_EMP_RD column - any spelling (OLD_EMP_RD, Old Emp RD, OLD EMPLOYEE RD ...)
+old_emp_ref_col = find_column_loose(updated_ref_df, OLD_EMP_RD_CANDIDATES)
+old_emp_from_prev = 0
+if old_emp_ref_col is None:
+    print(f"WARNING: no '{OLD_EMP_RD_COL}' column in the Reference "
+          f"({' / '.join(OLD_EMP_RD_CANDIDATES)}) - OLD_EMP_RD not updated. "
+          "Add the exact name to OLD_EMP_RD_CANDIDATES (section 2).")
+else:
+    print(f"OLD_EMP_RD column: '{old_emp_ref_col}'")
+
 common_columns = [
     c for c in updated_ref_df.columns
     if c in hc_indexed.columns and c != new_flag_col  # existing flags are never overwritten
@@ -1158,8 +1173,8 @@ for pos in common_keys:
         continue
 
     old_emp_rd = ""
-    if OLD_EMP_RD_COL in updated_ref_df.columns:
-        old_emp_rd = clean_compare_value(updated_ref_df.at[pos, OLD_EMP_RD_COL])
+    if old_emp_ref_col is not None:
+        old_emp_rd = clean_compare_value(updated_ref_df.at[pos, old_emp_ref_col])
 
     change_record = {
         KEY_COL: clean_compare_value(pos),
@@ -1210,18 +1225,20 @@ for pos in common_keys:
     # --------------------------------------------------------
     # OLD_EMP_RD
     #
-    # If current employee is VACANT: retain previous OLD_EMP_RD.
-    # Otherwise: update OLD_EMP_RD with current Employee Name.
+    # Employee in HC this month       -> OLD_EMP_RD = current Employee Name
+    # Vacant this month               -> previous OLD_EMP_RD retained;
+    #   if that is blank              -> last month's Employee Name (the
+    #                                    employee who left), when there was one
     # --------------------------------------------------------
-    if (
-        OLD_EMP_RD_COL in updated_ref_df.columns
-        and EMPLOYEE_NAME_COL in hc_indexed.columns
-    ):
+    if old_emp_ref_col is not None and EMPLOYEE_NAME_COL in hc_indexed.columns:
         current_employee = clean_compare_value(
             hc_indexed.at[pos, EMPLOYEE_NAME_COL]
         )
-        if str(current_employee).strip().lower() != "vacant":
-            updated_ref_df.at[pos, OLD_EMP_RD_COL] = current_employee
+        if not is_vacant_or_blank(current_employee):
+            updated_ref_df.at[pos, old_emp_ref_col] = current_employee
+        elif old_emp_rd == "" and not is_vacant_or_blank(prev_employee):
+            updated_ref_df.at[pos, old_emp_ref_col] = clean_compare_value(prev_employee)
+            old_emp_from_prev += 1
 
     # --------------------------------------------------------
     # Comments_RD
@@ -1317,6 +1334,9 @@ print(f"Positions vacant last month: {int(_vac.sum())} "
 print(f"Positions with a different employee this month: {int((~_vac).sum())}")
 
 print(f"Positions marked '{ONBOARDED_COMMENT}' (vacant -> occupied): {onboarded_count}")
+if old_emp_ref_col is not None:
+    print(f"'{old_emp_ref_col}' was blank on a vacant position - set to last month's "
+          f"Employee Name: {old_emp_from_prev}")
 
 
 # ============================================================
@@ -1843,7 +1863,7 @@ team_col = _ref_col(TEAM_RD_CANDIDATES)
 mr_lead_col = _ref_col(MR_LEAD_CANDIDATES)
 sub_team_col = _ref_col(SUB_TEAM_CANDIDATES)
 region_col = _ref_col(REGIONAL_RD_CANDIDATES)
-old_emp_col = _ref_col([OLD_EMP_RD_COL])
+old_emp_col = _ref_col(OLD_EMP_RD_CANDIDATES)
 for _label, _c in (("TEAM_RD", team_col), ("MR_LEAD", mr_lead_col), ("Sub Team", sub_team_col),
                    ("Regional RD", region_col), (OLD_EMP_RD_COL, old_emp_col)):
     if _c is None:
@@ -2239,7 +2259,7 @@ else:
         ("GCB", find_column_loose(updated_ref_df, GCB_CANDIDATES)),
         ("Work Location", find_column_loose(updated_ref_df, WORK_LOCATION_CANDIDATES)),
         ("Functional Manager", find_functional_manager_col(updated_ref_df)),
-        (OLD_EMP_RD_COL, find_column_loose(updated_ref_df, [OLD_EMP_RD_COL])),
+        (OLD_EMP_RD_COL, find_column_loose(updated_ref_df, OLD_EMP_RD_CANDIDATES)),
         ("Candidate Name", find_column_loose(updated_ref_df, CANDIDATE_NAME_CANDIDATES)),
         ("Joiner Month", find_column_loose(updated_ref_df, JOINER_MONTH_CANDIDATES)),
         ("MR_Lead", find_column_loose(updated_ref_df, MR_LEAD_CANDIDATES)),
@@ -2938,6 +2958,43 @@ if protected_cols:
           f"Reference Data - {_restored} value(s) corrected")
 
 # ============================================================
+# 9I.1 OLD_EMP_RD CHECK
+#
+# Every position whose OLD_EMP_RD is still blank, with the reason
+# -> "OLD_EMP_RD blank" sheet.
+# ============================================================
+
+old_emp_blank_df = pd.DataFrame(columns=[KEY_COL, EMPLOYEE_NAME_COL, "Reason"])
+if old_emp_ref_col is not None and old_emp_ref_col in updated_ref_df.columns:
+    _blank = is_blank_series(updated_ref_df[old_emp_ref_col])
+    _pm_name = dict(zip(ref_df[KEY_COL], ref_df[EMPLOYEE_NAME_COL])) \
+        if EMPLOYEE_NAME_COL in ref_df.columns else {}
+    _rows = []
+    for _idx in updated_ref_df.index[_blank]:
+        _k = updated_ref_df.at[_idx, KEY_COL]
+        if pd.isna(_k):
+            _why = "Blank Position Number - row not updated"
+        elif _k not in hc_keys:
+            _why = "Position not in this month's HC - not updated"
+        elif _k in new_keys:
+            _why = "New position - OLD_EMP_RD default not set (check the run log)"
+        elif is_vacant_or_blank(_pm_name.get(_k, "")):
+            _why = "Vacant last month and this month - no previous employee to use"
+        else:
+            _why = "Not set - please report this position"
+        _rows.append({
+            KEY_COL: _k,
+            EMPLOYEE_NAME_COL: (updated_ref_df.at[_idx, EMPLOYEE_NAME_COL]
+                                if EMPLOYEE_NAME_COL in updated_ref_df.columns else ""),
+            "Reason": _why,
+        })
+    old_emp_blank_df = pd.DataFrame(_rows, columns=[KEY_COL, EMPLOYEE_NAME_COL, "Reason"])
+    print(f"'{old_emp_ref_col}' still blank: {len(old_emp_blank_df)} position(s) "
+          "(reasons on the 'OLD_EMP_RD blank' sheet)")
+    for _reason, _n in old_emp_blank_df["Reason"].value_counts().items():
+        print(f"  {_n} - {_reason}")
+
+# ============================================================
 # 9J. APPIAN CHECK SHEETS
 #
 # Value right after the Appian update (9A.2) vs the final value: a
@@ -3266,6 +3323,7 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
     apply_data_types(blanks_kept_df).to_excel(writer, index=False, sheet_name="Blank values kept")
     apply_data_types(new_defaults_df).to_excel(writer, index=False, sheet_name="New position defaults")
     apply_data_types(opco_updates_df).to_excel(writer, index=False, sheet_name="OPCO approved updates")
+    apply_data_types(old_emp_blank_df).to_excel(writer, index=False, sheet_name="OLD_EMP_RD blank")
 
 
 # ============================================================
