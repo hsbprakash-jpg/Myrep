@@ -87,7 +87,8 @@
 # only fields that are BLANK (nothing is overwritten):
 #   Candidate Name -> TBD, IJP Req ID -> TBD,
 #   Joiner Month   -> Exit Date + 60 days (when there is an Exit Date),
-#   LV-2027 and JN-2027 -> YES (the only change ever made to LV 2027)
+#   LV-2027 and JN-2027 -> YES (the only change ever made to LV 2027;
+#   LV-2027 is never set on a vacant position)
 #   Positions filled this month are skipped. See "OPCO approved updates".
 # Committed offer rule:
 #   Comments_RD = OFFERED                          -> Committed Offer = YES
@@ -2283,8 +2284,10 @@ else:
 #   Candidate Name -> TBD
 #   IJP Req ID     -> TBD
 #   Joiner Month   -> Exit Date + 60 days (left blank if no Exit Date)
-#   LV-2027        -> YES (allowed even though LV 2027 is in
-#                     DO_NOT_UPDATE_FIELDS; 9I keeps these YES values)
+#   LV-2027        -> YES, NOT for a vacant position (Status = VACANT or
+#                     no employee - a vacant position is never a leaver);
+#                     allowed even though LV 2027 is in
+#                     DO_NOT_UPDATE_FIELDS; 9I keeps these YES values
 #   JN-2027        -> YES
 # Positions filled this month (vacant -> occupied, 9D.2) are skipped.
 # Runs after 9D.2 / 9D.3 so the filled-position blanking comes first.
@@ -2312,6 +2315,15 @@ else:
         print("Note: no 'Exit Date' column - Joiner Month not set for OPCO approved positions.")
     _counts = {l: 0 for l, _ in _spec}
     _no_exit = 0
+    _lv_vacant = 0
+    # Vacant position (Status = VACANT or no employee) -> never a leaver,
+    # so LV-2027 is not set to YES
+    _opco_status_col = find_column_loose(updated_ref_df, STATUS_CANDIDATES)
+    _opco_vacant = pd.Series(False, index=updated_ref_df.index)
+    if _opco_status_col is not None:
+        _opco_vacant |= clean_text_series(updated_ref_df[_opco_status_col]).eq(VACANT_STATUS_VALUE)
+    if EMPLOYEE_NAME_COL in updated_ref_df.columns:
+        _opco_vacant |= updated_ref_df[EMPLOYEE_NAME_COL].apply(is_vacant_or_blank)
     for _idx in updated_ref_df.index[_opco]:
         _pos = updated_ref_df.at[_idx, KEY_COL]
         _row = {
@@ -2338,6 +2350,9 @@ else:
                     _no_exit += 1
                     continue
                 _val = _ed + pd.Timedelta(days=OPCO_JOINER_DAYS)
+            elif _label == "LV-2027" and _opco_vacant[_idx]:
+                _lv_vacant += 1
+                continue  # vacant position - never a leaver
             else:
                 _val = "YES"
             updated_ref_df.at[_idx, _c] = _val
@@ -2346,11 +2361,13 @@ else:
             _changed = True
             if is_protected(_c):
                 opco_protected_set.add((_pos, _c))
+        _row["Vacant"] = "YES" if _opco_vacant[_idx] else ""
         _row["Updated this run"] = "YES" if _changed else ""
         opco_rows.append(_row)
     print(f"OPCO APPROVED positions (not filled this month): {int(_opco.sum())} - blank fields filled: "
           + ", ".join(f"{l} {n}" for l, n in _counts.items())
-          + (f" (Joiner Month left blank - no Exit Date: {_no_exit})" if _no_exit else ""))
+          + (f" (Joiner Month left blank - no Exit Date: {_no_exit})" if _no_exit else "")
+          + (f"; LV-2027 not set for vacant positions: {_lv_vacant}" if _lv_vacant else ""))
 opco_updates_df = pd.DataFrame(opco_rows)
 
 
