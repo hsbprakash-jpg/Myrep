@@ -358,6 +358,7 @@ COMMITTED_OFFER_CANDIDATES = ["COMMITTED OFFER", "COMMITTED_OFFER_FLAG", "COMMIT
 CANDIDATE_NAME_CANDIDATES = ["CANDIDATE NAME", "CANDIDATE", "CANDIDATE_NAME_RD"]
 JOINER_MONTH_CANDIDATES = ["JOINER MONTH", "JOINERS MONTH", "JOINING MONTH", "JOINER_MONTH_RD"]
 MR_LEAD_CANDIDATES = ["MR_LEAD", "MR LEAD", "MR_LEAD_RD", "MR LEAD NAME", "MR_LEAD_NAME"]
+RESOURCE_NAME_CANDIDATES = ["Resource Name", "RESOURCE_NAME_RD", "Resource"]
 IJP_REQ_ID_CANDIDATES = ["IJP REQ ID", "IJP REQUISITION ID", "IJP REQ", "IJP ID", "IJP_REQ_ID_RD",
                          "IJP REQUEST ID", "REQ ID", "REQUISITION ID"]
 EXIT_DATE_CANDIDATES = ["Exit Date", "EXIT_DATE_RD", "Exit Dt"]
@@ -1845,9 +1846,11 @@ if DROP_REMOVED_POSITIONS:
 #                with the same Functional Manager
 #   Sub Team   = Sub Team of that first record
 #   Regional RD= Regional RD of that first record
-#   OLD_EMP_RD = NEW_POSITION_OLD_EMP ("NEW POSITION") - also for an
+#   OLD_EMP_RD = the Appian Resource Name (the person who held the role
+#                before - e.g. the hiring location changed), else
+#                NEW_POSITION_OLD_EMP ("NEW POSITION") - also for an
 #                existing position with NEW_POSITION_FLAG = YES whose
-#                OLD_EMP_RD is still blank
+#                OLD_EMP_RD is still blank (or "NEW POSITION")
 # Only BLANK fields are filled - a value (name) already there is never
 # overwritten, for new and existing positions.
 # Existing positions in this month's HC: TEAM_RD -> "MR"; MR_LEAD, Sub Team, Regional RD ->
@@ -1864,6 +1867,28 @@ if DROP_REMOVED_POSITIONS:
 
 new_defaults_rows = []
 _np_mask = updated_ref_df[KEY_COL].isin(new_keys)
+
+# Resource Name of the position: its matched Appian row first, else the
+# Reference's own Resource Name column
+_res_app_col = find_column_loose(appian_indexed, RESOURCE_NAME_CANDIDATES)
+_res_ref_col = find_column_loose(updated_ref_df, RESOURCE_NAME_CANDIDATES)
+if _res_app_col is None and _res_ref_col is None:
+    print("Note: no 'Resource Name' column in Appian or the Reference - new positions "
+          f"get {OLD_EMP_RD_COL} = {NEW_POSITION_OLD_EMP}.")
+
+
+def resource_name_for(idx):
+    pos = updated_ref_df.at[idx, KEY_COL]
+    for val in (
+        appian_indexed.at[pos, _res_app_col]
+        if _res_app_col is not None and pos in appian_indexed.index else None,
+        updated_ref_df.at[idx, _res_ref_col] if _res_ref_col is not None else None,
+    ):
+        v = clean_compare_value(val) if val is not None else ""
+        if v != "" and not is_vacant(v) and str(v).strip().upper() not in ("TBD", "NA", "N/A", "-"):
+            return v
+    return ""
+
 _ex_mask = updated_ref_df[KEY_COL].isin(hc_keys) & ~_np_mask
 # A position created earlier (already in last month's Reference) but with
 # NEW_POSITION_FLAG = YES is also a new position for OLD_EMP_RD: blank ->
@@ -1957,10 +1982,25 @@ for _idx in updated_ref_df.index[_np_mask | _ex_mask]:
         _pre = clean_compare_value(updated_ref_df.at[_idx, _c])
         _row[f"{_label}_Pre"] = _pre
         _row[f"{_label}_Post"] = _pre
-        if _pre != "":
+        _is_old_emp = _label == OLD_EMP_RD_COL
+        # OLD_EMP_RD "NEW POSITION" (e.g. from last month) is a placeholder,
+        # not a name - it may still be replaced by the Resource Name
+        _placeholder = (_is_old_emp and normalise_text(_pre) == normalise_text(NEW_POSITION_OLD_EMP))
+        if _pre != "" and not _placeholder:
             continue  # a value is never overwritten
-        if not _is_new and _label == OLD_EMP_RD_COL and not _flag_new[_idx]:
+        if not _is_new and _is_old_emp and not _flag_new[_idx]:
             continue  # existing position: OLD_EMP_RD per section 9
+        if _is_old_emp:
+            # The person who held the role before (Appian Resource Name -
+            # e.g. the hiring location changed), else "NEW POSITION"
+            _res = resource_name_for(_idx)
+            if _res:
+                _val = _res
+                _sources.append(f"{OLD_EMP_RD_COL}: Appian Resource Name")
+            elif _placeholder:
+                continue  # already NEW POSITION
+            else:
+                _sources.append(f"{OLD_EMP_RD_COL}: {NEW_POSITION_OLD_EMP} (no Resource Name)")
         _row[f"{_label}_Post"] = _val
         updated_ref_df.at[_idx, _c] = _val
         _touched = True
