@@ -1877,17 +1877,52 @@ if _res_app_col is None and _res_ref_col is None:
           f"get {OLD_EMP_RD_COL} = {NEW_POSITION_OLD_EMP}.")
 
 
+def _real_name(val):
+    v = clean_compare_value(val) if val is not None else ""
+    if v == "" or is_vacant(v) or str(v).strip().upper() in ("TBD", "NA", "N/A", "-", "NEW POSITION"):
+        return ""
+    return v
+
+
+# FRC Code -> Resource Names on every Appian row with that FRC Code
+_res_by_frc = {}
+if _res_app_col is not None:
+    _app_res_col = find_column_loose(appian_df, [_res_app_col])
+    for _f, _v in zip(appian_df[FRC_COL], appian_df[_app_res_col]):
+        _n = _real_name(_v)
+        if _f and _n:
+            _res_by_frc.setdefault(_f, [])
+            if _n not in _res_by_frc[_f]:
+                _res_by_frc[_f].append(_n)
+    print(f"Resource Name read from Appian column '{_res_app_col}'")
+
+
 def resource_name_for(idx):
+    # -> (name, where it came from) or ("", why there is none)
     pos = updated_ref_df.at[idx, KEY_COL]
-    for val in (
-        appian_indexed.at[pos, _res_app_col]
-        if _res_app_col is not None and pos in appian_indexed.index else None,
-        updated_ref_df.at[idx, _res_ref_col] if _res_ref_col is not None else None,
-    ):
-        v = clean_compare_value(val) if val is not None else ""
-        if v != "" and not is_vacant(v) and str(v).strip().upper() not in ("TBD", "NA", "N/A", "-"):
-            return v
-    return ""
+    matched = _res_app_col is not None and pos in appian_indexed.index
+    if matched:
+        n = _real_name(appian_indexed.at[pos, _res_app_col])
+        if n:
+            return n, "Appian Resource Name"
+    if _res_ref_col is not None:
+        n = _real_name(updated_ref_df.at[idx, _res_ref_col])
+        if n:
+            return n, "Resource Name in the Reference"
+    frc = str(pos_frc.get(pos, "")).strip().upper()
+    names = _res_by_frc.get(frc, [])
+    if len(names) == 1:
+        return names[0], f"Appian Resource Name of the row with FRC Code {frc}"
+    if len(names) > 1:
+        return "", (f"Appian rows with FRC Code {frc} have different Resource Names "
+                    f"({' / '.join(names)})")
+    if _res_app_col is None:
+        return "", "no Resource Name column in Appian"
+    if not matched and not frc:
+        return "", "no Appian row matched and no FRC Code on the position"
+    if not matched:
+        return "", f"no Appian row matched, none with FRC Code {frc} has a Resource Name"
+    return "", "Resource Name blank in Appian"
 
 _ex_mask = updated_ref_df[KEY_COL].isin(hc_keys) & ~_np_mask
 # A position created earlier (already in last month's Reference) but with
@@ -1985,7 +2020,8 @@ for _idx in updated_ref_df.index[_np_mask | _ex_mask]:
         _is_old_emp = _label == OLD_EMP_RD_COL
         # OLD_EMP_RD "NEW POSITION" (e.g. from last month) is a placeholder,
         # not a name - it may still be replaced by the Resource Name
-        _placeholder = (_is_old_emp and normalise_text(_pre) == normalise_text(NEW_POSITION_OLD_EMP))
+        _placeholder = (_is_old_emp and normalise_text(_pre) in
+                        (normalise_text(NEW_POSITION_OLD_EMP), "vacant", "unspecified", "tbd"))
         if _pre != "" and not _placeholder:
             continue  # a value is never overwritten
         if not _is_new and _is_old_emp and not _flag_new[_idx]:
@@ -1993,14 +2029,16 @@ for _idx in updated_ref_df.index[_np_mask | _ex_mask]:
         if _is_old_emp:
             # The person who held the role before (Appian Resource Name -
             # e.g. the hiring location changed), else "NEW POSITION"
-            _res = resource_name_for(_idx)
+            _res, _why = resource_name_for(_idx)
             if _res:
                 _val = _res
-                _sources.append(f"{OLD_EMP_RD_COL}: Appian Resource Name")
+                _sources.append(f"{OLD_EMP_RD_COL}: {_why}")
             elif _placeholder:
-                continue  # already NEW POSITION
+                _sources.append(f"{OLD_EMP_RD_COL}: kept '{_pre}' - {_why}")
+                _touched = True
+                continue
             else:
-                _sources.append(f"{OLD_EMP_RD_COL}: {NEW_POSITION_OLD_EMP} (no Resource Name)")
+                _sources.append(f"{OLD_EMP_RD_COL}: {NEW_POSITION_OLD_EMP} - {_why}")
         _row[f"{_label}_Post"] = _val
         updated_ref_df.at[_idx, _c] = _val
         _touched = True
