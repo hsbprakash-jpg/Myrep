@@ -69,6 +69,10 @@
 #   it differs. See "Appian field check", "Appian changes", "Appian not
 #   matched", "Appian FRC check" and "Appian match" on "new positions
 #   added in CM".
+#   New positions whose FRC Code matches the Appian row: EVERY column
+#   in both the Appian extract and the Reference is copied, not only
+#   the APPIAN_CONFIG fields (NEW_POSITIONS_ALL_APPIAN_COLUMNS = True;
+#   a blank in Appian never wipes the value from HC).
 # Committed offer rule:
 #   Comments_RD = OFFERED                          -> Committed Offer = YES
 #   (all Committed Offer = YES positions listed on "Committed Offers")
@@ -170,6 +174,13 @@ DO_NOT_UPDATE_FIELDS = ["LV*2027*", "*2027*LV*", "LEAVER*2027*"]
 # False -> Position ID / Existing Position ID first; the FRC Code only
 #          when those are blank or not in this month's HC
 APPIAN_FRC_FIRST = True   # <-- change to False to turn OFF
+
+# True  -> for a NEW position (not in last month's Reference) whose FRC
+#          Code matches its Appian row, every column in both the Appian
+#          extract and the Reference is copied - also the ones not on
+#          APPIAN_CONFIG. A blank in Appian does not wipe the HC value.
+# False -> new positions get only the APPIAN_CONFIG fields
+NEW_POSITIONS_ALL_APPIAN_COLUMNS = True   # <-- change to False to turn OFF
 
 
 # ------------------------------------------------------------
@@ -1494,6 +1505,10 @@ for _field, _appian_name in appian_field_map:
 _listed = {loose_name(f) for f, _ in appian_field_map}
 _app_used = {a for _, a in appian_update_pairs}
 appian_not_listed = []
+appian_new_only_pairs = []  # (Reference column, Appian column) - new positions only
+NEW_ONLY_RESULT = ("Not on APPIAN_CONFIG - updated for NEW positions only "
+                   "(FRC Code matches Appian)")
+_new_only_used = set()
 for _a in appian_indexed.columns:
     if _a in _app_used or loose_name(_a) in _listed or loose_name(_a) in _match_only:
         continue
@@ -1501,18 +1516,24 @@ for _a in appian_indexed.columns:
     if _r is None or _r in _ref_used or is_protected(_r):
         continue
     appian_not_listed.append(_a)
+    _new_only = (NEW_POSITIONS_ALL_APPIAN_COLUMNS and _r != new_flag_col
+                 and _r not in _new_only_used)
+    if _new_only:
+        _new_only_used.add(_r)
+        appian_new_only_pairs.append((_r, _a))
     appian_field_check.append({
         "APPIAN_CONFIG field": "",
         "Appian Field (if given)": "",
         "Reference Data column": _r,
         "Appian column": _a,
-        "Result": "Not on APPIAN_CONFIG - not updated from Appian "
+        "Result": NEW_ONLY_RESULT if _new_only else
+                  "Not on APPIAN_CONFIG - not updated from Appian "
                   "(add it to APPIAN_CONFIG if it should be)",
     })
 
 # Object columns, so text can go into a column that is blank or numeric
 # in the Reference (newer pandas versions refuse mixed types otherwise)
-for _c, _ in appian_update_pairs:
+for _c, _ in appian_update_pairs + appian_new_only_pairs:
     updated_ref_df[_c] = updated_ref_df[_c].astype(object)
 
 appian_changes = {}  # position -> {"<field>_Pre": ..., "<field>_Post": ...}
@@ -1548,6 +1569,41 @@ for pos in appian_common_keys:
             updated_ref_df.at[pos, col] = clean_compare_value(new_val)
             appian_stats[col]["changed"] += 1
 
+# ------------------------------------------------------------
+# NEW POSITIONS: every other Appian column too
+# New position (not in last month's Reference) whose FRC Code is the
+# FRC Code on its Appian row -> each column in both files that is not
+# on APPIAN_CONFIG is copied as well. Blank Appian values are skipped,
+# so the value from HC stays.
+# ------------------------------------------------------------
+appian_new_stats = {c: {"with_value": 0, "changed": 0} for c, _ in appian_new_only_pairs}
+appian_new_frc_keys = set()
+if appian_new_only_pairs:
+    for pos in appian_common_keys & new_keys:
+        _pf = pos_frc.get(pos, "")
+        if not _pf or str(appian_indexed.at[pos, FRC_COL]).strip().upper() != _pf:
+            continue
+        appian_new_frc_keys.add(pos)
+        for col, app_col in appian_new_only_pairs:
+            old_val = updated_ref_df.at[pos, col]
+            new_val = appian_indexed.at[pos, app_col]
+            if clean_compare_value(new_val) == "":
+                continue
+            appian_new_stats[col]["with_value"] += 1
+            if values_differ(old_val, new_val):
+                _rec = appian_changes.setdefault(pos, {})
+                _rec[f"{col}_Pre"] = clean_compare_value(old_val)
+                _rec[f"{col}_Post"] = clean_compare_value(new_val)
+                updated_ref_df.at[pos, col] = clean_compare_value(new_val)
+                appian_new_stats[col]["changed"] += 1
+    print(f"New positions with the FRC Code of their Appian row: {len(appian_new_frc_keys)} "
+          f"- {len(appian_new_only_pairs)} more Appian column(s) not on APPIAN_CONFIG copied "
+          f"to them: " + ", ".join(f"{c} ({s['changed']} changed)"
+                                   for c, s in appian_new_stats.items()))
+elif NEW_POSITIONS_ALL_APPIAN_COLUMNS:
+    print("New positions: no other Appian columns (not on APPIAN_CONFIG) found in the "
+          "Reference - only the APPIAN_CONFIG fields are copied.")
+
 # Values right after the Appian update - compared with the final
 # values in 9J to show the ones a later rule changed again
 appian_after = updated_ref_df.loc[
@@ -1570,9 +1626,10 @@ for _r in appian_field_check:
 if _not_updated:
     print(f"WARNING: {len(_not_updated)} APPIAN_CONFIG field(s) NOT UPDATED - "
           "see the 'Appian field check' sheet")
-if appian_not_listed:
+_still_not = [a for a in appian_not_listed if a not in {x for _, x in appian_new_only_pairs}]
+if _still_not:
     print("Note: in both the Appian extract and the Reference Data but not on "
-          f"APPIAN_CONFIG (not updated from Appian): {', '.join(appian_not_listed)}")
+          f"APPIAN_CONFIG (not updated from Appian): {', '.join(_still_not)}")
 
 # ------------------------------------------------------------
 # APPIAN ROWS NOT USED -> "Appian not matched" sheet, with the reason
@@ -2589,6 +2646,10 @@ for _r in appian_field_check:
     _note = next((t for n, t in APPIAN_LATER_RULES.items()
                   if _r["Reference Data column"]
                   and loose_name(n) == loose_name(_r["Reference Data column"])), "")
+    if _r["Result"] == NEW_ONLY_RESULT and _r["Reference Data column"] in appian_new_stats:
+        _ns = appian_new_stats[_r["Reference Data column"]]
+        _r["Positions with an Appian value"] = _ns["with_value"]
+        _r["Values changed"] = _ns["changed"]
     if _st is not None:
         _r["Positions with an Appian value"] = _st["with_value"]
         _r["Values changed"] = _st["changed"]
@@ -2618,7 +2679,8 @@ for _pos in sorted(set(appian_changes) | set(appian_later), key=str):
     _row.update(appian_changes.get(_pos, {}))
     _row["Changed again by a later rule"] = "; ".join(appian_later.get(_pos, []))
     _rows.append(_row)
-_change_cols = [f"{c}_{s}" for c, _ in appian_update_pairs for s in ("Pre", "Post")]
+_change_cols = [f"{c}_{s}" for c, _ in appian_update_pairs + appian_new_only_pairs
+                for s in ("Pre", "Post")]
 appian_changes_df = pd.DataFrame(_rows, columns=(
     [KEY_COL, EMPLOYEE_NAME_COL, "Matched on"]
     + [c for c in _change_cols if any(c in r for r in _rows)]
