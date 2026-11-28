@@ -79,7 +79,8 @@
 #   when not on APPIAN_CONFIG (a blank in Appian never wipes the value).
 # New position defaults (new positions only, section 9A.3):
 #   TEAM_RD = MR; MR_LEAD, Sub Team and Regional RD = the values on the
-#   first record with the same Functional Manager in last month's
+#   first record with the same Functional Manager (Functional Manager
+#   Position Level Employee Name) in last month's
 #   Reference (else the Functional Manager's own row); OLD_EMP_RD =
 #   "NEW POSITION". Listed on the "New position defaults" sheet.
 # OPCO approved rule (section 9D.4) - STATUS_APPROVAL = OPCO APPROVED,
@@ -354,9 +355,13 @@ TEAM_RD_CANDIDATES = ["TEAM_RD", "TEAM RD", "TEAM"]
 SUB_TEAM_CANDIDATES = ["SUB TEAM", "SUB_TEAM_RD", "SUB TEAM RD", "SUBTEAM", "SUB_TEAM"]
 REGIONAL_RD_CANDIDATES = ["REGIONAL_RD", "REGIONAL RD", "REGION_RD", "REGION RD", "REGION", "REGIONAL"]
 # Functional Manager key, in order of preference
+# "Functional Manager" in every rule = this column (case, spaces, "_"
+# and "-" ignored)
+FUNCTIONAL_MANAGER_COL = "Functional Manager Position Level Employee Name"
+# Functional Manager key for the new position defaults (9A.3):
+# (column on the position, column on the manager's own row)
 FM_KEY_CANDIDATES = [
-    ("Functional Manager Job Level Employee ID", "Employee ID"),
-    ("Functional Manager Position Level Position Number", "Position Number"),
+    (FUNCTIONAL_MANAGER_COL, "Employee Name"),
 ]
 # Sub Function Head approved AND Work Location in DEMISE_LOCATIONS ->
 # DEMISE instead of hiring: HIRING_FLG and NEW_POSITION_FLAG = DEMISE,
@@ -545,8 +550,12 @@ def find_column_prefix(df, candidates, prefix):
 
 
 def find_functional_manager_col(df):
-    # Name column first (e.g. "Functional Manager Job Level Employee Name"),
-    # else any Functional Manager column that is not an ID / number
+    # FUNCTIONAL_MANAGER_COL ("Functional Manager Position Level Employee
+    # Name") first, else another Functional Manager name column, else any
+    # Functional Manager column that is not an ID / number
+    col = find_column_loose(df, [FUNCTIONAL_MANAGER_COL])
+    if col is not None:
+        return col
     for c in df.columns:
         if str(c).lower().startswith("functional manager") and "name" in str(c).lower():
             return c
@@ -1801,8 +1810,10 @@ if DROP_REMOVED_POSITIONS:
 #   Regional RD= Regional RD of that first record
 #   OLD_EMP_RD = NEW_POSITION_OLD_EMP ("NEW POSITION")
 # "First record" = first row (sheet order) with a value in that field.
-# Functional Manager matched on Employee ID, else Position Number, else
-# name. No record with that manager -> the manager's own row.
+# Functional Manager = "Functional Manager Position Level Employee Name"
+# (FUNCTIONAL_MANAGER_COL, section 2), matched ignoring case and extra
+# spaces. No record with that manager -> the manager's own row (Employee
+# Name = the manager's name).
 # Every new position is listed on the "New position defaults" sheet.
 # ============================================================
 
@@ -2818,13 +2829,7 @@ else:
 
         # Functional Manager name column (e.g. "Functional Manager Job Level
         # Employee Name"); ID / position-number columns are skipped
-        fm_col = next(
-            (c for c in updated_ref_df.columns
-             if str(c).lower().startswith("functional manager") and "name" in str(c).lower()),
-            next((c for c in updated_ref_df.columns
-                  if str(c).lower().startswith("functional manager")
-                  and not re.search(r"\bid\b|number", str(c).lower())), None),
-        )
+        fm_col = find_functional_manager_col(updated_ref_df)
         hit_rows = updated_ref_df.loc[hit].loc[changed]
         gcb_col = find_column_loose(updated_ref_df, GCB_CANDIDATES)
         loc_col = find_column_loose(updated_ref_df, WORK_LOCATION_CANDIDATES)
