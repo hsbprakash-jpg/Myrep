@@ -2683,10 +2683,10 @@ def appian_match_text(key, frc):
     return "NOT FOUND in Appian (no row with this Position ID or FRC Code)"
 
 
-new_positions_df["Appian match"] = [
-    appian_match_text(k, f) for k, f in zip(new_positions_df[KEY_COL], _np_frc)
-]
-_nf = int(new_positions_df["Appian match"].str.startswith("NOT").sum())
+# (a list, not .str - with no new positions the column would be numeric)
+_np_match = [appian_match_text(k, f) for k, f in zip(new_positions_df[KEY_COL], _np_frc)]
+new_positions_df["Appian match"] = pd.Series(_np_match, index=new_positions_df.index, dtype=object)
+_nf = sum(m.startswith("NOT") for m in _np_match)
 print(f"New positions with no Appian row: {_nf} of {len(new_positions_df)} "
       "(see 'Appian match' on the 'new positions added in CM' sheet)")
 
