@@ -729,6 +729,9 @@ def highlight_cells(file_path, sheet_name, column_name, keys, key_col=None):
     return count
 
 
+LEFT_ALIGN = Alignment(horizontal="left", vertical="center")
+
+
 def format_excel(file_path):
     if not os.path.exists(file_path):
         return
@@ -746,7 +749,12 @@ def format_excel(file_path):
         for cell in ws[1]:
             cell.fill = header_fill
             cell.font = header_font
-            cell.alignment = Alignment(horizontal="center", vertical="center")
+            cell.alignment = LEFT_ALIGN
+
+        # Every cell left aligned (text, numbers and dates)
+        for row in ws.iter_rows(min_row=2):
+            for cell in row:
+                cell.alignment = LEFT_ALIGN
 
         ws.freeze_panes = "A2"
 
