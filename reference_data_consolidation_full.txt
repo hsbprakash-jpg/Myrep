@@ -63,7 +63,10 @@
 #   ID (blank -> New_Migrations by FRC Code, else Existing Position ID
 #   for Replacement roles); still nothing -> the one position in the
 #   Reference Data with that FRC Code. Two Appian rows for one position
-#   -> the row with the position's own FRC Code.
+#   -> the row with the position's own FRC Code. Replacement roles:
+#   the position being replaced (Existing Position ID) is never the
+#   target - when the FRC Code is on it AND one other position, the
+#   Appian row goes to the other position.
 #   Field names are matched ignoring case, spaces, "_" and "-"; an
 #   "Appian Field" column on APPIAN_CONFIG gives the Appian name when
 #   it differs. See "Appian field check", "Appian changes", "Appian not
@@ -1401,6 +1404,42 @@ for _i in appian_df.index[frc_match]:
     else:
         appian_match_how[_i] = f"FRC Code ({_id_name[_i]} not in this month's HC)"
 appian_df.loc[frc_match, APPIAN_LOOKUP_KEY_COL] = _frc_key[frc_match]
+
+# ------------------------------------------------------------
+# REPLACEMENT ROLES - FRC Code on the replaced position AND the new one
+# The position being replaced (Existing Position ID) is never the
+# target of a Replacement row. When the FRC Code is on more than one
+# position in this month's HC and, leaving out the Existing Position ID,
+# exactly ONE position with that FRC Code remains, the Appian row goes
+# to that position - also when the Appian Position ID is the replaced
+# position (e.g. Position ID = Existing Position ID = 1767762, FRC Code
+# also on 53522254 -> 53522254).
+# ------------------------------------------------------------
+_frc_positions = {}
+for _k, _f in {**_kept_frc_live, **_hc_frc_live}.items():
+    _frc_positions.setdefault(_f, []).append(_k)
+_is_repl = role_type_clean.str.contains("replacement", na=False)
+_cur_key = appian_df[APPIAN_LOOKUP_KEY_COL]
+_exist = appian_df[APPIAN_EXISTING_POS_COL]
+repl_frc_match = pd.Series(False, index=appian_df.index)
+for _i in appian_df.index[_is_repl & _exist.notna()]:
+    _f = appian_df.at[_i, FRC_COL]
+    _cands = [k for k in _frc_positions.get(_f, []) if k != _exist[_i]]
+    if not _f or len(_frc_positions.get(_f, [])) < 2 or len(_cands) != 1:
+        continue
+    _k = _cur_key[_i]
+    # Only when the current key is blank, the replaced position itself,
+    # or not a position in this month's HC
+    if pd.notna(_k) and _k != _exist[_i] and _k in hc_keys:
+        continue
+    if _k == _cands[0]:
+        continue
+    appian_df.at[_i, APPIAN_LOOKUP_KEY_COL] = _cands[0]
+    appian_match_how[_i] = (f"FRC Code (Replacement - Existing Position ID "
+                            f"{clean_compare_value(_exist[_i])} is the position being replaced)")
+    repl_frc_match[_i] = True
+print(f"Replacement rows moved from the replaced position to the other position with "
+      f"their FRC Code: {int(repl_frc_match.sum())}")
 
 _frc_old_key = appian_df[FRC_COL].map(ref_frc_to_old_key)
 frc_match_old = (~appian_df[APPIAN_LOOKUP_KEY_COL].isin(set(updated_ref_df[KEY_COL].dropna()))
