@@ -1220,20 +1220,22 @@ for pos in common_keys:
             has_change = True
 
     # --------------------------------------------------------
-    # OLD_EMP_RD
+    # OLD_EMP_RD - a name already there is NEVER overwritten
     #
-    # Employee in HC this month       -> OLD_EMP_RD = current Employee Name
-    # Vacant this month               -> previous OLD_EMP_RD retained;
-    #   if that is blank              -> last month's Employee Name (the
+    # OLD_EMP_RD has a value          -> kept as it is
+    # OLD_EMP_RD blank:
+    #   employee in HC this month     -> current Employee Name
+    #   vacant this month             -> last month's Employee Name (the
     #                                    employee who left), when there was one
     # --------------------------------------------------------
-    if old_emp_ref_col is not None and EMPLOYEE_NAME_COL in hc_indexed.columns:
+    if (old_emp_ref_col is not None and EMPLOYEE_NAME_COL in hc_indexed.columns
+            and old_emp_rd == ""):
         current_employee = clean_compare_value(
             hc_indexed.at[pos, EMPLOYEE_NAME_COL]
         )
         if not is_vacant_or_blank(current_employee):
             updated_ref_df.at[pos, old_emp_ref_col] = current_employee
-        elif old_emp_rd == "" and not is_vacant_or_blank(prev_employee):
+        elif not is_vacant_or_blank(prev_employee):
             updated_ref_df.at[pos, old_emp_ref_col] = clean_compare_value(prev_employee)
             old_emp_from_prev += 1
 
@@ -1839,8 +1841,9 @@ if DROP_REMOVED_POSITIONS:
 #   Sub Team   = Sub Team of that first record
 #   Regional RD= Regional RD of that first record
 #   OLD_EMP_RD = NEW_POSITION_OLD_EMP ("NEW POSITION")
-# Existing positions in this month's HC - BLANK fields only (a value is
-# never overwritten): TEAM_RD -> "MR"; MR_LEAD, Sub Team, Regional RD ->
+# Only BLANK fields are filled - a value (name) already there is never
+# overwritten, for new and existing positions.
+# Existing positions in this month's HC: TEAM_RD -> "MR"; MR_LEAD, Sub Team, Regional RD ->
 # from the Functional Manager in the same way. (OLD_EMP_RD of existing
 # positions follows the rule in section 9.)
 # "First record" = first row (sheet order) with a value in that field.
@@ -1940,8 +1943,8 @@ for _idx in updated_ref_df.index[_np_mask | _ex_mask]:
         _pre = clean_compare_value(updated_ref_df.at[_idx, _c])
         _row[f"{_label}_Pre"] = _pre
         _row[f"{_label}_Post"] = _pre
-        if not _is_new and (_label == OLD_EMP_RD_COL or _pre != ""):
-            continue  # existing position: OLD_EMP_RD per section 9; values kept
+        if _pre != "" or (not _is_new and _label == OLD_EMP_RD_COL):
+            continue  # a value is never overwritten; existing OLD_EMP_RD per section 9
         _row[f"{_label}_Post"] = _val
         updated_ref_df.at[_idx, _c] = _val
         _touched = True
@@ -1950,9 +1953,9 @@ for _idx in updated_ref_df.index[_np_mask | _ex_mask]:
         if _c is None:
             continue
         _pre = clean_compare_value(updated_ref_df.at[_idx, _c])
-        if not _is_new and _pre != "":
+        if _pre != "":
             _row[f"{_label}_Pre"] = _row[f"{_label}_Post"] = _pre
-            continue  # existing position with a value - kept
+            continue  # a value is never overwritten
         _touched = True
         _val, _src = None, ""
         if _mk and (_mk, _c) in fm_first:
