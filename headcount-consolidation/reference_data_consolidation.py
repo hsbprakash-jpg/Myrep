@@ -77,6 +77,11 @@
 #   Request Status, Resource Name, Exit Date, Role Movement, Sub
 #   Function Head Status, COO Status, OPCO Status) are copied too, even
 #   when not on APPIAN_CONFIG (a blank in Appian never wipes the value).
+# New position defaults (new positions only, section 9A.3):
+#   TEAM_RD = MR; MR_LEAD, Sub Team and Regional RD = the values on the
+#   first record with the same Functional Manager in last month's
+#   Reference (else the Functional Manager's own row); OLD_EMP_RD =
+#   "NEW POSITION". Listed on the "New position defaults" sheet.
 # Committed offer rule:
 #   Comments_RD = OFFERED                          -> Committed Offer = YES
 #   (all Committed Offer = YES positions listed on "Committed Offers")
@@ -187,6 +192,15 @@ APPIAN_NEW_POSITION_FIELDS = [
     "Role Type", "GCB Level", "Request Status", "Resource Name", "Exit Date",
     "Role Movement", "Sub Function Head Status", "COO Status", "OPCO Status",
 ]
+
+# NEW positions (section 9A.3):
+#   TEAM_RD    -> NEW_POSITION_TEAM_RD
+#   OLD_EMP_RD -> NEW_POSITION_OLD_EMP
+#   MR_LEAD, Sub Team, Regional RD -> taken from the Functional Manager
+#   in last month's Reference (first record with the same Functional
+#   Manager; if none, the Functional Manager's own row)
+NEW_POSITION_TEAM_RD = "MR"
+NEW_POSITION_OLD_EMP = "NEW POSITION"
 
 
 # ------------------------------------------------------------
@@ -318,6 +332,14 @@ COMMITTED_OFFER_CANDIDATES = ["COMMITTED OFFER", "COMMITTED_OFFER_FLAG", "COMMIT
 CANDIDATE_NAME_CANDIDATES = ["CANDIDATE NAME", "CANDIDATE", "CANDIDATE_NAME_RD"]
 JOINER_MONTH_CANDIDATES = ["JOINER MONTH", "JOINERS MONTH", "JOINING MONTH", "JOINER_MONTH_RD"]
 MR_LEAD_CANDIDATES = ["MR_LEAD", "MR LEAD", "MR_LEAD_RD", "MR LEAD NAME", "MR_LEAD_NAME"]
+TEAM_RD_CANDIDATES = ["TEAM_RD", "TEAM RD", "TEAM"]
+SUB_TEAM_CANDIDATES = ["SUB TEAM", "SUB_TEAM_RD", "SUB TEAM RD", "SUBTEAM", "SUB_TEAM"]
+REGIONAL_RD_CANDIDATES = ["REGIONAL_RD", "REGIONAL RD", "REGION_RD", "REGION RD", "REGION", "REGIONAL"]
+# Functional Manager key, in order of preference
+FM_KEY_CANDIDATES = [
+    ("Functional Manager Job Level Employee ID", "Employee ID"),
+    ("Functional Manager Position Level Position Number", "Position Number"),
+]
 # Sub Function Head approved AND Work Location in DEMISE_LOCATIONS ->
 # DEMISE instead of hiring: HIRING_FLG and NEW_POSITION_FLAG = DEMISE,
 # LEAVER = YES (blank if vacant), Comments_RD = DEMISE_COMMENT,
@@ -1751,6 +1773,137 @@ if DROP_REMOVED_POSITIONS:
 
 
 # ============================================================
+# 9A.3 NEW POSITION DEFAULTS
+#
+# New positions (not in last month's Reference):
+#   TEAM_RD    = NEW_POSITION_TEAM_RD ("MR")
+#   MR_LEAD    = MR_LEAD of the first record in last month's Reference
+#                with the same Functional Manager
+#   Sub Team   = Sub Team of that first record
+#   Regional RD= Regional RD of that first record
+#   OLD_EMP_RD = NEW_POSITION_OLD_EMP ("NEW POSITION")
+# "First record" = first row (sheet order) with a value in that field.
+# Functional Manager matched on Employee ID, else Position Number, else
+# name. No record with that manager -> the manager's own row.
+# Every new position is listed on the "New position defaults" sheet.
+# ============================================================
+
+new_defaults_rows = []
+_np_mask = updated_ref_df[KEY_COL].isin(new_keys)
+
+
+def _ref_col(cands):
+    c = find_column_loose(updated_ref_df, cands)
+    return None if c is None or is_protected(c) else c
+
+
+team_col = _ref_col(TEAM_RD_CANDIDATES)
+mr_lead_col = _ref_col(MR_LEAD_CANDIDATES)
+sub_team_col = _ref_col(SUB_TEAM_CANDIDATES)
+region_col = _ref_col(REGIONAL_RD_CANDIDATES)
+old_emp_col = _ref_col([OLD_EMP_RD_COL])
+for _label, _c in (("TEAM_RD", team_col), ("MR_LEAD", mr_lead_col), ("Sub Team", sub_team_col),
+                   ("Regional RD", region_col), (OLD_EMP_RD_COL, old_emp_col)):
+    if _c is None:
+        print(f"Note: no '{_label}' column in the Reference - not set for new positions.")
+
+# Functional Manager key: (column in the row, matching column on the manager's own row)
+fm_key_col = fm_own_col = None
+for _fm, _own in FM_KEY_CANDIDATES:
+    _a = find_column_loose(updated_ref_df, [_fm])
+    _b = find_column_loose(ref_df, [_own])
+    if _a is not None and _a in ref_df.columns:
+        fm_key_col, fm_own_col = _a, _b
+        break
+if fm_key_col is None:
+    fm_key_col = find_functional_manager_col(updated_ref_df)
+    fm_own_col = find_column_loose(ref_df, [EMPLOYEE_NAME_COL])
+    if fm_key_col is not None and fm_key_col not in ref_df.columns:
+        fm_key_col = None
+
+
+def _fm_key(v):
+    v = clean_compare_value(v)
+    if v == "" or is_vacant(v):
+        return ""
+    s = str(v).strip()
+    s = s.lstrip("0") or s if s.isdigit() else normalise_text(s)
+    return s
+
+
+# Lookup from last month's Reference: manager -> first value per field,
+# and manager's own row -> value per field
+_lookup_fields = [c for c in (mr_lead_col, sub_team_col, region_col) if c is not None]
+fm_first = {}   # (manager key, field) -> value
+fm_own = {}     # (manager key, field) -> value
+if fm_key_col is not None and _lookup_fields:
+    for _, _row in ref_df.iterrows():
+        _mk = _fm_key(_row[fm_key_col])
+        _ok = _fm_key(_row[fm_own_col]) if fm_own_col is not None else ""
+        for _c in _lookup_fields:
+            if _c not in ref_df.columns:
+                continue
+            _v = clean_compare_value(_row[_c])
+            if _v == "":
+                continue
+            if _mk:
+                fm_first.setdefault((_mk, _c), _v)
+            if _ok:
+                fm_own.setdefault((_ok, _c), _v)
+    print(f"New position defaults: Functional Manager matched on '{fm_key_col}'")
+elif _lookup_fields:
+    print("Note: no Functional Manager column in both the Reference and this month's data - "
+          "MR_LEAD / Sub Team / Regional RD not set for new positions.")
+
+for _idx in updated_ref_df.index[_np_mask]:
+    _row = {
+        KEY_COL: updated_ref_df.at[_idx, KEY_COL],
+        EMPLOYEE_NAME_COL: (updated_ref_df.at[_idx, EMPLOYEE_NAME_COL]
+                            if EMPLOYEE_NAME_COL in updated_ref_df.columns else ""),
+        "Functional Manager": (clean_compare_value(updated_ref_df.at[_idx, fm_key_col])
+                               if fm_key_col is not None else ""),
+    }
+    _mk = _fm_key(updated_ref_df.at[_idx, fm_key_col]) if fm_key_col is not None else ""
+    _sources = []
+    for _label, _c, _val in (("TEAM_RD", team_col, NEW_POSITION_TEAM_RD),
+                             (OLD_EMP_RD_COL, old_emp_col, NEW_POSITION_OLD_EMP)):
+        if _c is None:
+            continue
+        _row[f"{_label}_Pre"] = clean_compare_value(updated_ref_df.at[_idx, _c])
+        _row[f"{_label}_Post"] = _val
+        updated_ref_df.at[_idx, _c] = _val
+    for _label, _c in (("MR_LEAD", mr_lead_col), ("Sub Team", sub_team_col),
+                       ("Regional RD", region_col)):
+        if _c is None:
+            continue
+        _pre = clean_compare_value(updated_ref_df.at[_idx, _c])
+        _val, _src = None, ""
+        if _mk and (_mk, _c) in fm_first:
+            _val, _src = fm_first[(_mk, _c)], "same Functional Manager"
+        elif _mk and (_mk, _c) in fm_own:
+            _val, _src = fm_own[(_mk, _c)], "Functional Manager's own row"
+        _row[f"{_label}_Pre"] = _pre
+        _row[f"{_label}_Post"] = _pre if _val is None else _val
+        if _val is not None:
+            updated_ref_df.at[_idx, _c] = _val
+            _sources.append(f"{_label}: {_src}")
+        else:
+            _sources.append(f"{_label}: NOT FOUND (no record for this Functional Manager "
+                            "in last month's Reference)" if _mk else
+                            f"{_label}: NOT FOUND (Functional Manager blank)")
+    _row["Source"] = "; ".join(_sources)
+    new_defaults_rows.append(_row)
+
+new_defaults_df = pd.DataFrame(new_defaults_rows)
+if len(new_defaults_df):
+    _nf = new_defaults_df["Source"].str.contains("NOT FOUND").sum()
+    print(f"New position defaults set for {len(new_defaults_df)} new position(s) - "
+          f"TEAM_RD = {NEW_POSITION_TEAM_RD}, {OLD_EMP_RD_COL} = {NEW_POSITION_OLD_EMP}; "
+          f"MR_LEAD / Sub Team / Regional RD not found for {int(_nf)} "
+          "(see the 'New position defaults' sheet)")
+
+
+# ============================================================
 # 9B. DERIVE ROLE MOVEMENT
 # ============================================================
 
@@ -2994,6 +3147,7 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
     vacant_pm_check_df.to_excel(writer, index=False, sheet_name="Filled-Changed check")
     apply_data_types(committed_offers_df).to_excel(writer, index=False, sheet_name="Committed Offers")
     apply_data_types(blanks_kept_df).to_excel(writer, index=False, sheet_name="Blank values kept")
+    apply_data_types(new_defaults_df).to_excel(writer, index=False, sheet_name="New position defaults")
 
 
 # ============================================================
