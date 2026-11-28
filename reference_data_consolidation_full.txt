@@ -1225,22 +1225,22 @@ for pos in common_keys:
             has_change = True
 
     # --------------------------------------------------------
-    # OLD_EMP_RD - a name already there is NEVER overwritten
+    # OLD_EMP_RD
     #
-    # OLD_EMP_RD has a value          -> kept as it is
-    # OLD_EMP_RD blank:
-    #   employee in HC this month     -> current Employee Name
-    #   vacant this month             -> last month's Employee Name (the
+    # Employee in HC this month       -> OLD_EMP_RD = the HC Employee Name
+    #                                    (updated even if a name was there)
+    # Vacant this month:
+    #   OLD_EMP_RD has a value        -> kept as it is
+    #   OLD_EMP_RD blank              -> last month's Employee Name (the
     #                                    employee who left), when there was one
     # --------------------------------------------------------
-    if (old_emp_ref_col is not None and EMPLOYEE_NAME_COL in hc_indexed.columns
-            and old_emp_rd == ""):
+    if old_emp_ref_col is not None and EMPLOYEE_NAME_COL in hc_indexed.columns:
         current_employee = clean_compare_value(
             hc_indexed.at[pos, EMPLOYEE_NAME_COL]
         )
         if not is_vacant_or_blank(current_employee):
             updated_ref_df.at[pos, old_emp_ref_col] = current_employee
-        elif not is_vacant_or_blank(prev_employee):
+        elif old_emp_rd == "" and not is_vacant_or_blank(prev_employee):
             updated_ref_df.at[pos, old_emp_ref_col] = clean_compare_value(prev_employee)
             old_emp_from_prev += 1
 
