@@ -1854,8 +1854,9 @@ if DROP_REMOVED_POSITIONS:
 # Only BLANK fields are filled - a value (name) already there is never
 # overwritten, for new and existing positions.
 # Existing positions in this month's HC: TEAM_RD -> "MR"; MR_LEAD, Sub Team, Regional RD ->
-# from the Functional Manager in the same way. (OLD_EMP_RD of existing
-# positions follows the rule in section 9.)
+# from the Functional Manager in the same way. OLD_EMP_RD of existing
+# positions follows the rule in section 9; still blank after that -> the
+# Resource Name (Appian row, Reference, or Appian rows with the FRC Code).
 # "First record" = first row (sheet order) with a value in that field.
 # Functional Manager = "Functional Manager Position Level Employee Name"
 # (FUNCTIONAL_MANAGER_COL, section 2), matched ignoring case and extra
@@ -2024,9 +2025,20 @@ for _idx in updated_ref_df.index[_np_mask | _ex_mask]:
                         (normalise_text(NEW_POSITION_OLD_EMP), "vacant", "unspecified", "tbd"))
         if _pre != "" and not _placeholder:
             continue  # a value is never overwritten
-        if not _is_new and _is_old_emp and not _flag_new[_idx]:
-            continue  # existing position: OLD_EMP_RD per section 9
-        if _is_old_emp:
+        _existing_old_emp = _is_old_emp and not _is_new and not _flag_new[_idx]
+        if _existing_old_emp and _pre != "":
+            continue  # existing position: a value (even VACANT) is kept
+        if _existing_old_emp:
+            # Existing position, OLD_EMP_RD still blank after section 9 ->
+            # Resource Name; nothing found -> left blank
+            _res, _why = resource_name_for(_idx)
+            if not _res:
+                _sources.append(f"{OLD_EMP_RD_COL}: left blank - {_why}")
+                _touched = True
+                continue
+            _val = _res
+            _sources.append(f"{OLD_EMP_RD_COL}: {_why}")
+        elif _is_old_emp:
             # The person who held the role before (Appian Resource Name -
             # e.g. the hiring location changed), else "NEW POSITION"
             _res, _why = resource_name_for(_idx)
@@ -3110,7 +3122,7 @@ if old_emp_ref_col is not None and old_emp_ref_col in updated_ref_df.columns:
         elif _k in new_keys:
             _why = "New position - OLD_EMP_RD default not set (check the run log)"
         elif is_vacant_or_blank(_pm_name.get(_k, "")):
-            _why = "Vacant last month and this month - no previous employee to use"
+            _why = "Vacant last month and this month - no previous employee and no Resource Name in Appian"
         else:
             _why = "Not set - please report this position"
         _rows.append({
