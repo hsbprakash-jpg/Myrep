@@ -82,6 +82,12 @@
 #   first record with the same Functional Manager in last month's
 #   Reference (else the Functional Manager's own row); OLD_EMP_RD =
 #   "NEW POSITION". Listed on the "New position defaults" sheet.
+# OPCO approved rule (section 9D.4) - STATUS_APPROVAL = OPCO APPROVED,
+# only fields that are BLANK (nothing is overwritten):
+#   Candidate Name -> TBD, IJP Req ID -> TBD,
+#   Joiner Month   -> Exit Date + 60 days (when there is an Exit Date),
+#   LV-2027 and JN-2027 -> YES (the only change ever made to LV 2027)
+#   Positions filled this month are skipped. See "OPCO approved updates".
 # Committed offer rule:
 #   Comments_RD = OFFERED                          -> Committed Offer = YES
 #   (all Committed Offer = YES positions listed on "Committed Offers")
@@ -206,6 +212,13 @@ APPIAN_NEW_POSITION_FIELDS = [
 #   Manager; if none, the Functional Manager's own row)
 NEW_POSITION_TEAM_RD = "MR"
 NEW_POSITION_OLD_EMP = "NEW POSITION"
+
+# STATUS_APPROVAL = OPCO APPROVED (section 9D.4) - BLANK fields only:
+#   Candidate Name, IJP Req ID -> OPCO_TBD_VALUE
+#   Joiner Month -> Exit Date + OPCO_JOINER_DAYS days
+#   LV-2027, JN-2027 -> "YES" (LV 2027 is otherwise never updated)
+OPCO_TBD_VALUE = "TBD"
+OPCO_JOINER_DAYS = 60
 
 
 # ------------------------------------------------------------
@@ -337,6 +350,11 @@ COMMITTED_OFFER_CANDIDATES = ["COMMITTED OFFER", "COMMITTED_OFFER_FLAG", "COMMIT
 CANDIDATE_NAME_CANDIDATES = ["CANDIDATE NAME", "CANDIDATE", "CANDIDATE_NAME_RD"]
 JOINER_MONTH_CANDIDATES = ["JOINER MONTH", "JOINERS MONTH", "JOINING MONTH", "JOINER_MONTH_RD"]
 MR_LEAD_CANDIDATES = ["MR_LEAD", "MR LEAD", "MR_LEAD_RD", "MR LEAD NAME", "MR_LEAD_NAME"]
+IJP_REQ_ID_CANDIDATES = ["IJP REQ ID", "IJP REQUISITION ID", "IJP REQ", "IJP ID", "IJP_REQ_ID_RD",
+                         "IJP REQUEST ID", "REQ ID", "REQUISITION ID"]
+EXIT_DATE_CANDIDATES = ["Exit Date", "EXIT_DATE_RD", "Exit Dt"]
+LV_2027_CANDIDATES = ["LV-2027", "LV 2027", "LV_2027", "LV2027", "LV-27", "LV 27"]
+JN_2027_CANDIDATES = ["JN-2027", "JN 2027", "JN_2027", "JN2027", "JN-27", "JN 27"]
 TEAM_RD_CANDIDATES = ["TEAM_RD", "TEAM RD", "TEAM"]
 SUB_TEAM_CANDIDATES = ["SUB TEAM", "SUB_TEAM_RD", "SUB TEAM RD", "SUBTEAM", "SUB_TEAM"]
 REGIONAL_RD_CANDIDATES = ["REGIONAL_RD", "REGIONAL RD", "REGION_RD", "REGION RD", "REGION", "REGIONAL"]
@@ -2220,6 +2238,84 @@ else:
 
 
 # ============================================================
+# 9D.4 OPCO APPROVED -> BLANK FIELDS FILLED (nothing overwritten)
+#
+# STATUS_APPROVAL = OPCO APPROVED and the field is blank:
+#   Candidate Name -> TBD
+#   IJP Req ID     -> TBD
+#   Joiner Month   -> Exit Date + 60 days (left blank if no Exit Date)
+#   LV-2027        -> YES (allowed even though LV 2027 is in
+#                     DO_NOT_UPDATE_FIELDS; 9I keeps these YES values)
+#   JN-2027        -> YES
+# Positions filled this month (vacant -> occupied, 9D.2) are skipped.
+# Runs after 9D.2 / 9D.3 so the filled-position blanking comes first.
+# ============================================================
+
+opco_rows = []
+opco_protected_set = set()   # (position, column) set here - kept by 9I
+if STATUS_APPROVAL_COL not in updated_ref_df.columns:
+    print("OPCO approved rule skipped - no STATUS_APPROVAL column.")
+else:
+    _opco = (clean_text_series(updated_ref_df[STATUS_APPROVAL_COL]).eq("OPCO APPROVED")
+             & ~updated_ref_df[KEY_COL].isin(filled_keys))
+    _cand_col = find_column_loose(updated_ref_df, CANDIDATE_NAME_CANDIDATES)
+    _ijp_col = find_column_loose(updated_ref_df, IJP_REQ_ID_CANDIDATES)
+    _jm_col = find_column_loose(updated_ref_df, JOINER_MONTH_CANDIDATES)
+    _exit_col = find_column_loose(updated_ref_df, EXIT_DATE_CANDIDATES)
+    _lv_col = find_column_loose(updated_ref_df, LV_2027_CANDIDATES)
+    _jn_col = find_column_loose(updated_ref_df, JN_2027_CANDIDATES)
+    _spec = [("Candidate Name", _cand_col), ("IJP Req ID", _ijp_col), ("Joiner Month", _jm_col),
+             ("LV-2027", _lv_col), ("JN-2027", _jn_col)]
+    for _label, _c in _spec:
+        if _c is None:
+            print(f"Note: no '{_label}' column in the Reference - not set for OPCO approved positions.")
+    if _jm_col is not None and _exit_col is None:
+        print("Note: no 'Exit Date' column - Joiner Month not set for OPCO approved positions.")
+    _counts = {l: 0 for l, _ in _spec}
+    _no_exit = 0
+    for _idx in updated_ref_df.index[_opco]:
+        _pos = updated_ref_df.at[_idx, KEY_COL]
+        _row = {
+            KEY_COL: _pos,
+            EMPLOYEE_NAME_COL: (updated_ref_df.at[_idx, EMPLOYEE_NAME_COL]
+                                if EMPLOYEE_NAME_COL in updated_ref_df.columns else ""),
+            "Exit Date": to_date(updated_ref_df.at[_idx, _exit_col]) if _exit_col is not None else pd.NaT,
+        }
+        _changed = False
+        for _label, _c in _spec:
+            if _c is None:
+                continue
+            _pre = updated_ref_df.at[_idx, _c]
+            _row[f"{_label}_Pre"] = clean_compare_value(_pre)
+            _row[f"{_label}_Post"] = clean_compare_value(_pre)
+            if clean_compare_value(_pre) != "" and not (_label == "Joiner Month" and to_date(_pre) is pd.NaT
+                                                       and str(clean_compare_value(_pre)) in ("0",)):
+                continue  # has a value - retained
+            if _label in ("Candidate Name", "IJP Req ID"):
+                _val = OPCO_TBD_VALUE
+            elif _label == "Joiner Month":
+                _ed = _row["Exit Date"]
+                if _ed is None or pd.isna(_ed):
+                    _no_exit += 1
+                    continue
+                _val = _ed + pd.Timedelta(days=OPCO_JOINER_DAYS)
+            else:
+                _val = "YES"
+            updated_ref_df.at[_idx, _c] = _val
+            _row[f"{_label}_Post"] = clean_compare_value(_val)
+            _counts[_label] += 1
+            _changed = True
+            if is_protected(_c):
+                opco_protected_set.add((_pos, _c))
+        _row["Updated this run"] = "YES" if _changed else ""
+        opco_rows.append(_row)
+    print(f"OPCO APPROVED positions (not filled this month): {int(_opco.sum())} - blank fields filled: "
+          + ", ".join(f"{l} {n}" for l, n in _counts.items())
+          + (f" (Joiner Month left blank - no Exit Date: {_no_exit})" if _no_exit else ""))
+opco_updates_df = pd.DataFrame(opco_rows)
+
+
+# ============================================================
 # 9E. UPDATE HIRING_FLG
 #
 # YES if:
@@ -2819,6 +2915,9 @@ if protected_cols:
         # Reference Data value for existing positions, blank for new positions
         _after = updated_ref_df.loc[_keyed, KEY_COL].map(_ref[_c])
         _diff = np.array([values_differ(b, a) for b, a in zip(_before, _after)], dtype=bool)
+        # Values the OPCO approved rule (9D.4) filled in are kept
+        _diff &= np.array([(k, _c) not in opco_protected_set
+                           for k in updated_ref_df.loc[_keyed, KEY_COL]], dtype=bool)
         if _diff.any():
             updated_ref_df.loc[_before.index[_diff], _c] = _after[_diff].tolist()
         _restored += int(_diff.sum())
@@ -3153,6 +3252,7 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
     apply_data_types(committed_offers_df).to_excel(writer, index=False, sheet_name="Committed Offers")
     apply_data_types(blanks_kept_df).to_excel(writer, index=False, sheet_name="Blank values kept")
     apply_data_types(new_defaults_df).to_excel(writer, index=False, sheet_name="New position defaults")
+    apply_data_types(opco_updates_df).to_excel(writer, index=False, sheet_name="OPCO approved updates")
 
 
 # ============================================================
