@@ -1845,7 +1845,9 @@ if DROP_REMOVED_POSITIONS:
 #                with the same Functional Manager
 #   Sub Team   = Sub Team of that first record
 #   Regional RD= Regional RD of that first record
-#   OLD_EMP_RD = NEW_POSITION_OLD_EMP ("NEW POSITION")
+#   OLD_EMP_RD = NEW_POSITION_OLD_EMP ("NEW POSITION") - also for an
+#                existing position with NEW_POSITION_FLAG = YES whose
+#                OLD_EMP_RD is still blank
 # Only BLANK fields are filled - a value (name) already there is never
 # overwritten, for new and existing positions.
 # Existing positions in this month's HC: TEAM_RD -> "MR"; MR_LEAD, Sub Team, Regional RD ->
@@ -1863,6 +1865,13 @@ if DROP_REMOVED_POSITIONS:
 new_defaults_rows = []
 _np_mask = updated_ref_df[KEY_COL].isin(new_keys)
 _ex_mask = updated_ref_df[KEY_COL].isin(hc_keys) & ~_np_mask
+# A position created earlier (already in last month's Reference) but with
+# NEW_POSITION_FLAG = YES is also a new position for OLD_EMP_RD: blank ->
+# "NEW POSITION" (after the section 9 rule, so an employee name comes first)
+_flag_new = (
+    clean_text_series(updated_ref_df[new_flag_col]).eq("YES")
+    if new_flag_col is not None else pd.Series(False, index=updated_ref_df.index)
+)
 
 
 def _ref_col(cands):
@@ -1948,8 +1957,10 @@ for _idx in updated_ref_df.index[_np_mask | _ex_mask]:
         _pre = clean_compare_value(updated_ref_df.at[_idx, _c])
         _row[f"{_label}_Pre"] = _pre
         _row[f"{_label}_Post"] = _pre
-        if _pre != "" or (not _is_new and _label == OLD_EMP_RD_COL):
-            continue  # a value is never overwritten; existing OLD_EMP_RD per section 9
+        if _pre != "":
+            continue  # a value is never overwritten
+        if not _is_new and _label == OLD_EMP_RD_COL and not _flag_new[_idx]:
+            continue  # existing position: OLD_EMP_RD per section 9
         _row[f"{_label}_Post"] = _val
         updated_ref_df.at[_idx, _c] = _val
         _touched = True
