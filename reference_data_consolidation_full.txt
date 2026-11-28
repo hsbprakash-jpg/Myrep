@@ -77,12 +77,13 @@
 #   Request Status, Resource Name, Exit Date, Role Movement, Sub
 #   Function Head Status, COO Status, OPCO Status) are copied too, even
 #   when not on APPIAN_CONFIG (a blank in Appian never wipes the value).
-# New position defaults (new positions only, section 9A.3):
+# Position defaults (section 9A.3) - new positions; existing positions
+# only where the field is BLANK:
 #   TEAM_RD = MR; MR_LEAD, Sub Team and Regional RD = the values on the
 #   first record with the same Functional Manager (Functional Manager
 #   Position Level Employee Name) in last month's
 #   Reference (else the Functional Manager's own row); OLD_EMP_RD =
-#   "NEW POSITION". Listed on the "New position defaults" sheet.
+#   "NEW POSITION" (new positions). Listed on the "Position defaults" sheet.
 # OPCO approved rule (section 9D.4) - STATUS_APPROVAL = OPCO APPROVED,
 # only fields that are BLANK (nothing is overwritten):
 #   Candidate Name -> TBD, IJP Req ID -> TBD,
@@ -1834,7 +1835,7 @@ if DROP_REMOVED_POSITIONS:
 
 
 # ============================================================
-# 9A.3 NEW POSITION DEFAULTS
+# 9A.3 POSITION DEFAULTS (new AND existing positions)
 #
 # New positions (not in last month's Reference):
 #   TEAM_RD    = NEW_POSITION_TEAM_RD ("MR")
@@ -1843,16 +1844,22 @@ if DROP_REMOVED_POSITIONS:
 #   Sub Team   = Sub Team of that first record
 #   Regional RD= Regional RD of that first record
 #   OLD_EMP_RD = NEW_POSITION_OLD_EMP ("NEW POSITION")
+# Existing positions in this month's HC - BLANK fields only (a value is
+# never overwritten): TEAM_RD -> "MR"; MR_LEAD, Sub Team, Regional RD ->
+# from the Functional Manager in the same way. (OLD_EMP_RD of existing
+# positions follows the rule in section 9.)
 # "First record" = first row (sheet order) with a value in that field.
 # Functional Manager = "Functional Manager Position Level Employee Name"
 # (FUNCTIONAL_MANAGER_COL, section 2), matched ignoring case and extra
 # spaces. No record with that manager -> the manager's own row (Employee
 # Name = the manager's name).
-# Every new position is listed on the "New position defaults" sheet.
+# Every new position, and every existing position with a blank field,
+# is listed on the "Position defaults" sheet.
 # ============================================================
 
 new_defaults_rows = []
 _np_mask = updated_ref_df[KEY_COL].isin(new_keys)
+_ex_mask = updated_ref_df[KEY_COL].isin(hc_keys) & ~_np_mask
 
 
 def _ref_col(cands):
@@ -1913,14 +1920,16 @@ if fm_key_col is not None and _lookup_fields:
                 fm_first.setdefault((_mk, _c), _v)
             if _ok:
                 fm_own.setdefault((_ok, _c), _v)
-    print(f"New position defaults: Functional Manager matched on '{fm_key_col}'")
+    print(f"Position defaults: Functional Manager matched on '{fm_key_col}'")
 elif _lookup_fields:
     print("Note: no Functional Manager column in both the Reference and this month's data - "
           "MR_LEAD / Sub Team / Regional RD not set for new positions.")
 
-for _idx in updated_ref_df.index[_np_mask]:
+for _idx in updated_ref_df.index[_np_mask | _ex_mask]:
+    _is_new = bool(_np_mask[_idx])
     _row = {
         KEY_COL: updated_ref_df.at[_idx, KEY_COL],
+        "Position": "New" if _is_new else "Existing",
         EMPLOYEE_NAME_COL: (updated_ref_df.at[_idx, EMPLOYEE_NAME_COL]
                             if EMPLOYEE_NAME_COL in updated_ref_df.columns else ""),
         "Functional Manager": (clean_compare_value(updated_ref_df.at[_idx, fm_key_col])
@@ -1928,18 +1937,28 @@ for _idx in updated_ref_df.index[_np_mask]:
     }
     _mk = _fm_key(updated_ref_df.at[_idx, fm_key_col]) if fm_key_col is not None else ""
     _sources = []
+    _touched = False  # existing position: listed only if a field was blank
     for _label, _c, _val in (("TEAM_RD", team_col, NEW_POSITION_TEAM_RD),
                              (OLD_EMP_RD_COL, old_emp_col, NEW_POSITION_OLD_EMP)):
         if _c is None:
             continue
-        _row[f"{_label}_Pre"] = clean_compare_value(updated_ref_df.at[_idx, _c])
+        _pre = clean_compare_value(updated_ref_df.at[_idx, _c])
+        _row[f"{_label}_Pre"] = _pre
+        _row[f"{_label}_Post"] = _pre
+        if not _is_new and (_label == OLD_EMP_RD_COL or _pre != ""):
+            continue  # existing position: OLD_EMP_RD per section 9; values kept
         _row[f"{_label}_Post"] = _val
         updated_ref_df.at[_idx, _c] = _val
+        _touched = True
     for _label, _c in (("MR_LEAD", mr_lead_col), ("Sub Team", sub_team_col),
                        ("Regional RD", region_col)):
         if _c is None:
             continue
         _pre = clean_compare_value(updated_ref_df.at[_idx, _c])
+        if not _is_new and _pre != "":
+            _row[f"{_label}_Pre"] = _row[f"{_label}_Post"] = _pre
+            continue  # existing position with a value - kept
+        _touched = True
         _val, _src = None, ""
         if _mk and (_mk, _c) in fm_first:
             _val, _src = fm_first[(_mk, _c)], "same Functional Manager"
@@ -1955,15 +1974,18 @@ for _idx in updated_ref_df.index[_np_mask]:
                             "in last month's Reference)" if _mk else
                             f"{_label}: NOT FOUND (Functional Manager blank)")
     _row["Source"] = "; ".join(_sources)
-    new_defaults_rows.append(_row)
+    if _is_new or _touched:
+        new_defaults_rows.append(_row)
 
 new_defaults_df = pd.DataFrame(new_defaults_rows)
 if len(new_defaults_df):
-    _nf = new_defaults_df["Source"].str.contains("NOT FOUND").sum()
-    print(f"New position defaults set for {len(new_defaults_df)} new position(s) - "
-          f"TEAM_RD = {NEW_POSITION_TEAM_RD}, {OLD_EMP_RD_COL} = {NEW_POSITION_OLD_EMP}; "
-          f"MR_LEAD / Sub Team / Regional RD not found for {int(_nf)} "
-          "(see the 'New position defaults' sheet)")
+    _nf = new_defaults_df["Source"].str.contains("NOT FOUND")
+    _new = new_defaults_df["Position"].eq("New")
+    print(f"Position defaults: {int(_new.sum())} new position(s) - TEAM_RD = "
+          f"{NEW_POSITION_TEAM_RD}, {OLD_EMP_RD_COL} = {NEW_POSITION_OLD_EMP}; "
+          f"{int((~_new).sum())} existing position(s) with a blank TEAM_RD / MR_LEAD / "
+          f"Sub Team / Regional RD filled; a value NOT FOUND for {int(_nf.sum())} "
+          "(see the 'Position defaults' sheet)")
 
 
 # ============================================================
@@ -3338,7 +3360,7 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
     vacant_pm_check_df.to_excel(writer, index=False, sheet_name="Filled-Changed check")
     apply_data_types(committed_offers_df).to_excel(writer, index=False, sheet_name="Committed Offers")
     apply_data_types(blanks_kept_df).to_excel(writer, index=False, sheet_name="Blank values kept")
-    apply_data_types(new_defaults_df).to_excel(writer, index=False, sheet_name="New position defaults")
+    apply_data_types(new_defaults_df).to_excel(writer, index=False, sheet_name="Position defaults")
     apply_data_types(opco_updates_df).to_excel(writer, index=False, sheet_name="OPCO approved updates")
     apply_data_types(old_emp_blank_df).to_excel(writer, index=False, sheet_name="OLD_EMP_RD blank")
 
