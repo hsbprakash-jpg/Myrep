@@ -119,6 +119,10 @@
 #   Status flag set to PHYSICAL (employee in HC) or VACANT (no
 #   employee in HC); same for an existing position whose Status flag
 #   is blank in the PM file
+# Weekly hiring tracker (optional, section 9D.3A):
+#   latest tracker row per position -> Candidate Name, Joiner Month
+#   (joining date), IJP Req ID and Hiring Status in the Reference and the
+#   MR Hiring Update (blank tracker values never wipe a value)
 # LWD rule:
 #   Current month Employee ID = Employee ID (MR_Leavers_CM)
 #                                                  -> LWD = Termination Date
@@ -152,6 +156,9 @@ appian_file = r"C:\YOUR_PATH\Appian.xlsx"
 # Leavers file - its Termination Date updates LWD (section 9G).
 # Optional: if this file is not found, the LWD update is skipped.
 leavers_file = r"C:\YOUR_PATH\MR_Leavers_CM.xlsx"
+# Weekly hiring tracker - latest Candidate Name, joining date, IJP Req
+# number and Hiring Status (section 9D.3A). Optional: skipped if not found.
+tracker_file = r"C:\YOUR_PATH\Weekly_Hiring_Tracker.xlsx"
 # Outputs go to an OUTPUT folder next to this script.
 # To use a different folder, replace this line with e.g.
 #   output_folder = r"C:\YOUR_PATH\OUTPUT"
@@ -218,6 +225,32 @@ NEW_POSITION_OLD_EMP = "NEW POSITION"
 OPCO_TBD_VALUE = "TBD"
 OPCO_JOINER_DAYS = 60
 
+# WEEKLY HIRING TRACKER (section 9D.3A) - optional input file
+# (tracker_file above). For each position, the LATEST tracker row
+# updates these Reference fields (tracker value not blank -> it replaces
+# the Reference value; a blank in the tracker never wipes a value).
+#   key   = the Reference field (other spellings tried, see section 2)
+#   value = the tracker column names to look for (case, spaces, "_"
+#           and "-" ignored; the first one found is used)
+TRACKER_FIELDS = {
+    "Candidate Name": ["Candidate Name", "Candidate", "Selected Candidate", "Name of Candidate"],
+    "Joiner Month":   ["Joining Date", "Date of Joining", "DOJ", "Expected Joining Date",
+                       "Expected DOJ", "Joiner Date", "Joiner Month", "Joining Month"],
+    "IJP Req ID":     ["IJP Req Number", "IJP Req No", "IJP Req ID", "IJP Requisition Number",
+                       "IJP Requisition ID", "IJP Number", "IJP ID", "Req Number", "Req ID",
+                       "Requisition Number", "Requisition ID"],
+    "Hiring Status":  ["Hiring Status", "Recruitment Status", "Status"],
+}
+# How a tracker row is matched to a position, in this order: Position
+# Number, else FRC Code (when only one position has it), else IJP Req ID
+TRACKER_POSITION_COLUMNS = ["Position Number", "Position ID", "Position No", "Position"]
+TRACKER_FRC_COLUMNS = ["FRC Code", "FRC", "FRC ID", "FRC Number"]
+# "Latest" row per position = the latest date in the first of these
+# columns found in the tracker (a later row in the file wins a tie);
+# no such column -> the last row in the file
+TRACKER_DATE_COLUMNS = ["Updated Date", "Last Updated", "Last Updated Date", "Update Date",
+                        "Week Ending", "Week End Date", "Week", "Status Date", "Date"]
+
 # MR HIRING UPDATE FILE - the columns it contains, in this order.
 # Edit this list to add / remove / re-order columns. Names are matched
 # ignoring case, spaces, "_" and "-". A name not found in the Reference
@@ -243,6 +276,8 @@ MR_HIRING_UPDATE_COLUMNS = [
     "Comments_RD",
     "Candidate Name",
     "Joiner Month",
+    "IJP Req ID",
+    "Hiring Status",
     "HIRING_FLG",
     "HIRING AGAINST PHYSICAL_RD",
     "LEAVER",
@@ -348,6 +383,7 @@ print(f"Run started: {datetime.now():%d-%b-%Y %H:%M:%S}")
 print(f"Reference file : {reference_file}")
 print(f"HC file        : {hc_file}")
 print(f"Appian file    : {appian_file}")
+print(f"Tracker file   : {tracker_file}")
 
 
 # ============================================================
@@ -385,6 +421,8 @@ CANDIDATE_NAME_CANDIDATES = ["CANDIDATE NAME", "CANDIDATE", "CANDIDATE_NAME_RD"]
 JOINER_MONTH_CANDIDATES = ["JOINER MONTH", "JOINERS MONTH", "JOINING MONTH", "JOINER_MONTH_RD"]
 MR_LEAD_CANDIDATES = ["MR_LEAD", "MR LEAD", "MR_LEAD_RD", "MR LEAD NAME", "MR_LEAD_NAME"]
 RESOURCE_NAME_CANDIDATES = ["Resource Name", "RESOURCE_NAME_RD", "Resource"]
+HIRING_STATUS_CANDIDATES = ["HIRING STATUS", "HIRING_STATUS_RD", "RECRUITMENT STATUS"]
+JOINING_DATE_CANDIDATES = ["JOINING DATE", "DATE OF JOINING", "DOJ", "JOINER DATE"]
 IJP_REQ_ID_CANDIDATES = ["IJP REQ ID", "IJP REQUISITION ID", "IJP REQ", "IJP ID", "IJP_REQ_ID_RD",
                          "IJP REQUEST ID", "REQ ID", "REQUISITION ID"]
 EXIT_DATE_CANDIDATES = ["Exit Date", "EXIT_DATE_RD", "Exit Dt"]
@@ -2430,6 +2468,167 @@ else:
 
 
 # ============================================================
+# 9D.3A WEEKLY HIRING TRACKER
+#
+# tracker_file (optional). Each tracker row is matched to a position on
+# Position Number, else FRC Code (one position with it), else IJP Req
+# ID. Per position the LATEST row is used (latest date in the first
+# TRACKER_DATE_COLUMNS column found, else the last row in the file), and
+# it updates Candidate Name, Joiner Month (joining date), IJP Req ID and
+# Hiring Status (TRACKER_FIELDS, section 1). A blank tracker value never
+# wipes a value. Positions filled this month (Onboarded) are skipped.
+# Runs before the OPCO approved rule, so TBD only goes where the tracker
+# has nothing. Changes -> "Hiring tracker updates"; rows not matched ->
+# "Hiring tracker not matched".
+# ============================================================
+
+tracker_updates_df = pd.DataFrame()
+tracker_unmatched_df = pd.DataFrame()
+tracker_target_cols = []   # Reference columns the tracker updates (added to MR Hiring Update)
+
+
+def _ref_target(field):
+    # Reference column for a TRACKER_FIELDS key (spelling-tolerant)
+    lists = {
+        "candidatename": CANDIDATE_NAME_CANDIDATES,
+        "joinermonth": JOINER_MONTH_CANDIDATES + JOINING_DATE_CANDIDATES,
+        "ijpreqid": IJP_REQ_ID_CANDIDATES,
+        "hiringstatus": HIRING_STATUS_CANDIDATES,
+    }
+    return find_column_loose(updated_ref_df, [field] + lists.get(loose_name(field), []))
+
+
+if not tracker_file or not os.path.exists(tracker_file):
+    print(f"Weekly hiring tracker not found - step skipped: {tracker_file}")
+else:
+    tracker_df = clean_columns(pd.read_excel(tracker_file))
+    tracker_df = tracker_df.dropna(how="all")
+    print(f"Weekly hiring tracker: {len(tracker_df)} row(s) read from {tracker_file}")
+
+    # Tracker column per field / Reference column per field
+    _tmap = []   # (field, tracker column, Reference column)
+    for _field, _names in TRACKER_FIELDS.items():
+        _tc = find_column_loose(tracker_df, _names)
+        _rc = _ref_target(_field)
+        if _tc is None:
+            print(f"Note: tracker has no column for '{_field}' ({' / '.join(_names)}) - not updated.")
+            continue
+        if _rc is None:
+            _rc = _field
+            updated_ref_df[_rc] = None
+            print(f"Note: no '{_field}' column in the Reference - column added.")
+        if is_protected(_rc):
+            print(f"Note: '{_rc}' is in DO_NOT_UPDATE_FIELDS - not updated from the tracker.")
+            continue
+        updated_ref_df[_rc] = updated_ref_df[_rc].astype(object)
+        _tmap.append((_field, _tc, _rc))
+        tracker_target_cols.append(_rc)
+        print(f"  Tracker '{_tc}' -> Reference '{_rc}'")
+
+    # Match each tracker row to a position
+    _t_pos_col = find_column_loose(tracker_df, TRACKER_POSITION_COLUMNS)
+    _t_frc_col = find_column_loose(tracker_df, TRACKER_FRC_COLUMNS)
+    _t_ijp_col = find_column_loose(tracker_df, TRACKER_FIELDS.get("IJP Req ID", []))
+    _ref_keys_all = set(updated_ref_df[KEY_COL].dropna())
+    _frc_counts = {}
+    for _k, _f in pos_frc.items():
+        if _k in _ref_keys_all:
+            _frc_counts.setdefault(_f, []).append(_k)
+    _ijp_ref_col = _ref_target("IJP Req ID")
+    _ijp_to_pos = {}
+    if _ijp_ref_col is not None:
+        for _k, _v in zip(updated_ref_df[KEY_COL], updated_ref_df[_ijp_ref_col]):
+            _v = str(clean_compare_value(_v)).strip().upper()
+            if pd.notna(_k) and _v and _v != OPCO_TBD_VALUE.upper():
+                _ijp_to_pos.setdefault(_v, set()).add(_k)
+    if _t_pos_col is None and _t_frc_col is None and _t_ijp_col is None:
+        print("WARNING: the tracker has no Position Number, FRC Code or IJP Req column - "
+              "rows cannot be matched to positions.")
+
+    _t_pos = (clean_position_id_series(tracker_df[_t_pos_col]) if _t_pos_col is not None
+              else pd.Series(np.nan, index=tracker_df.index, dtype=object))
+    _t_frc = (clean_frc_series(tracker_df[_t_frc_col]) if _t_frc_col is not None
+              else pd.Series("", index=tracker_df.index))
+    _matched_pos, _matched_how = [], []
+    for _i in tracker_df.index:
+        _p, _how = None, ""
+        if pd.notna(_t_pos[_i]) and _t_pos[_i] in _ref_keys_all:
+            _p, _how = _t_pos[_i], "Position Number"
+        elif _t_frc[_i] and len(_frc_counts.get(_t_frc[_i], [])) == 1:
+            _p, _how = _frc_counts[_t_frc[_i]][0], "FRC Code"
+        elif _t_ijp_col is not None:
+            _v = str(clean_compare_value(tracker_df.at[_i, _t_ijp_col])).strip().upper()
+            if _v and len(_ijp_to_pos.get(_v, ())) == 1:
+                _p, _how = next(iter(_ijp_to_pos[_v])), "IJP Req ID"
+        if _p is None:
+            if pd.notna(_t_pos[_i]):
+                _how = f"Position Number {_t_pos[_i]} not in the Reference"
+            elif _t_frc[_i] and len(_frc_counts.get(_t_frc[_i], [])) > 1:
+                _how = f"FRC Code {_t_frc[_i]} is on more than one position"
+            elif _t_frc[_i]:
+                _how = f"FRC Code {_t_frc[_i]} not in the Reference"
+            else:
+                _how = "No Position Number / FRC Code / IJP Req ID to match on"
+        _matched_pos.append(_p)
+        _matched_how.append(_how)
+    tracker_df["_POS"] = _matched_pos
+    tracker_df["_HOW"] = _matched_how
+
+    # Latest row per position
+    _t_date_col = find_column_loose(tracker_df, TRACKER_DATE_COLUMNS)
+    tracker_df["_ORDER"] = range(len(tracker_df))
+    if _t_date_col is not None:
+        tracker_df["_DATE"] = [to_date(v) if to_date(v) is not None else pd.NaT
+                               for v in tracker_df[_t_date_col]]
+        tracker_df["_DATE"] = pd.to_datetime(tracker_df["_DATE"], errors="coerce")
+        print(f"Latest tracker row per position: latest '{_t_date_col}' (then the later row in the file)")
+    else:
+        tracker_df["_DATE"] = pd.NaT
+        print("Latest tracker row per position: the last row in the file (no date column found)")
+    _matched = tracker_df[tracker_df["_POS"].notna()]
+    _latest = (_matched.sort_values(["_DATE", "_ORDER"], na_position="first")
+               .drop_duplicates("_POS", keep="last"))
+
+    # Update the Reference from the latest row
+    _pos_idx = {k: i for i, k in zip(updated_ref_df.index, updated_ref_df[KEY_COL]) if pd.notna(k)}
+    _rows, _skipped_filled = [], 0
+    for _, _tr in _latest.iterrows():
+        _p = _tr["_POS"]
+        if _p in filled_keys:
+            _skipped_filled += 1
+            continue
+        _idx = _pos_idx[_p]
+        _rec = {KEY_COL: _p,
+                EMPLOYEE_NAME_COL: (updated_ref_df.at[_idx, EMPLOYEE_NAME_COL]
+                                    if EMPLOYEE_NAME_COL in updated_ref_df.columns else ""),
+                "Matched on": _tr["_HOW"],
+                "Tracker date": _tr["_DATE"]}
+        _changed = False
+        for _field, _tc, _rc in _tmap:
+            _new = _tr[_tc]
+            if _field == "Joiner Month":
+                _d = to_date(_new)
+                _new = _d if (_d is not None and not pd.isna(_d)) else _new
+            if clean_compare_value(_new) == "":
+                continue  # blank in the tracker - Reference value kept
+            _old = updated_ref_df.at[_idx, _rc]
+            if values_differ(_old, _new):
+                _rec[f"{_field}_Pre"] = clean_compare_value(_old)
+                _rec[f"{_field}_Post"] = clean_compare_value(_new)
+                updated_ref_df.at[_idx, _rc] = _new
+                _changed = True
+        if _changed:
+            _rows.append(_rec)
+    tracker_updates_df = pd.DataFrame(_rows)
+    tracker_unmatched_df = tracker_df[tracker_df["_POS"].isna()].copy()
+    tracker_unmatched_df.insert(0, "Why not matched", tracker_unmatched_df["_HOW"])
+    tracker_unmatched_df = tracker_unmatched_df.drop(columns=["_POS", "_HOW", "_ORDER", "_DATE"])
+    print(f"Weekly hiring tracker: {_latest['_POS'].nunique()} position(s) matched, "
+          f"{len(tracker_updates_df)} updated, {_skipped_filled} skipped (filled this month), "
+          f"{len(tracker_unmatched_df)} row(s) not matched (see 'Hiring tracker not matched')")
+
+
+# ============================================================
 # 9D.4 OPCO APPROVED -> BLANK FIELDS FILLED (nothing overwritten)
 #
 # STATUS_APPROVAL = OPCO APPROVED and the field is blank:
@@ -3454,6 +3653,11 @@ if HIRING_FLG_COL in updated_ref_df.columns:
         valid_hiring_cols = list(updated_ref_df.columns)
         _hu_source = "every column (no list given)"
 
+    # Fields updated from the weekly hiring tracker are always included
+    for _c in tracker_target_cols:
+        if _c in updated_ref_df.columns and _c not in valid_hiring_cols:
+            valid_hiring_cols.append(_c)
+
     # Position Number first and HIRING_FLG always included
     if KEY_COL in valid_hiring_cols:
         valid_hiring_cols.remove(KEY_COL)
@@ -3514,6 +3718,8 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
     apply_data_types(new_defaults_df).to_excel(writer, index=False, sheet_name="Position defaults")
     apply_data_types(opco_updates_df).to_excel(writer, index=False, sheet_name="OPCO approved updates")
     apply_data_types(old_emp_blank_df).to_excel(writer, index=False, sheet_name="OLD_EMP_RD blank")
+    apply_data_types(tracker_updates_df).to_excel(writer, index=False, sheet_name="Hiring tracker updates")
+    apply_data_types(tracker_unmatched_df).to_excel(writer, index=False, sheet_name="Hiring tracker not matched")
 
 
 # ============================================================
