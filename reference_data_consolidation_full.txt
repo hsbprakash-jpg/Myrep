@@ -223,6 +223,37 @@ NEW_POSITION_OLD_EMP = "NEW POSITION"
 OPCO_TBD_VALUE = "TBD"
 OPCO_JOINER_DAYS = 60
 
+# MR HIRING UPDATE FILE - the columns it contains, in this order.
+# Edit this list to add / remove / re-order columns. Names are matched
+# ignoring case, spaces, "_" and "-". A name not found in the Reference
+# is skipped (listed in the run log). Position Number and HIRING_FLG are
+# always included.
+# Empty list [] -> the "Hiring Update" column on the Config sheet is used
+# if there is one, else every column.
+MR_HIRING_UPDATE_COLUMNS = [
+    "Position Number",
+    "Employee Name",
+    "OLD_EMP_RD",
+    "GCB",
+    "Work Location",
+    "Functional Manager Position Level Employee Name",
+    "MR_LEAD_RD",
+    "TEAM_RD",
+    "SUB_TEAM_RD",
+    "REGION_RD",
+    "FRC Code",
+    "Role Type",
+    "STATUS",
+    "STATUS_APPROVAL",
+    "Comments_RD",
+    "Candidate Name",
+    "Joiner Month",
+    "HIRING_FLG",
+    "HIRING AGAINST PHYSICAL_RD",
+    "LEAVER",
+    "JOINER",
+]
+
 
 # ------------------------------------------------------------
 # FILE PICKER
@@ -3403,17 +3434,38 @@ else:
 # 12B. CREATE MR HIRING UPDATE FILE
 # ============================================================
 
-hiring_update_cols = get_hiring_update_columns(config_df)
+# Columns: MR_HIRING_UPDATE_COLUMNS (section 1), else the "Hiring Update"
+# column on the Config sheet, else every column.
+if MR_HIRING_UPDATE_COLUMNS:
+    hiring_update_cols = list(MR_HIRING_UPDATE_COLUMNS)
+    _hu_source = "MR_HIRING_UPDATE_COLUMNS (section 1)"
+else:
+    hiring_update_cols = get_hiring_update_columns(config_df)
+    _hu_source = "'Hiring Update' on the Config sheet"
 
 if HIRING_FLG_COL in updated_ref_df.columns:
-    # If no specific config list found, use all reference columns.
     if hiring_update_cols:
-        valid_hiring_cols = [c for c in hiring_update_cols if c in updated_ref_df.columns]
+        valid_hiring_cols, _hu_missing = [], []
+        for _name in hiring_update_cols:
+            _c = find_column_loose(updated_ref_df, [_name])
+            if _c is None:
+                _hu_missing.append(_name)
+            elif _c not in valid_hiring_cols:
+                valid_hiring_cols.append(_c)
+        if _hu_missing:
+            print(f"WARNING: MR Hiring Update - column(s) not found in the Reference, "
+                  f"skipped: {', '.join(_hu_missing)}")
     else:
         valid_hiring_cols = list(updated_ref_df.columns)
+        _hu_source = "every column (no list given)"
 
+    # Position Number first and HIRING_FLG always included
+    if KEY_COL in valid_hiring_cols:
+        valid_hiring_cols.remove(KEY_COL)
+    valid_hiring_cols.insert(0, KEY_COL)
     if HIRING_FLG_COL not in valid_hiring_cols:
         valid_hiring_cols.append(HIRING_FLG_COL)
+    print(f"MR Hiring Update columns ({len(valid_hiring_cols)}) from {_hu_source}")
 
     hiring_update_df = updated_ref_df[
         clean_text_series(updated_ref_df[HIRING_FLG_COL]).eq("YES")
