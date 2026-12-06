@@ -246,10 +246,9 @@ TRACKER_FIELDS = {
                        "Requisition Number", "Requisition ID"],
     "Hiring Status":  ["Hiring Status", "Recruitment Status", "Status"],
 }
-# How a tracker row is matched to a position, in this order: Position
-# Number, else FRC Code (when only one position has it), else IJP Req ID
+# A tracker row is matched to a position on Position Number ONLY - the
+# first of these tracker columns found
 TRACKER_POSITION_COLUMNS = ["Position Number", "Position ID", "Position No", "Position"]
-TRACKER_FRC_COLUMNS = ["FRC Code", "FRC", "FRC ID", "FRC Number"]
 # "Latest" row per position = the latest date in the first of these
 # columns found in the tracker (a later row in the file wins a tie);
 # no such column -> the last row in the file
@@ -2476,8 +2475,7 @@ else:
 # 9D.3A WEEKLY HIRING TRACKER
 #
 # tracker_file (optional). Each tracker row is matched to a position on
-# Position Number, else FRC Code (one position with it), else IJP Req
-# ID. Per position the LATEST row is used (latest date in the first
+# Position Number only. Per position the LATEST row is used (latest date in the first
 # TRACKER_DATE_COLUMNS column found, else the last row in the file), and
 # it updates Candidate Name, Joiner Month (joining date), IJP Req ID and
 # Hiring Status (TRACKER_FIELDS, section 1). A blank tracker value never
@@ -2532,48 +2530,23 @@ else:
 
     # Match each tracker row to a position
     _t_pos_col = find_column_loose(tracker_df, TRACKER_POSITION_COLUMNS)
-    _t_frc_col = find_column_loose(tracker_df, TRACKER_FRC_COLUMNS)
-    _t_ijp_col = find_column_loose(tracker_df, TRACKER_FIELDS.get("IJP Req ID", []))
     _ref_keys_all = set(updated_ref_df[KEY_COL].dropna())
-    _frc_counts = {}
-    for _k, _f in pos_frc.items():
-        if _k in _ref_keys_all:
-            _frc_counts.setdefault(_f, []).append(_k)
-    _ijp_ref_col = _ref_target("IJP Req ID")
-    _ijp_to_pos = {}
-    if _ijp_ref_col is not None:
-        for _k, _v in zip(updated_ref_df[KEY_COL], updated_ref_df[_ijp_ref_col]):
-            _v = str(clean_compare_value(_v)).strip().upper()
-            if pd.notna(_k) and _v and _v != OPCO_TBD_VALUE.upper():
-                _ijp_to_pos.setdefault(_v, set()).add(_k)
-    if _t_pos_col is None and _t_frc_col is None and _t_ijp_col is None:
-        print("WARNING: the tracker has no Position Number, FRC Code or IJP Req column - "
-              "rows cannot be matched to positions.")
-
+    if _t_pos_col is None:
+        print(f"WARNING: the tracker has no Position Number column "
+              f"({' / '.join(TRACKER_POSITION_COLUMNS)}) - rows cannot be matched.")
+    else:
+        print(f"Tracker rows matched on '{_t_pos_col}'")
     _t_pos = (clean_position_id_series(tracker_df[_t_pos_col]) if _t_pos_col is not None
               else pd.Series(np.nan, index=tracker_df.index, dtype=object))
-    _t_frc = (clean_frc_series(tracker_df[_t_frc_col]) if _t_frc_col is not None
-              else pd.Series("", index=tracker_df.index))
+    # Matched on Position Number ONLY
     _matched_pos, _matched_how = [], []
     for _i in tracker_df.index:
-        _p, _how = None, ""
         if pd.notna(_t_pos[_i]) and _t_pos[_i] in _ref_keys_all:
             _p, _how = _t_pos[_i], "Position Number"
-        elif _t_frc[_i] and len(_frc_counts.get(_t_frc[_i], [])) == 1:
-            _p, _how = _frc_counts[_t_frc[_i]][0], "FRC Code"
-        elif _t_ijp_col is not None:
-            _v = str(clean_compare_value(tracker_df.at[_i, _t_ijp_col])).strip().upper()
-            if _v and len(_ijp_to_pos.get(_v, ())) == 1:
-                _p, _how = next(iter(_ijp_to_pos[_v])), "IJP Req ID"
-        if _p is None:
-            if pd.notna(_t_pos[_i]):
-                _how = f"Position Number {_t_pos[_i]} not in the Reference"
-            elif _t_frc[_i] and len(_frc_counts.get(_t_frc[_i], [])) > 1:
-                _how = f"FRC Code {_t_frc[_i]} is on more than one position"
-            elif _t_frc[_i]:
-                _how = f"FRC Code {_t_frc[_i]} not in the Reference"
-            else:
-                _how = "No Position Number / FRC Code / IJP Req ID to match on"
+        elif pd.notna(_t_pos[_i]):
+            _p, _how = None, f"Position Number {_t_pos[_i]} not in the Reference"
+        else:
+            _p, _how = None, "No Position Number in the tracker row"
         _matched_pos.append(_p)
         _matched_how.append(_how)
     tracker_df["_POS"] = _matched_pos
