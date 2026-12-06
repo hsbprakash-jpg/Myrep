@@ -140,7 +140,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from datetime import datetime
+from datetime import datetime, date as date_type
 from openpyxl import load_workbook
 from openpyxl.styles import PatternFill, Font, Alignment
 from openpyxl.utils import get_column_letter
@@ -263,6 +263,14 @@ TRACKER_POSITION_COLUMNS = ["Position Number", "Position ID", "Position No", "Po
 # no such column -> the last row in the file
 TRACKER_DATE_COLUMNS = ["Updated Date", "Last Updated", "Last Updated Date", "Update Date",
                         "Week Ending", "Week End Date", "Week", "Status Date", "Date"]
+
+# DATES IN THE EXCEL OUTPUTS - every date column in every output file
+# and sheet is written as a real Excel date in this format. A column is
+# a date column when its header is in DATE_COLUMNS / TRACKER_DATE_FIELDS /
+# TRACKER_DATE_COLUMNS
+# (also with _Pre / _Post etc.), or the word Date / DOJ / LWD is in it.
+# Text that is not a date (e.g. TBD) is left as it is.
+EXCEL_DATE_FORMAT = "mm/dd/yyyy"
 
 # MR HIRING UPDATE FILE - the columns it contains, in this order.
 # Edit this list to add / remove / re-order columns. Names are matched
@@ -822,6 +830,29 @@ def highlight_cells(file_path, sheet_name, column_name, keys, key_col=None):
 LEFT_ALIGN = Alignment(horizontal="left", vertical="center")
 
 
+_DATE_WORD_RE = re.compile(r"(?<![a-z])(date|dates|doj|dob|lwd)(?![a-z])")
+_DATE_SUFFIX_RE = re.compile(r"[ _-]*(pre|post|old|new|pm|cm|rd)$")
+
+
+def is_date_header(header):
+    # True when a column header is a date column (see EXCEL_DATE_FORMAT)
+    if header is None:
+        return False
+    text = str(header).strip().lower()
+    if _DATE_WORD_RE.search(text):
+        return True
+    known = {loose_name(c) for c in list(DATE_COLUMNS) + list(TRACKER_DATE_FIELDS)
+             + list(TRACKER_DATE_COLUMNS)}
+    base = text
+    while True:
+        if loose_name(base) in known:
+            return True
+        stripped = _DATE_SUFFIX_RE.sub("", base)
+        if stripped == base or not stripped:
+            return False
+        base = stripped
+
+
 def format_excel(file_path):
     if not os.path.exists(file_path):
         return
@@ -875,13 +906,20 @@ def format_excel(file_path):
                         # IDs: no thousands separator
                         cell.number_format = "0"
 
-        for header in DATE_COLUMNS:
-            if header in header_map:
-                col_idx = header_map[header]
-                for row_idx in range(2, ws.max_row + 1):
-                    cell = ws.cell(row=row_idx, column=col_idx)
-                    if isinstance(cell.value, (datetime, pd.Timestamp)):
-                        cell.number_format = "dd-mmm-yyyy"
+        # Dates: date columns -> real Excel dates; every date cell in
+        # the sheet -> EXCEL_DATE_FORMAT (e.g. mm/dd/yyyy)
+        for col_idx in range(1, ws.max_column + 1):
+            _is_date_col = is_date_header(ws.cell(1, col_idx).value)
+            for row_idx in range(2, ws.max_row + 1):
+                cell = ws.cell(row=row_idx, column=col_idx)
+                value = cell.value
+                if _is_date_col and value is not None and not isinstance(value, (datetime, date_type)):
+                    _d = to_date(value)
+                    if _d is not None and not pd.isna(_d):
+                        cell.value = _d.to_pydatetime()
+                        value = cell.value
+                if isinstance(value, (datetime, date_type)):
+                    cell.number_format = EXCEL_DATE_FORMAT
 
     wb.save(file_path)
 
