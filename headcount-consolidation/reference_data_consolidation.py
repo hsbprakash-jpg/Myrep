@@ -226,12 +226,19 @@ OPCO_TBD_VALUE = "TBD"
 OPCO_JOINER_DAYS = 60
 
 # WEEKLY HIRING TRACKER (section 9I.2, runs last) - optional input file
-# (tracker_file above). For each position, the LATEST tracker row
-# updates these Reference fields (tracker value not blank -> it replaces
-# the Reference value; a blank in the tracker never wipes a value).
-#   key   = the Reference field (other spellings tried, see section 2)
-#   value = the tracker column names to look for (case, spaces, "_"
-#           and "-" ignored; the first one found is used)
+# (tracker_file above). The tracker is used ONLY for the fields listed
+# in TRACKER_FIELDS - every other tracker column is ignored. For each
+# position, the LATEST tracker row updates these Reference fields
+# (tracker value not blank -> it replaces the Reference value; a blank
+# in the tracker never wipes a value).
+#   key   = the Reference column to update (case, spaces, "_" and "-"
+#           ignored; a column not in the Reference is added)
+#   value = the tracker column names to look for (same matching; the
+#           first one found is used)
+# To ADD a field: add a line, e.g.
+#     "Offer Date": ["Offer Date", "Date of Offer"],
+# To DELETE a field: delete its line (or put # in front of it).
+# Fields updated from the tracker are also added to the MR Hiring Update.
 TRACKER_FIELDS = {
     "Candidate Name": ["Candidate Name", "Candidate", "Selected Candidate", "Name of Candidate"],
     "Joiner Month":   ["Joining Date", "Date of Joining", "DOJ", "Expected Joining Date",
@@ -241,6 +248,8 @@ TRACKER_FIELDS = {
                        "Requisition Number", "Requisition ID"],
     "Hiring Status":  ["Hiring Status", "Recruitment Status", "Status"],
 }
+# TRACKER_FIELDS keys whose values are dates (written as dates)
+TRACKER_DATE_FIELDS = ["Joiner Month"]
 # A tracker row is matched to a position on Position Number ONLY - the
 # first of these tracker columns found
 TRACKER_POSITION_COLUMNS = ["Position Number", "Position ID", "Position No", "Position"]
@@ -3313,7 +3322,7 @@ else:
         _changed = False
         for _field, _tc, _rc in _tmap:
             _new = _tr[_tc]
-            if _field == "Joiner Month":
+            if loose_name(_field) in {loose_name(f) for f in TRACKER_DATE_FIELDS}:
                 _d = to_date(_new)
                 _new = _d if (_d is not None and not pd.isna(_d)) else _new
             if clean_compare_value(_new) == "":
