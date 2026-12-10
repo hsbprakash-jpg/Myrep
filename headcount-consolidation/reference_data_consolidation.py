@@ -3266,7 +3266,7 @@ if old_emp_ref_col is not None and old_emp_ref_col in updated_ref_df.columns:
 # Hiring Status (TRACKER_FIELDS, section 1). A blank tracker value never
 # wipes a value. Positions filled this month (Onboarded) are skipped.
 # Runs AFTER every other rule, so the tracker value is final (it wins
-# replaces the OPCO approved TBD / Exit Date + 60 defaults). Changes -> "Hiring tracker updates"; rows not matched ->
+# over any value set by an earlier rule). Changes -> "Hiring tracker updates"; rows not matched ->
 # "Hiring tracker not matched".
 # ============================================================
 
