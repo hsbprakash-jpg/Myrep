@@ -3827,6 +3827,9 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
 # ------------------------------------------------------------
 # HIRING TRACKER CONTROL FILE (only when the weekly tracker was read)
 #   Summary        - run figures + per field: updated / same / blank / skipped
+#   Tracker updates - every value the tracker changed in the Reference
+#                    file: Position, Field, Pre (before the tracker) and
+#                    Post (in the Reference output), Updated / Cleared
 #   <Field> exceptions - ONE TAB PER TRACKER FIELD (e.g. "Joiner Month
 #                    exceptions"), ONLY the exceptions for that field:
 #                    Check = MISMATCH, plus the Results in
@@ -3908,9 +3911,25 @@ if tracker_control_info:
         _summary_df.to_excel(writer, index=False, sheet_name="Summary")
         _by_field.to_excel(writer, index=False, sheet_name="Summary",
                            startrow=len(_summary_df) + 2)
+        # Every value the tracker changed in the Reference file (Pre -> Post)
+        _upd = tracker_control_df[tracker_control_df["Result"].isin(
+            ["Updated", "Cleared - blank in tracker"])]
+        _upd_df = pd.DataFrame({
+            KEY_COL: _upd[KEY_COL],
+            EMPLOYEE_NAME_COL: _upd[EMPLOYEE_NAME_COL],
+            "Field": _upd["Field"],
+            "Reference column": _upd["Reference column"],
+            "Pre (before tracker)": _upd["Value before"],
+            "Post (Reference output)": _upd["Value in Reference output"],
+            "Change": _upd["Result"].map({"Updated": "Updated",
+                                          "Cleared - blank in tracker": "Cleared"}),
+            "Tracker date": _upd["Tracker date"],
+            "Check": _upd["Check"],
+        }).reset_index(drop=True)
+        apply_data_types(_upd_df).to_excel(writer, index=False, sheet_name="Tracker updates")
         # One tab per tracker field - only that field's exceptions
         # (a field with no exceptions still gets its tab, headers only)
-        _used_names = {"summary", "not matched"}
+        _used_names = {"summary", "not matched", "tracker updates"}
         for _field in tracker_control_fields:
             _name = re.sub(r"[\[\]\:\*\?\/\\]", " ", f"{_field} exceptions").strip()[:31]
             while _name.lower() in _used_names:
@@ -3922,6 +3941,7 @@ if tracker_control_info:
         apply_data_types(tracker_unmatched_df).to_excel(writer, index=False, sheet_name="Not matched")
     print(f"Hiring tracker control: {len(tracker_control_df)} field check(s) - "
           f"{_check.count('OK')} OK, {_check.count('MISMATCH')} MISMATCH; "
+          f"{len(_upd_df)} value(s) changed ('Tracker updates' tab); "
           f"{len(_exceptions_df)} exception(s) - per field tab: " + "; ".join(_exc_tabs))
 
 
