@@ -294,6 +294,15 @@ TRACKER_DATE_COLUMNS = ["Updated Date", "Last Updated", "Last Updated Date", "Up
 # Text that is not a date (e.g. TBD) is left as it is.
 EXCEL_DATE_FORMAT = "mm/dd/yyyy"
 
+# EXCEL TABLES - every sheet of every output file is written as an
+# Excel table (Insert > Table): filter buttons, banded rows, and it can
+# be referenced by name (e.g. =ROWS(Positions)). The main Reference
+# sheet's table is called "Positions"; other tables are named after
+# their sheet. False = plain sheets with a filter row instead.
+EXCEL_AS_TABLES = True
+EXCEL_TABLE_STYLE = "TableStyleMedium2"
+EXCEL_MAIN_TABLE_NAME = "Positions"   # table name of the Reference_Data_CM sheet
+
 # MR HIRING UPDATE FILE - the columns it contains, in this order.
 # Edit this list to add / remove / re-order columns. Names are matched
 # ignoring case, spaces, "_" and "-". A name not found in the Reference
@@ -907,7 +916,7 @@ def format_excel(file_path):
 
         ws.freeze_panes = "A2"
 
-        if ws.max_column > 0:
+        if ws.max_column > 0 and not EXCEL_AS_TABLES:
             ws.auto_filter.ref = ws.dimensions
 
         # Auto width
@@ -949,7 +958,95 @@ def format_excel(file_path):
                 if isinstance(value, (datetime, date_type)):
                     cell.number_format = EXCEL_DATE_FORMAT
 
+    if EXCEL_AS_TABLES:
+        add_excel_tables(wb, header_fill, header_font)
+
     wb.save(file_path)
+
+
+def add_excel_tables(wb, header_fill=None, header_font=None):
+    # Every sheet -> Excel table(s), named "Positions" for the main
+    # Reference sheet, else after the sheet. A sheet with several blocks
+    # separated by an empty row (e.g. the control report Summary) gets
+    # one table per block. Excel rules handled: unique table names with
+    # no spaces, text + unique headers, at least one data row, and no
+    # sheet-level filter next to a table.
+    from openpyxl.worksheet.table import Table, TableStyleInfo
+
+    used = {t.lower() for ws in wb.worksheets for t in ws.tables.keys()}
+
+    def table_name(base):
+        name = re.sub(r"[^A-Za-z0-9_]", "_", str(base)).strip("_") or "Table"
+        if not re.match(r"[A-Za-z_]", name):
+            name = "T_" + name
+        # names that look like cell references (e.g. A1, R1C1) are not allowed
+        if re.fullmatch(r"[A-Za-z]{1,3}\d+|[Rr]\d*[Cc]\d*", name):
+            name = "T_" + name
+        name = name[:200]
+        candidate, n = name, 2
+        while candidate.lower() in used:
+            candidate, n = f"{name}_{n}", n + 1
+        used.add(candidate.lower())
+        return candidate
+
+    for ws in wb.worksheets:
+        if ws.max_row < 1 or ws.max_column < 1 or ws.tables:
+            continue
+        ws.auto_filter.ref = None
+
+        # Blocks of rows separated by a fully empty row; the first row of
+        # each block is its header (only split when a block's first row
+        # is a text header row - normal data sheets stay one table)
+        def row_empty(r):
+            return all(ws.cell(r, c).value in (None, "") for c in range(1, ws.max_column + 1))
+
+        blocks, start = [], 1
+        r = 1
+        while r <= ws.max_row:
+            if row_empty(r) and r > start:
+                nxt = r + 1
+                while nxt <= ws.max_row and row_empty(nxt):
+                    nxt += 1
+                if nxt <= ws.max_row and all(
+                        isinstance(ws.cell(nxt, c).value, str) or ws.cell(nxt, c).value is None
+                        for c in range(1, ws.max_column + 1)) and ws.title.lower() == "summary":
+                    blocks.append((start, r - 1))
+                    start, r = nxt, nxt
+                    continue
+            r += 1
+        blocks.append((start, ws.max_row))
+
+        for b_i, (top, bottom) in enumerate(blocks):
+            # columns in this block = up to the last non-empty header cell
+            last_col = 0
+            for c in range(1, ws.max_column + 1):
+                if ws.cell(top, c).value not in (None, ""):
+                    last_col = c
+            if last_col == 0:
+                continue
+            # headers: text, not blank, unique
+            seen = set()
+            for c in range(1, last_col + 1):
+                cell = ws.cell(top, c)
+                h = str(cell.value).strip() if cell.value not in (None, "") else f"Column{c}"
+                base, n = h, 2
+                while h.lower() in seen:
+                    h, n = f"{base} ({n})", n + 1
+                seen.add(h.lower())
+                cell.value = h
+                if b_i > 0 and header_fill is not None:
+                    cell.fill = header_fill
+                    cell.font = header_font
+            # a table needs at least one data row
+            bottom = max(bottom, top + 1)
+            ref = f"A{top}:{get_column_letter(last_col)}{bottom}"
+            base = (EXCEL_MAIN_TABLE_NAME if ws.title == "Reference_Data_CM" and b_i == 0
+                    else ws.title if b_i == 0 else f"{ws.title}_{b_i + 1}")
+            table = Table(displayName=table_name(base), ref=ref)
+            table.tableStyleInfo = TableStyleInfo(name=EXCEL_TABLE_STYLE, showRowStripes=True,
+                                                  showColumnStripes=False,
+                                                  showFirstColumn=False, showLastColumn=False)
+            ws.add_table(table)
 
 
 # ============================================================
