@@ -268,6 +268,14 @@ TRACKER_CONTROL_EXCEPTION_RESULTS = [
 ]
 # TRACKER_FIELDS keys whose values are dates (written as dates)
 TRACKER_DATE_FIELDS = ["Joiner Month"]
+# The tracker takes PRECEDENCE for the TRACKER_FIELDS: it runs last and
+# its value replaces whatever the earlier rules / last month set.
+#   TRACKER_SKIP_FILLED_POSITIONS = False -> the tracker is applied to
+#       positions filled this month as well (True = skip them)
+#   TRACKER_BLANK_CLEARS_VALUE = False -> a blank tracker cell keeps
+#       the Reference value (True = a blank tracker cell clears it)
+TRACKER_SKIP_FILLED_POSITIONS = False
+TRACKER_BLANK_CLEARS_VALUE = False
 # A tracker row is matched to a position on Position Number ONLY - the
 # first of these tracker columns found
 TRACKER_POSITION_COLUMNS = ["Position Number", "Position ID", "Position No", "Position"]
@@ -3283,8 +3291,11 @@ if old_emp_ref_col is not None and old_emp_ref_col in updated_ref_df.columns:
 # Position Number only. Per position the LATEST row is used (latest date in the first
 # TRACKER_DATE_COLUMNS column found, else the last row in the file), and
 # it updates Candidate Name, Joiner Month (joining date), IJP Req ID and
-# Hiring Status (TRACKER_FIELDS, section 1). A blank tracker value never
-# wipes a value. Positions filled this month (Onboarded) are skipped.
+# Hiring Status (TRACKER_FIELDS, section 1). The tracker takes
+# PRECEDENCE: its value replaces any value set before, also on positions
+# filled this month (unless TRACKER_SKIP_FILLED_POSITIONS = True). A
+# blank tracker cell keeps the Reference value (unless
+# TRACKER_BLANK_CLEARS_VALUE = True, then it clears it).
 # Runs AFTER every other rule, so the tracker value is final (it wins
 # over any value set by an earlier rule). Changes -> "Hiring tracker updates"; rows not matched ->
 # "Hiring tracker not matched".
@@ -3381,7 +3392,7 @@ else:
     _rows, _skipped_filled = [], 0
     for _, _tr in _latest.iterrows():
         _p = _tr["_POS"]
-        if _p in filled_keys:
+        if TRACKER_SKIP_FILLED_POSITIONS and _p in filled_keys:
             _skipped_filled += 1
             for _field, _tc, _rc in _tmap:
                 tracker_control_rows.append({
@@ -3409,13 +3420,19 @@ else:
                      "Value before": clean_compare_value(_old),
                      "Tracker value": clean_compare_value(_new)}
             if clean_compare_value(_new) == "":
-                # blank in both -> nothing to update (not an exception)
-                _ctrl["Result"] = ("Blank in both - nothing to update"
-                                   if clean_compare_value(_old) == ""
-                                   else "Blank in tracker - Reference value kept")
-                tracker_control_rows.append(_ctrl)
-                continue  # blank in the tracker - Reference value kept
-            _ctrl["Result"] = "Updated" if values_differ(_old, _new) else "Already the same"
+                if clean_compare_value(_old) == "":
+                    # blank in both -> nothing to update (not an exception)
+                    _ctrl["Result"] = "Blank in both - nothing to update"
+                    tracker_control_rows.append(_ctrl)
+                    continue
+                if not TRACKER_BLANK_CLEARS_VALUE:
+                    _ctrl["Result"] = "Blank in tracker - Reference value kept"
+                    tracker_control_rows.append(_ctrl)
+                    continue  # blank in the tracker - Reference value kept
+                _new = None  # TRACKER_BLANK_CLEARS_VALUE: blank tracker clears it
+                _ctrl["Result"] = "Cleared - blank in tracker"
+            else:
+                _ctrl["Result"] = "Updated" if values_differ(_old, _new) else "Already the same"
             tracker_control_rows.append(_ctrl)
             if values_differ(_old, _new):
                 _rec[f"{_field}_Pre"] = clean_compare_value(_old)
@@ -3432,7 +3449,8 @@ else:
         "Tracker rows not matched": int(tracker_df["_POS"].isna().sum()),
         "Positions matched (latest row used)": int(_latest["_POS"].nunique()),
         "Positions updated": len(_rows),
-        "Positions skipped - filled this month": _skipped_filled,
+        "Positions skipped - filled this month": (_skipped_filled if TRACKER_SKIP_FILLED_POSITIONS
+                                                  else "n/a - tracker applied to filled positions too"),
         "Latest row picked by": (f"latest '{_t_date_col}'" if _t_date_col is not None
                                  else "last row in the file"),
     }
@@ -3440,7 +3458,10 @@ else:
     tracker_unmatched_df.insert(0, "Why not matched", tracker_unmatched_df["_HOW"])
     tracker_unmatched_df = tracker_unmatched_df.drop(columns=["_POS", "_HOW", "_ORDER", "_DATE"])
     print(f"Weekly hiring tracker: {_latest['_POS'].nunique()} position(s) matched, "
-          f"{len(tracker_updates_df)} updated, {_skipped_filled} skipped (filled this month), "
+          f"{len(tracker_updates_df)} updated, "
+          + (f"{_skipped_filled} skipped (filled this month), " if TRACKER_SKIP_FILLED_POSITIONS
+             else "filled positions included (tracker takes precedence), ")
+          + f"
           f"{len(tracker_unmatched_df)} row(s) not matched (see 'Hiring tracker not matched')")
 
 # ============================================================
@@ -3832,7 +3853,7 @@ if tracker_control_info:
         _emp.append(updated_ref_df.at[_i, EMPLOYEE_NAME_COL]
                     if _i is not None and EMPLOYEE_NAME_COL in updated_ref_df.columns else "")
         _final.append(clean_compare_value(_fv))
-        if _r["Result"] in ("Updated", "Already the same"):
+        if _r["Result"] in ("Updated", "Already the same", "Cleared - blank in tracker"):
             _ok = not values_differ(_fv, _r["Tracker value"]) or (
                 is_date_header(_r["Field"]) and to_date(_fv) is not None
                 and not pd.isna(to_date(_fv)) and to_date(_fv) == to_date(_r["Tracker value"]))
@@ -3869,8 +3890,14 @@ if tracker_control_info:
     _summary.append({"Item": "Exceptions (all field tabs)", "Value": len(_exceptions_df)})
     _exc_tabs = []
     _summary_df = pd.DataFrame(_summary)
-    _results = ["Updated", "Already the same", "Blank in tracker - Reference value kept",
+    _results = ["Updated", "Already the same", "Cleared - blank in tracker",
+                "Blank in tracker - Reference value kept",
                 "Skipped - position filled this month"]
+    # Only the result columns that can happen with the current settings
+    if not TRACKER_BLANK_CLEARS_VALUE:
+        _results.remove("Cleared - blank in tracker")
+    if not TRACKER_SKIP_FILLED_POSITIONS:
+        _results.remove("Skipped - position filled this month")
     _by_field = (tracker_control_df.groupby(["Field", "Result"]).size()
                  .unstack(fill_value=0).reindex(index=tracker_control_fields, columns=_results,
                                                 fill_value=0)
