@@ -870,6 +870,9 @@ def is_date_header(header):
 
 
 def format_excel(file_path):
+    # Imported here so this works even if the import lines at the top
+    # of the script are an older copy
+    from datetime import date as date_type, datetime
     if not os.path.exists(file_path):
         return
 
