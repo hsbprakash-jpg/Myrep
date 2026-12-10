@@ -376,7 +376,7 @@ exception_file = os.path.join(
     output_folder, f"Exception_Report_{timestamp}.xlsx"
 )
 hiring_update_file = os.path.join(
-    output_folder, f"MR_Hiring_Update_{timestamp}.xlsx"
+    output_folder, "MR_Weekly.xlsx"  # fixed name - replaced on every run
 )
 frc_reconciliation_file = os.path.join(
     output_folder, f"FRC_Reconciliation_Report_{timestamp}.xlsx"
