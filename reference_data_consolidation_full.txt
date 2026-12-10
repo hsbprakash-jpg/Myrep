@@ -277,10 +277,11 @@ TRACKER_DATE_FIELDS = ["Joiner Month"]
 # its value replaces whatever the earlier rules / last month set.
 #   TRACKER_SKIP_FILLED_POSITIONS = False -> the tracker is applied to
 #       positions filled this month as well (True = skip them)
-#   TRACKER_BLANK_CLEARS_VALUE = False -> a blank tracker cell keeps
-#       the Reference value (True = a blank tracker cell clears it)
+#   TRACKER_BLANK_CLEARS_VALUE = True -> blank OR filled, the tracker
+#       value is used: a blank tracker cell clears the Reference value
+#       (False = a blank tracker cell keeps the Reference value)
 TRACKER_SKIP_FILLED_POSITIONS = False
-TRACKER_BLANK_CLEARS_VALUE = False
+TRACKER_BLANK_CLEARS_VALUE = True
 # A tracker row is matched to a position on Position Number ONLY - the
 # first of these tracker columns found
 TRACKER_POSITION_COLUMNS = ["Position Number", "Position ID", "Position No", "Position"]
@@ -3298,9 +3299,9 @@ if old_emp_ref_col is not None and old_emp_ref_col in updated_ref_df.columns:
 # it updates Candidate Name, Joiner Month (joining date), IJP Req ID and
 # Hiring Status (TRACKER_FIELDS, section 1). The tracker takes
 # PRECEDENCE: its value replaces any value set before, also on positions
-# filled this month (unless TRACKER_SKIP_FILLED_POSITIONS = True). A
-# blank tracker cell keeps the Reference value (unless
-# TRACKER_BLANK_CLEARS_VALUE = True, then it clears it).
+# filled this month (unless TRACKER_SKIP_FILLED_POSITIONS = True).
+# Blank or filled, the tracker value is used: a blank tracker cell
+# clears the Reference value (TRACKER_BLANK_CLEARS_VALUE = True).
 # Runs AFTER every other rule, so the tracker value is final (it wins
 # over any value set by an earlier rule). Changes -> "Hiring tracker updates"; rows not matched ->
 # "Hiring tracker not matched".
