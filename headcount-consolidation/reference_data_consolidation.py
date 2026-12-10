@@ -256,8 +256,11 @@ TRACKER_FIELDS = {
 # tracker field, each listing only:
 #   every Check = MISMATCH (final Reference value not what the tracker
 #   step set / kept), plus the Results named here. Delete a Result from
-#   this list to stop listing it; "Updated" / "Already the same" rows
-#   with Check = OK are never listed (they are counted in the Summary).
+#   this list to stop listing it; "Updated" / "Already the same" /
+#   "Blank in both - nothing to update" rows with Check = OK are never
+#   listed (they are counted in the Summary).
+#   "Blank in tracker - Reference value kept" = tracker blank but the
+#   Reference has a value (only listed when the Reference has a value)
 TRACKER_CONTROL_EXCEPTION_RESULTS = [
     "Blank in tracker - Reference value kept",
     "Skipped - position filled this month",
@@ -3405,7 +3408,10 @@ else:
                      "Value before": clean_compare_value(_old),
                      "Tracker value": clean_compare_value(_new)}
             if clean_compare_value(_new) == "":
-                _ctrl["Result"] = "Blank in tracker - Reference value kept"
+                # blank in both -> nothing to update (not an exception)
+                _ctrl["Result"] = ("Blank in both - nothing to update"
+                                   if clean_compare_value(_old) == ""
+                                   else "Blank in tracker - Reference value kept")
                 tracker_control_rows.append(_ctrl)
                 continue  # blank in the tracker - Reference value kept
             _ctrl["Result"] = "Updated" if values_differ(_old, _new) else "Already the same"
@@ -3850,12 +3856,17 @@ if tracker_control_info:
     _exc_results = {loose_name(r) for r in TRACKER_CONTROL_EXCEPTION_RESULTS}
     _is_exc = (tracker_control_df["Check"].eq("MISMATCH")
                | tracker_control_df["Result"].apply(lambda r: loose_name(r) in _exc_results))
+    # Value before AND tracker value both blank -> nothing to update,
+    # never an exception (unless Check = MISMATCH)
+    _both_blank = (tracker_control_df["Value before"].apply(lambda v: clean_compare_value(v) == "")
+                   & tracker_control_df["Tracker value"].apply(lambda v: clean_compare_value(v) == ""))
+    _is_exc &= ~_both_blank | tracker_control_df["Check"].eq("MISMATCH")
     _exceptions_df = tracker_control_df[_is_exc].reset_index(drop=True)
     _summary.append({"Item": "Exceptions (all field tabs)", "Value": len(_exceptions_df)})
     _exc_tabs = []
     _summary_df = pd.DataFrame(_summary)
     _results = ["Updated", "Already the same", "Blank in tracker - Reference value kept",
-                "Skipped - position filled this month"]
+                "Blank in both - nothing to update", "Skipped - position filled this month"]
     _by_field = (tracker_control_df.groupby(["Field", "Result"]).size()
                  .unstack(fill_value=0).reindex(columns=_results, fill_value=0)
                  .reset_index())
