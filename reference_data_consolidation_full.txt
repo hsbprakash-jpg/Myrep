@@ -299,14 +299,14 @@ TRACKER_DATE_COLUMNS = ["Updated Date", "Last Updated", "Last Updated Date", "Up
 # Text that is not a date (e.g. TBD) is left as it is.
 EXCEL_DATE_FORMAT = "mm/dd/yyyy"
 
-# EXCEL TABLES - every sheet of every output file is written as an
-# Excel table (Insert > Table): filter buttons, banded rows, and it can
-# be referenced by name (e.g. =ROWS(Positions)). The main Reference
-# sheet's table is called "Positions"; other tables are named after
-# their sheet. False = plain sheets with a filter row instead.
-EXCEL_AS_TABLES = True
+# EXCEL TABLE - ONLY the MR_Weekly.xlsx file is written as an Excel
+# table (Insert > Table) called "Positions": filter buttons, banded rows,
+# and it can be referenced by name (e.g. =ROWS(Positions)). All other
+# output files stay plain sheets with a filter row.
+# False = MR_Weekly.xlsx is a plain sheet too.
+MR_WEEKLY_AS_TABLE = True
+MR_WEEKLY_TABLE_NAME = "Positions"
 EXCEL_TABLE_STYLE = "TableStyleMedium2"
-EXCEL_MAIN_TABLE_NAME = "Positions"   # table name of the Reference_Data_CM sheet
 
 # MR HIRING UPDATE FILE - the columns it contains, in this order.
 # Edit this list to add / remove / re-order columns. Names are matched
@@ -892,7 +892,9 @@ def is_date_header(header):
         base = stripped
 
 
-def format_excel(file_path):
+def format_excel(file_path, table_name=None):
+    # table_name given -> the sheet(s) are written as an Excel table
+    # with that name (used only for MR_Weekly.xlsx)
     # Imported here so this works even if the import lines at the top
     # of the script are an older copy
     from datetime import date as date_type, datetime
@@ -921,7 +923,7 @@ def format_excel(file_path):
 
         ws.freeze_panes = "A2"
 
-        if ws.max_column > 0 and not EXCEL_AS_TABLES:
+        if ws.max_column > 0 and not table_name:
             ws.auto_filter.ref = ws.dimensions
 
         # Auto width
@@ -963,15 +965,16 @@ def format_excel(file_path):
                 if isinstance(value, (datetime, date_type)):
                     cell.number_format = EXCEL_DATE_FORMAT
 
-    if EXCEL_AS_TABLES:
-        add_excel_tables(wb, header_fill, header_font)
+    if table_name:
+        add_excel_tables(wb, header_fill, header_font, first_table_name=table_name)
 
     wb.save(file_path)
 
 
-def add_excel_tables(wb, header_fill=None, header_font=None):
-    # Every sheet -> Excel table(s), named "Positions" for the main
-    # Reference sheet, else after the sheet. A sheet with several blocks
+def add_excel_tables(wb, header_fill=None, header_font=None, first_table_name=None):
+    # Every sheet of the workbook -> Excel table(s); the first sheet's
+    # table is called first_table_name (e.g. "Positions"), others are
+    # named after their sheet. A sheet with several blocks
     # separated by an empty row (e.g. the control report Summary) gets
     # one table per block. Excel rules handled: unique table names with
     # no spaces, text + unique headers, at least one data row, and no
@@ -1045,7 +1048,7 @@ def add_excel_tables(wb, header_fill=None, header_font=None):
             # a table needs at least one data row
             bottom = max(bottom, top + 1)
             ref = f"A{top}:{get_column_letter(last_col)}{bottom}"
-            base = (EXCEL_MAIN_TABLE_NAME if ws.title == "Reference_Data_CM" and b_i == 0
+            base = (first_table_name if first_table_name and ws is wb.worksheets[0] and b_i == 0
                     else ws.title if b_i == 0 else f"{ws.title}_{b_i + 1}")
             table = Table(displayName=table_name(base), ref=ref)
             table.tableStyleInfo = TableStyleInfo(name=EXCEL_TABLE_STYLE, showRowStripes=True,
@@ -3879,7 +3882,8 @@ if HIRING_FLG_COL in updated_ref_df.columns:
     with pd.ExcelWriter(hiring_update_file, engine="openpyxl") as writer:
         hiring_update_df.to_excel(writer, index=False, sheet_name="MR_Hiring_Update")
 
-    format_excel(hiring_update_file)
+    format_excel(hiring_update_file,
+                 table_name=MR_WEEKLY_TABLE_NAME if MR_WEEKLY_AS_TABLE else None)
 else:
     print("MR Hiring Update file skipped.")
 
