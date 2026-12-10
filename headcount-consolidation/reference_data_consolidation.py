@@ -3461,8 +3461,7 @@ else:
           f"{len(tracker_updates_df)} updated, "
           + (f"{_skipped_filled} skipped (filled this month), " if TRACKER_SKIP_FILLED_POSITIONS
              else "filled positions included (tracker takes precedence), ")
-          + f"
-          f"{len(tracker_unmatched_df)} row(s) not matched (see 'Hiring tracker not matched')")
+          + f"{len(tracker_unmatched_df)} row(s) not matched (see 'Hiring tracker not matched')")
 
 # ============================================================
 # 9J. APPIAN CHECK SHEETS
