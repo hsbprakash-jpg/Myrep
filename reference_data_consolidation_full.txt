@@ -257,7 +257,8 @@ TRACKER_FIELDS = {
                        "Requisition Number", "Requisition ID"],
     "Hiring Status":  ["Hiring Status", "Recruitment Status", "Status"],
 }
-# HIRING TRACKER CONTROL FILE - the "Exceptions" tab lists only:
+# HIRING TRACKER CONTROL FILE - one "<Field> exceptions" tab per
+# tracker field, each listing only:
 #   every Check = MISMATCH (final Reference value not what the tracker
 #   step set / kept), plus the Results named here. Delete a Result from
 #   this list to stop listing it; "Updated" / "Already the same" rows
@@ -3294,6 +3295,7 @@ tracker_updates_df = pd.DataFrame()
 tracker_unmatched_df = pd.DataFrame()
 tracker_control_rows = []  # one row per matched position x tracker field (control file)
 tracker_control_info = {}  # run figures for the control file Summary sheet
+tracker_control_fields = []  # tracker fields in use (one control tab each)
 tracker_target_cols = []   # Reference columns the tracker updates (added to MR Hiring Update)
 
 
@@ -3334,6 +3336,7 @@ else:
         _tmap.append((_field, _tc, _rc))
         tracker_target_cols.append(_rc)
         print(f"  Tracker '{_tc}' -> Reference '{_rc}'")
+        tracker_control_fields.append(_field)
 
     # Match each tracker row to a position
     _t_pos_col = find_column_loose(tracker_df, TRACKER_POSITION_COLUMNS)
@@ -3801,8 +3804,10 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
 # ------------------------------------------------------------
 # HIRING TRACKER CONTROL FILE (only when the weekly tracker was read)
 #   Summary        - run figures + per field: updated / same / blank / skipped
-#   Exceptions     - ONLY the exceptions: Check = MISMATCH, plus the
-#                    Results in TRACKER_CONTROL_EXCEPTION_RESULTS
+#   <Field> exceptions - ONE TAB PER TRACKER FIELD (e.g. "Joiner Month
+#                    exceptions"), ONLY the exceptions for that field:
+#                    Check = MISMATCH, plus the Results in
+#                    TRACKER_CONTROL_EXCEPTION_RESULTS
 #                    (value before, tracker value, value in the final
 #                    Reference output, Check)
 #   Not matched    - tracker rows not matched, with the reason
@@ -3851,7 +3856,8 @@ if tracker_control_info:
     _is_exc = (tracker_control_df["Check"].eq("MISMATCH")
                | tracker_control_df["Result"].apply(lambda r: loose_name(r) in _exc_results))
     _exceptions_df = tracker_control_df[_is_exc].reset_index(drop=True)
-    _summary.append({"Item": "Exceptions (Exceptions tab)", "Value": len(_exceptions_df)})
+    _summary.append({"Item": "Exceptions (all field tabs)", "Value": len(_exceptions_df)})
+    _exc_tabs = []
     _summary_df = pd.DataFrame(_summary)
     _results = ["Updated", "Already the same", "Blank in tracker - Reference value kept",
                 "Skipped - position filled this month"]
@@ -3864,11 +3870,21 @@ if tracker_control_info:
         _summary_df.to_excel(writer, index=False, sheet_name="Summary")
         _by_field.to_excel(writer, index=False, sheet_name="Summary",
                            startrow=len(_summary_df) + 2)
-        apply_data_types(_exceptions_df).to_excel(writer, index=False, sheet_name="Exceptions")
+        # One tab per tracker field - only that field's exceptions
+        # (a field with no exceptions still gets its tab, headers only)
+        _used_names = {"summary", "not matched"}
+        for _field in tracker_control_fields:
+            _name = re.sub(r"[\[\]\:\*\?\/\\]", " ", f"{_field} exceptions").strip()[:31]
+            while _name.lower() in _used_names:
+                _name = _name[:28] + f"_{len(_used_names)}"
+            _used_names.add(_name.lower())
+            _fdf = _exceptions_df[_exceptions_df["Field"] == _field].reset_index(drop=True)
+            apply_data_types(_fdf).to_excel(writer, index=False, sheet_name=_name)
+            _exc_tabs.append(f"{_name}: {len(_fdf)}")
         apply_data_types(tracker_unmatched_df).to_excel(writer, index=False, sheet_name="Not matched")
     print(f"Hiring tracker control: {len(tracker_control_df)} field check(s) - "
           f"{_check.count('OK')} OK, {_check.count('MISMATCH')} MISMATCH; "
-          f"{len(_exceptions_df)} exception(s) on the 'Exceptions' tab")
+          f"{len(_exceptions_df)} exception(s) - per field tab: " + "; ".join(_exc_tabs))
 
 
 # ============================================================
