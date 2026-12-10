@@ -252,6 +252,15 @@ TRACKER_FIELDS = {
                        "Requisition Number", "Requisition ID"],
     "Hiring Status":  ["Hiring Status", "Recruitment Status", "Status"],
 }
+# HIRING TRACKER CONTROL FILE - the "Exceptions" tab lists only:
+#   every Check = MISMATCH (final Reference value not what the tracker
+#   step set / kept), plus the Results named here. Delete a Result from
+#   this list to stop listing it; "Updated" / "Already the same" rows
+#   with Check = OK are never listed (they are counted in the Summary).
+TRACKER_CONTROL_EXCEPTION_RESULTS = [
+    "Blank in tracker - Reference value kept",
+    "Skipped - position filled this month",
+]
 # TRACKER_FIELDS keys whose values are dates (written as dates)
 TRACKER_DATE_FIELDS = ["Joiner Month"]
 # A tracker row is matched to a position on Position Number ONLY - the
@@ -3784,9 +3793,10 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
 # ------------------------------------------------------------
 # HIRING TRACKER CONTROL FILE (only when the weekly tracker was read)
 #   Summary        - run figures + per field: updated / same / blank / skipped
-#   Field control  - every matched position x tracker field, with the
-#                    value before, the tracker value, the value in the
-#                    final Reference output and a Check (OK / MISMATCH)
+#   Exceptions     - ONLY the exceptions: Check = MISMATCH, plus the
+#                    Results in TRACKER_CONTROL_EXCEPTION_RESULTS
+#                    (value before, tracker value, value in the final
+#                    Reference output, Check)
 #   Not matched    - tracker rows not matched, with the reason
 # ------------------------------------------------------------
 
@@ -3829,6 +3839,11 @@ if tracker_control_info:
     _summary = [{"Item": k, "Value": v} for k, v in tracker_control_info.items()]
     _summary.append({"Item": "Field checks OK", "Value": _check.count("OK")})
     _summary.append({"Item": "Field checks MISMATCH", "Value": _check.count("MISMATCH")})
+    _exc_results = {loose_name(r) for r in TRACKER_CONTROL_EXCEPTION_RESULTS}
+    _is_exc = (tracker_control_df["Check"].eq("MISMATCH")
+               | tracker_control_df["Result"].apply(lambda r: loose_name(r) in _exc_results))
+    _exceptions_df = tracker_control_df[_is_exc].reset_index(drop=True)
+    _summary.append({"Item": "Exceptions (Exceptions tab)", "Value": len(_exceptions_df)})
     _summary_df = pd.DataFrame(_summary)
     _results = ["Updated", "Already the same", "Blank in tracker - Reference value kept",
                 "Skipped - position filled this month"]
@@ -3841,10 +3856,11 @@ if tracker_control_info:
         _summary_df.to_excel(writer, index=False, sheet_name="Summary")
         _by_field.to_excel(writer, index=False, sheet_name="Summary",
                            startrow=len(_summary_df) + 2)
-        apply_data_types(tracker_control_df).to_excel(writer, index=False, sheet_name="Field control")
+        apply_data_types(_exceptions_df).to_excel(writer, index=False, sheet_name="Exceptions")
         apply_data_types(tracker_unmatched_df).to_excel(writer, index=False, sheet_name="Not matched")
     print(f"Hiring tracker control: {len(tracker_control_df)} field check(s) - "
-          f"{_check.count('OK')} OK, {_check.count('MISMATCH')} MISMATCH")
+          f"{_check.count('OK')} OK, {_check.count('MISMATCH')} MISMATCH; "
+          f"{len(_exceptions_df)} exception(s) on the 'Exceptions' tab")
 
 
 # ============================================================
