@@ -85,11 +85,11 @@
 #   Reference (else the Functional Manager's own row); OLD_EMP_RD =
 #   "NEW POSITION" (new positions). Listed on the "Position defaults" sheet.
 # OPCO approved rule (section 9D.4) - STATUS_APPROVAL = OPCO APPROVED,
-# only fields that are BLANK (nothing is overwritten):
-#   Candidate Name -> TBD, IJP Req ID -> TBD,
-#   Joiner Month   -> Exit Date + 60 days (when there is an Exit Date),
+# only fields that are BLANK (nothing is overwritten), only the fields
+# in OPCO_DEFAULT_FIELDS (now LV-2027 and JN-2027):
 #   LV-2027 and JN-2027 -> YES (the only change ever made to LV 2027;
 #   LV-2027 is never set on a vacant position)
+#   Candidate Name / IJP Req ID / Joiner Month are NOT filled in
 #   Positions filled this month are skipped. See "OPCO approved updates".
 # Committed offer rule:
 #   Comments_RD = OFFERED                          -> Committed Offer = YES
@@ -223,10 +223,14 @@ APPIAN_NEW_POSITION_FIELDS = [
 NEW_POSITION_TEAM_RD = "MR"
 NEW_POSITION_OLD_EMP = "NEW POSITION"
 
-# STATUS_APPROVAL = OPCO APPROVED (section 9D.4) - BLANK fields only:
-#   Candidate Name, IJP Req ID -> OPCO_TBD_VALUE
-#   Joiner Month -> Exit Date + OPCO_JOINER_DAYS days
-#   LV-2027, JN-2027 -> "YES" (LV 2027 is otherwise never updated)
+# STATUS_APPROVAL = OPCO APPROVED (section 9D.4) - BLANK fields only.
+# Only the fields in OPCO_DEFAULT_FIELDS are filled in:
+#   "LV-2027", "JN-2027" -> "YES" (LV 2027 is otherwise never updated;
+#                           LV-2027 is never set on a vacant position)
+#   "Candidate Name", "IJP Req ID" -> OPCO_TBD_VALUE   (not used now)
+#   "Joiner Month" -> Exit Date + OPCO_JOINER_DAYS days (not used now)
+# Add / delete names in this list to switch a default on or off.
+OPCO_DEFAULT_FIELDS = ["LV-2027", "JN-2027"]
 OPCO_TBD_VALUE = "TBD"
 OPCO_JOINER_DAYS = 60
 
@@ -2521,10 +2525,11 @@ else:
 # ============================================================
 # 9D.4 OPCO APPROVED -> BLANK FIELDS FILLED (nothing overwritten)
 #
-# STATUS_APPROVAL = OPCO APPROVED and the field is blank:
-#   Candidate Name -> TBD
-#   IJP Req ID     -> TBD
-#   Joiner Month   -> Exit Date + 60 days (left blank if no Exit Date)
+# STATUS_APPROVAL = OPCO APPROVED and the field is blank - ONLY the
+# fields in OPCO_DEFAULT_FIELDS (section 2; now LV-2027 and JN-2027):
+#   Candidate Name -> TBD                                  (if listed)
+#   IJP Req ID     -> TBD                                  (if listed)
+#   Joiner Month   -> Exit Date + 60 days, blank if no Exit Date (if listed)
 #   LV-2027        -> YES, NOT for a vacant position (Status = VACANT or
 #                     no employee - a vacant position is never a leaver);
 #                     allowed even though LV 2027 is in
@@ -2549,10 +2554,14 @@ else:
     _jn_col = find_column_loose(updated_ref_df, JN_2027_CANDIDATES)
     _spec = [("Candidate Name", _cand_col), ("IJP Req ID", _ijp_col), ("Joiner Month", _jm_col),
              ("LV-2027", _lv_col), ("JN-2027", _jn_col)]
+    # Only the fields switched on in OPCO_DEFAULT_FIELDS
+    _opco_on = {loose_name(f) for f in OPCO_DEFAULT_FIELDS}
+    _spec = [(l, c) for l, c in _spec if loose_name(l) in _opco_on]
+    print("OPCO approved defaults filled in: " + (", ".join(l for l, _ in _spec) or "none"))
     for _label, _c in _spec:
         if _c is None:
             print(f"Note: no '{_label}' column in the Reference - not set for OPCO approved positions.")
-    if _jm_col is not None and _exit_col is None:
+    if any(l == "Joiner Month" for l, _ in _spec) and _jm_col is not None and _exit_col is None:
         print("Note: no 'Exit Date' column - Joiner Month not set for OPCO approved positions.")
     _counts = {l: 0 for l, _ in _spec}
     _no_exit = 0
@@ -3261,7 +3270,7 @@ if old_emp_ref_col is not None and old_emp_ref_col in updated_ref_df.columns:
 # it updates Candidate Name, Joiner Month (joining date), IJP Req ID and
 # Hiring Status (TRACKER_FIELDS, section 1). A blank tracker value never
 # wipes a value. Positions filled this month (Onboarded) are skipped.
-# Runs AFTER every other rule, so the tracker value is final (e.g. it
+# Runs AFTER every other rule, so the tracker value is final (it wins
 # replaces the OPCO approved TBD / Exit Date + 60 defaults). Changes -> "Hiring tracker updates"; rows not matched ->
 # "Hiring tracker not matched".
 # ============================================================
