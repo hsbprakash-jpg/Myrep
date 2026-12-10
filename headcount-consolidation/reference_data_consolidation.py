@@ -358,6 +358,9 @@ hiring_update_file = os.path.join(
 frc_reconciliation_file = os.path.join(
     output_folder, f"FRC_Reconciliation_Report_{timestamp}.xlsx"
 )
+tracker_control_file = os.path.join(
+    output_folder, f"Hiring_Tracker_Control_{timestamp}.xlsx"
+)
 run_log_file = os.path.join(
     output_folder, f"Run_Log_{timestamp}.txt"
 )
@@ -3272,6 +3275,8 @@ if old_emp_ref_col is not None and old_emp_ref_col in updated_ref_df.columns:
 
 tracker_updates_df = pd.DataFrame()
 tracker_unmatched_df = pd.DataFrame()
+tracker_control_rows = []  # one row per matched position x tracker field (control file)
+tracker_control_info = {}  # run figures for the control file Summary sheet
 tracker_target_cols = []   # Reference columns the tracker updates (added to MR Hiring Update)
 
 
@@ -3359,6 +3364,13 @@ else:
         _p = _tr["_POS"]
         if _p in filled_keys:
             _skipped_filled += 1
+            for _field, _tc, _rc in _tmap:
+                tracker_control_rows.append({
+                    KEY_COL: _p, "Field": _field, "Reference column": _rc,
+                    "Tracker column": _tc, "Tracker date": _tr["_DATE"],
+                    "Value before": clean_compare_value(updated_ref_df.at[_pos_idx[_p], _rc]),
+                    "Tracker value": clean_compare_value(_tr[_tc]),
+                    "Result": "Skipped - position filled this month"})
             continue
         _idx = _pos_idx[_p]
         _rec = {KEY_COL: _p,
@@ -3372,9 +3384,17 @@ else:
             if loose_name(_field) in {loose_name(f) for f in TRACKER_DATE_FIELDS}:
                 _d = to_date(_new)
                 _new = _d if (_d is not None and not pd.isna(_d)) else _new
-            if clean_compare_value(_new) == "":
-                continue  # blank in the tracker - Reference value kept
             _old = updated_ref_df.at[_idx, _rc]
+            _ctrl = {KEY_COL: _p, "Field": _field, "Reference column": _rc,
+                     "Tracker column": _tc, "Tracker date": _tr["_DATE"],
+                     "Value before": clean_compare_value(_old),
+                     "Tracker value": clean_compare_value(_new)}
+            if clean_compare_value(_new) == "":
+                _ctrl["Result"] = "Blank in tracker - Reference value kept"
+                tracker_control_rows.append(_ctrl)
+                continue  # blank in the tracker - Reference value kept
+            _ctrl["Result"] = "Updated" if values_differ(_old, _new) else "Already the same"
+            tracker_control_rows.append(_ctrl)
             if values_differ(_old, _new):
                 _rec[f"{_field}_Pre"] = clean_compare_value(_old)
                 _rec[f"{_field}_Post"] = clean_compare_value(_new)
@@ -3383,6 +3403,17 @@ else:
         if _changed:
             _rows.append(_rec)
     tracker_updates_df = pd.DataFrame(_rows)
+    tracker_control_info = {
+        "Tracker file": tracker_file,
+        "Tracker rows read": len(tracker_df),
+        "Tracker rows matched to a position": int(tracker_df["_POS"].notna().sum()),
+        "Tracker rows not matched": int(tracker_df["_POS"].isna().sum()),
+        "Positions matched (latest row used)": int(_latest["_POS"].nunique()),
+        "Positions updated": len(_rows),
+        "Positions skipped - filled this month": _skipped_filled,
+        "Latest row picked by": (f"latest '{_t_date_col}'" if _t_date_col is not None
+                                 else "last row in the file"),
+    }
     tracker_unmatched_df = tracker_df[tracker_df["_POS"].isna()].copy()
     tracker_unmatched_df.insert(0, "Why not matched", tracker_unmatched_df["_HOW"])
     tracker_unmatched_df = tracker_unmatched_df.drop(columns=["_POS", "_HOW", "_ORDER", "_DATE"])
@@ -3750,12 +3781,79 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
     apply_data_types(tracker_unmatched_df).to_excel(writer, index=False, sheet_name="Hiring tracker not matched")
 
 
+# ------------------------------------------------------------
+# HIRING TRACKER CONTROL FILE (only when the weekly tracker was read)
+#   Summary        - run figures + per field: updated / same / blank / skipped
+#   Field control  - every matched position x tracker field, with the
+#                    value before, the tracker value, the value in the
+#                    final Reference output and a Check (OK / MISMATCH)
+#   Not matched    - tracker rows not matched, with the reason
+# ------------------------------------------------------------
+
+tracker_control_df = pd.DataFrame()
+if tracker_control_info:
+    tracker_control_df = pd.DataFrame(tracker_control_rows, columns=[
+        KEY_COL, "Field", "Reference column", "Tracker column", "Tracker date",
+        "Value before", "Tracker value", "Result"])
+    # Position Number compared as text (its data type can change before export)
+    _final_idx = {str(clean_compare_value(k)): i
+                  for i, k in zip(updated_ref_df.index, updated_ref_df[KEY_COL]) if pd.notna(k)}
+    _emp, _final, _check = [], [], []
+    for _, _r in tracker_control_df.iterrows():
+        _i = _final_idx.get(str(clean_compare_value(_r[KEY_COL])))
+        _rc = _r["Reference column"]
+        _fv = (updated_ref_df.at[_i, _rc]
+               if _i is not None and _rc in updated_ref_df.columns else None)
+        _emp.append(updated_ref_df.at[_i, EMPLOYEE_NAME_COL]
+                    if _i is not None and EMPLOYEE_NAME_COL in updated_ref_df.columns else "")
+        _final.append(clean_compare_value(_fv))
+        if _r["Result"] in ("Updated", "Already the same"):
+            _ok = not values_differ(_fv, _r["Tracker value"]) or (
+                is_date_header(_r["Field"]) and to_date(_fv) is not None
+                and not pd.isna(to_date(_fv)) and to_date(_fv) == to_date(_r["Tracker value"]))
+        else:  # tracker value not used -> Reference value must be unchanged
+            _ok = not values_differ(_fv, _r["Value before"])
+        _check.append("OK" if _ok else "MISMATCH")
+    tracker_control_df.insert(1, EMPLOYEE_NAME_COL, _emp)
+    tracker_control_df["Value in Reference output"] = _final
+    tracker_control_df["Check"] = _check
+    # Date fields (e.g. Joiner Month): values written as real dates
+    _date_rows = tracker_control_df["Field"].apply(is_date_header)
+    for _c in ("Value before", "Tracker value", "Value in Reference output"):
+        tracker_control_df[_c] = tracker_control_df[_c].astype(object)
+        for _i in tracker_control_df.index[_date_rows]:
+            _d = to_date(tracker_control_df.at[_i, _c])
+            if _d is not None and not pd.isna(_d):
+                tracker_control_df.at[_i, _c] = _d
+
+    _summary = [{"Item": k, "Value": v} for k, v in tracker_control_info.items()]
+    _summary.append({"Item": "Field checks OK", "Value": _check.count("OK")})
+    _summary.append({"Item": "Field checks MISMATCH", "Value": _check.count("MISMATCH")})
+    _summary_df = pd.DataFrame(_summary)
+    _results = ["Updated", "Already the same", "Blank in tracker - Reference value kept",
+                "Skipped - position filled this month"]
+    _by_field = (tracker_control_df.groupby(["Field", "Result"]).size()
+                 .unstack(fill_value=0).reindex(columns=_results, fill_value=0)
+                 .reset_index())
+    _by_field["Total"] = _by_field[_results].sum(axis=1)
+
+    with pd.ExcelWriter(tracker_control_file, engine="openpyxl") as writer:
+        _summary_df.to_excel(writer, index=False, sheet_name="Summary")
+        _by_field.to_excel(writer, index=False, sheet_name="Summary",
+                           startrow=len(_summary_df) + 2)
+        apply_data_types(tracker_control_df).to_excel(writer, index=False, sheet_name="Field control")
+        apply_data_types(tracker_unmatched_df).to_excel(writer, index=False, sheet_name="Not matched")
+    print(f"Hiring tracker control: {len(tracker_control_df)} field check(s) - "
+          f"{_check.count('OK')} OK, {_check.count('MISMATCH')} MISMATCH")
+
+
 # ============================================================
 # 14. FORMAT OUTPUT FILES
 # ============================================================
 
 format_excel(output_reference_file)
 format_excel(exception_file)
+format_excel(tracker_control_file)
 
 # HIRING_FLG cells that changed this run (vs the PM file) -> light green
 hiring_flag_changed_keys = set()
@@ -3802,6 +3900,9 @@ if os.path.exists(hiring_update_file):
 
 if os.path.exists(frc_reconciliation_file):
     print(f"FRC Reconciliation report created: {frc_reconciliation_file}")
+
+if os.path.exists(tracker_control_file):
+    print(f"Hiring Tracker Control file created: {tracker_control_file}")
 
 print(f"Run log saved: {run_log_file}")
 
