@@ -103,6 +103,9 @@
 #                                                     PHYSICAL_RD = YES
 #   "Completed" or "Approved" both count (SFH_APPROVED_VALUES).
 #   HIRING_FLG = X (HIRING_FLG_IGNORE_VALUES) -> position ignored
+# HIRING AGAINST PHYSICAL_RD = YES                 -> LEAVER = YES and
+#                                                     JOINER = YES
+#   (HAP_SETS_LEAVER_JOINER; HIRING_FLG = X ignored)
 #   SFH_RULE_VACANT_ONLY = True: VACANT positions only -
 #   occupied / PHYSICAL positions are left unchanged, EXCEPT new
 #   positions this month (not in last month's Reference), which are
@@ -196,6 +199,10 @@ SFH_RULE_VACANT_ONLY = False
 # (LEAVER, JOINER, HIRING AGAINST ...) is changed by those rules.
 # Checked in last month's Reference and the current value, any case.
 HIRING_FLG_IGNORE_VALUES = ["X"]
+# True -> HIRING AGAINST PHYSICAL_RD = YES -> LEAVER = YES and JOINER = YES
+#         (after the rules in 9E; HIRING_FLG = X positions ignored).
+#         Changes listed on the "Leaver-Joiner set (HAP)" sheet.
+HAP_SETS_LEAVER_JOINER = True
 # True -> EXCEPTION: a NEW position this month (in HC, not in last
 #         month's Reference) with Sub Function Head Status Completed in
 #         Appian is flagged even if PHYSICAL (HIRING_FLG / JOINER = YES,
@@ -3376,6 +3383,44 @@ else:
     sfh_leaver_col = sfh_joiner_col = sfh_hap_col = None
     print(f"{HIRING_FLG_COL} not found. Skipping HIRING_FLG update.")
 
+# ------------------------------------------------------------
+# HIRING AGAINST PHYSICAL_RD = YES -> LEAVER = YES and JOINER = YES
+# (every position, after the rules above; HIRING_FLG = X ignored)
+# ------------------------------------------------------------
+hap_lj_rows = []
+if HAP_SETS_LEAVER_JOINER:
+    _hap_col = find_column_loose(updated_ref_df, [HIRING_AGAINST_COL, "HIRING_AGAINST_PHYSICAL_RD"])
+    _lv_col = find_column_prefix(updated_ref_df, LEAVER_CANDIDATES, "leaver")
+    _jn_col = find_column_loose(updated_ref_df, JOINER_FLAG_CANDIDATES)
+    if _hap_col is None:
+        print(f"Note: no '{HIRING_AGAINST_COL}' column - LEAVER / JOINER not set from it.")
+    else:
+        _ign = (updated_ref_df[KEY_COL].isin(hiring_flg_ignored_keys)
+                if "hiring_flg_ignored_keys" in globals() else pd.Series(False, index=updated_ref_df.index))
+        _hap_yes = clean_text_series(updated_ref_df[_hap_col]).eq("YES") & ~_ign
+        for _lbl, _c in (("LEAVER", _lv_col), ("JOINER", _jn_col)):
+            if _c is None:
+                print(f"Note: no {_lbl} column found - not set from '{_hap_col}'.")
+        for _idx in updated_ref_df.index[_hap_yes]:
+            _row = {KEY_COL: clean_compare_value(updated_ref_df.at[_idx, KEY_COL]),
+                    EMPLOYEE_NAME_COL: (updated_ref_df.at[_idx, EMPLOYEE_NAME_COL]
+                                        if EMPLOYEE_NAME_COL in updated_ref_df.columns else "")}
+            _changed = False
+            for _lbl, _c in (("LEAVER", _lv_col), ("JOINER", _jn_col)):
+                _pre = clean_compare_value(updated_ref_df.at[_idx, _c]) if _c is not None else ""
+                _row[f"{_lbl}_Pre"] = _pre
+                _row[f"{_lbl}_Post"] = _pre
+                if _c is not None and str(_pre).strip().upper() != "YES":
+                    updated_ref_df.at[_idx, _c] = "YES"
+                    _row[f"{_lbl}_Post"] = "YES"
+                    _changed = True
+            if _changed:
+                hap_lj_rows.append(_row)
+        print(f"'{_hap_col}' = YES -> LEAVER / JOINER = YES: {int(_hap_yes.sum())} position(s), "
+              f"{len(hap_lj_rows)} changed")
+hap_lj_df = pd.DataFrame(hap_lj_rows, columns=[
+    KEY_COL, EMPLOYEE_NAME_COL, "LEAVER_Pre", "LEAVER_Post", "JOINER_Pre", "JOINER_Post"])
+
 hiring_flag_sfh_df = pd.DataFrame(sfh_set_rows, columns=[
     KEY_COL, EMPLOYEE_NAME_COL, "Work Location", "Outcome",
     f"{HIRING_FLG_COL}_Pre", f"{HIRING_FLG_COL}_Post",
@@ -4259,6 +4304,7 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
     apply_data_types(leavers_unmatched_df).to_excel(writer, index=False, sheet_name="Leavers not matched")
     apply_data_types(hiring_flag_removed_df).to_excel(writer, index=False, sheet_name="Hiring flags removed")
     apply_data_types(hiring_flag_sfh_df).to_excel(writer, index=False, sheet_name="Hiring flag set (SFH)")
+    apply_data_types(hap_lj_df).to_excel(writer, index=False, sheet_name="Leaver-Joiner set (HAP)")
     apply_data_types(demise_check_df).to_excel(writer, index=False, sheet_name="DEMISE check")
     filled_cleared_df.to_excel(writer, index=False, sheet_name="Filled-Vacated changes")
     vacant_pm_check_df.to_excel(writer, index=False, sheet_name="Filled-Changed check")
