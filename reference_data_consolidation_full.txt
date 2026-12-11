@@ -212,6 +212,15 @@ HIRING_FLG_IGNORE_ENABLED = True
 #         (after the rules in 9E; HIRING_FLG = X positions ignored).
 #         Changes listed on the "Leaver-Joiner set (HAP)" sheet.
 HAP_SETS_LEAVER_JOINER = True
+# True -> same rule also for LV-2027 (leaver) and JN-2027 (joiner) when
+#         the position is NOT OPCO approved (STATUS_APPROVAL is not
+#         "OPCO APPROVED" - e.g. AWAITING COO-BE-LEAD APPROVAL):
+#         HIRING AGAINST PHYSICAL_RD = YES -> LV-2027 = YES, JN-2027 = YES
+#         (only when BLANK - a value already there is kept, as in 9D.4);
+#         same FRC on a vacant row -> LV-2027 on the physical row,
+#         JN-2027 (+ HIRING_FLG = YES) on the vacant row.
+#         OPCO approved positions: LV-2027 / JN-2027 from the OPCO rule (9D.4).
+HAP_SETS_LV_JN_IF_NOT_OPCO = True
 # True -> EXCEPTION: a NEW position this month (in HC, not in last
 #         month's Reference) with Sub Function Head Status Completed in
 #         Appian is flagged even if PHYSICAL (HIRING_FLG / JOINER = YES,
@@ -3667,7 +3676,8 @@ if HAP_SETS_LEAVER_JOINER:
                                        if EMPLOYEE_NAME_COL in updated_ref_df.columns else ""),
                    "FRC Code": frc, "Case": case, "Linked position": other}
             changed = False
-            for lbl, c in (("LEAVER", _lv_col), ("JOINER", _jn_col), (HIRING_FLG_COL, _hf_col)):
+            for lbl, c in (("LEAVER", _lv_col), ("JOINER", _jn_col), ("LV-2027", _lv27),
+                           ("JN-2027", _jn27), (HIRING_FLG_COL, _hf_col)):
                 pre = clean_compare_value(updated_ref_df.at[idx, c]) if c is not None else ""
                 row[f"{lbl}_Pre"] = pre
                 row[f"{lbl}_Post"] = pre
@@ -3677,11 +3687,26 @@ if HAP_SETS_LEAVER_JOINER:
                         updated_ref_df.at[idx, c] = (None if new == "" else new)
                         row[f"{lbl}_Post"] = new
                         changed = True
+                        if is_protected(c):  # e.g. LV-2027 - kept by 9I
+                            opco_protected_set.add((updated_ref_df.at[idx, KEY_COL], c))
             if changed:
                 hap_lj_rows.append(row)
 
         _hf_col = HIRING_FLG_COL if HIRING_FLG_COL in updated_ref_df.columns else None
+        # LV-2027 / JN-2027 for positions NOT OPCO approved
+        _lv27 = find_column_loose(updated_ref_df, LV_2027_CANDIDATES) if HAP_SETS_LV_JN_IF_NOT_OPCO else None
+        _jn27 = find_column_loose(updated_ref_df, JN_2027_CANDIDATES) if HAP_SETS_LV_JN_IF_NOT_OPCO else None
+        _sa_c = find_column_loose(updated_ref_df, [STATUS_APPROVAL_COL])
+        _not_opco = (~clean_text_series(updated_ref_df[_sa_c]).eq("OPCO APPROVED") if _sa_c is not None
+                     else pd.Series(True, index=updated_ref_df.index))
+        if HAP_SETS_LV_JN_IF_NOT_OPCO and (_lv27 is None or _jn27 is None):
+            print("Note: LV-2027 / JN-2027 column not found - not set for positions not OPCO approved.")
+        _n_lvjn = 0
         _n_same, _n_split = 0, 0
+
+        def _lvjn_blank(idx, c):
+            # like the OPCO rule: LV-2027 / JN-2027 only filled when BLANK
+            return c is not None and clean_compare_value(updated_ref_df.at[idx, c]) == ""
         for _idx in updated_ref_df.index[_hap_yes]:
             _f = clean_compare_value(updated_ref_df.at[_idx, _frc_c]) if _frc_c is not None else ""
             _others = [i for i in _vac_by_frc.get(frc_base(_f), []) if i != _idx] if str(_f).strip() else []
@@ -3697,11 +3722,20 @@ if HAP_SETS_LEAVER_JOINER:
                     _pm_j = clean_compare_value(_pm_jn.get(_k, ""))
                     if _cur_j == "YES" and str(_pm_j).strip().upper() != "YES":
                         _set[_jn_col] = _pm_j  # JOINER goes on the vacant row instead
+                _lvjn = bool(_not_opco[_idx]) and (_lv27 is not None or _jn27 is not None)
+                _n_lvjn += int(_lvjn)
+                if _lvjn and _lvjn_blank(_idx, _lv27):
+                    _set[_lv27] = "YES"   # leaver - physical row
                 _hap_set(_idx, _set, _set, "Physical - LEAVER (same FRC on a vacant row)", _f, _vac_keys)
                 for _vi in _others:
+                    # JOINER (and JN-2027 if not OPCO approved) = YES on the
+                    # vacant row -> HIRING_FLG = YES too
+                    _vset = {}
                     if _jn_col is not None:
-                        # JOINER = YES on the vacant row -> HIRING_FLG = YES too
-                        _vset = {_jn_col: "YES"}
+                        _vset[_jn_col] = "YES"
+                    if _lvjn and _lvjn_blank(_vi, _jn27):
+                        _vset[_jn27] = "YES"
+                    if _vset:
                         if _hf_col is not None:
                             _vset[_hf_col] = "YES"
                         _hap_set(_vi, _vset, _vset,
@@ -3710,13 +3744,19 @@ if HAP_SETS_LEAVER_JOINER:
             else:
                 _n_same += 1
                 _set = {c: "YES" for c in (_lv_col, _jn_col) if c is not None}
+                if _not_opco[_idx] and (_lv27 is not None or _jn27 is not None):
+                    _n_lvjn += 1
+                    _set.update({c: "YES" for c in (_lv27, _jn27) if _lvjn_blank(_idx, c)})
                 _hap_set(_idx, _set, _set, "Same row - LEAVER and JOINER", _f, "")
         print(f"'{_hap_col}' = YES -> LEAVER / JOINER = YES: {int(_hap_yes.sum())} position(s) - "
               f"{_n_same} same row, {_n_split} with the same FRC on a vacant row (LEAVER on the "
               f"physical row, JOINER on the vacant row); {len(hap_lj_rows)} row(s) changed")
+        if HAP_SETS_LV_JN_IF_NOT_OPCO:
+            print(f"  ... of which NOT OPCO approved -> LV-2027 / JN-2027 also set: {_n_lvjn} position(s)")
 hap_lj_df = pd.DataFrame(hap_lj_rows, columns=[
     KEY_COL, EMPLOYEE_NAME_COL, "FRC Code", "Case", "Linked position",
     "LEAVER_Pre", "LEAVER_Post", "JOINER_Pre", "JOINER_Post",
+    "LV-2027_Pre", "LV-2027_Post", "JN-2027_Pre", "JN-2027_Post",
     f"{HIRING_FLG_COL}_Pre", f"{HIRING_FLG_COL}_Post"])
 
 hiring_flag_sfh_df = pd.DataFrame(sfh_set_rows, columns=[
