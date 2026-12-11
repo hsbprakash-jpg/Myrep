@@ -322,9 +322,10 @@ EXCEL_TABLE_STYLE = "TableStyleMedium2"
 # looking it up in Appian.
 MR_WEEKLY_ADD_FRC_NOT_IN_APPIAN = True
 MR_WEEKLY_FRC_FLAG_COL = "FRC not in Appian"
-# Last column of MR_Weekly.xlsx: where each row's Appian details came
-# from, or why they are blank ("" = column not added)
-MR_WEEKLY_APPIAN_SOURCE_COL = "Appian source"
+# Optional extra column in MR_Weekly.xlsx saying where each row's Appian
+# details came from, or why they are blank. "" = no column (the counts
+# are still printed in the run log); e.g. "Appian source" to add it.
+MR_WEEKLY_APPIAN_SOURCE_COL = ""
 
 # MR HIRING UPDATE FILE - the columns it contains, in this order.
 # Edit this list to add / remove / re-order columns. Names are matched
@@ -4049,14 +4050,15 @@ if HIRING_FLG_COL in updated_ref_df.columns:
         print(f"MR Weekly: {int(_hu_rows.sum())} position(s) with {HIRING_FLG_COL} = YES + "
               f"{int(_extra.sum())} more whose HC FRC Code is not in Appian "
               f"({int(_is_frc_na.sum())} in total marked '{MR_WEEKLY_FRC_FLAG_COL}' = YES)")
+    # Where each row's Appian details came from / why they are blank:
+    # counts in the run log; a column only if MR_WEEKLY_APPIAN_SOURCE_COL is set
+    _src_txt = {str(clean_compare_value(k)): v for k, v in appian_source.items()}
+    _src_vals = [_src_txt.get(k, "Position not in this month's HC")
+                 for k in _ref_key_txt[hiring_update_df.index]]
+    for _s, _n in pd.Series(_src_vals, dtype=object).value_counts().items():
+        print(f"  MR Weekly - Appian details: {_s}: {_n}")
     if MR_WEEKLY_APPIAN_SOURCE_COL:
-        # Where each row's Appian details came from / why they are blank
-        _src_txt = {str(clean_compare_value(k)): v for k, v in appian_source.items()}
-        hiring_update_df[MR_WEEKLY_APPIAN_SOURCE_COL] = [
-            _src_txt.get(k, "Position not in this month's HC")
-            for k in _ref_key_txt[hiring_update_df.index]]
-        for _s, _n in hiring_update_df[MR_WEEKLY_APPIAN_SOURCE_COL].value_counts().items():
-            print(f"  MR Weekly - {MR_WEEKLY_APPIAN_SOURCE_COL}: {_s}: {_n}")
+        hiring_update_df[MR_WEEKLY_APPIAN_SOURCE_COL] = _src_vals
 
     hiring_update_df = apply_data_types(hiring_update_df)
 
