@@ -5120,6 +5120,45 @@ for _col, _ks in ((sfh_leaver_col, sfh_leaver_yes_keys), (sfh_joiner_col, sfh_st
         highlight_cells(hiring_update_file, "MR_Hiring_Update", _col, _keys)
 
 
+# ------------------------------------------------------------
+# MR_Weekly table rebuilt LAST (after every highlight above), so the
+# file always opens without Excel repairing / breaking the table:
+# old tables removed, one table "Positions" over the whole sheet.
+# ------------------------------------------------------------
+def rebuild_excel_table(file_path, table_name, style):
+    from openpyxl.worksheet.table import Table, TableStyleInfo
+    if not os.path.exists(file_path):
+        return
+    wb = load_workbook(file_path)
+    ws = wb.active
+    for _t in list(ws.tables):          # remove any old/auto table
+        del ws.tables[_t]
+    ws.auto_filter.ref = None           # no sheet filter next to a table
+    if ws.max_row < 1 or ws.max_column < 1 or ws.cell(1, 1).value in (None, ""):
+        wb.save(file_path)
+        return
+    # headers must be text, not blank and unique
+    _seen = set()
+    for _c in range(1, ws.max_column + 1):
+        _h = str(ws.cell(1, _c).value).strip() if ws.cell(1, _c).value not in (None, "") else f"Column{_c}"
+        _base, _n = _h, 2
+        while _h.lower() in _seen:
+            _h, _n = f"{_base} ({_n})", _n + 1
+        _seen.add(_h.lower())
+        ws.cell(1, _c).value = _h
+    # a table needs at least one data row
+    _ref = f"A1:{get_column_letter(ws.max_column)}{max(ws.max_row, 2)}"
+    tbl = Table(displayName=table_name, ref=_ref)
+    tbl.tableStyleInfo = TableStyleInfo(name=style, showRowStripes=True)
+    ws.add_table(tbl)
+    wb.save(file_path)
+    print(f"MR Weekly table '{table_name}' rebuilt over {_ref}")
+
+
+if MR_WEEKLY_AS_TABLE:
+    rebuild_excel_table(hiring_update_file, MR_WEEKLY_TABLE_NAME, EXCEL_TABLE_STYLE)
+
+
 # ============================================================
 # 15. COMPLETION MESSAGE
 # ============================================================
