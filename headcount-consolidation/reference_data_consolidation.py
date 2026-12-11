@@ -952,6 +952,9 @@ DEFAULT_JOB_SUMMARY_EXCLUSIONS = [
     "Risk Analytics and Modelling",
 ]
 
+# Printed at the top of the run log - shows which copy of the script ran
+SCRIPT_VERSION = "2026-12-11 (R23 Comments_RD defaults only where HIRING_FLG = YES)"
+
 # ------------------------------------------------------------
 # RULES CONFIGURATION FILE - section 2 settings (see section 1), then
 # the lists built from them are rebuilt
@@ -964,6 +967,7 @@ HC_COLUMN_ALIASES = {
 }
 KEEP_WHEN_SOURCE_BLANK = (GCB_CANDIDATES + WORK_LOCATION_CANDIDATES + POSITION_TITLE_CANDIDATES
                           + KEEP_WHEN_SOURCE_BLANK_OTHER)
+print(f"SCRIPT VERSION: {SCRIPT_VERSION}")
 for _m in CONFIG_MESSAGES:
     print(_m)
 if CONFIG_USED:
@@ -4204,8 +4208,11 @@ lv27_reverted_df = pd.DataFrame(lv27_reverted_rows, columns=[
 # ------------------------------------------------------------
 comments_default_removed_rows = []
 if COMMENTS_DEFAULTS_ONLY_IF_HIRING_FLG and HIRING_FLG_COL in updated_ref_df.columns:
-    _cd_vals = {str(v).strip().upper() for v in COMMENTS_DEFAULTS_HIRING_ONLY}
-    _cd_mask = (clean_text_series(updated_ref_df[comments_col]).isin(_cd_vals)
+    # compared ignoring case and extra / non-breaking spaces
+    def _cd_norm(v):
+        return " ".join(str(v).replace("\xa0", " ").split()).upper()
+    _cd_vals = {_cd_norm(v) for v in COMMENTS_DEFAULTS_HIRING_ONLY}
+    _cd_mask = (updated_ref_df[comments_col].fillna("").map(_cd_norm).isin(_cd_vals)
                 & ~clean_text_series(updated_ref_df[HIRING_FLG_COL]).eq("YES"))
     for _idx in updated_ref_df.index[_cd_mask]:
         comments_default_removed_rows.append({
