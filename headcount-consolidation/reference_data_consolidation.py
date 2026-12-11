@@ -119,7 +119,8 @@
 #   Vacant last month with flag = YES, filled
 #   this month                                     -> flag removed
 # New position rule:
-#   Position Number not in last month's Reference  -> NEW_POSITION_FLAG = YES
+#   Position Number not in last month's Reference  -> NEW_POSITION_FLAG =
+#                                                     "NEW POSITION"
 #   (existing flag values are never overwritten)
 #   Status flag set to PHYSICAL (employee in HC) or VACANT (no
 #   employee in HC); same for an existing position whose Status flag
@@ -510,6 +511,8 @@ OLD_EMP_RD_CANDIDATES = [
 COMMENTS_RD_COL = "Comments_RD"
 ONBOARDED_COMMENT = "Onboarded"
 NEW_POSITION_FLAG_COL = "NEW_POSITION_FLAG"
+# Value written to NEW_POSITION_FLAG for a position that is new this month
+NEW_POSITION_FLAG_VALUE = "NEW POSITION"
 # Other spellings of the same field (case, spaces, "_" and "-" are
 # ignored when matching), so the existing column is always reused.
 NEW_POSITION_FLAG_CANDIDATES = [
@@ -1405,7 +1408,7 @@ positions_removed_df = ref_df[ref_df[KEY_COL].isin(removed_keys)].copy()
 # 8. NEW POSITIONS ADDED FROM CM
 # ============================================================
 
-# NEW_POSITION_FLAG: "YES" for positions that did not exist last month.
+# NEW_POSITION_FLAG: NEW_POSITION_FLAG_VALUE ("NEW POSITION") for positions that did not exist last month.
 # The EXISTING flag column in the Reference is used (no new column is
 # ever created). Flags already present (on existing rows, or a value
 # already on the new row) are kept, never overwritten.
@@ -1441,7 +1444,7 @@ else:
         new_positions_df[new_flag_col] = ""
     new_positions_df[new_flag_col] = new_positions_df[new_flag_col].astype(object)
     flag_blank = is_blank_series(new_positions_df[new_flag_col])
-    new_positions_df.loc[flag_blank, new_flag_col] = "YES"
+    new_positions_df.loc[flag_blank, new_flag_col] = NEW_POSITION_FLAG_VALUE
     print(f"New positions this month: {len(new_positions_df)} "
           f"({int(flag_blank.sum())} flagged YES, {int((~flag_blank).sum())} kept existing flag)")
 
@@ -2434,7 +2437,7 @@ _ex_mask = updated_ref_df[KEY_COL].isin(hc_keys) & ~_np_mask
 # NEW_POSITION_FLAG = YES is also a new position for OLD_EMP_RD: blank ->
 # "NEW POSITION" (after the section 9 rule, so an employee name comes first)
 _flag_new = (
-    clean_text_series(updated_ref_df[new_flag_col]).eq("YES")
+    clean_text_series(updated_ref_df[new_flag_col]).isin(["YES", str(NEW_POSITION_FLAG_VALUE).strip().upper()])
     if new_flag_col is not None else pd.Series(False, index=updated_ref_df.index)
 )
 
