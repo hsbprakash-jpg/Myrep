@@ -391,6 +391,10 @@ TRACKER_BLANK_CLEARS_VALUE = True
 # Reference value (even with TRACKER_BLANK_CLEARS_VALUE = True), so e.g.
 # DEMISE / Onboarded / RAISE IJP in Comments_RD are not wiped.
 TRACKER_KEEP_IF_BLANK_FIELDS = ["Comments_RD"]
+# TRACKER_FIELDS keys updated from the tracker ONLY where HIRING_FLG =
+# YES (final value). Other rows keep their value ("Skipped - HIRING_FLG
+# not YES" in the control file).
+TRACKER_HIRING_FLG_ONLY_FIELDS = ["Comments_RD"]
 # A tracker row is matched to a position on Position Number ONLY - the
 # first of these tracker columns found
 TRACKER_POSITION_COLUMNS = ["Position Number", "Position ID", "Position No", "Position"]
@@ -4446,6 +4450,16 @@ else:
                      "Tracker column": _tc, "Tracker date": _tr["_DATE"],
                      "Value before": clean_compare_value(_old),
                      "Tracker value": clean_compare_value(_new)}
+            if (loose_name(_field) in {loose_name(x) for x in TRACKER_HIRING_FLG_ONLY_FIELDS}
+                    and not (HIRING_FLG_COL in updated_ref_df.columns
+                             and str(clean_compare_value(updated_ref_df.at[_idx, HIRING_FLG_COL]))
+                             .strip().upper() == "YES")):
+                if clean_compare_value(_new) == "" and clean_compare_value(_old) == "":
+                    _ctrl["Result"] = "Blank in both - nothing to update"
+                else:
+                    _ctrl["Result"] = f"Skipped - {HIRING_FLG_COL} not YES"
+                tracker_control_rows.append(_ctrl)
+                continue
             if clean_compare_value(_new) == "":
                 if clean_compare_value(_old) == "":
                     # blank in both -> nothing to update (not an exception)
@@ -5004,7 +5018,7 @@ if tracker_control_info:
     _summary_df = pd.DataFrame(_summary)
     _results = ["Updated", "Already the same", "Cleared - blank in tracker",
                 "Blank in tracker - Reference value kept",
-                "Skipped - position filled this month"]
+                "Skipped - position filled this month", f"Skipped - {HIRING_FLG_COL} not YES"]
     # Only the result columns that can happen with the current settings
     if not TRACKER_BLANK_CLEARS_VALUE:
         _results.remove("Cleared - blank in tracker")
