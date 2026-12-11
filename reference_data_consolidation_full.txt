@@ -231,6 +231,10 @@ HAP_SETS_LV_JN_IF_NOT_OPCO = True
 LV_2027_ONLY_IF_HIRING_FLG = True
 # True -> same rule for JN-2027 (joiner): only YES where HIRING_FLG = YES.
 JN_2027_ONLY_IF_HIRING_FLG = True
+# True -> STATUS (status flag) = VACANT -> HIRING AGAINST PHYSICAL_RD made
+#         blank (a vacant position is not hiring against a physical).
+#         Runs before the LEAVER / JOINER rule above. "HAP blank (vacant)" sheet.
+HAP_BLANK_IF_VACANT = True
 # Hiring Status when NOT OPCO approved (section 9I.3, after the tracker):
 # HIRING_FLG = YES, STATUS_APPROVAL is not "OPCO APPROVED" and Hiring
 # Status still BLANK after the weekly tracker -> Hiring Status = this value.
@@ -3692,6 +3696,35 @@ else:
     print(f"{HIRING_FLG_COL} not found. Skipping HIRING_FLG update.")
 
 # ------------------------------------------------------------
+# STATUS = VACANT -> HIRING AGAINST PHYSICAL_RD blank
+# (after the HIRING_FLG rules, before LEAVER / JOINER below)
+# ------------------------------------------------------------
+hap_vacant_rows = []
+if HAP_BLANK_IF_VACANT:
+    _hv_col = find_column_loose(updated_ref_df, [HIRING_AGAINST_COL, "HIRING_AGAINST_PHYSICAL_RD"])
+    _hv_st = find_column_loose(updated_ref_df, STATUS_CANDIDATES)
+    if _hv_col is None or _hv_st is None:
+        print(f"Note: '{HIRING_AGAINST_COL}' or status column not found - "
+              "not blanked for VACANT positions.")
+    else:
+        _hv_mask = (clean_text_series(updated_ref_df[_hv_st]).eq(VACANT_STATUS_VALUE)
+                    & ~is_blank_series(updated_ref_df[_hv_col]))
+        for _idx in updated_ref_df.index[_hv_mask]:
+            hap_vacant_rows.append({
+                KEY_COL: clean_compare_value(updated_ref_df.at[_idx, KEY_COL]),
+                EMPLOYEE_NAME_COL: (updated_ref_df.at[_idx, EMPLOYEE_NAME_COL]
+                                    if EMPLOYEE_NAME_COL in updated_ref_df.columns else ""),
+                _hv_st: clean_compare_value(updated_ref_df.at[_idx, _hv_st]),
+                f"{HIRING_AGAINST_COL}_Pre": clean_compare_value(updated_ref_df.at[_idx, _hv_col]),
+                f"{HIRING_AGAINST_COL}_Post": "",
+            })
+        updated_ref_df[_hv_col] = updated_ref_df[_hv_col].astype(object)
+        updated_ref_df.loc[_hv_mask, _hv_col] = None
+        print(f"'{_hv_col}' made blank where '{_hv_st}' = {VACANT_STATUS_VALUE}: "
+              f"{int(_hv_mask.sum())} position(s)")
+hap_vacant_df = pd.DataFrame(hap_vacant_rows)
+
+# ------------------------------------------------------------
 # HIRING AGAINST PHYSICAL_RD = YES -> LEAVER = YES and JOINER = YES
 # (every position, after the rules above; HIRING_FLG = X ignored)
 # EXCEPTION: the same FRC Code (trailing _OLD ignored) is on ANOTHER row
@@ -4833,6 +4866,7 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
     apply_data_types(hiring_flag_removed_df).to_excel(writer, index=False, sheet_name="Hiring flags removed")
     apply_data_types(hiring_flag_sfh_df).to_excel(writer, index=False, sheet_name="Hiring flag set (SFH)")
     apply_data_types(hap_lj_df).to_excel(writer, index=False, sheet_name="Leaver-Joiner set (HAP)")
+    apply_data_types(hap_vacant_df).to_excel(writer, index=False, sheet_name="HAP blank (vacant)")
     apply_data_types(lv27_reverted_df).to_excel(writer, index=False, sheet_name="LV-JN-2027 no HIRING_FLG")
     apply_data_types(hiring_status_fallback_df).to_excel(writer, index=False, sheet_name="Hiring Status fallback")
     apply_data_types(demise_check_df).to_excel(writer, index=False, sheet_name="DEMISE check")
