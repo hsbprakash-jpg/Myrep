@@ -102,6 +102,7 @@
 #   and if Status = PHYSICAL                       -> HIRING AGAINST
 #                                                     PHYSICAL_RD = YES
 #   "Completed" or "Approved" both count (SFH_APPROVED_VALUES).
+#   HIRING_FLG = X (HIRING_FLG_IGNORE_VALUES) -> position ignored
 #   SFH_RULE_VACANT_ONLY = True: VACANT positions only -
 #   occupied / PHYSICAL positions are left unchanged, EXCEPT new
 #   positions this month (not in last month's Reference), which are
@@ -184,6 +185,12 @@ SFH_APPROVED_VALUES = ["Completed", "Approved"]
 # True  -> ONLY VACANT positions (Status = VACANT or no employee) are
 #          flagged; occupied (PHYSICAL) positions are left unchanged
 SFH_RULE_VACANT_ONLY = False
+# HIRING_FLG values that make a position IGNORED by the hiring flag rules
+# (9E: Sub Function Head rule, DEMISE, HIRING AGAINST PHYSICAL_RD /
+# JOINERS = YES): HIRING_FLG stays as it is (e.g. X) and nothing else
+# (LEAVER, JOINER, HIRING AGAINST ...) is changed by those rules.
+# Checked in last month's Reference and the current value, any case.
+HIRING_FLG_IGNORE_VALUES = ["X"]
 # True -> EXCEPTION: a NEW position this month (in HC, not in last
 #         month's Reference) with Sub Function Head Status Completed in
 #         Appian is flagged even if PHYSICAL (HIRING_FLG / JOINER = YES,
@@ -3074,11 +3081,23 @@ if HIRING_FLG_COL in updated_ref_df.columns:
         else blank
     )
 
+    # HIRING_FLG = X (HIRING_FLG_IGNORE_VALUES), now or in the PM file
+    # -> position ignored by every hiring flag rule below
+    _hflg_ignore = [str(v).strip().upper() for v in HIRING_FLG_IGNORE_VALUES]
+    hiring_flg_ignored = clean_text_series(updated_ref_df[HIRING_FLG_COL]).isin(_hflg_ignore)
+    _pm_hflg_col = find_column(ref_df, HIRING_FLG_COL)
+    if _pm_hflg_col is not None:
+        hiring_flg_ignored |= updated_ref_df[KEY_COL].isin(set(
+            ref_df.loc[clean_text_series(ref_df[_pm_hflg_col]).isin(_hflg_ignore), KEY_COL].dropna()))
+    hiring_flg_ignored_keys = set(updated_ref_df.loc[hiring_flg_ignored, KEY_COL].dropna())
+    print(f"{HIRING_FLG_COL} = {' / '.join(HIRING_FLG_IGNORE_VALUES)} -> ignored by the hiring "
+          f"flag rules: {len(hiring_flg_ignored_keys)} position(s)")
+
     if RESET_HIRING_FLG:
-        updated_ref_df[HIRING_FLG_COL] = ""
+        updated_ref_df.loc[~hiring_flg_ignored, HIRING_FLG_COL] = ""
 
     updated_ref_df.loc[
-        hiring_against.eq("YES") | joiners.eq("YES"), HIRING_FLG_COL
+        (hiring_against.eq("YES") | joiners.eq("YES")) & ~hiring_flg_ignored, HIRING_FLG_COL
     ] = "YES"
 
     # --------------------------------------------------------
@@ -3138,7 +3157,8 @@ if HIRING_FLG_COL in updated_ref_df.columns:
         # New positions this month were not in the PM file -> treated as
         # blank in PM (newly approved)
         sfh_new_keys = (sfh_done_keys & hc_keys & new_keys) if SFH_NEW_POSITIONS_EVEN_IF_PHYSICAL else set()
-        sfh_mask = updated_ref_df[KEY_COL].isin((sfh_done_keys & hc_keys & pm_sfh_blank_keys) | sfh_new_keys)
+        sfh_mask = updated_ref_df[KEY_COL].isin(
+            ((sfh_done_keys & hc_keys & pm_sfh_blank_keys) | sfh_new_keys) - hiring_flg_ignored_keys)
 
         # Location like Hyderabad (DEMISE_LOCATIONS) -> DEMISE outcome.
         # Every location-like column is checked (Work Location, Location,
@@ -3176,7 +3196,7 @@ if HIRING_FLG_COL in updated_ref_df.columns:
             demise_vacant_only |= clean_text_series(updated_ref_df[sfh_status_col]).eq(VACANT_STATUS_VALUE)
         if EMPLOYEE_NAME_COL in updated_ref_df.columns:
             demise_vacant_only |= updated_ref_df[EMPLOYEE_NAME_COL].apply(is_vacant_or_blank)
-        sfh_demise = demise_trigger & in_demise_loc & demise_vacant_only
+        sfh_demise = demise_trigger & in_demise_loc & demise_vacant_only & ~hiring_flg_ignored
         sfh_std = sfh_mask & ~(in_demise_loc & demise_vacant_only)
         # SFH_RULE_VACANT_ONLY: occupied (PHYSICAL) positions left unchanged
         sfh_occupied_skipped = (sfh_mask & ~demise_vacant_only & ~updated_ref_df[KEY_COL].isin(sfh_new_keys)
@@ -3306,7 +3326,9 @@ if HIRING_FLG_COL in updated_ref_df.columns:
             k = updated_ref_df.at[idx, KEY_COL]
             if pd.isna(k):
                 continue
-            if k in sfh_demise_keys:
+            if k in hiring_flg_ignored_keys:
+                outcome = f"Not applied - {HIRING_FLG_COL} = {' / '.join(HIRING_FLG_IGNORE_VALUES)} (ignored)"
+            elif k in sfh_demise_keys:
                 outcome = (f"{DEMISE_VALUE} applied - vacant, {COMMENTS_RD_COL} = {DEMISE_VACANT_COMMENT}, "
                            "LEAVER blank"
                            if sfh_demise_vacant[idx] else
