@@ -233,7 +233,8 @@ LV_2027_ONLY_IF_HIRING_FLG = True
 JN_2027_ONLY_IF_HIRING_FLG = True
 # True -> STATUS (status flag) = VACANT -> HIRING AGAINST PHYSICAL_RD made
 #         blank (a vacant position is not hiring against a physical).
-#         Runs before the LEAVER / JOINER rule above. "HAP blank (vacant)" sheet.
+#         Runs before HIRING_FLG is derived from it and before the
+#         LEAVER / JOINER rule above. "HAP blank (vacant)" sheet.
 HAP_BLANK_IF_VACANT = True
 # Hiring Status when NOT OPCO approved (section 9I.3, after the tracker):
 # HIRING_FLG = YES, STATUS_APPROVAL is not "OPCO APPROVED" and Hiring
@@ -3386,6 +3387,37 @@ def remove_flag_for_filled(col):
 
 remove_flag_for_filled(HIRING_AGAINST_COL)
 
+# ------------------------------------------------------------
+# STATUS = VACANT -> HIRING AGAINST PHYSICAL_RD blank
+# Runs BEFORE HIRING_FLG is derived from it (9E), so a VACANT row never
+# gets HIRING_FLG = YES from HIRING AGAINST PHYSICAL_RD.
+# ------------------------------------------------------------
+hap_vacant_rows = []
+if HAP_BLANK_IF_VACANT:
+    _hv_col = find_column_loose(updated_ref_df, [HIRING_AGAINST_COL, "HIRING_AGAINST_PHYSICAL_RD"])
+    _hv_st = find_column_loose(updated_ref_df, STATUS_CANDIDATES)
+    if _hv_col is None or _hv_st is None:
+        print(f"Note: '{HIRING_AGAINST_COL}' or status column not found - "
+              "not blanked for VACANT positions.")
+    else:
+        _hv_mask = (clean_text_series(updated_ref_df[_hv_st]).eq(VACANT_STATUS_VALUE)
+                    & ~is_blank_series(updated_ref_df[_hv_col]))
+        for _idx in updated_ref_df.index[_hv_mask]:
+            hap_vacant_rows.append({
+                KEY_COL: clean_compare_value(updated_ref_df.at[_idx, KEY_COL]),
+                EMPLOYEE_NAME_COL: (updated_ref_df.at[_idx, EMPLOYEE_NAME_COL]
+                                    if EMPLOYEE_NAME_COL in updated_ref_df.columns else ""),
+                _hv_st: clean_compare_value(updated_ref_df.at[_idx, _hv_st]),
+                f"{HIRING_AGAINST_COL}_Pre": clean_compare_value(updated_ref_df.at[_idx, _hv_col]),
+                f"{HIRING_AGAINST_COL}_Post": "",
+            })
+        updated_ref_df[_hv_col] = updated_ref_df[_hv_col].astype(object)
+        updated_ref_df.loc[_hv_mask, _hv_col] = None
+        print(f"'{_hv_col}' made blank where '{_hv_st}' = {VACANT_STATUS_VALUE}: "
+              f"{int(_hv_mask.sum())} position(s)")
+hap_vacant_df = pd.DataFrame(hap_vacant_rows)
+
+
 if HIRING_FLG_COL in updated_ref_df.columns:
     blank = pd.Series("", index=updated_ref_df.index)
 
@@ -3694,35 +3726,6 @@ else:
     sfh_leaver_yes_keys = set()
     sfh_leaver_col = sfh_joiner_col = sfh_hap_col = None
     print(f"{HIRING_FLG_COL} not found. Skipping HIRING_FLG update.")
-
-# ------------------------------------------------------------
-# STATUS = VACANT -> HIRING AGAINST PHYSICAL_RD blank
-# (after the HIRING_FLG rules, before LEAVER / JOINER below)
-# ------------------------------------------------------------
-hap_vacant_rows = []
-if HAP_BLANK_IF_VACANT:
-    _hv_col = find_column_loose(updated_ref_df, [HIRING_AGAINST_COL, "HIRING_AGAINST_PHYSICAL_RD"])
-    _hv_st = find_column_loose(updated_ref_df, STATUS_CANDIDATES)
-    if _hv_col is None or _hv_st is None:
-        print(f"Note: '{HIRING_AGAINST_COL}' or status column not found - "
-              "not blanked for VACANT positions.")
-    else:
-        _hv_mask = (clean_text_series(updated_ref_df[_hv_st]).eq(VACANT_STATUS_VALUE)
-                    & ~is_blank_series(updated_ref_df[_hv_col]))
-        for _idx in updated_ref_df.index[_hv_mask]:
-            hap_vacant_rows.append({
-                KEY_COL: clean_compare_value(updated_ref_df.at[_idx, KEY_COL]),
-                EMPLOYEE_NAME_COL: (updated_ref_df.at[_idx, EMPLOYEE_NAME_COL]
-                                    if EMPLOYEE_NAME_COL in updated_ref_df.columns else ""),
-                _hv_st: clean_compare_value(updated_ref_df.at[_idx, _hv_st]),
-                f"{HIRING_AGAINST_COL}_Pre": clean_compare_value(updated_ref_df.at[_idx, _hv_col]),
-                f"{HIRING_AGAINST_COL}_Post": "",
-            })
-        updated_ref_df[_hv_col] = updated_ref_df[_hv_col].astype(object)
-        updated_ref_df.loc[_hv_mask, _hv_col] = None
-        print(f"'{_hv_col}' made blank where '{_hv_st}' = {VACANT_STATUS_VALUE}: "
-              f"{int(_hv_mask.sum())} position(s)")
-hap_vacant_df = pd.DataFrame(hap_vacant_rows)
 
 # ------------------------------------------------------------
 # HIRING AGAINST PHYSICAL_RD = YES -> LEAVER = YES and JOINER = YES
