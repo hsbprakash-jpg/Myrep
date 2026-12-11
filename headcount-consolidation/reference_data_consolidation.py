@@ -101,13 +101,13 @@
 #                                                     (LEAVER blank if vacant);
 #   and if Status = PHYSICAL                       -> HIRING AGAINST
 #                                                     PHYSICAL_RD = YES
-# DEMISE rule (Hyderabad):
-#   Location like Hyderabad, Sub Function Head Status = Completed now,
-#   position in HC, HIRING_FLG not already DEMISE in PM (instead of
-#   the hiring outcome above)             -> HIRING_FLG = DEMISE,
-#     NEW_POSITION_FLAG = DEMISE, LEAVER = YES (blank if vacant),
-#     Comments_RD = "Raise New Position" (or "DEMISE" when the position
-#     is vacant), HIRING AGAINST PHYSICAL_RD blank. Every Hyderabad
+# DEMISE rule (Hyderabad) - VACANT positions only:
+#   VACANT position, location like Hyderabad, Sub Function Head Status
+#   = Completed now, position in HC, HIRING_FLG not already DEMISE in PM
+#   (instead of the hiring outcome above)  -> HIRING_FLG = DEMISE,
+#     NEW_POSITION_FLAG = DEMISE, LEAVER blank, Comments_RD = "DEMISE",
+#     HIRING AGAINST PHYSICAL_RD blank. An OCCUPIED Hyderabad position
+#     gets the normal hiring outcome above. Every VACANT Hyderabad
 #     position is listed on the "DEMISE check" sheet with the outcome.
 #   (DEMISE_ONLY_NEWLY_APPROVED = True: only where blank in the PM file)
 # Hiring flag rule (HIRING_FLG and HIRING AGAINST PHYSICAL_RD):
@@ -495,17 +495,18 @@ FUNCTIONAL_MANAGER_COL = "Functional Manager Position Level Employee Name"
 FM_KEY_CANDIDATES = [
     (FUNCTIONAL_MANAGER_COL, "Employee Name"),
 ]
-# Sub Function Head approved AND Work Location in DEMISE_LOCATIONS ->
-# DEMISE instead of hiring: HIRING_FLG and NEW_POSITION_FLAG = DEMISE,
-# LEAVER = YES (blank if vacant), Comments_RD = DEMISE_COMMENT,
-# HIRING AGAINST PHYSICAL_RD blank
+# VACANT position, Sub Function Head approved AND Work Location in
+# DEMISE_LOCATIONS -> DEMISE instead of hiring: HIRING_FLG and
+# NEW_POSITION_FLAG = DEMISE, LEAVER blank, Comments_RD =
+# DEMISE_VACANT_COMMENT, HIRING AGAINST PHYSICAL_RD blank. Occupied
+# positions are never demised (normal hiring outcome).
 # Location "like" Hyderabad: any location column (Work Location, Location,
 # City, Site ...) containing one of these, any case, e.g. "Hyderabad -
 # Hitec City", "IN-HYDERABAD". Names of 3 letters or fewer ("HYD") must be
 # a whole word, so "Hyde Park" does not match.
 DEMISE_LOCATIONS = ["Hyderabad", "HYD"]
 DEMISE_VALUE = "DEMISE"
-DEMISE_COMMENT = "Raise New Position"   # Comments_RD when the position is occupied
+DEMISE_COMMENT = "Raise New Position"   # (not used now - DEMISE is for vacant positions only)
 DEMISE_VACANT_COMMENT = "DEMISE"        # Comments_RD when the position is vacant
 GCB_CANDIDATES = [
     "GCB", "Global Career Band", "GCB Level", "Position Global Career Band",
@@ -2900,8 +2901,16 @@ if HIRING_FLG_COL in updated_ref_df.columns:
             demise_trigger = sfh_mask
         else:
             demise_trigger = updated_ref_df[KEY_COL].isin((sfh_done_keys & hc_keys) - already_demise_keys)
-        sfh_demise = demise_trigger & in_demise_loc
-        sfh_std = sfh_mask & ~in_demise_loc
+        # DEMISE is ONLY for VACANT positions (Status = VACANT or no
+        # employee); an occupied Hyderabad position gets the normal
+        # hiring outcome instead
+        demise_vacant_only = pd.Series(False, index=updated_ref_df.index)
+        if sfh_status_col is not None:
+            demise_vacant_only |= clean_text_series(updated_ref_df[sfh_status_col]).eq(VACANT_STATUS_VALUE)
+        if EMPLOYEE_NAME_COL in updated_ref_df.columns:
+            demise_vacant_only |= updated_ref_df[EMPLOYEE_NAME_COL].apply(is_vacant_or_blank)
+        sfh_demise = demise_trigger & in_demise_loc & demise_vacant_only
+        sfh_std = sfh_mask & ~(in_demise_loc & demise_vacant_only)
         if sfh_hap_col is not None and sfh_status_col is not None:
             sfh_phys = sfh_std & clean_text_series(updated_ref_df[sfh_status_col]).eq(FILLED_STATUS_VALUE)
         else:
@@ -2987,18 +2996,19 @@ if HIRING_FLG_COL in updated_ref_df.columns:
               f"(Completed but not blank in PM, ignored: {len((sfh_done_keys & hc_keys) - pm_sfh_blank_keys)})")
         print(f"'{sfh_hap_col}' set to YES for those with '{sfh_status_col}' = "
               f"{FILLED_STATUS_VALUE}: {int(sfh_phys.sum())}")
-        print(f"{DEMISE_VALUE} outcome (location like {' / '.join(DEMISE_LOCATIONS)}, "
+        print(f"{DEMISE_VALUE} outcome (VACANT positions only, location like "
+              f"{' / '.join(DEMISE_LOCATIONS)}, "
               f"Sub Function Head Completed{' and blank in PM' if DEMISE_ONLY_NEWLY_APPROVED else ''}, "
               f"in HC, not already {DEMISE_VALUE}): {int(sfh_demise.sum())} position(s), "
               f"{demise_new} newly set - {HIRING_FLG_COL} and {NEW_POSITION_FLAG_COL} = "
-              f"{DEMISE_VALUE}, LEAVER = YES (blank if vacant), {COMMENTS_RD_COL} = '{DEMISE_COMMENT}' "
-              f"(vacant: '{DEMISE_VACANT_COMMENT}', {int(sfh_demise_vacant.sum())} position(s)), "
-              f"{HIRING_AGAINST_COL} blank")
+              f"{DEMISE_VALUE}, LEAVER blank, {COMMENTS_RD_COL} = '{DEMISE_VACANT_COMMENT}', "
+              f"{HIRING_AGAINST_COL} blank. Occupied Hyderabad positions: normal hiring outcome "
+              f"({int((in_demise_loc & ~demise_vacant_only & sfh_std).sum())} position(s))")
         print(f"LEAVER left blank for vacant Sub Function Head positions "
               f"(a vacant position is never a leaver): {int(sfh_vacant.sum())}")
 
-        # "DEMISE check" sheet: every position whose location is like
-        # Hyderabad, with the reason it was or was not demised
+        # "DEMISE check" sheet: every VACANT position whose location is
+        # like Hyderabad, with the reason it was or was not demised
         if sfh_appian_col is not None:
             sfh_now = dict(zip(appian_lookup_df[APPIAN_LOOKUP_KEY_COL], appian_lookup_df[sfh_appian_col]))
         elif SUB_FUNCTION_HEAD_COL in updated_ref_df.columns:
@@ -3013,7 +3023,7 @@ if HIRING_FLG_COL in updated_ref_df.columns:
             for _k, _v in zip(ref_df[KEY_COL], ref_df[_c]):
                 if pd.notna(_k) and clean_compare_value(_v) != "":
                     pm_loc[_k] = (pm_loc[_k] + " | " if _k in pm_loc else "") + str(clean_compare_value(_v))
-        for idx in updated_ref_df.index[in_demise_loc]:
+        for idx in updated_ref_df.index[in_demise_loc & demise_vacant_only]:
             k = updated_ref_df.at[idx, KEY_COL]
             if pd.isna(k):
                 continue
