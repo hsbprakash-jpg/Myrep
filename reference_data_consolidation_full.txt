@@ -308,6 +308,12 @@ MR_WEEKLY_AS_TABLE = True
 MR_WEEKLY_TABLE_NAME = "Positions"
 EXCEL_TABLE_STYLE = "TableStyleMedium2"
 
+# MR_Weekly.xlsx rows: HIRING_FLG = YES, PLUS (when True) every position
+# in this month's HC whose FRC Code (from the HC file) is not in the
+# Appian extract - marked "FRC not in Appian" = YES in its own column.
+MR_WEEKLY_ADD_FRC_NOT_IN_APPIAN = True
+MR_WEEKLY_FRC_FLAG_COL = "FRC not in Appian"
+
 # MR HIRING UPDATE FILE - the columns it contains, in this order.
 # Edit this list to add / remove / re-order columns. Names are matched
 # ignoring case, spaces, "_" and "-". A name not found in the Reference
@@ -3897,9 +3903,28 @@ if HIRING_FLG_COL in updated_ref_df.columns:
         valid_hiring_cols.append(HIRING_FLG_COL)
     print(f"MR Hiring Update columns ({len(valid_hiring_cols)}) from {_hu_source}")
 
-    hiring_update_df = updated_ref_df[
-        clean_text_series(updated_ref_df[HIRING_FLG_COL]).eq("YES")
-    ][valid_hiring_cols].copy()
+    _hu_rows = clean_text_series(updated_ref_df[HIRING_FLG_COL]).eq("YES")
+    _ref_key_txt = updated_ref_df[KEY_COL].apply(lambda k: str(clean_compare_value(k)))
+
+    # Positions in HC whose HC FRC Code is not in Appian -> also included
+    _frc_na_keys = set()
+    if MR_WEEKLY_ADD_FRC_NOT_IN_APPIAN:
+        if FRC_COL in appian_df.columns and pos_frc_hc:
+            _app_frcs = set(clean_frc_series(appian_df[FRC_COL])) - {""}
+            _frc_na_keys = {str(clean_compare_value(k)) for k, f in pos_frc_hc.items()
+                            if k in hc_keys and f and f not in _app_frcs}
+        else:
+            print("Note: FRC Code missing in HC or Appian - 'FRC not in Appian' rows not added.")
+    _is_frc_na = _ref_key_txt.isin(_frc_na_keys)
+    _extra = _is_frc_na & ~_hu_rows
+
+    hiring_update_df = updated_ref_df[_hu_rows | _is_frc_na][valid_hiring_cols].copy()
+    if MR_WEEKLY_ADD_FRC_NOT_IN_APPIAN:
+        hiring_update_df[MR_WEEKLY_FRC_FLAG_COL] = np.where(
+            _is_frc_na[hiring_update_df.index], "YES", "")
+        print(f"MR Weekly: {int(_hu_rows.sum())} position(s) with {HIRING_FLG_COL} = YES + "
+              f"{int(_extra.sum())} more whose HC FRC Code is not in Appian "
+              f"({int(_is_frc_na.sum())} in total marked '{MR_WEEKLY_FRC_FLAG_COL}' = YES)")
 
     hiring_update_df = apply_data_types(hiring_update_df)
 
