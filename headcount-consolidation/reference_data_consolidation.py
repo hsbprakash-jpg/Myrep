@@ -27,6 +27,9 @@
 #      or AWAITING APPROVAL FROM OPCO              -> "AWAITING FRC APPROVAL"
 #   c. STATUS_APPROVAL = OPCO APPROVED and
 #      Comments_RD blank                           -> "RAISE IJP"
+#   d. HIRING_FLG not YES -> the default comments in
+#      COMMENTS_DEFAULTS_HIRING_ONLY ("RAISE IJP", "AWAITING FRC
+#      APPROVAL") are removed (they only apply to hiring positions)
 #
 # Input files: leave the C:\YOUR_PATH placeholders in section 1 and a
 # Windows "Open" box asks for each file when the script runs.
@@ -240,6 +243,15 @@ JN_2027_ONLY_IF_HIRING_FLG = True
 #         Runs before HIRING_FLG is derived from it and before the
 #         LEAVER / JOINER rule above. "HAP blank (vacant)" sheet.
 HAP_BLANK_IF_VACANT = True
+# True -> the DEFAULT Comments_RD values below only apply where
+#         HIRING_FLG = YES. On any other row (blank, NO, X, DEMISE, ...)
+#         they are removed - also when they came from last month's
+#         Reference. Other comments (DEMISE, Onboarded, ...) are kept.
+#         Runs after the HIRING_FLG rules; the MR Workforce Planning
+#         HIRING_STATUS (tracker) still runs after it.
+#         "Comments_RD defaults removed" sheet.
+COMMENTS_DEFAULTS_ONLY_IF_HIRING_FLG = True
+COMMENTS_DEFAULTS_HIRING_ONLY = ["RAISE IJP", "AWAITING FRC APPROVAL"]
 # Hiring Status when NOT OPCO approved (section 9I.3, after the tracker):
 # HIRING_FLG = YES, STATUS_APPROVAL is not "OPCO APPROVED" and Hiring
 # Status still BLANK after the weekly tracker -> Hiring Status = this value.
@@ -4182,6 +4194,33 @@ lv27_reverted_df = pd.DataFrame(lv27_reverted_rows, columns=[
     "Field", "Would be", "Kept (last month)"])
 
 
+# ------------------------------------------------------------
+# Comments_RD DEFAULTS (RAISE IJP / AWAITING FRC APPROVAL) ONLY WHERE
+# HIRING_FLG = YES - removed on every other row
+# ------------------------------------------------------------
+comments_default_removed_rows = []
+if COMMENTS_DEFAULTS_ONLY_IF_HIRING_FLG and HIRING_FLG_COL in updated_ref_df.columns:
+    _cd_vals = {str(v).strip().upper() for v in COMMENTS_DEFAULTS_HIRING_ONLY}
+    _cd_mask = (clean_text_series(updated_ref_df[comments_col]).isin(_cd_vals)
+                & ~clean_text_series(updated_ref_df[HIRING_FLG_COL]).eq("YES"))
+    for _idx in updated_ref_df.index[_cd_mask]:
+        comments_default_removed_rows.append({
+            KEY_COL: clean_compare_value(updated_ref_df.at[_idx, KEY_COL]),
+            EMPLOYEE_NAME_COL: (updated_ref_df.at[_idx, EMPLOYEE_NAME_COL]
+                                if EMPLOYEE_NAME_COL in updated_ref_df.columns else ""),
+            HIRING_FLG_COL: clean_compare_value(updated_ref_df.at[_idx, HIRING_FLG_COL]),
+            "STATUS_APPROVAL": (clean_compare_value(updated_ref_df.at[_idx, STATUS_APPROVAL_COL])
+                                if STATUS_APPROVAL_COL in updated_ref_df.columns else ""),
+            f"{comments_col}_Pre": clean_compare_value(updated_ref_df.at[_idx, comments_col]),
+            f"{comments_col}_Post": "",
+        })
+    updated_ref_df[comments_col] = updated_ref_df[comments_col].astype(object)
+    updated_ref_df.loc[_cd_mask, comments_col] = None
+    print(f"{comments_col} defaults ({', '.join(COMMENTS_DEFAULTS_HIRING_ONLY)}) removed where "
+          f"{HIRING_FLG_COL} is not YES: {int(_cd_mask.sum())} position(s)")
+comments_default_removed_df = pd.DataFrame(comments_default_removed_rows)
+
+
 # ============================================================
 # 9I. FIELDS NEVER UPDATED (DO_NOT_UPDATE_FIELDS, e.g. LV 2027)
 #
@@ -4876,6 +4915,8 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
     apply_data_types(hiring_flag_sfh_df).to_excel(writer, index=False, sheet_name="Hiring flag set (SFH)")
     apply_data_types(hap_lj_df).to_excel(writer, index=False, sheet_name="Leaver-Joiner set (HAP)")
     apply_data_types(hap_vacant_df).to_excel(writer, index=False, sheet_name="HAP blank (vacant)")
+    apply_data_types(comments_default_removed_df).to_excel(writer, index=False,
+                                                          sheet_name="Comments_RD defaults removed")
     apply_data_types(lv27_reverted_df).to_excel(writer, index=False, sheet_name="LV-JN-2027 no HIRING_FLG")
     apply_data_types(hiring_status_fallback_df).to_excel(writer, index=False, sheet_name="Hiring Status fallback")
     apply_data_types(demise_check_df).to_excel(writer, index=False, sheet_name="DEMISE check")
