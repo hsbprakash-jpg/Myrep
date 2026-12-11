@@ -576,15 +576,21 @@ EXPECTED_JOB_SUMMARY = "Financial Insight & Advisory Support Specialist"
 
 FRC_COL = "FRC Code"
 POSITION_ID_COL = "Position ID"
-# The FRC Code column in the HC file may have another header. These
-# names are tried (case, spaces, "_" and "-" ignored); if none is found,
-# the HC column whose values look like FRC Codes (Rep/..., New/..., MIG-...)
-# is used. The run log says which HC column was used.
+# The FRC Code in the HC file is the "Workforce Plan ID" column. These
+# names are tried in order (case, spaces, "_" and "-" ignored); if none
+# is found, the HC column whose values look like FRC Codes (Rep/...,
+# New/..., MIG-...) is used. The run log says which HC column was used.
 HC_FRC_CANDIDATES = [
+    "Workforce Plan ID", "Workforce Plan Id", "Workforce Plan",
     "FRC Code", "FRC", "FRC ID", "FRC Number", "FRC No", "Position FRC",
     "Position FRC Code", "Requisition FRC", "FRC Reference", "Requisition Number",
 ]
 FRC_VALUE_PATTERN = r"^\s*(REP|NEW|MIG)[/_\-]"
+# True -> the HC FRC (Workforce Plan ID) updates the Reference "FRC Code"
+#         for every position in this month's HC where HC has a value
+#         (blank in HC -> the Reference FRC Code is kept). MR_Weekly then
+#         takes the FRC Code from the Reference. Changes -> "Other changes".
+HC_FRC_UPDATES_REFERENCE = True
 
 NUMERIC_COLUMNS = [
     "Position Number",
@@ -1645,6 +1651,41 @@ for pos in common_keys:
         other_changes.append(change_record)
 
 updated_ref_df = updated_ref_df.reset_index()
+
+# ------------------------------------------------------------
+# HC FRC (Workforce Plan ID) -> Reference FRC Code
+# Every position in this month's HC with an FRC in HC: the Reference
+# FRC Code becomes the HC value (blank in HC -> Reference value kept).
+# Only needed when the HC column has another name than the Reference's
+# FRC Code column (same name -> already updated with the other columns).
+# ------------------------------------------------------------
+_ref_frc_name = find_column_loose(updated_ref_df, [FRC_COL])
+if (HC_FRC_UPDATES_REFERENCE and hc_frc_col is not None and _ref_frc_name is not None
+        and hc_frc_col != _ref_frc_name and hc_frc_col in hc_unique_df.columns):
+    _hc_frc_map = {}
+    for _k, _v in zip(hc_unique_df[KEY_COL], hc_unique_df[hc_frc_col]):
+        _v = str(clean_compare_value(_v)).strip()
+        if pd.notna(_k) and _v:
+            _hc_frc_map[_k] = _v
+    updated_ref_df[_ref_frc_name] = updated_ref_df[_ref_frc_name].astype(object)
+    _n_frc_changed = 0
+    for _idx in updated_ref_df.index:
+        _k = updated_ref_df.at[_idx, KEY_COL]
+        if _k not in _hc_frc_map:
+            continue
+        _old = str(clean_compare_value(updated_ref_df.at[_idx, _ref_frc_name])).strip()
+        _new = _hc_frc_map[_k]
+        if _old.upper() == _new.upper():
+            continue  # same FRC (case ignored)
+        updated_ref_df.at[_idx, _ref_frc_name] = _new
+        _n_frc_changed += 1
+        other_changes.append({
+            KEY_COL: clean_compare_value(_k),
+            f"{_ref_frc_name}_Pre": _old,
+            f"{_ref_frc_name}_Post": _new,
+        })
+    print(f"FRC Code updated from HC '{hc_frc_col}': {_n_frc_changed} position(s) changed "
+          f"({len(_hc_frc_map)} position(s) in HC have an FRC; blank in HC -> Reference kept)")
 
 other_changes_df = pd.DataFrame(other_changes)
 
