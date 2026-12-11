@@ -313,8 +313,13 @@ EXCEL_TABLE_STYLE = "TableStyleMedium2"
 # MR_Weekly.xlsx rows: HIRING_FLG = YES, PLUS (when True) every position
 # in this month's HC whose FRC Code (from the HC file) is not in the
 # Appian extract - marked "FRC not in Appian" = YES in its own column.
+# A trailing _OLD on the FRC Code (location change) is ignored when
+# looking it up in Appian.
 MR_WEEKLY_ADD_FRC_NOT_IN_APPIAN = True
 MR_WEEKLY_FRC_FLAG_COL = "FRC not in Appian"
+# Last column of MR_Weekly.xlsx: where each row's Appian details came
+# from, or why they are blank ("" = column not added)
+MR_WEEKLY_APPIAN_SOURCE_COL = "Appian source"
 
 # MR HIRING UPDATE FILE - the columns it contains, in this order.
 # Edit this list to add / remove / re-order columns. Names are matched
@@ -2097,24 +2102,75 @@ for _reason, _n in _why[_why != ""].value_counts().items():
 # field is left blank and listed). Nothing that has a value is changed.
 # ------------------------------------------------------------
 appian_frc_fill_rows = []
+# Position -> where its Appian details came from / why there are none
+# (shown in MR_Weekly.xlsx, column MR_WEEKLY_APPIAN_SOURCE_COL)
+appian_source = {}
+
+
+def frc_base(frc):
+    # FRC Code without a trailing _OLD (location change) for matching
+    return re.sub(r"[\s_\-]*OLD$", "", str(frc).strip().upper())
+
+
+_app_by_frc, _app_by_base = {}, {}
+if FRC_COL in appian_df.columns:
+    for _i, _f in appian_df[FRC_COL].items():
+        if _f:
+            _app_by_frc.setdefault(_f, []).append(_i)
+            _app_by_base.setdefault(frc_base(_f), []).append(_i)
+
+
+def appian_rows_for_frc(frc):
+    # Appian rows with this FRC Code; else with the same FRC Code ignoring
+    # a trailing _OLD -> (rows, "exact" / "ignoring _OLD")
+    if not frc:
+        return [], ""
+    if frc in _app_by_frc:
+        return _app_by_frc[frc], "exact"
+    if frc_base(frc) in _app_by_base:
+        return _app_by_base[frc_base(frc)], "ignoring _OLD"
+    return [], ""
+
+
+def position_frc(pos):
+    # FRC Code of a position: from HC, else the Reference value
+    _f = pos_frc.get(pos, "")
+    if not _f and FRC_COL in updated_ref_df.columns:
+        _f = str(clean_compare_value(updated_ref_df.at[pos, FRC_COL])).strip().upper()
+    return _f
+
+
+_how_by_pos = dict(zip(appian_lookup_df[APPIAN_LOOKUP_KEY_COL],
+                       appian_match_how[appian_lookup_df.index]))
+for pos in updated_ref_df.index:
+    if pd.isna(pos) or pos not in hc_keys:
+        continue
+    _f = position_frc(pos)
+    _rows, _mode = appian_rows_for_frc(_f)
+    if pos in appian_common_keys:
+        appian_source[pos] = f"Appian row matched ({_how_by_pos.get(pos, 'Position ID')})"
+    elif not _f:
+        appian_source[pos] = "No FRC Code - no Appian row found"
+    elif _rows:
+        appian_source[pos] = ("FRC Code in Appian" + (" (ignoring _OLD)" if _mode != "exact" else "")
+                              + " - blank fields filled from it")
+    else:
+        appian_source[pos] = "FRC Code not in Appian - no Appian details"
+
 if APPIAN_FILL_BLANKS_BY_FRC and FRC_COL in appian_df.columns:
     _fill_pairs, _seen_cols = [], set()
     for _c, _a in appian_update_pairs + appian_new_only_pairs:
         if _c not in _seen_cols and not is_protected(_c):
             _seen_cols.add(_c)
             _fill_pairs.append((_c, _a))
-    _app_by_frc = {}
-    for _i, _f in appian_df[FRC_COL].items():
-        if _f:
-            _app_by_frc.setdefault(_f, []).append(_i)
     _pos_id = (appian_df[POSITION_ID_COL] if POSITION_ID_COL in appian_df.columns
                else pd.Series(np.nan, index=appian_df.index))
     _filled_n, _ambig_n = 0, 0
     for pos in updated_ref_df.index:
         if pd.isna(pos) or pos not in hc_keys:
             continue
-        _f = pos_frc.get(pos, "")
-        _rows = _app_by_frc.get(_f, []) if _f else []
+        _f = position_frc(pos)
+        _rows, _mode = appian_rows_for_frc(_f)
         if not _rows:
             continue
         _own = [i for i in _rows if str(clean_compare_value(_pos_id[i])) == str(clean_compare_value(pos))]
@@ -3974,9 +4030,8 @@ if HIRING_FLG_COL in updated_ref_df.columns:
     _frc_na_keys = set()
     if MR_WEEKLY_ADD_FRC_NOT_IN_APPIAN:
         if FRC_COL in appian_df.columns and pos_frc_hc:
-            _app_frcs = set(clean_frc_series(appian_df[FRC_COL])) - {""}
             _frc_na_keys = {str(clean_compare_value(k)) for k, f in pos_frc_hc.items()
-                            if k in hc_keys and f and f not in _app_frcs}
+                            if k in hc_keys and f and not appian_rows_for_frc(f)[0]}
         else:
             print("Note: FRC Code missing in HC or Appian - 'FRC not in Appian' rows not added.")
     _is_frc_na = _ref_key_txt.isin(_frc_na_keys)
@@ -3989,6 +4044,14 @@ if HIRING_FLG_COL in updated_ref_df.columns:
         print(f"MR Weekly: {int(_hu_rows.sum())} position(s) with {HIRING_FLG_COL} = YES + "
               f"{int(_extra.sum())} more whose HC FRC Code is not in Appian "
               f"({int(_is_frc_na.sum())} in total marked '{MR_WEEKLY_FRC_FLAG_COL}' = YES)")
+    if MR_WEEKLY_APPIAN_SOURCE_COL:
+        # Where each row's Appian details came from / why they are blank
+        _src_txt = {str(clean_compare_value(k)): v for k, v in appian_source.items()}
+        hiring_update_df[MR_WEEKLY_APPIAN_SOURCE_COL] = [
+            _src_txt.get(k, "Position not in this month's HC")
+            for k in _ref_key_txt[hiring_update_df.index]]
+        for _s, _n in hiring_update_df[MR_WEEKLY_APPIAN_SOURCE_COL].value_counts().items():
+            print(f"  MR Weekly - {MR_WEEKLY_APPIAN_SOURCE_COL}: {_s}: {_n}")
 
     hiring_update_df = apply_data_types(hiring_update_df)
 
