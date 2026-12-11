@@ -231,8 +231,10 @@ HAP_SETS_LV_JN_IF_NOT_OPCO = True
 #         set this run (OPCO rule 9D.4 or HIRING AGAINST PHYSICAL above)
 #         on a row whose HIRING_FLG is not YES (blank, NO, X, ...) is put
 #         back to last month's value. Values already in last month's
-#         Reference are never touched. "LV-2027 not set (no HIRING_FLG)" sheet.
+#         Reference are never touched. "LV-JN-2027 no HIRING_FLG" sheet.
 LV_2027_ONLY_IF_HIRING_FLG = True
+# True -> same rule for JN-2027 (joiner): only YES where HIRING_FLG = YES.
+JN_2027_ONLY_IF_HIRING_FLG = True
 # Hiring Status when NOT OPCO approved (section 9I.3, after the tracker):
 # HIRING_FLG = YES, STATUS_APPROVAL is not "OPCO APPROVED" and Hiring
 # Status still BLANK after the weekly tracker -> Hiring Status = this value.
@@ -4081,27 +4083,41 @@ else:
               f"({' / '.join(GCB_CANDIDATES)}) - new positions get a blank GCB.")
 
 # ------------------------------------------------------------
-# LV-2027 ONLY WHERE HIRING_FLG = YES
-# Runs after every HIRING_FLG rule (9E, 9E.1). A LV-2027 value changed
-# this run on a row whose HIRING_FLG is not YES goes back to last
-# month's value (blank for a new position).
+# LV-2027 / JN-2027 ONLY WHERE HIRING_FLG = YES
+# Runs after every HIRING_FLG rule (9E, 9E.1). A YES put into LV-2027
+# or JN-2027 this run on a row whose HIRING_FLG is not YES goes back to
+# last month's value (blank for a new position).
 # ------------------------------------------------------------
 lv27_reverted_rows = []
-_lv27_c = find_column_loose(updated_ref_df, LV_2027_CANDIDATES)
-if LV_2027_ONLY_IF_HIRING_FLG and _lv27_c is not None and HIRING_FLG_COL in updated_ref_df.columns:
-    _pm_lv27_c = find_column_loose(ref_df, LV_2027_CANDIDATES)
-    _pm_lv27 = (ref_df.dropna(subset=[KEY_COL]).drop_duplicates(KEY_COL)
-                .set_index(KEY_COL)[_pm_lv27_c].to_dict() if _pm_lv27_c is not None else {})
-    _hf_yes = clean_text_series(updated_ref_df[HIRING_FLG_COL]).eq("YES")
-    updated_ref_df[_lv27_c] = updated_ref_df[_lv27_c].astype(object)
+_lvjn_check = []
+if LV_2027_ONLY_IF_HIRING_FLG:
+    _lvjn_check.append(("LV-2027", LV_2027_CANDIDATES))
+if JN_2027_ONLY_IF_HIRING_FLG:
+    _lvjn_check.append(("JN-2027", JN_2027_CANDIDATES))
+if _lvjn_check and HIRING_FLG_COL not in updated_ref_df.columns:
+    print(f"Note: no {HIRING_FLG_COL} column - LV-2027 / JN-2027 check skipped.")
+    _lvjn_check = []
+_hf_yes = (clean_text_series(updated_ref_df[HIRING_FLG_COL]).eq("YES")
+           if HIRING_FLG_COL in updated_ref_df.columns else pd.Series(True, index=updated_ref_df.index))
+_ref_keyed = ref_df.dropna(subset=[KEY_COL]).drop_duplicates(KEY_COL).set_index(KEY_COL)
+for _lbl, _cands in _lvjn_check:
+    _c = find_column_loose(updated_ref_df, _cands)
+    if _c is None:
+        print(f"Note: no {_lbl} column - {_lbl} / {HIRING_FLG_COL} check skipped.")
+        continue
+    _pm_c = find_column_loose(ref_df, _cands)
+    _pm_map = _ref_keyed[_pm_c].to_dict() if _pm_c is not None else {}
+    updated_ref_df[_c] = updated_ref_df[_c].astype(object)
+    _n = 0
     for _idx in updated_ref_df.index[~_hf_yes]:
         _k = updated_ref_df.at[_idx, KEY_COL]
-        _cur = clean_compare_value(updated_ref_df.at[_idx, _lv27_c])
-        _pm = clean_compare_value(_pm_lv27.get(_k, ""))
-        if str(_cur).strip().upper() == str(_pm).strip().upper():
-            continue  # not changed this run
-        updated_ref_df.at[_idx, _lv27_c] = (None if _pm == "" else _pm)
-        opco_protected_set.discard((_k, _lv27_c))
+        _cur = clean_compare_value(updated_ref_df.at[_idx, _c])
+        _pm = clean_compare_value(_pm_map.get(_k, ""))
+        if str(_cur).strip().upper() != "YES" or str(_pm).strip().upper() == "YES":
+            continue  # no YES set this run
+        updated_ref_df.at[_idx, _c] = (None if _pm == "" else _pm)
+        opco_protected_set.discard((_k, _c))
+        _n += 1
         lv27_reverted_rows.append({
             KEY_COL: clean_compare_value(_k),
             EMPLOYEE_NAME_COL: (updated_ref_df.at[_idx, EMPLOYEE_NAME_COL]
@@ -4109,22 +4125,19 @@ if LV_2027_ONLY_IF_HIRING_FLG and _lv27_c is not None and HIRING_FLG_COL in upda
             HIRING_FLG_COL: clean_compare_value(updated_ref_df.at[_idx, HIRING_FLG_COL]),
             "STATUS_APPROVAL": (clean_compare_value(updated_ref_df.at[_idx, STATUS_APPROVAL_COL])
                                 if STATUS_APPROVAL_COL in updated_ref_df.columns else ""),
-            "LV-2027 would be": _cur,
-            "LV-2027 kept (last month)": _pm,
+            "Field": _lbl,
+            "Would be": _cur,
+            "Kept (last month)": _pm,
         })
-    # keep the OPCO / HAP sheets in line with the final value
-    _rev = {r[KEY_COL]: r["LV-2027 kept (last month)"] for r in lv27_reverted_rows}
-    for _df in (opco_updates_df, hap_lj_df):
-        if not _df.empty and "LV-2027_Post" in _df.columns:
-            _m = _df[KEY_COL].map(lambda k: clean_compare_value(k) in _rev)
-            _df.loc[_m, "LV-2027_Post"] = _df.loc[_m, KEY_COL].map(lambda k: _rev[clean_compare_value(k)])
-    print(f"LV-2027 only where {HIRING_FLG_COL} = YES: {len(lv27_reverted_rows)} position(s) "
-          "put back to last month's value")
-elif LV_2027_ONLY_IF_HIRING_FLG:
-    print(f"Note: LV-2027 or {HIRING_FLG_COL} column not found - LV-2027 / HIRING_FLG check skipped.")
+        # keep the OPCO / HAP sheets in line with the final value
+        for _df in (opco_updates_df, hap_lj_df):
+            if not _df.empty and f"{_lbl}_Post" in _df.columns:
+                _m = _df[KEY_COL].map(lambda k: clean_compare_value(k) == clean_compare_value(_k))
+                _df.loc[_m, f"{_lbl}_Post"] = _pm
+    print(f"{_lbl} only where {HIRING_FLG_COL} = YES: {_n} position(s) put back to last month's value")
 lv27_reverted_df = pd.DataFrame(lv27_reverted_rows, columns=[
     KEY_COL, EMPLOYEE_NAME_COL, HIRING_FLG_COL, "STATUS_APPROVAL",
-    "LV-2027 would be", "LV-2027 kept (last month)"])
+    "Field", "Would be", "Kept (last month)"])
 
 
 # ============================================================
@@ -4819,7 +4832,7 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
     apply_data_types(hiring_flag_removed_df).to_excel(writer, index=False, sheet_name="Hiring flags removed")
     apply_data_types(hiring_flag_sfh_df).to_excel(writer, index=False, sheet_name="Hiring flag set (SFH)")
     apply_data_types(hap_lj_df).to_excel(writer, index=False, sheet_name="Leaver-Joiner set (HAP)")
-    apply_data_types(lv27_reverted_df).to_excel(writer, index=False, sheet_name="LV-2027 not set (no HIRING_FLG)")
+    apply_data_types(lv27_reverted_df).to_excel(writer, index=False, sheet_name="LV-JN-2027 no HIRING_FLG")
     apply_data_types(hiring_status_fallback_df).to_excel(writer, index=False, sheet_name="Hiring Status fallback")
     apply_data_types(demise_check_df).to_excel(writer, index=False, sheet_name="DEMISE check")
     filled_cleared_df.to_excel(writer, index=False, sheet_name="Filled-Vacated changes")
