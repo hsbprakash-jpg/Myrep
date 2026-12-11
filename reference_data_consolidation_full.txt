@@ -214,6 +214,13 @@ APPIAN_NEW_POSITION_FIELDS = [
     "Role Movement", "Sub Function Head Status", "COO Status", "OPCO Status",
 ]
 
+# True -> after the Appian update, every position in this month's HC
+#          whose FRC Code is in the Appian extract gets its BLANK Appian
+#          fields (APPIAN_CONFIG fields + APPIAN_NEW_POSITION_FIELDS)
+#          filled from the Appian row with that FRC Code. A value already
+#          there is never overwritten. -> "Appian FRC fill" sheet.
+APPIAN_FILL_BLANKS_BY_FRC = True   # <-- change to False to turn OFF
+
 # NEW positions (section 9A.3):
 #   TEAM_RD    -> NEW_POSITION_TEAM_RD
 #   OLD_EMP_RD -> NEW_POSITION_OLD_EMP
@@ -2085,6 +2092,68 @@ print(f"Appian rows not used: {len(appian_not_matched_df)} "
       "(reasons on the 'Appian not matched' sheet)")
 for _reason, _n in _why[_why != ""].value_counts().items():
     print(f"  {_n} - {_reason}")
+
+# ------------------------------------------------------------
+# FILL BLANK APPIAN FIELDS BY FRC CODE (APPIAN_FILL_BLANKS_BY_FRC)
+# Position in this month's HC, its FRC Code is in Appian, and an Appian
+# field is still BLANK -> filled from the Appian row with that FRC Code.
+# Several Appian rows with that FRC Code -> the one whose Position ID is
+# this position, else the value they all agree on (if they disagree the
+# field is left blank and listed). Nothing that has a value is changed.
+# ------------------------------------------------------------
+appian_frc_fill_rows = []
+if APPIAN_FILL_BLANKS_BY_FRC and FRC_COL in appian_df.columns:
+    _fill_pairs, _seen_cols = [], set()
+    for _c, _a in appian_update_pairs + appian_new_only_pairs:
+        if _c not in _seen_cols and not is_protected(_c):
+            _seen_cols.add(_c)
+            _fill_pairs.append((_c, _a))
+    _app_by_frc = {}
+    for _i, _f in appian_df[FRC_COL].items():
+        if _f:
+            _app_by_frc.setdefault(_f, []).append(_i)
+    _pos_id = (appian_df[POSITION_ID_COL] if POSITION_ID_COL in appian_df.columns
+               else pd.Series(np.nan, index=appian_df.index))
+    _filled_n, _ambig_n = 0, 0
+    for pos in updated_ref_df.index:
+        if pd.isna(pos) or pos not in hc_keys:
+            continue
+        _f = pos_frc.get(pos, "")
+        _rows = _app_by_frc.get(_f, []) if _f else []
+        if not _rows:
+            continue
+        _own = [i for i in _rows if str(clean_compare_value(_pos_id[i])) == str(clean_compare_value(pos))]
+        for col, app_col in _fill_pairs:
+            if clean_compare_value(updated_ref_df.at[pos, col]) != "":
+                continue  # has a value - never overwritten
+            if _own:
+                _vals = [appian_df.at[_own[0], app_col]]
+            else:
+                _vals = [appian_df.at[i, app_col] for i in _rows]
+            _vals = [v for v in _vals if clean_compare_value(v) != ""]
+            if not _vals:
+                continue  # blank in Appian too
+            if len({str(clean_compare_value(v)).strip().upper() for v in _vals}) > 1:
+                _ambig_n += 1
+                appian_frc_fill_rows.append({
+                    KEY_COL: pos, "FRC Code": _f, "Field": col, "Value filled": "",
+                    "Result": f"Not filled - {len(_rows)} Appian rows with this FRC Code "
+                              "have different values"})
+                continue
+            updated_ref_df.at[pos, col] = clean_compare_value(_vals[0])
+            _filled_n += 1
+            appian_frc_fill_rows.append({
+                KEY_COL: pos, "FRC Code": _f, "Field": col,
+                "Value filled": clean_compare_value(_vals[0]),
+                "Result": "Filled from Appian (blank before)"})
+    print(f"Appian blanks filled by FRC Code: {_filled_n} value(s) filled"
+          + (f", {_ambig_n} not filled (Appian rows disagree)" if _ambig_n else "")
+          + " (see 'Appian FRC fill' sheet)")
+appian_frc_fill_df = pd.DataFrame(
+    appian_frc_fill_rows, columns=[KEY_COL, "FRC Code", "Field", "Value filled", "Result"])
+if len(appian_frc_fill_df) and EMPLOYEE_NAME_COL in updated_ref_df.columns:
+    appian_frc_fill_df.insert(1, EMPLOYEE_NAME_COL,
+                              appian_frc_fill_df[KEY_COL].map(updated_ref_df[EMPLOYEE_NAME_COL]))
 
 updated_ref_df = updated_ref_df.reset_index()
 
@@ -3962,6 +4031,7 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
     apply_data_types(appian_changes_df).to_excel(writer, index=False, sheet_name="Appian changes")
     apply_data_types(appian_not_matched_df).to_excel(writer, index=False, sheet_name="Appian not matched")
     apply_data_types(appian_frc_check_df).to_excel(writer, index=False, sheet_name="Appian FRC check")
+    apply_data_types(appian_frc_fill_df).to_excel(writer, index=False, sheet_name="Appian FRC fill")
     job_summary_exceptions_df.to_excel(writer, index=False, sheet_name="Job Summary Exceptions")
     apply_data_types(lwd_updates_df).to_excel(writer, index=False, sheet_name="LWD updates")
     apply_data_types(leavers_unmatched_df).to_excel(writer, index=False, sheet_name="Leavers not matched")
