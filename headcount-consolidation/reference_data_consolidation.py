@@ -343,6 +343,8 @@ TRACKER_FIELDS = {
                        "IJP Requisition Number", "IJP Requisition ID", "IJP Number", "IJP ID",
                        "Req Number", "Req ID", "Requisition Number", "Requisition ID"],
     "Hiring Status":  ["HIRING_STATUS", "Hiring Status", "Recruitment Status", "Status"],
+    # Comments_RD = the MR Workforce Planning HIRING_STATUS column
+    "Comments_RD":    ["HIRING_STATUS", "Hiring Status", "Recruitment Status"],
 }
 # Sheet of the tracker / MR Workforce Planning file to read. Blank -> the
 # first sheet that has a Position column and at least one TRACKER_FIELDS
@@ -373,6 +375,10 @@ TRACKER_DATE_FIELDS = ["Joiner Month"]
 #       (False = a blank tracker cell keeps the Reference value)
 TRACKER_SKIP_FILLED_POSITIONS = False
 TRACKER_BLANK_CLEARS_VALUE = True
+# TRACKER_FIELDS keys where a BLANK tracker cell always KEEPS the
+# Reference value (even with TRACKER_BLANK_CLEARS_VALUE = True), so e.g.
+# DEMISE / Onboarded / RAISE IJP in Comments_RD are not wiped.
+TRACKER_KEEP_IF_BLANK_FIELDS = ["Comments_RD"]
 # A tracker row is matched to a position on Position Number ONLY - the
 # first of these tracker columns found
 TRACKER_POSITION_COLUMNS = ["Position Number", "Position ID", "Position No", "Position"]
@@ -4407,7 +4413,8 @@ else:
                     _ctrl["Result"] = "Blank in both - nothing to update"
                     tracker_control_rows.append(_ctrl)
                     continue
-                if not TRACKER_BLANK_CLEARS_VALUE:
+                if (not TRACKER_BLANK_CLEARS_VALUE
+                        or loose_name(_field) in {loose_name(x) for x in TRACKER_KEEP_IF_BLANK_FIELDS}):
                     _ctrl["Result"] = "Blank in tracker - Reference value kept"
                     tracker_control_rows.append(_ctrl)
                     continue  # blank in the tracker - Reference value kept
