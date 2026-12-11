@@ -106,7 +106,8 @@
 # HIRING AGAINST PHYSICAL_RD = YES                 -> LEAVER = YES and
 #                                                     JOINER = YES
 #   EXCEPTION: same FRC Code on another row that is VACANT -> JOINER =
-#   YES on that vacant row, LEAVER = YES on the physical row
+#   YES and HIRING_FLG = YES on that vacant row, LEAVER = YES on the
+#   physical row
 #   (HAP_SETS_LEAVER_JOINER; HIRING_FLG = X ignored)
 #   SFH_RULE_VACANT_ONLY = True: VACANT positions only -
 #   occupied / PHYSICAL positions are left unchanged, EXCEPT new
@@ -198,8 +199,9 @@ SFH_RULE_VACANT_ONLY = False
 HIRING_FLG_IGNORE_VALUES = ["X"]
 # True -> HIRING AGAINST PHYSICAL_RD = YES -> LEAVER = YES and JOINER = YES
 #         EXCEPTION: the same FRC Code (trailing _OLD ignored) is on
-#         another row that is VACANT -> JOINER = YES on that vacant row,
-#         LEAVER = YES on the physical row (JOINER not set there).
+#         another row that is VACANT -> JOINER = YES and HIRING_FLG = YES
+#         on that vacant row, LEAVER = YES on the physical row (JOINER
+#         not set there).
 #         (after the rules in 9E; HIRING_FLG = X positions ignored).
 #         Changes listed on the "Leaver-Joiner set (HAP)" sheet.
 HAP_SETS_LEAVER_JOINER = True
@@ -3433,7 +3435,7 @@ if HAP_SETS_LEAVER_JOINER:
                                        if EMPLOYEE_NAME_COL in updated_ref_df.columns else ""),
                    "FRC Code": frc, "Case": case, "Linked position": other}
             changed = False
-            for lbl, c in (("LEAVER", _lv_col), ("JOINER", _jn_col)):
+            for lbl, c in (("LEAVER", _lv_col), ("JOINER", _jn_col), (HIRING_FLG_COL, _hf_col)):
                 pre = clean_compare_value(updated_ref_df.at[idx, c]) if c is not None else ""
                 row[f"{lbl}_Pre"] = pre
                 row[f"{lbl}_Post"] = pre
@@ -3446,6 +3448,7 @@ if HAP_SETS_LEAVER_JOINER:
             if changed:
                 hap_lj_rows.append(row)
 
+        _hf_col = HIRING_FLG_COL if HIRING_FLG_COL in updated_ref_df.columns else None
         _n_same, _n_split = 0, 0
         for _idx in updated_ref_df.index[_hap_yes]:
             _f = clean_compare_value(updated_ref_df.at[_idx, _frc_c]) if _frc_c is not None else ""
@@ -3465,7 +3468,11 @@ if HAP_SETS_LEAVER_JOINER:
                 _hap_set(_idx, _set, _set, "Physical - LEAVER (same FRC on a vacant row)", _f, _vac_keys)
                 for _vi in _others:
                     if _jn_col is not None:
-                        _hap_set(_vi, {_jn_col: "YES"}, {_jn_col: "YES"},
+                        # JOINER = YES on the vacant row -> HIRING_FLG = YES too
+                        _vset = {_jn_col: "YES"}
+                        if _hf_col is not None:
+                            _vset[_hf_col] = "YES"
+                        _hap_set(_vi, _vset, _vset,
                                  "Vacant row - JOINER (same FRC as a physical row)", _f,
                                  str(clean_compare_value(_k)))
             else:
@@ -3477,7 +3484,8 @@ if HAP_SETS_LEAVER_JOINER:
               f"physical row, JOINER on the vacant row); {len(hap_lj_rows)} row(s) changed")
 hap_lj_df = pd.DataFrame(hap_lj_rows, columns=[
     KEY_COL, EMPLOYEE_NAME_COL, "FRC Code", "Case", "Linked position",
-    "LEAVER_Pre", "LEAVER_Post", "JOINER_Pre", "JOINER_Post"])
+    "LEAVER_Pre", "LEAVER_Post", "JOINER_Pre", "JOINER_Post",
+    f"{HIRING_FLG_COL}_Pre", f"{HIRING_FLG_COL}_Post"])
 
 hiring_flag_sfh_df = pd.DataFrame(sfh_set_rows, columns=[
     KEY_COL, EMPLOYEE_NAME_COL, "Work Location", "Outcome",
