@@ -395,6 +395,9 @@ TRACKER_KEEP_IF_BLANK_FIELDS = ["Comments_RD"]
 # YES (final value). Other rows keep their value ("Skipped - HIRING_FLG
 # not YES" in the control file).
 TRACKER_HIRING_FLG_ONLY_FIELDS = ["Comments_RD"]
+# Tracker fields are normally added to MR_Weekly automatically - except
+# these (they appear in MR_Weekly only if listed in MR_HIRING_UPDATE_COLUMNS)
+TRACKER_FIELDS_NOT_IN_MR_WEEKLY = ["Comments_RD"]
 # A tracker row is matched to a position on Position Number ONLY - the
 # first of these tracker columns found
 TRACKER_POSITION_COLUMNS = ["Position Number", "Position ID", "Position No", "Position"]
@@ -4847,7 +4850,10 @@ if HIRING_FLG_COL in updated_ref_df.columns:
         _hu_source = "every column (no list given)"
 
     # Fields updated from the weekly hiring tracker are always included
+    _trk_skip = {loose_name(x) for x in TRACKER_FIELDS_NOT_IN_MR_WEEKLY}
     for _c in tracker_target_cols:
+        if loose_name(_c) in _trk_skip:
+            continue  # TRACKER_FIELDS_NOT_IN_MR_WEEKLY (e.g. Comments_RD)
         if _c in updated_ref_df.columns and _c not in valid_hiring_cols:
             valid_hiring_cols.append(_c)
 
