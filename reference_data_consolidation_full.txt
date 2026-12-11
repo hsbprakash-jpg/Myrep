@@ -780,6 +780,10 @@ ONBOARDED_COMMENT = "Onboarded"
 NEW_POSITION_FLAG_COL = "NEW_POSITION_FLAG"
 # Value written to NEW_POSITION_FLAG for a position that is new this month
 NEW_POSITION_FLAG_VALUE = "NEW POSITION"
+# True: a flag already "YES" (from last month's Reference or the HC file)
+# is changed to NEW_POSITION_FLAG_VALUE, so every new position shows the
+# same text. DEMISE and any other value are left alone.
+NEW_POSITION_FLAG_REPLACE_YES = True
 # Other spellings of the same field (case, spaces, "_" and "-" are
 # ignored when matching), so the existing column is always reused.
 NEW_POSITION_FLAG_CANDIDATES = [
@@ -1735,7 +1739,8 @@ else:
     flag_blank = is_blank_series(new_positions_df[new_flag_col])
     new_positions_df.loc[flag_blank, new_flag_col] = NEW_POSITION_FLAG_VALUE
     print(f"New positions this month: {len(new_positions_df)} "
-          f"({int(flag_blank.sum())} flagged YES, {int((~flag_blank).sum())} kept existing flag)")
+          f"({int(flag_blank.sum())} flagged {NEW_POSITION_FLAG_VALUE}, "
+          f"{int((~flag_blank).sum())} kept existing flag)")
 
 for col in updated_ref_df.columns:
     if col not in new_positions_df.columns:
@@ -1994,6 +1999,26 @@ if (HC_FRC_UPDATES_REFERENCE and hc_frc_col is not None and _ref_frc_name is not
         })
     print(f"FRC Code updated from HC '{hc_frc_col}': {_n_frc_changed} position(s) changed "
           f"({len(_hc_frc_map)} position(s) in HC have an FRC; blank in HC -> Reference kept)")
+
+# ------------------------------------------------------------
+# NEW_POSITION_FLAG "YES" -> NEW_POSITION_FLAG_VALUE ("NEW POSITION")
+# A "YES" already in last month's Reference (or in the HC file) would
+# otherwise be kept as it is. Only "YES" is changed; DEMISE etc. kept.
+# ------------------------------------------------------------
+if (NEW_POSITION_FLAG_REPLACE_YES and new_flag_col is not None
+        and new_flag_col in updated_ref_df.columns
+        and str(NEW_POSITION_FLAG_VALUE).strip().upper() != "YES"):
+    updated_ref_df[new_flag_col] = updated_ref_df[new_flag_col].astype(object)
+    _np_yes = clean_text_series(updated_ref_df[new_flag_col]) == "YES"
+    for _idx in updated_ref_df.index[_np_yes]:
+        other_changes.append({
+            KEY_COL: clean_compare_value(updated_ref_df.at[_idx, KEY_COL]),
+            f"{new_flag_col}_Pre": str(clean_compare_value(updated_ref_df.at[_idx, new_flag_col])).strip(),
+            f"{new_flag_col}_Post": NEW_POSITION_FLAG_VALUE,
+        })
+    updated_ref_df.loc[_np_yes, new_flag_col] = NEW_POSITION_FLAG_VALUE
+    print(f"{new_flag_col}: {int(_np_yes.sum())} position(s) changed from YES to "
+          f"'{NEW_POSITION_FLAG_VALUE}'")
 
 other_changes_df = pd.DataFrame(other_changes)
 
