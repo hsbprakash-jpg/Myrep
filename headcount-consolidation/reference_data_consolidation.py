@@ -101,7 +101,8 @@
 #                                                     (LEAVER blank if vacant);
 #   and if Status = PHYSICAL                       -> HIRING AGAINST
 #                                                     PHYSICAL_RD = YES
-#   SFH_RULE_VACANT_ONLY = True (default): VACANT positions only -
+#   "Completed" or "Approved" both count (SFH_APPROVED_VALUES).
+#   SFH_RULE_VACANT_ONLY = True: VACANT positions only -
 #   occupied / PHYSICAL positions are left unchanged, EXCEPT new
 #   positions this month (not in last month's Reference), which are
 #   flagged even if PHYSICAL (SFH_NEW_POSITIONS_EVEN_IF_PHYSICAL)
@@ -172,13 +173,16 @@ output_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "OUTPUT
 # False -> existing YES values are kept (original behaviour)
 RESET_HIRING_FLG = False
 
-# Sub Function Head rule (9E): Sub Function Head Status blank in PM and
-# Completed in Appian now -> HIRING_FLG / JOINER = YES.
+# Sub Function Head rule (9E): Sub Function Head Status BLANK in last
+# month's Reference (PM) and approved in Appian this month
+# -> HIRING_FLG / JOINER = YES.
+# Appian Sub Function Head Status values that count as approved (any case):
+SFH_APPROVED_VALUES = ["Completed", "Approved"]
+# False -> every position is flagged, vacant or occupied (occupied: LEAVER
+#          = YES and, for PHYSICAL, HIRING AGAINST PHYSICAL_RD = YES)
 # True  -> ONLY VACANT positions (Status = VACANT or no employee) are
 #          flagged; occupied (PHYSICAL) positions are left unchanged
-# False -> occupied positions are flagged too (LEAVER = YES and, for
-#          PHYSICAL, HIRING AGAINST PHYSICAL_RD = YES)
-SFH_RULE_VACANT_ONLY = True
+SFH_RULE_VACANT_ONLY = False
 # True -> EXCEPTION: a NEW position this month (in HC, not in last
 #         month's Reference) with Sub Function Head Status Completed in
 #         Appian is flagged even if PHYSICAL (HIRING_FLG / JOINER = YES,
@@ -3085,10 +3089,11 @@ if HIRING_FLG_COL in updated_ref_df.columns:
     # is used instead.
     # --------------------------------------------------------
     sfh_appian_col = find_column_loose(appian_lookup_df, [SUB_FUNCTION_HEAD_COL, "Sub Function Head"])
+    _sfh_ok = [str(v).strip().upper() for v in SFH_APPROVED_VALUES]
     if sfh_appian_col is not None:
         sfh_done_keys = set(
             appian_lookup_df.loc[
-                clean_text_series(appian_lookup_df[sfh_appian_col]).eq("COMPLETED"),
+                clean_text_series(appian_lookup_df[sfh_appian_col]).isin(_sfh_ok),
                 APPIAN_LOOKUP_KEY_COL,
             ].dropna()
         )
@@ -3096,7 +3101,7 @@ if HIRING_FLG_COL in updated_ref_df.columns:
     elif SUB_FUNCTION_HEAD_COL in updated_ref_df.columns:
         sfh_done_keys = set(
             updated_ref_df.loc[
-                clean_text_series(updated_ref_df[SUB_FUNCTION_HEAD_COL]).eq("COMPLETED"), KEY_COL
+                clean_text_series(updated_ref_df[SUB_FUNCTION_HEAD_COL]).isin(_sfh_ok), KEY_COL
             ].dropna()
         )
         sfh_source = f"Reference '{SUB_FUNCTION_HEAD_COL}' (Appian column not found)"
@@ -3254,7 +3259,7 @@ if HIRING_FLG_COL in updated_ref_df.columns:
             if col is None:
                 print(f"Note: no {label} column found - not updated for Sub Function Head positions.")
         print(f"{HIRING_FLG_COL} / LEAVER / JOINER = YES where Sub Function Head Status was blank "
-              f"in PM, Completed now ({sfh_source}) and position in HC: {int(sfh_std.sum())} "
+              f"in PM, {' / '.join(SFH_APPROVED_VALUES)} now ({sfh_source}) and position in HC: {int(sfh_std.sum())} "
               f"position(s), {std_new} newly set "
               f"(Completed but not blank in PM, ignored: {len((sfh_done_keys & hc_keys) - pm_sfh_blank_keys)})")
         print(f"'{sfh_hap_col}' set to YES for those with '{sfh_status_col}' = "
@@ -3306,7 +3311,7 @@ if HIRING_FLG_COL in updated_ref_df.columns:
             elif k not in hc_keys:
                 outcome = "Not applied - position not in this month's HC"
             elif k not in sfh_done_keys:
-                outcome = f"Not applied - Sub Function Head Status not Completed ({sfh_source})"
+                outcome = f"Not applied - Sub Function Head Status not {' / '.join(SFH_APPROVED_VALUES)} ({sfh_source})"
             elif k in already_demise_keys:
                 outcome = f"Not applied - already {DEMISE_VALUE} in PM file"
             elif DEMISE_ONLY_NEWLY_APPROVED and k not in pm_sfh_blank_keys:
