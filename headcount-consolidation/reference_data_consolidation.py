@@ -310,12 +310,12 @@ MR_WEEKLY_AS_TABLE = True
 MR_WEEKLY_TABLE_NAME = "Positions"
 EXCEL_TABLE_STYLE = "TableStyleMedium2"
 
-# MR_Weekly.xlsx rows: HIRING_FLG = YES, PLUS (when True) every position
-# in this month's HC whose FRC Code (from the HC file) is not in the
-# Appian extract - marked "FRC not in Appian" = YES in its own column.
-# A trailing _OLD on the FRC Code (location change) is ignored when
-# looking it up in Appian.
-MR_WEEKLY_ADD_FRC_NOT_IN_APPIAN = True
+# MR_Weekly.xlsx rows: ONLY positions with HIRING_FLG = YES.
+# True -> also adds every position in this month's HC whose FRC Code
+#         is not in the Appian extract, marked "FRC not in Appian" = YES
+#         in its own column. False (default) -> HIRING_FLG = YES only,
+#         no extra column.
+MR_WEEKLY_ADD_FRC_NOT_IN_APPIAN = False
 MR_WEEKLY_FRC_FLAG_COL = "FRC not in Appian"
 # Optional extra column in MR_Weekly.xlsx saying where each row's Appian
 # details came from, or why they are blank. "" = no column (the counts
