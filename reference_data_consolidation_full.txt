@@ -176,11 +176,9 @@ leavers_file = os.path.join(input_folder, "MR_Leavers_CM.xlsx")
 # Weekly hiring tracker - latest Candidate Name, joining date, IJP Req
 # number and Hiring Status (section 9I.2, runs last). Optional: skipped if not found.
 tracker_file = os.path.join(input_folder, "Weekly_Hiring_Tracker.xlsx")
-
-# Stop early with a clear message if a file name or folder is wrong
-for _f in (reference_file, hc_file, appian_file):
-    if not os.path.exists(_f):
-        raise FileNotFoundError(f"Input file not found: {_f}")
+# Rules configuration file (optional) - its values override the settings
+# in sections 1 and 2 (see "RULES CONFIGURATION FILE" below)
+CONFIG_FILE = os.path.join(input_folder, "MR_Rules_Config.xlsx")
 
 # True  -> HIRING_FLG is cleared and re-derived every run
 # False -> existing YES values are kept (original behaviour)
@@ -191,6 +189,8 @@ RESET_HIRING_FLG = False
 # -> HIRING_FLG / JOINER = YES.
 # Appian Sub Function Head Status values that count as approved (any case):
 SFH_APPROVED_VALUES = ["Completed", "Approved"]
+# False -> the Sub Function Head rule is OFF (DEMISE still applies)
+SFH_RULE_ENABLED = True
 # False -> every position is flagged, vacant or occupied (occupied: LEAVER
 #          = YES and, for PHYSICAL, HIRING AGAINST PHYSICAL_RD = YES)
 # True  -> ONLY VACANT positions (Status = VACANT or no employee) are
@@ -202,6 +202,8 @@ SFH_RULE_VACANT_ONLY = False
 # (LEAVER, JOINER, HIRING AGAINST ...) is changed by those rules.
 # Checked in last month's Reference and the current value, any case.
 HIRING_FLG_IGNORE_VALUES = ["X"]
+# False -> HIRING_FLG_IGNORE_VALUES not used (X positions not ignored)
+HIRING_FLG_IGNORE_ENABLED = True
 # True -> HIRING AGAINST PHYSICAL_RD = YES -> LEAVER = YES and JOINER = YES
 #         EXCEPTION: the same FRC Code (trailing _OLD ignored) is on
 #         another row that is VACANT -> JOINER = YES and HIRING_FLG = YES
@@ -355,6 +357,8 @@ EXCEL_DATE_FORMAT = "mm/dd/yyyy"
 # output files stay plain sheets with a filter row.
 # False = MR_Weekly.xlsx is a plain sheet too.
 MR_WEEKLY_AS_TABLE = True
+# File name of the MR Weekly output (fixed name - replaced on every run)
+MR_WEEKLY_FILE_NAME = "MR_Weekly.xlsx"
 MR_WEEKLY_TABLE_NAME = "Positions"
 EXCEL_TABLE_STYLE = "TableStyleMedium2"
 
@@ -419,6 +423,202 @@ MR_HIRING_UPDATE_COLUMNS = [
 
 
 # ------------------------------------------------------------
+# RULES CONFIGURATION FILE (CONFIG_FILE above - optional)
+#
+# MR_Rules_Config.xlsx holds the rule switches and values of sections 1
+# and 2. A value in the file OVERRIDES the value written in this script;
+# a blank value keeps the script's value; no file -> this script's
+# values are used. Sheets read (names / headers: case, spaces, "_" and
+# "-" ignored):
+#   Rules              Setting + Enabled (YES / NO)
+#   Settings           Setting + Value (lists: comma separated)
+#   Files              Setting + Path (blank = the path in this script)
+#   MR_Weekly_Columns  Column (in order)    -> MR_HIRING_UPDATE_COLUMNS
+#   Tracker_Fields     Reference field + Tracker column names + Is date
+#                                          -> TRACKER_FIELDS / TRACKER_DATE_FIELDS
+#   Column_Names       Setting + Header names accepted (comma separated)
+# An unknown setting name or an invalid value (e.g. "MAYBE" for a
+# YES / NO switch) is reported in the run log and the script's value is
+# kept. The run log lists every setting read from the file and the
+# value used ("RULES CONFIG USED").
+# ------------------------------------------------------------
+
+CONFIG_MESSAGES = []   # shown in the run log
+CONFIG_ROWS = []       # (sheet, setting, value in the file)
+CONFIG_USED = []       # (sheet, setting, value used, source)
+_CONFIG_DONE = set()
+_CONFIG_PATH_NAMES = {"reference_file", "hc_file", "appian_file", "leavers_file",
+                      "tracker_file", "output_folder"}
+
+
+def _cfg_key(text):
+    return re.sub(r"[\s_\-]", "", str(text)).lower()
+
+
+def _cfg_blank(v):
+    if isinstance(v, (list, dict)):
+        return False
+    return v is None or (isinstance(v, float) and np.isnan(v)) or str(v).strip().lower() in ("", "nan", "none")
+
+
+def _cfg_bool(v):
+    if isinstance(v, (bool, np.bool_)):
+        return bool(v)
+    t = str(v).strip().upper()
+    if t in ("TRUE", "YES", "Y", "1", "1.0", "ON"):
+        return True
+    if t in ("FALSE", "NO", "N", "0", "0.0", "OFF"):
+        return False
+    raise ValueError("use YES / NO or TRUE / FALSE")
+
+
+def _cfg_list(v):
+    return [x.strip() for x in re.split(r"[,;\n]", str(v)) if x.strip()]
+
+
+def _cfg_convert(name, default, raw):
+    if isinstance(default, bool):
+        return _cfg_bool(raw)
+    if isinstance(default, int):
+        return int(float(raw))
+    if isinstance(default, float):
+        return float(raw)
+    if isinstance(default, (list, tuple)):
+        vals = list(raw) if isinstance(raw, list) else _cfg_list(raw)
+        return [x.lower() for x in vals] if name == "NO_EMPLOYEE_VALUES" else vals
+    if isinstance(default, dict):
+        if isinstance(raw, dict):
+            return raw
+        raise ValueError("set on its own sheet")
+    return str(raw).strip()
+
+
+def _cfg_text(v):
+    if isinstance(v, dict):
+        return "; ".join(f"{k}: {', '.join(map(str, c))}" for k, c in v.items())
+    if isinstance(v, (list, tuple)):
+        return ", ".join(map(str, v))
+    return str(v)
+
+
+def read_config_file(path):
+    if not path or not os.path.exists(path):
+        CONFIG_MESSAGES.append(f"Rules config file not found ({path}) - the values in this script are used.")
+        return
+    try:
+        sheets = pd.read_excel(path, sheet_name=None, dtype=object)
+    except Exception as err:
+        CONFIG_MESSAGES.append(f"WARNING: rules config file could not be read ({err}) - "
+                               "the values in this script are used.")
+        return
+    CONFIG_MESSAGES.append(f"Rules config file: {path}")
+
+    def sheet(name):
+        for _s, _df in sheets.items():
+            if _cfg_key(_s) == _cfg_key(name):
+                return _s, _df
+        return None, None
+
+    def col(df, *names):
+        for n in names:
+            for c in df.columns:
+                if _cfg_key(c) == _cfg_key(n) or _cfg_key(c).startswith(_cfg_key(n)):
+                    return c
+        return None
+
+    for sname, vnames in (("Rules", ("Enabled",)), ("Settings", ("Value",)),
+                          ("Files", ("Path", "Value")),
+                          ("Column_Names", ("Header names", "Value"))):
+        s, df = sheet(sname)
+        if df is None:
+            continue
+        sc, vc = col(df, "Setting"), col(df, *vnames)
+        if sc is None or vc is None:
+            CONFIG_MESSAGES.append(f"WARNING: config sheet '{s}' needs a 'Setting' and a "
+                                   f"'{vnames[0]}' column - sheet ignored.")
+            continue
+        for _, r in df.iterrows():
+            if not _cfg_blank(r[sc]):
+                CONFIG_ROWS.append((s, str(r[sc]).strip(), r[vc]))
+
+    s, df = sheet("MR_Weekly_Columns")
+    if df is not None:
+        c = col(df, "Column")
+        if c is None:
+            CONFIG_MESSAGES.append(f"WARNING: config sheet '{s}' needs a 'Column' column - sheet ignored.")
+        else:
+            vals = [str(v).strip() for v in df[c] if not _cfg_blank(v)]
+            if vals:
+                CONFIG_ROWS.append((s, "MR_HIRING_UPDATE_COLUMNS", vals))
+
+    s, df = sheet("Tracker_Fields")
+    if df is not None:
+        fc, nc = col(df, "Reference field", "Field"), col(df, "Tracker column", "Tracker")
+        dc = col(df, "Is date", "Date")
+        if fc is None or nc is None:
+            CONFIG_MESSAGES.append(f"WARNING: config sheet '{s}' needs 'Reference field' and "
+                                   "'Tracker column names' columns - sheet ignored.")
+        else:
+            fields, dates = {}, []
+            for _, r in df.iterrows():
+                if _cfg_blank(r[fc]):
+                    continue
+                f = str(r[fc]).strip()
+                fields[f] = _cfg_list(r[nc]) if not _cfg_blank(r[nc]) else [f]
+                if dc is not None and not _cfg_blank(r[dc]):
+                    try:
+                        if _cfg_bool(r[dc]):
+                            dates.append(f)
+                    except ValueError:
+                        CONFIG_MESSAGES.append(f"WARNING: config '{s}' - Is date '{r[dc]}' for "
+                                               f"'{f}' is not YES / NO - treated as NO.")
+            if fields:
+                CONFIG_ROWS.append((s, "TRACKER_FIELDS", fields))
+                CONFIG_ROWS.append((s, "TRACKER_DATE_FIELDS", dates))
+
+
+def apply_config(final=False):
+    # Settings already defined are applied; final=True (end of section
+    # 2) -> anything still unknown is reported
+    g = globals()
+    for sname, name, raw in CONFIG_ROWS:
+        if (sname, name) in _CONFIG_DONE:
+            continue
+        known = name in g and (name in _CONFIG_PATH_NAMES or
+                               (re.fullmatch(r"[A-Z][A-Z0-9_]*", name) is not None
+                                and not name.startswith("CONFIG")))
+        if not known:
+            if final:
+                _CONFIG_DONE.add((sname, name))
+                CONFIG_MESSAGES.append(f"WARNING: config sheet '{sname}' - unknown setting "
+                                       f"'{name}' ignored (check the spelling).")
+            continue
+        _CONFIG_DONE.add((sname, name))
+        default = g[name]
+        if _cfg_blank(raw):
+            CONFIG_USED.append((sname, name, _cfg_text(default), "script (blank in config)"))
+            continue
+        try:
+            value = _cfg_convert(name, default, raw)
+        except (ValueError, TypeError) as err:
+            CONFIG_MESSAGES.append(f"WARNING: config sheet '{sname}' - {name} = '{raw}' is not valid "
+                                   f"({err}); script value kept: {_cfg_text(default)}")
+            CONFIG_USED.append((sname, name, _cfg_text(default), "script (config value not valid)"))
+            continue
+        g[name] = value
+        CONFIG_USED.append((sname, name, _cfg_text(value),
+                            "config" if value != default else "config (same as script)"))
+
+
+read_config_file(CONFIG_FILE)
+apply_config()   # section 1 settings (section 2 settings: end of section 2)
+
+# Stop early with a clear message if a file name or folder is wrong
+for _f in (reference_file, hc_file, appian_file):
+    if not os.path.exists(_f):
+        raise FileNotFoundError(f"Input file not found: {_f}")
+
+# ------------------------------------------------------------
 # FILE PICKER
 #
 # If a path above is still the C:\YOUR_PATH placeholder, a Windows
@@ -466,7 +666,7 @@ exception_file = os.path.join(
     output_folder, f"Exception_Report_{timestamp}.xlsx"
 )
 hiring_update_file = os.path.join(
-    output_folder, "MR_Weekly.xlsx"  # fixed name - replaced on every run
+    output_folder, MR_WEEKLY_FILE_NAME  # fixed name - replaced on every run
 )
 frc_reconciliation_file = os.path.join(
     output_folder, f"FRC_Reconciliation_Report_{timestamp}.xlsx"
@@ -611,10 +811,12 @@ HC_COLUMN_ALIASES = {
 # KEEP_VALUE_WHEN_SOURCE_BLANK). Employee fields (Employee ID, Employee
 # Name, ...) are deliberately NOT listed, so a vacated position is
 # still cleared.  "*" = any column starting with the name.
-KEEP_WHEN_SOURCE_BLANK = GCB_CANDIDATES + WORK_LOCATION_CANDIDATES + POSITION_TITLE_CANDIDATES + [
+KEEP_WHEN_SOURCE_BLANK_OTHER = [
     "Job Summary", "FRC Code", "Job Code", "Job Category", "Workforce Plan ID",
     "Functional Manager*",
 ]
+KEEP_WHEN_SOURCE_BLANK = (GCB_CANDIDATES + WORK_LOCATION_CANDIDATES + POSITION_TITLE_CANDIDATES
+                          + KEEP_WHEN_SOURCE_BLANK_OTHER)
 JOB_SUMMARY_COL = "Job Summary"
 # Matched ignoring case, extra spaces, and "&" vs "and"
 EXPECTED_JOB_SUMMARY = "Financial Insight & Advisory Support Specialist"
@@ -670,6 +872,26 @@ DEFAULT_JOB_SUMMARY_EXCLUSIONS = [
     "Bus Finance Asst - Modelling",
     "Risk Analytics and Modelling",
 ]
+
+# ------------------------------------------------------------
+# RULES CONFIGURATION FILE - section 2 settings (see section 1), then
+# the lists built from them are rebuilt
+# ------------------------------------------------------------
+apply_config(final=True)
+HC_COLUMN_ALIASES = {
+    "GCB": GCB_CANDIDATES,
+    "Work Location": WORK_LOCATION_CANDIDATES,
+    "Position Title": POSITION_TITLE_CANDIDATES,
+}
+KEEP_WHEN_SOURCE_BLANK = (GCB_CANDIDATES + WORK_LOCATION_CANDIDATES + POSITION_TITLE_CANDIDATES
+                          + KEEP_WHEN_SOURCE_BLANK_OTHER)
+for _m in CONFIG_MESSAGES:
+    print(_m)
+if CONFIG_USED:
+    print(f"RULES CONFIG USED ({len(CONFIG_USED)} setting(s) in the config file; "
+          f"{sum(1 for r in CONFIG_USED if r[3] == 'config')} differ from the script):")
+    for _sname, _name, _val, _src in CONFIG_USED:
+        print(f"  [{_sname}] {_name} = {_val}   <- {_src}")
 
 
 # ============================================================
@@ -3102,7 +3324,8 @@ if HIRING_FLG_COL in updated_ref_df.columns:
 
     # HIRING_FLG = X (HIRING_FLG_IGNORE_VALUES), now or in the PM file
     # -> position ignored by every hiring flag rule below
-    _hflg_ignore = [str(v).strip().upper() for v in HIRING_FLG_IGNORE_VALUES]
+    _hflg_ignore = ([str(v).strip().upper() for v in HIRING_FLG_IGNORE_VALUES]
+                    if HIRING_FLG_IGNORE_ENABLED else [])
     hiring_flg_ignored = clean_text_series(updated_ref_df[HIRING_FLG_COL]).isin(_hflg_ignore)
     _pm_hflg_col = find_column(ref_df, HIRING_FLG_COL)
     if _pm_hflg_col is not None:
@@ -3178,6 +3401,10 @@ if HIRING_FLG_COL in updated_ref_df.columns:
         sfh_new_keys = (sfh_done_keys & hc_keys & new_keys) if SFH_NEW_POSITIONS_EVEN_IF_PHYSICAL else set()
         sfh_mask = updated_ref_df[KEY_COL].isin(
             ((sfh_done_keys & hc_keys & pm_sfh_blank_keys) | sfh_new_keys) - hiring_flg_ignored_keys)
+        if not SFH_RULE_ENABLED:
+            sfh_mask = pd.Series(False, index=updated_ref_df.index)
+            print("Sub Function Head rule is OFF (SFH_RULE_ENABLED = False) - no position "
+                  "flagged by it (DEMISE still applies).")
 
         # Location like Hyderabad (DEMISE_LOCATIONS) -> DEMISE outcome.
         # Every location-like column is checked (Work Location, Location,
