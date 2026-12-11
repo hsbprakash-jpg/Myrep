@@ -101,6 +101,8 @@
 #                                                     (LEAVER blank if vacant);
 #   and if Status = PHYSICAL                       -> HIRING AGAINST
 #                                                     PHYSICAL_RD = YES
+#   SFH_RULE_VACANT_ONLY = True (default): VACANT positions only -
+#   occupied / PHYSICAL positions are left unchanged
 # DEMISE rule (Hyderabad) - VACANT positions only:
 #   VACANT position, location like Hyderabad, Sub Function Head Status
 #   = Completed now, position in HC, HIRING_FLG not already DEMISE in PM
@@ -172,6 +174,14 @@ for _f in (reference_file, hc_file, appian_file):
 # True  -> HIRING_FLG is cleared and re-derived every run
 # False -> existing YES values are kept (original behaviour)
 RESET_HIRING_FLG = False
+
+# Sub Function Head rule (9E): Sub Function Head Status blank in PM and
+# Completed in Appian now -> HIRING_FLG / JOINER = YES.
+# True  -> ONLY VACANT positions (Status = VACANT or no employee) are
+#          flagged; occupied (PHYSICAL) positions are left unchanged
+# False -> occupied positions are flagged too (LEAVER = YES and, for
+#          PHYSICAL, HIRING AGAINST PHYSICAL_RD = YES)
+SFH_RULE_VACANT_ONLY = True
 
 # True  -> positions no longer in HC are removed from the Reference output
 # False -> they stay in the Reference output (original behaviour);
@@ -3155,6 +3165,10 @@ if HIRING_FLG_COL in updated_ref_df.columns:
             demise_vacant_only |= updated_ref_df[EMPLOYEE_NAME_COL].apply(is_vacant_or_blank)
         sfh_demise = demise_trigger & in_demise_loc & demise_vacant_only
         sfh_std = sfh_mask & ~(in_demise_loc & demise_vacant_only)
+        # SFH_RULE_VACANT_ONLY: occupied (PHYSICAL) positions left unchanged
+        sfh_occupied_skipped = sfh_mask & ~demise_vacant_only if SFH_RULE_VACANT_ONLY \
+            else pd.Series(False, index=updated_ref_df.index)
+        sfh_std = sfh_std & ~sfh_occupied_skipped
         if sfh_hap_col is not None and sfh_status_col is not None:
             sfh_phys = sfh_std & clean_text_series(updated_ref_df[sfh_status_col]).eq(FILLED_STATUS_VALUE)
         else:
@@ -3248,6 +3262,9 @@ if HIRING_FLG_COL in updated_ref_df.columns:
               f"{DEMISE_VALUE}, LEAVER blank, {COMMENTS_RD_COL} = '{DEMISE_VACANT_COMMENT}', "
               f"{HIRING_AGAINST_COL} blank. Occupied Hyderabad positions: normal hiring outcome "
               f"({int((in_demise_loc & ~demise_vacant_only & sfh_std).sum())} position(s))")
+        if SFH_RULE_VACANT_ONLY:
+            print(f"Sub Function Head rule - occupied (PHYSICAL) positions left unchanged "
+                  f"(SFH_RULE_VACANT_ONLY = True): {int(sfh_occupied_skipped.sum())}")
         print(f"LEAVER left blank for vacant Sub Function Head positions "
               f"(a vacant position is never a leaver): {int(sfh_vacant.sum())}")
 
