@@ -171,7 +171,9 @@ appian_file = r"C:\YOUR_PATH\Appian.xlsx"
 leavers_file = r"C:\YOUR_PATH\MR_Leavers_CM.xlsx"
 # Weekly hiring tracker - latest Candidate Name, joining date, IJP Req
 # number and Hiring Status (section 9I.2, runs last). Optional: skipped if not found.
-tracker_file = r"C:\YOUR_PATH\Weekly_Hiring_Tracker.xlsx"
+# "*" = any text, e.g. r"C:\YOUR_PATH\*MR Workforce Planning*.xlsx" -> the
+# NEWEST matching file is used (the date in the name can change weekly)
+tracker_file = r"C:\YOUR_PATH\*MR Workforce Planning*.xlsx"
 # Outputs go to an OUTPUT folder next to this script.
 # To use a different folder, replace this line with e.g.
 #   output_folder = r"C:\YOUR_PATH\OUTPUT"
@@ -320,14 +322,19 @@ OPCO_JOINER_DAYS = 60
 # To DELETE a field: delete its line (or put # in front of it).
 # Fields updated from the tracker are also added to the MR Hiring Update.
 TRACKER_FIELDS = {
-    "Candidate Name": ["Candidate Name", "Candidate", "Selected Candidate", "Name of Candidate"],
-    "Joiner Month":   ["Joining Date", "Date of Joining", "DOJ", "Expected Joining Date",
+    "Candidate Name": ["CANDIDATE_NAME_RD", "Candidate Name", "Candidate", "Selected Candidate",
+                       "Name of Candidate"],
+    "Joiner Month":   ["JOINER_MONTH", "Joining Date", "Date of Joining", "DOJ", "Expected Joining Date",
                        "Expected DOJ", "Joiner Date", "Joiner Month", "Joining Month"],
-    "IJP Req ID":     ["IJP Req Number", "IJP Req No", "IJP Req ID", "IJP Requisition Number",
-                       "IJP Requisition ID", "IJP Number", "IJP ID", "Req Number", "Req ID",
-                       "Requisition Number", "Requisition ID"],
-    "Hiring Status":  ["Hiring Status", "Recruitment Status", "Status"],
+    "IJP Req ID":     ["IJP_REQ_ID_RD", "IJP Req Number", "IJP Req No", "IJP Req ID",
+                       "IJP Requisition Number", "IJP Requisition ID", "IJP Number", "IJP ID",
+                       "Req Number", "Req ID", "Requisition Number", "Requisition ID"],
+    "Hiring Status":  ["HIRING_STATUS", "Hiring Status", "Recruitment Status", "Status"],
 }
+# Sheet of the tracker / MR Workforce Planning file to read. Blank -> the
+# first sheet that has a Position column and at least one TRACKER_FIELDS
+# column (the header row may be below title rows - found automatically).
+TRACKER_SHEET = ""
 # HIRING TRACKER CONTROL FILE - one "<Field> exceptions" tab per
 # tracker field, each listing only:
 #   every Check = MISMATCH (final Reference value not what the tracker
@@ -631,6 +638,25 @@ def apply_config(final=False):
 
 read_config_file(CONFIG_FILE)
 apply_config()   # section 1 settings (section 2 settings: end of section 2)
+
+
+def resolve_file_pattern(path):
+    # A path with "*" -> the newest matching file (Excel lock files ~$... ignored)
+    if not path or "*" not in str(path):
+        return path
+    import glob
+    hits = [h for h in glob.glob(path) if not os.path.basename(h).startswith("~$")]
+    if not hits:
+        CONFIG_MESSAGES.append(f"Note: no file matches {path}")
+        return path
+    newest = max(hits, key=os.path.getmtime)
+    CONFIG_MESSAGES.append(f"File pattern {os.path.basename(path)} -> {newest}"
+                           + (f" (newest of {len(hits)})" if len(hits) > 1 else ""))
+    return newest
+
+
+tracker_file = resolve_file_pattern(tracker_file)
+leavers_file = resolve_file_pattern(leavers_file)
 
 # ------------------------------------------------------------
 # FILE PICKER
@@ -4128,9 +4154,33 @@ def _ref_target(field):
 if not tracker_file or not os.path.exists(tracker_file):
     print(f"Weekly hiring tracker not found - step skipped: {tracker_file}")
 else:
-    tracker_df = clean_columns(pd.read_excel(tracker_file))
+    # Sheet + header row: TRACKER_SHEET, else the first sheet with a
+    # Position column and a TRACKER_FIELDS column (header in the first 20 rows)
+    def _trk_header_row(raw):
+        _pos_keys = {loose_name(n) for n in TRACKER_POSITION_COLUMNS}
+        _fld_keys = {loose_name(n) for ns in TRACKER_FIELDS.values() for n in ns}
+        for _r in range(min(20, len(raw))):
+            _ks = {loose_name(v) for v in raw.iloc[_r].tolist() if pd.notna(v)}
+            if _ks & _pos_keys and _ks & _fld_keys:
+                return _r
+        return None
+
+    _xl = pd.ExcelFile(tracker_file)
+    _sheets = ([sh for sh in _xl.sheet_names if loose_name(sh) == loose_name(TRACKER_SHEET)]
+               if str(TRACKER_SHEET).strip() else _xl.sheet_names)
+    if str(TRACKER_SHEET).strip() and not _sheets:
+        print(f"WARNING: sheet '{TRACKER_SHEET}' not in the tracker file - first sheet used.")
+        _sheets = _xl.sheet_names[:1]
+    _trk_sheet, _trk_hdr = _sheets[0], 0
+    for _sh in _sheets:
+        _h = _trk_header_row(pd.read_excel(_xl, sheet_name=_sh, header=None, nrows=20))
+        if _h is not None:
+            _trk_sheet, _trk_hdr = _sh, _h
+            break
+    tracker_df = clean_columns(pd.read_excel(_xl, sheet_name=_trk_sheet, header=_trk_hdr))
     tracker_df = tracker_df.dropna(how="all")
-    print(f"Weekly hiring tracker: {len(tracker_df)} row(s) read from {tracker_file}")
+    print(f"Weekly hiring tracker: {len(tracker_df)} row(s) read from {tracker_file} "
+          f"(sheet '{_trk_sheet}', header row {_trk_hdr + 1})")
 
     # Tracker column per field / Reference column per field
     _tmap = []   # (field, tracker column, Reference column)
