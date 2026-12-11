@@ -221,6 +221,12 @@ HAP_SETS_LEAVER_JOINER = True
 #         JN-2027 (+ HIRING_FLG = YES) on the vacant row.
 #         OPCO approved positions: LV-2027 / JN-2027 from the OPCO rule (9D.4).
 HAP_SETS_LV_JN_IF_NOT_OPCO = True
+# Hiring Status when NOT OPCO approved (section 9I.3, after the tracker):
+# HIRING_FLG = YES, STATUS_APPROVAL is not "OPCO APPROVED" and Hiring
+# Status still BLANK after the weekly tracker -> Hiring Status = this value.
+# A Hiring Status from the tracker always wins. "Hiring Status fallback" sheet.
+HIRING_STATUS_FALLBACK_ENABLED = True
+HIRING_STATUS_NOT_OPCO_VALUE = "AWAITING FRC APPROVAL"
 # True -> EXCEPTION: a NEW position this month (in HC, not in last
 #         month's Reference) with Sub Function Head Status Completed in
 #         Appian is flagged even if PHYSICAL (HIRING_FLG / JOINER = YES,
@@ -4264,6 +4270,49 @@ else:
           + f"{len(tracker_unmatched_df)} row(s) not matched (see 'Hiring tracker not matched')")
 
 # ============================================================
+# 9I.3 HIRING STATUS - NOT OPCO APPROVED (after the tracker)
+#
+# HIRING_FLG = YES AND STATUS_APPROVAL is not "OPCO APPROVED" (e.g.
+# AWAITING COO-BE-LEAD APPROVAL, or blank) AND Hiring Status is blank
+# after the weekly tracker -> Hiring Status = HIRING_STATUS_NOT_OPCO_VALUE
+# ("AWAITING FRC APPROVAL"). A Hiring Status from the tracker is never
+# replaced. HIRING_FLG = X positions are not touched (HIRING_FLG not YES).
+# Listed on the "Hiring Status fallback" sheet.
+# ============================================================
+
+hiring_status_fallback_rows = []
+hiring_status_fallback_keys = set()   # (position as text, column) - OK in the tracker control
+if HIRING_STATUS_FALLBACK_ENABLED:
+    _hs_col = find_column_loose(updated_ref_df, ["Hiring Status"] + HIRING_STATUS_CANDIDATES)
+    _sa_c = find_column_loose(updated_ref_df, [STATUS_APPROVAL_COL])
+    if _hs_col is None:
+        print("Hiring Status fallback skipped - no Hiring Status column in the Reference.")
+    elif HIRING_FLG_COL not in updated_ref_df.columns:
+        print(f"Hiring Status fallback skipped - no {HIRING_FLG_COL} column.")
+    else:
+        _not_opco_hs = (~clean_text_series(updated_ref_df[_sa_c]).eq("OPCO APPROVED") if _sa_c is not None
+                        else pd.Series(True, index=updated_ref_df.index))
+        _hs_mask = (clean_text_series(updated_ref_df[HIRING_FLG_COL]).eq("YES") & _not_opco_hs
+                    & is_blank_series(updated_ref_df[_hs_col]))
+        updated_ref_df[_hs_col] = updated_ref_df[_hs_col].astype(object)
+        for _idx in updated_ref_df.index[_hs_mask]:
+            _k = updated_ref_df.at[_idx, KEY_COL]
+            updated_ref_df.at[_idx, _hs_col] = HIRING_STATUS_NOT_OPCO_VALUE
+            hiring_status_fallback_keys.add((str(clean_compare_value(_k)), _hs_col))
+            hiring_status_fallback_rows.append({
+                KEY_COL: clean_compare_value(_k),
+                EMPLOYEE_NAME_COL: (updated_ref_df.at[_idx, EMPLOYEE_NAME_COL]
+                                    if EMPLOYEE_NAME_COL in updated_ref_df.columns else ""),
+                STATUS_APPROVAL_COL: (clean_compare_value(updated_ref_df.at[_idx, _sa_c])
+                                      if _sa_c is not None else ""),
+                f"{_hs_col}_Pre": "",
+                f"{_hs_col}_Post": HIRING_STATUS_NOT_OPCO_VALUE,
+            })
+        print(f"Hiring Status = '{HIRING_STATUS_NOT_OPCO_VALUE}' (HIRING_FLG = YES, not OPCO approved, "
+              f"Hiring Status blank after the tracker): {len(hiring_status_fallback_rows)} position(s)")
+hiring_status_fallback_df = pd.DataFrame(hiring_status_fallback_rows)
+
+# ============================================================
 # 9J. APPIAN CHECK SHEETS
 #
 # Value right after the Appian update (9A.2) vs the final value: a
@@ -4643,6 +4692,7 @@ with pd.ExcelWriter(exception_file, engine="openpyxl") as writer:
     apply_data_types(hiring_flag_removed_df).to_excel(writer, index=False, sheet_name="Hiring flags removed")
     apply_data_types(hiring_flag_sfh_df).to_excel(writer, index=False, sheet_name="Hiring flag set (SFH)")
     apply_data_types(hap_lj_df).to_excel(writer, index=False, sheet_name="Leaver-Joiner set (HAP)")
+    apply_data_types(hiring_status_fallback_df).to_excel(writer, index=False, sheet_name="Hiring Status fallback")
     apply_data_types(demise_check_df).to_excel(writer, index=False, sheet_name="DEMISE check")
     filled_cleared_df.to_excel(writer, index=False, sheet_name="Filled-Vacated changes")
     vacant_pm_check_df.to_excel(writer, index=False, sheet_name="Filled-Changed check")
@@ -4693,6 +4743,8 @@ if tracker_control_info:
                 and not pd.isna(to_date(_fv)) and to_date(_fv) == to_date(_r["Tracker value"]))
         else:  # tracker value not used -> Reference value must be unchanged
             _ok = not values_differ(_fv, _r["Value before"])
+        if not _ok and (str(clean_compare_value(_r[KEY_COL])), _rc) in hiring_status_fallback_keys:
+            _ok = True  # blank after the tracker -> set by 9I.3 (not OPCO approved)
         _check.append("OK" if _ok else "MISMATCH")
     tracker_control_df.insert(1, EMPLOYEE_NAME_COL, _emp)
     tracker_control_df["Value in Reference output"] = _final
