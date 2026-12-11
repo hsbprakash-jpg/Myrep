@@ -571,6 +571,15 @@ EXPECTED_JOB_SUMMARY = "Financial Insight & Advisory Support Specialist"
 
 FRC_COL = "FRC Code"
 POSITION_ID_COL = "Position ID"
+# The FRC Code column in the HC file may have another header. These
+# names are tried (case, spaces, "_" and "-" ignored); if none is found,
+# the HC column whose values look like FRC Codes (Rep/..., New/..., MIG-...)
+# is used. The run log says which HC column was used.
+HC_FRC_CANDIDATES = [
+    "FRC Code", "FRC", "FRC ID", "FRC Number", "FRC No", "Position FRC",
+    "Position FRC Code", "Requisition FRC", "FRC Reference", "Requisition Number",
+]
+FRC_VALUE_PATTERN = r"^\s*(REP|NEW|MIG)[/_\-]"
 
 NUMERIC_COLUMNS = [
     "Position Number",
@@ -1288,6 +1297,37 @@ if names is not None:
     hc_df[EMPLOYEE_NAME_COL] = names.where(names != "", "Vacant")
 
 # ------------------------------------------------------------
+# FRC CODE COLUMN IN THE HC FILE (any header - see HC_FRC_CANDIDATES)
+# ------------------------------------------------------------
+def find_hc_frc_column(df):
+    _c = find_column_loose(df, HC_FRC_CANDIDATES)
+    if _c is not None:
+        return _c, "by name"
+    best, best_share = None, 0.0
+    for _c in df.columns:
+        if _c == KEY_COL:
+            continue
+        _v = df[_c].dropna().astype(str).str.strip()
+        _v = _v[_v != ""]
+        if len(_v) == 0:
+            continue
+        _share = _v.str.upper().str.match(FRC_VALUE_PATTERN).mean()
+        if _share > best_share:
+            best, best_share = _c, _share
+    if best is not None and best_share >= 0.3:
+        return best, f"by its values ({best_share:.0%} look like FRC Codes)"
+    return None, ""
+
+
+hc_frc_col, _hc_frc_how = find_hc_frc_column(hc_df)
+if hc_frc_col is None:
+    print("WARNING: no FRC Code column found in the HC file - new positions get no FRC "
+          "Code from HC and Appian rows cannot be matched to them on FRC Code. Add the "
+          "HC column name to HC_FRC_CANDIDATES (section 2).")
+else:
+    print(f"HC FRC Code column: '{hc_frc_col}' (found {_hc_frc_how})")
+
+# ------------------------------------------------------------
 # HC COLUMN NAMES -> REFERENCE COLUMN NAMES
 # e.g. HC "Position Global Career Band" is the Reference's "GCB".
 # Without this, new positions would get a blank GCB (the HC column
@@ -1347,6 +1387,18 @@ new_flag_col = find_column_loose(updated_ref_df, NEW_POSITION_FLAG_CANDIDATES)
 
 new_positions_df = hc_df[hc_df[KEY_COL].isin(new_keys)].copy()
 new_positions_df = drop_duplicate_keys(new_positions_df, KEY_COL, "HC new positions")
+
+# New positions: FRC Code from the HC FRC column (when its header is not
+# the Reference's FRC Code column name)
+_ref_frc_name = find_column_loose(updated_ref_df, [FRC_COL])
+if (_ref_frc_name is not None and hc_frc_col is not None and hc_frc_col in new_positions_df.columns
+        and hc_frc_col != _ref_frc_name):
+    if _ref_frc_name not in new_positions_df.columns:
+        new_positions_df[_ref_frc_name] = ""
+    _np_blank = is_blank_series(new_positions_df[_ref_frc_name])
+    new_positions_df.loc[_np_blank, _ref_frc_name] = new_positions_df.loc[_np_blank, hc_frc_col]
+    print(f"New positions: FRC Code taken from HC column '{hc_frc_col}' for "
+          f"{int((_np_blank & ~is_blank_series(new_positions_df[hc_frc_col])).sum())} position(s)")
 
 if new_flag_col is None:
     print(f"WARNING: no '{NEW_POSITION_FLAG_COL}' column in the Reference - "
@@ -1715,7 +1767,7 @@ appian_match_how[replacement_mask & appian_df[APPIAN_LOOKUP_KEY_COL].notna()] = 
 # with that FRC Code that is no longer in the HC.
 # ------------------------------------------------------------
 _ref_frc_col = find_column_loose(updated_ref_df, [FRC_COL])
-_hc_frc_col = find_column_loose(hc_df, [FRC_COL])
+_hc_frc_col = hc_frc_col if hc_frc_col in hc_df.columns else find_column_loose(hc_df, [FRC_COL])
 pos_frc_ref = (
     dict(zip(updated_ref_df[KEY_COL], clean_frc_series(updated_ref_df[_ref_frc_col])))
     if _ref_frc_col is not None else {}
@@ -4031,8 +4083,10 @@ if HIRING_FLG_COL in updated_ref_df.columns:
     _frc_na_keys = set()
     if MR_WEEKLY_ADD_FRC_NOT_IN_APPIAN:
         if FRC_COL in appian_df.columns and pos_frc_hc:
-            _frc_na_keys = {str(clean_compare_value(k)) for k, f in pos_frc_hc.items()
-                            if k in hc_keys and f and not appian_rows_for_frc(f)[0]}
+            # not matched to an Appian row and its FRC Code (HC, else
+            # Reference; trailing _OLD ignored) is on no Appian row
+            _frc_na_keys = {str(clean_compare_value(k)) for k, v in appian_source.items()
+                            if v.startswith("FRC Code not in Appian")}
         else:
             print("Note: FRC Code missing in HC or Appian - 'FRC not in Appian' rows not added.")
     _is_frc_na = _ref_key_txt.isin(_frc_na_keys)
