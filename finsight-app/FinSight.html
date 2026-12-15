@@ -890,7 +890,7 @@ function askView() {
 const MONW = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const MONF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function askParse(q) {
-  const t = ' ' + q.toLowerCase().replace(/[’']/g, '').replace(/\s+/g, ' ') + ' ';
+  const t = ' ' + q.toLowerCase().replace(/[’']/g, '').replace(/\s+/g, ' ').replace(/bank of england/g, 'boe') + ' ';
   let mo = null, moErr = null, q4 = t.match(/\bq([1-4])\b/);
   const iso = t.match(/\b2026-(\d{1,2})\b/), nm = t.match(/\b(january|february|march|april|june|july|august|september|sept|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)\b/) || t.match(/\b(?:for|in|at|of|end) (may)\b|\b(may) 2026\b/);
   if (iso) mo = +iso[1] - 1; else if (nm) mo = MONW.indexOf((nm[1] || nm[2]).slice(0, 3)); else if (q4) mo = +q4[1] * 3 - 1;
@@ -1247,7 +1247,7 @@ const ST_BENCH = {boe25: 'Published results (2 December 2025): the UK banking sy
 const ST = {p: 'boe25', from: 'boe25', v: stCopy(ST_P.boe25.v), ed: 'ALL', msg: ''};
 const ST_DRV = [['rate', 'Interest rates (NII)'], ['credit', 'Credit losses (ECL)'], ['eq', 'Markets (wealth and insurance)'], ['act', 'Activity (retail fees)'], ['cost', 'Cost inflation'], ['fx', 'FX translation']];
 const stName = p => p === 'custom' ? 'Custom scenario' : (ST_P[p] || ST_P.base).n;
-const ST_PRE = [['boe25', /bank of england|\bboe\b|\bbcst\b|\bpra\b|uk stress test/], ['fed26', /\bfed\b|federal reserve|\bccar\b|\bdfast\b|severely adverse/], ['eba25', /\beba\b|eu.wide|\becb\b/], ['imfhk', /\bimf\b|\bfsap\b/], ['irrbbU', /(irrbb|parallel|basel)[^,;.]*\b(up|rise|higher)\b|\b(up|rise|higher)\b[^,;.]*(irrbb|parallel|basel)/], ['irrbbD', /irrbb|parallel|basel/], ['base', /baseline|base case/]];
+const ST_PRE = [['boe25', /\bboe\b|\bbcst\b|\bpra\b|uk stress test/], ['fed26', /\bfed\b|federal reserve|\bccar\b|\bdfast\b|severely adverse/], ['eba25', /\beba\b|eu.wide|\becb\b/], ['imfhk', /\bimf\b|\bfsap\b/], ['irrbbU', /(irrbb|parallel|basel)[^,;.]*\b(up|rise|higher)\b|\b(up|rise|higher)\b[^,;.]*(irrbb|parallel|basel)/], ['irrbbD', /irrbb|parallel|basel/], ['base', /baseline|base case/]];
 const ST_MKRE = [['HK', /hong ?kong|\bhk\b/], ['SG', /singapore|\bsg\b/], ['UK', /\buk\b|united kingdom|britain|england/]];
 // Finds every benchmark a prompt names, in the order named.
 function stPresets(t) {
@@ -1259,7 +1259,7 @@ function stPresets(t) {
 }
 // Reads a stress prompt with no Claude: a benchmark, shocks per market ("UK unemployment up 3, Hong Kong house prices fall 30%"), or several benchmarks to compare.
 function stParse(q) {
-  const t = ' ' + q.toLowerCase().replace(/[’']/g, '').replace(/percent|per cent/g, '%') + ' ';
+  const t = ' ' + q.toLowerCase().replace(/[’']/g, '').replace(/percent|per cent/g, '%').replace(/bank of england/g, 'boe') + ' ';
   const pre = stPresets(t), cmp = pre.length > 1 || /\bcompare\b|\bversus\b|\bvs\.?\b/.test(t) && pre.length > 0 ? pre : null;
   let p = pre[0] || (/severe|recession|downturn|crisis|adverse|worst|stress test/.test(t) ? 'boe25' : null);
   const v = stCopy(ST_P[p || 'base'].v); let own = false;
@@ -1451,10 +1451,10 @@ const PK_TPL = [
   {id: 'nii', name: 'Banking NII by business line', file: 'IWPB_NII_BusinessLine.xlsx', audience: 'ALCO', business: 'IWPB', kind: 'nii', cadence: 'Monthly', owner: 'Treasury finance', dbrw: 980, cert: 'ok', level: 'L2', uses: 19, src: ['TM1', 'HMI', 'BFA'], tags: ['nii', 'net interest', 'margin', 'interest income', 'alco']},
   {id: 'commentary', name: 'Variance commentary pack', file: 'IWPB_Drivers.xlsx', audience: 'CFO', business: 'IWPB', kind: 'commentary', cadence: 'Monthly', owner: 'IWPB FP&A lead', dbrw: 410, cert: 'wait', level: 'L1', uses: 6, src: ['TM1', 'Fusion'], tags: ['commentary', 'drivers', 'variance explanation', 'narrative', 'variance']},
   {id: 'exco_cib', name: 'ExCo performance pack · CIB', file: 'CIB_ExCo_Pack.xlsx', audience: 'ExCo', business: 'CIB', kind: 'summary', cadence: 'Monthly', owner: 'CIB CFO office', dbrw: 610, cert: 'wait', level: 'L1', uses: 0, src: ['TM1'], tags: ['exco pack', 'exco', 'cib', 'pack']},
-  {id: 'stress', name: 'Stress test pack', file: 'IWPB_Stress.xlsx', audience: 'Risk', business: 'IWPB', kind: 'stress', cadence: 'On request', owner: 'Stress testing lead', dbrw: 1320, cert: 'ok', level: 'L1', uses: 4, src: ['TM1', 'Saracen', 'HMI', 'BFA'], tags: ['stress', 'stress test', 'scenario', 'recession', 'what if', 'shock', 'downturn', 'stagflation', 'sensitivity', 'rate cuts']},
+  {id: 'stress', name: 'Stress test pack', file: 'IWPB_Stress.xlsx', audience: 'Risk', business: 'IWPB', kind: 'stress', also: ['ExCo', 'Board', 'ALCO'], cadence: 'On request', owner: 'Stress testing lead', dbrw: 1320, cert: 'ok', level: 'L1', uses: 4, src: ['TM1', 'Saracen', 'HMI', 'BFA'], tags: ['stress', 'stress test', 'scenario', 'recession', 'what if', 'shock', 'downturn', 'stagflation', 'sensitivity', 'rate cuts']},
   {id: 'fcst', name: 'Forecast pack', file: 'IWPB_Forecast.xlsx', audience: 'FP&A', business: 'IWPB', kind: 'perf', cadence: 'Monthly', owner: 'FP&A lead', dbrw: 2100, cert: 'na', level: '—', uses: 0, src: ['TM1'], tags: ['forecast', 'outlook', 'reforecast', 'fcst']}
 ];
-const PK_EX = ['Prepare the ExCo pack for October', 'Stress test pack, Bank of England 2025, UK', 'CFO pack for Hong Kong, September, vs last year', 'IFRS statements pack for the UK, June', 'FINREP return review for Q3', 'Cost pack for the UK, October', 'Product P&L pack for Singapore', 'Board summary for September', 'ExCo pack for CIB'];
+const PK_EX = ['Prepare the ExCo pack for October', 'Stress test pack for ExCo, Bank of England 2025', 'CFO pack for Hong Kong, September, vs last year', 'IFRS statements pack for the UK, June', 'FINREP return review for Q3', 'Cost pack for the UK, October', 'Product P&L pack for Singapore', 'Board summary for September', 'ExCo pack for CIB'];
 const PK_LV = {L1: 'L1 · a checker reviews every run', L2: 'L2 · released when every check passes', L3: 'L3 · released, checker samples monthly'};
 const PK = {q: 'Prepare the ExCo pack for October', run: null, timers: [], tset: {}, packs: [], localPacks: [], libSel: 'exco_iwpb', libF: 'All', open: null};
 try { PK.localPacks = JSON.parse(localStorage.getItem('fs-packs') || '[]'); PK.tset = JSON.parse(localStorage.getItem('fs-tset') || '{}'); } catch (e) {}
@@ -1463,14 +1463,15 @@ const pkAll = () => PK_TPL.map(t => pkT(t.id));
 const pkPacks = () => TEAM.db ? PK.packs : PK.localPacks;
 function pkParse(q) {
   const r = askParse(q), t = ' ' + q.toLowerCase() + ' ';
-  return {q, mk: r.mk || 'ALL', mo: r.mo ?? S.mo, moErr: r.intent === 'stress' ? null : r.moErr, basis: /last year|prior year|\bpy\b|yoy|year on year/.test(t) ? 'PY' : 'Target', cib: /\bcib\b/.test(t), st: PK.stNext || stParse(q) || {p: 'boe25', n: stName('boe25'), v: stCopy(ST_P.boe25.v)}};
+  return {q, mk: r.mk || 'ALL', mo: r.mo ?? S.mo, moErr: r.intent === 'stress' ? null : r.moErr, basis: /last year|prior year|\bpy\b|yoy|year on year/.test(t) ? 'PY' : 'Target', cib: /\bcib\b/.test(t), aud: /\bexco\b|executive committee/.test(t) ? 'ExCo' : /\bboard\b/.test(t) ? 'Board' : /\balco\b/.test(t) ? 'ALCO' : null, st: PK.stNext || stParse(q) || {p: 'boe25', n: stName('boe25'), v: stCopy(ST_P.boe25.v)}};
 }
 function pkRank(q) {
   const t = ' ' + q.toLowerCase() + ' ';
   const AUD = {ExCo: ['exco', 'executive committee'], CFO: ['cfo'], Board: ['board'], COO: ['coo'], ALCO: ['alco'], 'FP&A': ['fp&a'], 'External reporting': ['statutory', 'external reporting'], 'Regulatory reporting': ['regulator', 'regulatory'], Risk: ['risk', 'cro']};
   return pkAll().map(tp => {
     let score = 0; const why = [];
-    if ((AUD[tp.audience] || []).some(w => t.includes(w))) { score += 40; why.push('Audience: ' + tp.audience); }
+    const aud = [tp.audience, ...(tp.also || [])].find(a => (AUD[a] || []).some(w => t.includes(w)));
+    if (aud) { score += 40; why.push('Audience: ' + aud); }
     const hits = tp.tags.filter(g => new RegExp('\\b' + g.replace(/[.*+?^${}()|[\]\\&]/g, '\\$&') + '\\b').test(t));
     if (hits.length) { score += Math.min(36, hits.length * 14); why.push('Matches "' + hits.slice(0, 2).join('", "') + '"'); }
     const biz = /\bcib\b/.test(t) ? 'CIB' : 'IWPB';
@@ -1518,13 +1519,15 @@ function pkBuild(tp, rq) {
   const headline = `${MKN[mk]} PBT $${f1(pb.a)}m YTD ${MON[u]}, ${sg(pb.a - pb.c)}m ${pb.a >= pb.c ? 'ahead of' : 'behind'} ${cw}${best.v > 0 ? `, led by ${GN[best.k].toLowerCase()}` : ''}.`;
   const row = (lbl, a, c, tot, ind) => `<tr${tot ? ' class="tot"' : ''}><td class="l" style="white-space:normal;${ind ? 'padding-left:26px' : ''}">${esc(lbl)}</td><td>${f1(a)}</td><td>${f1(c)}</td><td class="${a - c < -.05 ? 'neg' : ''}">${sg(a - c)}</td><td class="${a - c < -.05 ? 'neg' : ''}">${pct(a - c, c)}</td></tr>`;
   const head = (c1, c2) => `<thead><tr><th>$m</th><th>${c1}</th><th>${c2}</th><th>Variance</th><th>%</th></tr></thead>`;
-  let body = '', commentary = '', tiles = '', points = [];
+  let body = '', commentary = '', tiles = '', points = [], stHead = '';
   if (tp.kind === 'summary') {
     const t = [['Profit before tax', 'pbt'], ['Revenue', 'rev'], ['Wealth fees', 'wealth'], ['Operating expenses', 'opex']];
     tiles = `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">${t.map(([n, k], i) => { const x = g(k); return `<div class="kpi${i === 0 ? ' hot' : ''}"><div class="l">${n}</div><div class="v">$${f1(Math.abs(x.a))}m</div><div class="d ${x.a - x.c < 0 && i ? 'neg' : ''}">${x.a - x.c >= 0 ? '▲' : '▼'} ${sg(x.a - x.c)}m vs ${cw}</div></div>`; }).join('')}</div>`;
     const rv = g('rev'), op = g('opex');
     points = [`${GN[best.k]} is the main driver at ${sg(best.v)}m: ${DRV[best.k](best.v)}.`, worst.v < 0 ? `${GN[worst.k]} is the main drag at ${sg(worst.v)}m: ${DRV[worst.k](worst.v)}.` : `No line is behind ${cw}.`, `Revenue is ${sg(rv.a - rv.c)}m against ${cw} and costs are ${op.a - op.c >= 0 ? f1(op.a - op.c) + 'm better' : f1(Math.abs(op.a - op.c)) + 'm higher'}.`];
-    commentary = rq.cib ? 'CIB data joins in Release 2, so IWPB pilot figures are shown. The CIB template is not yet certified, so a checker reviews it before release.' : 'Written for ' + tp.audience + ': headline first, three points, no line-by-line detail. The full P&L is in the CFO pack.';
+    commentary = rq.cib ? 'CIB data joins in Release 2, so IWPB pilot figures are shown. The CIB template is not yet certified, so a checker reviews it before release.' : 'Written for ' + tp.audience + ': headline first, three points, no line-by-line detail. The full P&L is in the CFO pack; the full stress results are in the stress test pack.';
+    const sb = ST_BM.map(k => ({k, R: stCalc(mk, ST_P[k].v)})).sort((a, b) => (a.R.str - a.R.base) - (b.R.str - b.R.base)).slice(0, 4), neg = x => x < -.05 ? ' class="neg"' : '';
+    body = `<h3 style="font-size:15px;margin:4px 0 4px">Stress results · next 12 months</h3><p class="small" style="margin:0 0 8px">Published supervisory benchmarks run on ${MKN[mk]}, most severe first. Baseline profit $${f1(sb[0].R.base)}m.</p><table class="t"><thead><tr><th>Scenario</th><th>PBT</th><th>Impact</th><th>Equity</th><th>NPL ratio</th></tr></thead><tbody>${sb.map(x => `<tr><td class="l" style="white-space:normal">${esc(ST_P[x.k].n)}</td><td>${f1(x.R.str)}</td><td${neg(x.R.str - x.R.base)}>${sg(x.R.str - x.R.base)}</td><td${neg(x.R.deq)}>${pcs(x.R.deq / x.R.eqty)}</td><td>${pc(x.R.nplS, 2)}</td></tr>`).join('')}</tbody></table>`;
   } else if (tp.kind === 'perf' || tp.kind === 'commentary') {
     body = `<table class="t">${head('Actual', cv)}<tbody>${MR_GROUP.nii.map(l => row(D.tm1Names[l], T.y([l], 'Actual'), T.y([l], cv), 0, 1)).join('')}${row('Banking NII', g('nii').a, g('nii').c, 1)}${row('Retail fees', g('fee').a, g('fee').c)}${MR_GROUP.wealth.map(l => row(D.tm1Names[l], T.y([l], 'Actual'), T.y([l], cv), 0, 1)).join('')}${row('Revenue', g('rev').a, g('rev').c, 1)}${row('ECL', g('ecl').a, g('ecl').c)}${MR_GROUP.opex.map(l => row(D.tm1Names[l], T.y([l], 'Actual'), T.y([l], cv), 0, 1)).join('')}${row('Operating expenses', g('opex').a, g('opex').c, 1)}${row('Profit before tax', pb.a, pb.c, 1)}</tbody></table>`;
     commentary = drv.map(x => `${GN[x.k]} ${sg(x.v)}m: ${DRV[x.k](x.v)}.`).join(' ');
@@ -1555,6 +1558,17 @@ function pkBuild(tp, rq) {
     tiles = `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"><div class="kpi hot"><div class="l">PBT, next 12 months</div><div class="v">$${f1(R.str)}m</div><div class="d">${sg(d)}m vs baseline</div></div><div class="kpi"><div class="l">Equity after tax</div><div class="v">${pcs(R.deq / R.eqty)}</div><div class="d">${sg(R.deq)}m</div></div><div class="kpi"><div class="l">NPL ratio</div><div class="v">${pc(R.nplS, 2)}</div><div class="d">from ${pc(R.npl, 2)}</div></div></div>`;
     body = `<p class="small" style="margin:0 0 8px">Shocks: ${esc(stShocks(st.v, mk))}${ST_P[st.p] && ST_P[st.p].src.length ? '. Sources: ' + esc(ST_P[st.p].src.map(k => ST_SRC[k][0]).join('; ')) : ''}</p>${T.drv}<div style="margin-top:12px">${T.mkt}</div><div style="margin-top:12px">${T.prod}</div>`;
     commentary = stText(R, mk, st.n) + ' Illustrative sensitivities on pilot data, not a regulatory stress test; every stress pack is reviewed by a checker.';
+    const bm = ST_BM.map(k => ({k, R: stCalc(mk, ST_P[k].v)})).sort((a, b) => (a.R.str - a.R.base) - (b.R.str - b.R.base)), w = bm[0];
+    const drv = ST_DRV.map(([k, l]) => [l, R.drv[k]]).sort((a, b) => a[1] - b[1])[0], pr = Object.entries(R.prod).filter(([, o]) => Math.abs(o[0]) > .5).map(([q, o]) => [q, o[1] - o[0]]).sort((a, b) => a[1] - b[1])[0];
+    stHead = `Under ${st.n}, ${MKN[mk]} profit before tax over the next 12 months falls from $${f1(R.base)}m to $${f1(R.str)}m (${sg(d)}m); equity ${pcs(R.deq / R.eqty)} after tax.`;
+    if (d >= 0) stHead = `Under ${st.n}, ${MKN[mk]} profit before tax over the next 12 months moves from $${f1(R.base)}m to $${f1(R.str)}m (${sg(d)}m).`;
+    points = [
+      drv[1] < -.05 ? `${drv[0]} is the biggest hit at ${sg(drv[1])}m${pr && pr[1] < -.05 ? `; ${lc1(D.productNames[pr[0]][0])} is the hardest-hit product (${sg(pr[1])}m)` : ''}.` : 'No shock reduces profit in this scenario.',
+      `Asset quality: the non-performing loan ratio moves from ${pc(R.npl, 2)} to ${pc(R.nplS, 2)} and Stage 2 from ${pc(R.s2)} to ${pc(R.s2S)} of loans.`,
+      `Of the published benchmarks, ${ST_P[w.k].n} is the most severe for ${MKN[mk]} at ${sg(w.R.str - w.R.base)}m (equity ${pcs(w.R.deq / w.R.eqty)}); ${bm.filter(x => x.R.str - x.R.base < -.05).length} of ${bm.length} reduce profit.`];
+    const neg = x => x < -.05 ? ' class="neg"' : '';
+    const cmp = `<h3 style="font-size:15px;margin:4px 0 8px">Benchmark comparison · ${MKN[mk]} · next 12 months</h3><table class="t"><thead><tr><th>Scenario</th><th>PBT</th><th>Impact</th><th>Equity</th><th>NPL ratio</th></tr></thead><tbody>${[{k: '_', n: st.n + ' (this pack)', R}, ...bm.filter(x => x.k !== st.p).map(x => ({k: x.k, n: ST_P[x.k].n, R: x.R}))].map(x => `<tr${x.k === '_' ? ' class="tot"' : ''}><td class="l" style="white-space:normal">${esc(x.n)}</td><td>${f1(x.R.str)}</td><td${neg(x.R.str - x.R.base)}>${sg(x.R.str - x.R.base)}</td><td${neg(x.R.deq)}>${pcs(x.R.deq / x.R.eqty)}</td><td>${pc(x.R.nplS, 2)}</td></tr>`).join('')}</tbody></table>`;
+    body = cmp + '<h3 style="font-size:15px;margin:16px 0 8px">Detail</h3>' + body;
   } else if (tp.kind === 'wealth' || tp.kind === 'nii' || tp.kind === 'product') {
     const lines = tp.kind === 'wealth' ? MR_GROUP.wealth : tp.kind === 'nii' ? MR_GROUP.nii : null, agg = {};
     m.forEach(k => Object.entries(D.products[k]).forEach(([p, L]) => { const o = agg[p] = agg[p] || [0, 0]; Object.entries(L).forEach(([l, vv]) => { if (!lines || lines.includes(l)) { o[0] += sumM(vv.Actual, u); o[1] += sumM(vv.Target, u); } }); }));
@@ -1566,7 +1580,7 @@ function pkBuild(tp, rq) {
   }
   const checks = pkChecks(tp, mk, u), allOk = checks.every(c => c.ok), auto = tp.cert === 'ok' && tp.level !== 'L1' && allOk;
   const reason = tp.cert !== 'ok' ? 'Template not yet certified' : tp.level === 'L1' ? 'Template at level L1: a checker reviews every run' : !allOk ? 'A control check did not pass' : '';
-  return {title: tp.kind === 'stress' ? `Stress test pack · ${rq.st.n} · ${MKN[mk]} · next 12 months` : `${tp.name.split(' · ')[0]} · ${where}`, headline, tiles, points, body, commentary, checks, auto, reason,
+  return {aud: rq.aud && (tp.also || []).includes(rq.aud) ? rq.aud : tp.audience, title: tp.kind === 'stress' ? `Stress test pack${rq.aud ? ' for ' + (rq.aud === 'Board' ? 'the Board' : rq.aud) : ''} · ${rq.st.n} · ${MKN[mk]} · next 12 months` : `${tp.name.split(' · ')[0]} · ${where}`, headline: stHead || headline, tiles, points, body, commentary, checks, auto, reason,
     lineage: `Built from ${tp.src.join(', ')} through ${tp.file} (${tp.dbrw.toLocaleString('en-GB')} DBRW cells, run as MDX). ${tp.src.includes('Saracen') ? 'Tied to Saracen IFRS. ' : ''}${tp.src.includes('Fusion') ? 'Costs tied to Fusion detail. ' : ''}Synthetic pilot data.`};
 }
 const PK_STEPS = [['Understood the request', 'Planner'], ['Searched the template library', 'Planner'], ['Resolved TM1 elements and source codes', 'Context'], ['Ran the template', 'Execution'], ['Ran control checks', 'Control'], ['Wrote commentary and released', 'Commentary and Control']];
@@ -1586,7 +1600,7 @@ function pkStart(q) {
 async function pkSave() {
   const r = PK.run; if (!r || r.saved) return; r.saved = true;
   const o = pkBuild(r.tp, r.rq);
-  const doc = {q: r.rq.q, tpl: r.tp.id, mk: r.rq.mk, mo: r.rq.mo, basis: r.rq.basis, cib: !!r.rq.cib, ...(r.tp.kind === 'stress' ? {st: r.rq.st} : {}), status: o.auto ? 'released' : 'review', reason: o.reason, by: TEAM.me && TEAM.me.id || null, at: Date.now()};
+  const doc = {q: r.rq.q, tpl: r.tp.id, mk: r.rq.mk, mo: r.rq.mo, basis: r.rq.basis, cib: !!r.rq.cib, aud: r.rq.aud || null, ...(r.tp.kind === 'stress' ? {st: r.rq.st} : {}), status: o.auto ? 'released' : 'review', reason: o.reason, by: TEAM.me && TEAM.me.id || null, at: Date.now()};
   if (!TEAM.db) { doc.id = 'l' + Date.now(); PK.localPacks.unshift(doc); PK.localPacks = PK.localPacks.slice(0, 30); try { localStorage.setItem('fs-packs', JSON.stringify(PK.localPacks)); } catch (e) {} r.id = doc.id; return; }
   try { const ref = await TEAM.db.collection('packs').add(doc); r.id = ref.id; } catch (e) { TEAM.err = 'The pack was produced but not saved for the team.'; render(); }
 }
@@ -1605,8 +1619,8 @@ async function pkSetTpl(id, patch) {
 function pkOut(tp, rq, o) {
   return `<div class="pack"><div class="ptag">TEMPLATE · ${esc(tp.name.toUpperCase())}</div>
   <div class="ch"><div><h2 style="font-size:22px">${esc(o.title)}</h2><div class="small">${esc(tp.file)} · ${tp.cert === 'ok' ? 'certified' : 'not yet certified'} · level ${esc(tp.level)} · vs ${esc(rq.basis)} · ${tp.src.map(s => CHIP[s]).join(' ')}</div></div><span class="pill ${o.auto ? 'p-dark' : 'p-red'}">${o.auto ? 'Released · ' + o.checks.length + ' of ' + o.checks.length + ' checks' : 'Draft · sent to a checker'}</span></div>
-  ${tp.kind === 'summary' || tp.kind === 'perf' ? `<p class="phead">${esc(o.headline)}</p>` : ''}${o.tiles}
-  ${o.points.length ? `<div class="pts"><div class="small" style="font-weight:700;letter-spacing:.04em">${tp.kind === 'commentary' ? 'DRIVERS' : 'THREE THINGS ' + esc(tp.audience.toUpperCase()) + ' SHOULD KNOW'}</div>${o.points.map((t, i) => `<div class="pt"><b>${i + 1}</b><span>${esc(t)}</span></div>`).join('')}</div>` : ''}
+  ${tp.kind === 'summary' || tp.kind === 'perf' || tp.kind === 'stress' ? `<p class="phead">${esc(o.headline)}</p>` : ''}${o.tiles}
+  ${o.points.length ? `<div class="pts"><div class="small" style="font-weight:700;letter-spacing:.04em">${tp.kind === 'commentary' ? 'DRIVERS' : 'THREE THINGS ' + esc(((o.aud || tp.audience) === 'Board' ? 'the Board' : o.aud || tp.audience).toUpperCase()) + ' SHOULD KNOW'}</div>${o.points.map((t, i) => `<div class="pt"><b>${i + 1}</b><span>${esc(t)}</span></div>`).join('')}</div>` : ''}
   ${o.body ? `<div class="scroll" style="margin-top:12px">${o.body}</div>` : ''}
   ${o.commentary ? `<p style="margin:14px 0 0"><b>Commentary agent:</b> ${esc(o.commentary)}</p>` : ''}
   <details style="margin-top:12px"><summary style="cursor:pointer;min-height:32px;font-weight:600">Control checks · ${o.checks.filter(c => c.ok).length} of ${o.checks.length} pass</summary><div class="steps" style="margin-top:8px">${o.checks.map(c => `<div class="${c.ok ? 'done' : ''}"><i style="${c.ok ? '' : 'background:var(--red);color:#fff'}">${c.ok ? '✓' : '!'}</i><span><b>${esc(c.n)}</b> · <span class="small">${esc(c.d)}</span></span></div>`).join('')}</div></details>
@@ -1635,7 +1649,7 @@ function packsView() {
 const PKST = s => s === 'released' ? '<span class="pill p-dark">Released</span>' : s === 'approved' ? '<span class="pill p-ok">Approved by checker</span>' : s === 'returned' ? '<span class="pill p-grey">Sent back</span>' : '<span class="pill p-red">With a checker</span>';
 function reviewView() {
   const all = pkPacks().slice().sort((a, b) => (b.at || 0) - (a.at || 0)), q = all.filter(p => p.status === 'review'), hist = all.filter(p => p.status !== 'review').slice(0, 12);
-  const card = p => { const tp = pkT(p.tpl); if (!tp) return ''; const rq = {q: p.q, mk: p.mk, mo: p.mo, basis: p.basis, cib: p.cib, st: p.st || {p: 'boe25', n: stName('boe25'), v: stCopy(ST_P.boe25.v)}}, o = pkBuild(tp, rq), open = PK.open === p.id, mine = TEAM.db && p.by && isMe(p.by);
+  const card = p => { const tp = pkT(p.tpl); if (!tp) return ''; const rq = {q: p.q, mk: p.mk, mo: p.mo, basis: p.basis, cib: p.cib, aud: p.aud || null, st: p.st || {p: 'boe25', n: stName('boe25'), v: stCopy(ST_P.boe25.v)}}, o = pkBuild(tp, rq), open = PK.open === p.id, mine = TEAM.db && p.by && isMe(p.by);
     return `<div class="card"><div class="ch"><div><h2>${esc(o.title)}</h2><div class="small">“${esc(p.q)}”${p.by ? ` · requested by ${who(p.by)}` : ''} · ${ago(p.at)}</div></div>${PKST(p.status)}</div>
     ${p.status === 'released' ? '' : `<p style="margin:0"><b>Why a checker:</b> ${esc(p.reason || o.reason || 'Requested review')}</p>`}
     ${o.checks.filter(c => !c.ok).map(c => `<p class="small neg" style="margin:6px 0 0">! ${esc(c.n)}: ${esc(c.d)}</p>`).join('')}
