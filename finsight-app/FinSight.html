@@ -1377,7 +1377,10 @@ function stLoad(name, text) {
 }
 function stExport() {
   const j = {name: stName(ST.p), description: ST.p === 'custom' ? 'Custom scenario from FinSight' : (ST_P[ST.p] || {}).d, source: ST.p === 'custom' ? 'FinSight user input' : ((ST_P[ST.p] || {}).src || []).map(s => ST_SRC[s] ? ST_SRC[s][1] : s).join(' ; '), markets: stCopy(ST.v)};
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(j, null, 2)], {type: 'application/json'})); a.download = 'finsight-scenario-' + (ST.p || 'custom') + '.json'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  const filename = 'finsight-scenario-' + (ST.p || 'custom') + '.json', data = JSON.stringify(j, null, 2);
+  const plain = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type: 'application/json'})); a.download = filename; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0); };
+  if (window.FS_OFFLINE || !window.claude) { plain(); return; }
+  claudeUse('downloads').then(dl => dl ? dl.save({filename, data}) : Promise.reject(new Error('unavailable'))).catch(e => { if (e && e.message === 'unavailable') plain(); else if (!(e && /cancel|declin|abort/i.test(String(e.code || e.message)))) { ST.msg = 'The scenario could not be saved here. Open FinSight.html on your computer to download it.'; render(); } });
 }
 
 // ---------- Agentic workspace: request a pack, the Planner picks a template, agents produce it, Control releases or sends to a checker ----------
