@@ -156,6 +156,22 @@ table.t td.l{text-align:left}
 .bar em{font-style:normal;text-align:right;font-weight:600}
 .crumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px;margin-bottom:10px}
 .crumbs button{border:0;background:var(--soft);border-radius:7px;padding:6px 10px;font-weight:600;min-height:36px}
+.askf{display:flex;flex-direction:column;gap:8px}
+.askf textarea{width:100%;min-height:84px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;background:var(--bg);color:var(--ink)}
+.askf textarea:focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}
+.askbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.asrc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.asb{border:1px solid var(--line);background:var(--panel);border-radius:9px;min-height:44px;min-width:44px;padding:0 8px}
+.asb[aria-pressed=false]{opacity:.4;background:var(--soft)}.asb[aria-pressed=false] .chip{filter:grayscale(1)}
+.asb[aria-pressed=true]{border-color:var(--ink)}
+.asex{display:flex;flex-wrap:wrap;gap:8px}
+.asex button{border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:44px;padding:6px 12px;text-align:left;font-size:14px;display:flex;gap:8px;align-items:center;max-width:100%}
+.asex .chip{flex:none}
+[hidden]{display:none!important}
+.asex button:hover{border-color:var(--sub)}
+.askl{display:flex;flex-direction:column;gap:14px}.askl:empty{display:none}
+.ax .aq{display:flex;flex-direction:column;gap:2px}.ax .aq b{font-size:17px}
+.ax .aa{white-space:pre-wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.6}
 .steps{display:flex;flex-direction:column;gap:8px;font-size:14px}
 .steps div{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
 .steps i{width:22px;height:22px;border-radius:11px;background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
@@ -250,6 +266,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
   </header>
   <div class="shell">
     <nav class="side" aria-label="Workspace">
+      <a href="#ask-finsight" data-v="ask-finsight">Ask FinSight</a>
       <a href="#overview" data-v="overview">Overview<span class="ct" id="ctAll"></span></a>
       <a href="#reconciliation" data-v="reconciliation">Reconciliation</a>
       <a href="#ifrs" data-v="ifrs">IFRS statements</a>
@@ -649,7 +666,151 @@ function agentsView() {
   ${done >= n ? `<h3 style="font-size:16px;margin:16px 0 0">${fs.length} finding${fs.length === 1 ? '' : 's'}</h3>${findingList(fs.map((x, i) => ({...x, agent: a, id: a + ':' + i})).slice(0, 5), '')}` : ''}</div>`; }).join('')}</div>`;
 }
 
-const VIEWS = {overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
+// ---------- Ask FinSight: run the sources by prompting ----------
+const ASRCS = ['TM1', 'Saracen', 'Fusion', 'HMI', 'BFA'];
+const ASK = {on: {TM1: true, Saracen: true, Fusion: true, HMI: true, BFA: true}, draft: '', ex: [], busy: false, ctl: null, avail: undefined, toolMax: 20};
+let SAMPLE = null;
+(window.claude ? window.claude.use('sample') : Promise.resolve(null)).then(async s => {
+  SAMPLE = s; ASK.avail = !!s;
+  if (s) { const lim = await s.limits().catch(() => null); if (!lim || !lim.tools) ASK.avail = false; else ASK.toolMax = lim.tools.maxCount || 20; }
+  if (typeof D !== 'undefined' && D && location.hash === '#ask-finsight') render();
+}, () => { ASK.avail = false; });
+const AX = {
+  mi(p) { const i = D.months.indexOf(String(p)); if (i < 0) throw new Error('period must be YYYY-MM, 2026-01 to 2026-10'); return i; },
+  mk(m, allowed = D.markets) { m = String(m || '').toUpperCase(); if (!allowed.includes(m)) throw new Error('market must be one of ' + allowed.join(', ')); return m; },
+  r(v) { return Math.round(v * 1000) / 1000; },
+  ytd(a, i) { return a.slice(0, i + 1).reduce((t, x) => t + x, 0); },
+  prodMk() { return [...(ASK.on.HMI ? ['HK'] : []), ...(ASK.on.BFA ? ['SG', 'UK'] : [])]; }
+};
+const MR_REV = ['NII_RETAIL', 'NII_PB', 'NII_OTH', 'FEE_RETAIL', 'WLT_INV', 'WLT_PB', 'WLT_INS'], MR_COST = ['OPX_DC', 'OPX_VP', 'OPX_IC'];
+const AGENT_NEEDS = {reconciliation: ['TM1', 'Saracen'], finrep: ['Saracen'], cost_driver: ['Fusion', 'TM1'], cost_anomaly: ['Fusion'], product: ['TM1']};
+const MKT_S = {type: 'string', enum: ['HK', 'SG', 'UK']}, PER_S = {type: 'string', description: 'Month as YYYY-MM, 2026-01 to 2026-10'};
+const ASK_TOOLS = [
+  {src: 'TM1', name: 'tm1_lines', label: a => `TM1 ${a.version || 'Actual'} lines · ${a.market} ${a.period}`,
+    description: 'TM1 management P&L for one market and month: each MR line for the month and year to date, $m, costs negative. version is Actual, Target or PY.',
+    inputSchema: {type: 'object', properties: {market: MKT_S, period: PER_S, version: {type: 'string', enum: ['Actual', 'Target', 'PY']}}, required: ['market', 'period', 'version']},
+    run: a => { const mk = AX.mk(a.market), i = AX.mi(a.period), v = ['Actual', 'Target', 'PY'].includes(a.version) ? a.version : 'Actual'; return Object.entries(D.tm1[mk][v]).map(([c, arr]) => ({line: c, name: D.tm1Names[c], month_usd_m: AX.r(arr[i]), ytd_usd_m: AX.r(AX.ytd(arr, i))})); }},
+  {src: 'TM1', name: 'notable_items', label: () => 'Notable items register',
+    description: 'The approved notable items register: one-off items reported outside the TM1 management view, by market and month.',
+    run: () => D.notables},
+  {src: 'Saracen', name: 'saracen_ifrs_lines', label: a => `Saracen IFRS lines · ${a.market} ${a.period}`,
+    description: 'Saracen IFRS summary lines for one market and month (month and YTD, $m), plus loans and customer accounts in $bn.',
+    inputSchema: {type: 'object', properties: {market: MKT_S, period: PER_S}, required: ['market', 'period']},
+    run: a => { const mk = AX.mk(a.market), i = AX.mi(a.period); return Object.entries(D.ifrs[mk]).map(([c, arr]) => ({line: c, name: D.ifrsNames[c], month: AX.r(arr[i]), ytd: /LOANS|DEPS/.test(c) ? null : AX.r(AX.ytd(arr, i))})); }},
+  {src: 'Saracen', name: 'ifrs_statement', label: a => `IFRS ${a.statement === 'balance_sheet' ? 'balance sheet' : 'income statement'} · ${a.market} ${a.period}`,
+    description: 'The IFRS primary income statement (month and YTD) or balance sheet (month end, with prior month) for one market and month, $m.',
+    inputSchema: {type: 'object', properties: {market: MKT_S, period: PER_S, statement: {type: 'string', enum: ['income_statement', 'balance_sheet']}}, required: ['market', 'period', 'statement']},
+    run: a => { const mk = AX.mk(a.market), i = AX.mi(a.period), P = D.ifrsPrimary[mk];
+      return a.statement === 'balance_sheet' ? D.ifrsPrimaryMeta.bs.map(([c, n, , s]) => ({line: n, section: s, balance: AX.r(P.bs[c][i]), prior_month: i ? AX.r(P.bs[c][i - 1]) : null}))
+        : D.ifrsPrimaryMeta.is.map(([c, n]) => ({line: n, month: AX.r(P.is[c][0][i]), ytd: AX.r(P.is[c][1][i])})); }},
+  {src: 'Saracen', name: 'statement_checks', label: a => `IFRS and FINREP checks · ${a.market}`,
+    description: 'Results of the IFRS statement checks (every month) and the FINREP validation rules (every quarter end) for one market: the count that pass and every break.',
+    inputSchema: {type: 'object', properties: {market: MKT_S}, required: ['market']},
+    run: a => { const mk = AX.mk(a.market), ic = D.ifrsChecks.filter(x => x.market === mk), fc = D.finrepChecks.filter(x => x.market === mk);
+      return {ifrs_checks: ic.length, ifrs_breaks: ic.filter(x => x.status !== 'pass'), finrep_rules: fc.length, finrep_breaks: fc.filter(x => x.status !== 'pass')}; }},
+  {src: 'Saracen', name: 'finrep_template', label: a => `FINREP ${a.template} · ${a.market} ${a.quarter_end}`,
+    description: 'One FINREP template for one market at a quarter end (2026-03-31, 2026-06-30 or 2026-09-30): every row and column, $m. F 02.00 is year to date.',
+    inputSchema: {type: 'object', properties: {market: MKT_S, quarter_end: {type: 'string', enum: ['2026-03-31', '2026-06-30', '2026-09-30']}, template: {type: 'string', enum: ['F 01.01', 'F 01.02', 'F 01.03', 'F 02.00', 'F 04.04.1', 'F 05.01', 'F 08.01', 'F 12.01', 'F 18.00', 'F 19.00']}}, required: ['market', 'quarter_end', 'template']},
+    run: a => { const mk = AX.mk(a.market), M = D.finrepMeta[a.template]; if (!M) throw new Error('unknown template'); const cells = (D.finrep[mk][a.quarter_end] || {})[a.template]; if (!cells) throw new Error('no return for that quarter end');
+      const out = {}; cells.forEach(([ri, ci, v]) => { const r = M.rows[ri][1]; (out[r] = out[r] || {})[M.cols[ci][1]] = AX.r(v); }); return {template: a.template, name: M.name, rows: out}; }},
+  {src: 'Fusion', name: 'fusion_costs', label: a => `Fusion costs by ${String(a.by || '').replace('_', ' ')} · ${a.market} ${a.period}`,
+    description: 'Fusion operating costs for one market and month, grouped by category, cost_centre or account: month, prior month and YTD, $m (positive = cost).',
+    inputSchema: {type: 'object', properties: {market: MKT_S, period: PER_S, by: {type: 'string', enum: ['category', 'cost_centre', 'account']}}, required: ['market', 'period', 'by']},
+    run: a => { const mk = AX.mk(a.market), i = AX.mi(a.period), g = {}; D.cells.filter(c => c.mk === mk).forEach(c => { const k = a.by === 'cost_centre' ? c.cc + ' ' + c.ccn : a.by === 'account' ? c.acct + ' ' + c.an : c.cat; const o = g[k] = g[k] || {month: 0, prior_month: 0, ytd: 0}; o.month += c.m[i]; o.prior_month += i ? c.m[i - 1] : 0; o.ytd += AX.ytd(c.m, i); });
+      return Object.entries(g).map(([k, o]) => ({[a.by]: k, month: AX.r(o.month), prior_month: AX.r(o.prior_month), ytd: AX.r(o.ytd)})).sort((x, y) => y.month - x.month).slice(0, 40); }},
+  {src: 'Fusion', name: 'fusion_journals', label: a => `Fusion journals · ${a.market} ${a.period}${a.cost_centre ? ' · ' + a.cost_centre : ''}`,
+    description: 'The largest Fusion journal lines for one market and month, optionally for one cost centre (pass an empty string for all): journal id, account, supplier or source, date, $m.',
+    inputSchema: {type: 'object', properties: {market: MKT_S, period: PER_S, cost_centre: {type: 'string'}}, required: ['market', 'period', 'cost_centre']},
+    run: a => { const mk = AX.mk(a.market), p = D.months[AX.mi(a.period)], cc = String(a.cost_centre || '');
+      return D.journals.filter(j => j[0] === mk && j[1] === p && (!cc || j[2] === cc)).sort((x, y) => y[8] - x[8]).slice(0, 15).map(j => ({journal: j[3], cost_centre: j[2], account: j[4], supplier_or_source: j[5] || j[6], date: j[7], usd_m: j[8]})); }},
+  {src: 'HMI+BFA', name: 'product_pl', label: a => `${a.market === 'HK' ? 'HMI' : 'BFA'} product P&L · ${a.market} ${a.from_period} to ${a.to_period}`,
+    description: 'Product P&L from HMI (Hong Kong) or BFA (Singapore, UK) for one market over a range of months: revenue, ECL, costs and PBT by product, Actual and Target, $m.',
+    inputSchema: {type: 'object', properties: {market: MKT_S, from_period: PER_S, to_period: PER_S}, required: ['market', 'from_period', 'to_period']},
+    run: a => { const mk = AX.mk(a.market, AX.prodMk()), f = AX.mi(a.from_period), t = AX.mi(a.to_period), sum = (arr) => arr ? arr.slice(f, t + 1).reduce((s, x) => s + x, 0) : 0;
+      return Object.entries(D.products[mk]).map(([p, L]) => { const v = ver => { const rev = MR_REV.reduce((s, c) => s + sum((L[c] || {})[ver]), 0), ecl = sum((L.ECL || {})[ver]), cost = MR_COST.reduce((s, c) => s + sum((L[c] || {})[ver]), 0); return {revenue: AX.r(rev), ecl: AX.r(ecl), costs: AX.r(cost), pbt: AX.r(rev + ecl + cost)}; };
+        return {product: D.productNames[p][0], business: D.productNames[p][1], actual: v('Actual'), target: v('Target')}; }); }},
+  {src: 'Agents', name: 'run_pilot_agent', label: a => `Ran the ${AGN[a.agent] || a.agent} agent`,
+    description: 'Runs one pilot agent on the pilot data and returns its findings: reconciliation (TM1 to Saracen IFRS and the IFRS statements), finrep (FINREP validation), cost_driver (UK cost move Sep to Oct), cost_anomaly (Fusion journal scan), product (HMI and BFA to TM1).',
+    inputSchema: {type: 'object', properties: {agent: {type: 'string', enum: Object.keys(AGN)}}, required: ['agent']},
+    run: a => { const n = String(a.agent); if (!askAgents().includes(n)) throw new Error('that agent needs a source this session was not given'); const sc = D.scores.find(r => r.agent === n);
+      return {agent: n, findings: D.findings[n].map(x => ({market: x.market, period: x.period, type: x.type, reference: x.reference, amount_usd_m: x.amount_usd_m, explanation: x.explanation, action: x.action})), planted_faults_caught: sc && sc.caught}; }}
+];
+const askAgents = () => Object.keys(AGENT_NEEDS).filter(a => AGENT_NEEDS[a].every(s => ASK.on[s]) && (a !== 'product' || ASK.on.HMI || ASK.on.BFA));
+const askToolOn = t => t.src === 'HMI+BFA' ? ASK.on.HMI || ASK.on.BFA : t.src === 'Agents' ? askAgents().length > 0 : ASK.on[t.src];
+const ASK_EX = [
+  ['Saracen', 'Show the UK balance sheet at September 2026 and tell me if it balances'],
+  ['Fusion', 'Why did UK operating expenses rise from September to October? Name the journals'],
+  ['TM1', 'How is Hong Kong PBT tracking against Target this year?'],
+  ['HMI', 'Which Hong Kong products are furthest behind Target, January to October?'],
+  ['BFA', 'Compare credit cards in Singapore and the UK this year'],
+  ['Saracen', 'Run the FINREP agent and explain each break']
+];
+function askRules() {
+  const on = ASRCS.filter(s => ASK.on[s]);
+  return `You are Ask FinSight, an agent inside a bank's management reporting workspace. You reach these sources only through the tools you were given: ${on.join(', ')}.
+TM1 holds the management P&L (Actual, Target, PY). Saracen holds external reporting: IFRS summary lines, the IFRS primary income statement and balance sheet, and quarterly FINREP templates. Fusion holds the general ledger cost detail by cost centre, account and journal. HMI (Hong Kong) and BFA (Singapore, UK) hold product P&L.
+Data: January to October 2026; markets HK, SG, UK; FINREP quarter ends 2026-03-31, 2026-06-30, 2026-09-30. All figures are synthetic pilot data in USD millions unless a tool says otherwise. The person is looking at ${MKN[S.mk]}, ${MON[S.mo]} 2026 in the workspace.
+Call the tools you need; never estimate a figure a tool can give you. If the request needs a source you were not given, say which one and stop. To run a pilot agent, call run_pilot_agent.
+Answer for a finance reader in plain text: lead with the answer, then the key figures with market, month and source, then one line on what to look at next. Under 180 words. No tables, no headings, no markdown except **bold** for the one key figure. Use "- " for any list.`;
+}
+async function askGo(q) {
+  q = (q || ASK.draft).trim(); if (!q || ASK.busy) return;
+  const x = {q, steps: [], text: '', state: 'think', src: ASRCS.filter(s => ASK.on[s])}; ASK.ex.push(x); ASK.draft = ''; ASK.busy = true;
+  render();
+  if (!ASK.avail) { askOffline(x); ASK.busy = false; render(); return; }
+  const hist = [{role: 'user', content: askRules()}];
+  ASK.ex.slice(0, -1).filter(e => e.state === 'done').slice(-4).forEach(e => hist.push({role: 'user', content: e.q}, {role: 'assistant', content: e.text}));
+  hist.push({role: 'user', content: q});
+  const tools = ASK_TOOLS.filter(askToolOn).slice(0, ASK.toolMax).map(t => ({name: t.name, description: t.description, ...(t.inputSchema ? {inputSchema: t.inputSchema} : {}),
+    execute: input => { const st = {src: t.src, label: '', state: 'run'}; try { st.label = t.label(input || {}); } catch (e) { st.label = t.name; } x.steps.push(st); paintAsk();
+      try { const out = t.run(input || {}); st.state = 'done'; paintAsk(); return out; } catch (e) { st.state = 'err'; st.label += ' · ' + e.message; paintAsk(); throw e; } }}));
+  ASK.ctl = new AbortController();
+  try {
+    const r = await SAMPLE(hist, {tools, signal: ASK.ctl.signal, onText: ({text}) => { x.text = text; x.state = 'write'; paintAsk(); }});
+    x.text = r.text; x.state = 'done'; x.cut = r.truncated;
+  } catch (e) {
+    x.text = e.text || ''; x.state = e.code === 'cancelled' ? 'stopped' : 'err';
+    x.err = {not_granted: 'Claude was not allowed for this page. You can still run the pilot agents below without Claude.', sampling_disabled: 'Claude is not available for this account.', rate_limited: 'Too many requests just now. Try again in a minute.', session_expired: 'Sign in to Claude again, then retry.', refused: 'Claude declined this request. Try rewording it.', prompt_too_large: 'That needed too much data at once. Ask about one market or month.'}[e.code] || (e.code === 'cancelled' ? '' : 'Something went wrong reaching Claude. Try again.');
+    if (['not_granted', 'sampling_disabled', 'tools_unavailable', 'not_declared', 'capability_disabled'].includes(e.code)) ASK.avail = false;
+  }
+  ASK.busy = false; ASK.ctl = null; render();
+}
+function askOffline(x) {
+  const q = x.q.toLowerCase();
+  const a = /finrep|template|stage 2/.test(q) ? 'finrep' : /recon|tie|ifrs|balance sheet|statement/.test(q) ? 'reconciliation' : /anomal|duplicate|miscod|accrual/.test(q) ? 'cost_anomaly' : /cost|opex|expense|journal|driver/.test(q) ? 'cost_driver' : /product|hmi|bfa|card|mortgage/.test(q) ? 'product' : null;
+  if (a && askAgents().includes(a)) {
+    x.steps = RUN[a].map(l => ({src: ASRC[a], label: l, state: 'done'})); x.state = 'done'; x.agent = a;
+    x.text = `Free-form answers need Claude, which is not available in this view, so FinSight ran the closest pilot agent instead: the ${AGN[a]} agent. It found ${D.findings[a].length} item${D.findings[a].length === 1 ? '' : 's'}, listed below.`;
+  } else { x.state = 'err'; x.err = 'Free-form questions need FinSight to be opened in Claude. In this view, ask to run an agent: for example "Run the FINREP agent" or "Check costs for anomalies".'; }
+}
+const askMd = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const askChip = s => s === 'HMI+BFA' ? CHIP.HMI + ' ' + CHIP.BFA : s === 'Agents' ? '<span class="chip p-dark">Agent</span>' : CHIP[s];
+function paintAsk() {
+  const el = document.getElementById('askLog'); if (!el) return;
+  el.innerHTML = ASK.ex.map((x, i) => `<div class="card ax"><div class="aq"><span class="small">You asked · ${x.src.join(', ')}</span><b>${esc(x.q)}</b></div>
+  ${x.steps.length ? `<div class="steps" style="margin:12px 0">${x.steps.map(s => `<div class="${s.state === 'done' ? 'done' : s.state === 'run' ? 'run' : ''}"><i>${s.state === 'done' ? '✓' : s.state === 'err' ? '!' : '…'}</i><span>${askChip(s.src)} ${esc(s.label)}</span></div>`).join('')}</div>` : ''}
+  ${x.state === 'think' ? `<p class="small" role="status" style="margin:10px 0 0">${x.steps.length ? 'Working…' : 'Thinking… the first answer can take up to a minute while Claude picks and runs the tools.'}</p>` : ''}
+  ${x.text ? `<div class="aa">${askMd(x.text)}</div>` : ''}${x.cut ? '<p class="small">The answer was cut short. Ask for less at a time.</p>' : ''}
+  ${x.agent ? findingList(D.findings[x.agent].map((f, j) => ({...f, agent: x.agent, id: x.agent + ':' + j})), '') : ''}
+  ${x.err ? `<p class="small neg" style="margin:10px 0 0">${esc(x.err)}</p>` : ''}${x.state === 'stopped' ? '<p class="small">Stopped.</p>' : ''}</div>`).join('');
+  const stop = document.getElementById('askStop'); if (stop) stop.hidden = !ASK.busy || !ASK.ctl;
+  const go = document.getElementById('askGo'); if (go) { go.disabled = ASK.busy; go.textContent = ASK.busy ? 'Working…' : 'Ask'; }
+}
+function askView() {
+  const off = ASK.avail === false;
+  return `<div class="vh"><div><h1>Ask FinSight</h1><p>Type a question or an instruction. Claude picks the tools it needs from the sources you allow, runs them read-only on the pilot data, and answers with the figures and where each came from. It can also run any of the five pilot agents.</p></div></div>
+  ${off ? '<div class="card" style="border-color:var(--warn)"><b>Claude is not available in this view.</b> <span class="small">Free-form questions work when FinSight is opened in Claude. Here you can still ask to run a pilot agent, for example "Run the reconciliation agent".</span></div>' : ''}
+  <div class="card"><form id="askForm" class="askf"><label for="askBox" class="small" style="font-weight:600">What do you want to know?</label>
+  <textarea id="askBox" rows="3" placeholder="For example: why did UK costs rise in October?">${esc(ASK.draft)}</textarea>
+  <div class="askbar"><div class="asrc" role="group" aria-label="Sources Claude may use"><span class="small">Sources</span>${ASRCS.map(s => `<button type="button" class="asb" data-asrc="${s}" aria-pressed="${ASK.on[s]}">${CHIP[s]}</button>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-left:auto"><button type="button" id="askStop" class="btn line" hidden>Stop</button><button type="submit" id="askGo" class="btn red">Ask</button></div></div></form>
+  <div class="small" style="margin:14px 0 6px;font-weight:600">Try</div><div class="asex">${ASK_EX.map(([s, q]) => `<button type="button" data-ex="${esc(q)}">${CHIP[s]} ${esc(q)}</button>`).join('')}</div></div>
+  <div id="askLog" class="askl" aria-live="polite"></div>
+  ${ASK.ex.length ? '<div><button type="button" class="btn line" data-askclear="1">New conversation</button></div>' : ''}
+  <p class="small">Each question uses your own Claude account and asks your permission the first time. The same agent runs from the command line: <code>python3 ask.py "your question" --sources saracen,tm1</code> in finsight-agents.</p>`;
+}
+
+const VIEWS = {'ask-finsight': askView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
 function render() {
   const h = location.hash.slice(1);
   const v = VIEWS[h] ? h : null;
@@ -659,6 +820,7 @@ function render() {
   $('#ctAll').textContent = allFindings().filter(needsAction).length || '';
   $('#view').innerHTML = VIEWS[v]();
   if (v === 'overview') drawChart();
+  if (v === 'ask-finsight') paintAsk();
   document.title = 'FinSight';
 }
 
@@ -669,6 +831,9 @@ $('#mo').addEventListener('change', e => { S.mo = +e.target.value; render(); });
 $('#askF').addEventListener('submit', e => { e.preventDefault(); if (!VIEWS[location.hash.slice(1)]) location.hash = 'overview'; render(); });
 $('#ask').addEventListener('input', e => { S.q = e.target.value; render(); $('#ask').focus(); });
 const pickProd = e => { const r = e.target.closest('tr[data-prod]'); if (!r) return false; S.prod = r.dataset.prod; render(); const n = document.querySelector(`tr[data-prod="${r.dataset.prod}"]`); if (n && e.type === 'keydown') n.focus(); return true; };
+$('#view').addEventListener('submit', e => { if (e.target.id === 'askForm') { e.preventDefault(); askGo(); } });
+$('#view').addEventListener('input', e => { if (e.target.id === 'askBox') ASK.draft = e.target.value; });
+$('#view').addEventListener('keydown', e => { if (e.target.id === 'askBox' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); askGo(); } });
 $('#view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-prod]')) { e.preventDefault(); pickProd(e); } });
 $('#view').addEventListener('click', e => {
   if (pickProd(e)) return;
@@ -676,6 +841,10 @@ $('#view').addEventListener('click', e => {
   if (b.dataset.ok) { S.dec[b.dataset.ok] = 'approved'; saveDec(); }
   else if (b.dataset.ret) { S.dec[b.dataset.ret] = 'returned'; saveDec(); }
   else if (b.dataset.undo) { delete S.dec[b.dataset.undo]; saveDec(); }
+  else if (b.dataset.asrc) { if (!ASK.busy) ASK.on[b.dataset.asrc] = !ASK.on[b.dataset.asrc]; }
+  else if (b.dataset.ex) { askGo(b.dataset.ex); return; }
+  else if (b.dataset.askclear) { if (ASK.ctl) ASK.ctl.abort(); ASK.ex = []; }
+  else if (b.id === 'askStop') { if (ASK.ctl) ASK.ctl.abort(); return; }
   else if (b.dataset.q) S.fq = b.dataset.q;
   else if (b.dataset.ft) S.ft = b.dataset.ft;
   else if ('cat' in b.dataset) { S.cat = b.dataset.cat || null; S.cc = null; }

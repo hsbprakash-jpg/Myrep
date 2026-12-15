@@ -22,6 +22,9 @@ to read through the API instead of files; `../finsight-connectors/test_connector
   `submit_findings` with structured findings. Routing to a person is a tool (`route_to_checker`) that waits for
   human approval, so maker-checker is enforced in code, not left to the prompt.
   The loop runs on your own infrastructure, so the data stays where it is; only tool results are sent to the model.
+- **`ask.py`**: Ask FinSight. Type a question or an instruction; Claude picks the tools it needs from the sources
+  you allow (`--sources tm1,saracen,fusion,hmi,bfa`), runs them read-only, and answers with the figures and their
+  source. It can also run any of the five pilot agents. With no question it opens a chat.
 - **`faults.py`**: plants known faults, plus decoys that must not be flagged, into a copy of the data, and writes the answer key.
 - **`evaluate.py`**: scores every agent against the answer key on the faulted data, and checks for false alarms on the clean data.
 
@@ -40,7 +43,15 @@ ant auth login   # or set ANTHROPIC_API_KEY
 python3 agents.py reconciliation        # Claude runs the agent on the faulted data; you approve each routing
 python3 agents.py cost_driver --question "Why did UK opex move from September to October 2026?"
 python3 evaluate.py --llm               # score the Claude-run agents (routings auto-approved)
+
+python3 ask.py "Why did UK operating expenses rise in October?"
+python3 ask.py "Show the Singapore balance sheet at September" --sources saracen
+python3 ask.py "Run the FINREP agent and summarise the breaks"
+python3 ask.py                          # chat with follow-up questions
 ```
+
+The same Ask FinSight agent is in the FinSight app (Ask FinSight screen). There it runs on the viewer's own Claude
+account, with the same tools working on the app's pilot data.
 
 The agents use Claude Opus 5.5 with adaptive thinking at high effort. If a request is declined by a safety
 check, the API's server-side fallback reruns it on another model.
