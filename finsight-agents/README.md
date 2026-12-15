@@ -5,7 +5,7 @@ built and tested on the synthetic data in `../finsight-synthetic-data`.
 
 | Agent | Source | Owner | Release | What it does |
 |---|---|---|---|---|
-| Reconciliation | Saracen | External reporting lead | R6 | Ties TM1 to Saracen IFRS every month and classifies each difference as notable, mapping, timing or unexplained. Unexplained differences of $0.5m or more go to a person. |
+| Reconciliation | Saracen | External reporting lead | R6 | Ties TM1 to Saracen IFRS every month and classifies each difference as notable, mapping, timing or unexplained. Unexplained differences of $0.5m or more go to a person. Also checks the IFRS primary income statement and balance sheet (387 checks) and sends each statement break to a person. |
 | FINREP | Saracen | Regulatory reporting lead | R6 | Runs 30 validation rules on each FINREP return across the main EBA disclosures: balance sheet (F 01), amortised cost by stage (F 04.04.1), loans by product (F 05.01), deposits (F 08.01), allowance movements (F 12.01), performing and non-performing (F 18.00), forborne (F 19.00), profit or loss (F 02.00), and the ties to IFRS. Groups breaks by entity and quarter, routes them to a person, and drafts commentary on asset quality movements. |
 | Cost driver | Fusion | Cost controller | R4 | Explains a cost movement from the TM1 line down to cost centre, account, supplier and journal, separating planned phasing from movement beyond plan. |
 | Cost anomaly | Fusion | Cost controller | R4 | Flags duplicate journals, miscoded cost centres, unreversed accruals, outsize journals and recharge spikes before numbers reach a pack. |
@@ -58,6 +58,7 @@ check, the API's server-side fallback reruns it on another model.
 | F7 | Reconciliation | UK, Oct 2026: a $1.2m ECL charge in Saracen with no TM1 equivalent |
 | F8 | FINREP | UK, Q2 2026: F 05.01 households' other term loans overstated by $50m, so products no longer sum to the sector total |
 | F10 | FINREP | SG, Q3 2026: F 18.00 households' Stage 2 loans understated by $120m, so F 18.00 no longer agrees with F 04.04.1 |
+| F11 | Reconciliation | UK, Sep 2026: IFRS balance sheet other liabilities overstated by $25m, so the lines no longer add to total liabilities |
 | F9 | Product | UK, Aug 2026: BFA is missing $0.6m of credit card interest income that TM1 has |
 | Decoys | Cost anomaly, Product | Two accruals that do reverse; one invoice legitimately split across two cost centres; a product-to-product transfer in HMI that still ties |
 
@@ -65,7 +66,7 @@ Offline playbook results (`python3 evaluate.py`):
 
 | Agent | Caught | Missed | Notable items explained | False alarms (faulted / clean) | Routed to a person correctly |
 |---|---|---|---|---|---|
-| Reconciliation | F6, F7 | none | 3 of 3 | 0 / 0 | yes |
+| Reconciliation | F6, F7, F11 | none | 3 of 3 | 0 / 0 | yes |
 | FINREP | F8, F10 | none | n/a | 0 / 0 | yes |
 | Cost driver | F4 (largest driver) | none | n/a | 0 / 0 | n/a |
 | Cost anomaly | F1, F2, F3, F4, F5 | none | n/a | 0 / 0 | n/a |

@@ -73,6 +73,15 @@
       "expected_action": "route_to_checker"
     },
     {
+      "id": "F11",
+      "agent": "reconciliation",
+      "type": "statement_break",
+      "market": "UK",
+      "period": "2026-09",
+      "statement": "Balance sheet",
+      "expected_action": "route_to_checker"
+    },
+    {
       "id": "F8",
       "agent": "finrep",
       "type": "validation_break",

@@ -51,6 +51,11 @@ TOOLS = {
     "finrep_qoq": tool("finrep_qoq", "Quarter-on-quarter movement of every cell in one FINREP template for one entity: balances as quarter ends, F 02.00 as each quarter's own amount.",
                        {"market": MKT, "template": {"type": "string", "enum": ["F 01.01", "F 01.02", "F 01.03", "F 02.00", "F 04.04.1", "F 05.01", "F 08.01", "F 12.01", "F 18.00", "F 19.00"]}},
                        ["market", "template"], lambda d, a: T.finrep_qoq(d, **a)),
+    "ifrs_statement_checks": tool("ifrs_statement_checks", "Checks the IFRS primary statements (income statement and balance sheet) for every entity and month: subtotals, that the balance sheet balances, that the income statement agrees with the Saracen IFRS summary lines, and at quarter ends that loans, equity and profit agree with FINREP.",
+                                  {}, [], lambda d, a: T.ifrs_statement_checks(d)),
+    "ifrs_statement": tool("ifrs_statement", "One IFRS primary statement for one entity and month: the income statement (month and YTD) or the balance sheet (month end).",
+                           {"market": MKT, "period": PERIOD, "statement": {"type": "string", "enum": ["Income statement", "Balance sheet"]}},
+                           ["market", "period", "statement"], lambda d, a: T.ifrs_statement(d, **a)),
     "fusion_summary": tool("fusion_summary", "Fusion cost totals for one market and month, grouped by cost_category, cost_centre or account.",
                            {"market": MKT, "period": PERIOD, "by": {"type": "string", "enum": ["cost_category", "cost_centre", "account"]}},
                            ["market", "period", "by"], lambda d, a: T.fusion_summary(d, **a)),
@@ -72,7 +77,7 @@ TOOLS = {
 
 FINDING = {"type": "object", "additionalProperties": False,
            "properties": {"market": {"type": "string"}, "period": {"type": "string"},
-                          "type": {"type": "string", "description": "notable, mapping, timing, unexplained, validation_break, duplicate_journal, miscoded_cost_centre, unreversed_accrual, outsize_journal, recharge_spike or largest_driver, unallocated or over_allocated"},
+                          "type": {"type": "string", "description": "notable, mapping, timing, unexplained, validation_break, statement_break, duplicate_journal, miscoded_cost_centre, unreversed_accrual, outsize_journal, recharge_spike or largest_driver, unallocated or over_allocated"},
                           "reference": {"type": "string", "description": "Journal id, line code, account or rule this finding is about"},
                           "amount_usd_m": {"type": "number"},
                           "explanation": {"type": "string", "description": "One or two plain sentences a finance reader can act on"},
@@ -96,12 +101,15 @@ Write for a finance reader: short, specific, with amounts and the market and mon
 When you are done, call submit_findings once with every finding."""
 
 AGENTS = {
-    "reconciliation": {"owner": "External reporting lead", "tools": ["reconcile_mr_to_ifrs", "notable_register", "saracen_lines", "tm1_lines"], "route": True,
+    "reconciliation": {"owner": "External reporting lead", "tools": ["reconcile_mr_to_ifrs", "notable_register", "saracen_lines", "tm1_lines", "ifrs_statement_checks", "ifrs_statement"], "route": True,
                        "brief": """You are the Reconciliation agent. Tie TM1 to Saracen IFRS for every market and month.
 Run reconcile_mr_to_ifrs, then check what it returns against the notable items register and the underlying lines.
 For each difference: explain notable items and mapping or timing differences in one sentence each;
-for every unexplained difference at or above $0.5m, call route_to_checker before submitting.""",
-                       "task": "Reconcile TM1 to Saracen IFRS for January to October 2026 and report every difference."},
+for every unexplained difference at or above $0.5m, call route_to_checker before submitting.
+Then run ifrs_statement_checks on the IFRS primary income statement and balance sheet. Rules that break at the same
+entity and month usually share one cause: report them as one statement_break finding whose reference names the
+statement and each rule (use ifrs_statement to find the line), and route it with route_to_checker.""",
+                       "task": "Reconcile TM1 to Saracen IFRS for January to October 2026, check the IFRS primary statements, and report every difference."},
     "finrep": {"owner": "Regulatory reporting lead", "tools": ["finrep_validate", "finrep_qoq", "saracen_lines"], "route": True,
                "brief": """You are the FINREP agent. FINREP here covers the main EBA balance sheet and asset quality disclosures:
 balance sheet (F 01.01-01.03), financial assets at amortised cost by stage (F 04.04.1), loans by product (F 05.01),
@@ -207,6 +215,14 @@ def run_offline(name, dataset="faulted"):
             f.append({"market": x["market"], "period": x["period"], "type": x["class"], "reference": x["line"],
                       "amount_usd_m": x["difference_usd_m"], "explanation": x["explanation"],
                       "action": "routed_to_checker" if x["action"] == "route_to_checker" else "explained"})
+        br = defaultdict(list)
+        for x in T.ifrs_statement_checks(d):
+            if x["status"] == "break":
+                br[(x["market"], x["period"])].append(x)
+        for (mk, p), xs in br.items():
+            f.append({"market": mk, "period": p, "type": "statement_break",
+                      "reference": "; ".join(f"{x['statement']} · {x['rule']}" for x in xs), "amount_usd_m": xs[0]["difference_usd_m"],
+                      "explanation": "; ".join(f"{x['rule']} fails by {x['difference_usd_m']:+.1f}m" for x in xs), "action": "routed_to_checker"})
     elif name == "finrep":
         # One finding per entity and quarter end, listing every rule that breaks there (they usually share one cause)
         br = defaultdict(list)

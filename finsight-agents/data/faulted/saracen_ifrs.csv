@@ -12,7 +12,7 @@ IFRS,Actual,2026-01,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-01,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-01,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-23.218,-23.218,USD m
 IFRS,Actual,2026-01,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,14.946,14.946,USD m
-IFRS,Actual,2026-01,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.82,7.82,USD bn
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,7.82,7.82,USD bn
 IFRS,Actual,2026-01,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,23.92,23.92,USD bn
 IFRS,Actual,2026-02,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,14.9923,30.3106,USD m
 IFRS,Actual,2026-02,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,15.2223,30.7756,USD m
@@ -27,7 +27,7 @@ IFRS,Actual,2026-02,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-02,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-02,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-22.724,-45.942,USD m
 IFRS,Actual,2026-02,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,14.628,29.574,USD m
-IFRS,Actual,2026-02,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.04,8.04,USD bn
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,8.04,8.04,USD bn
 IFRS,Actual,2026-02,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,23.94,23.94,USD bn
 IFRS,Actual,2026-03,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,16.459,46.7695,USD m
 IFRS,Actual,2026-03,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,16.7115,47.487,USD m
@@ -42,7 +42,7 @@ IFRS,Actual,2026-03,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-03,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-03,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-24.947,-70.889,USD m
 IFRS,Actual,2026-03,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,16.059,45.633,USD m
-IFRS,Actual,2026-03,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.26,8.26,USD bn
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,8.26,8.26,USD bn
 IFRS,Actual,2026-03,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,23.96,23.96,USD bn
 IFRS,Actual,2026-04,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,15.8071,62.5766,USD m
 IFRS,Actual,2026-04,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,16.0496,63.5366,USD m
@@ -57,7 +57,7 @@ IFRS,Actual,2026-04,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-04,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-04,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-23.959,-94.848,USD m
 IFRS,Actual,2026-04,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,15.423,61.056,USD m
-IFRS,Actual,2026-04,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.48,8.48,USD bn
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,8.48,8.48,USD bn
 IFRS,Actual,2026-04,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,23.98,23.98,USD bn
 IFRS,Actual,2026-05,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,16.296,78.8726,USD m
 IFRS,Actual,2026-05,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,16.546,80.0826,USD m
@@ -72,7 +72,7 @@ IFRS,Actual,2026-05,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-05,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-05,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-24.7,-119.548,USD m
 IFRS,Actual,2026-05,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,15.9,76.956,USD m
-IFRS,Actual,2026-05,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.7,8.7,USD bn
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,8.7,8.7,USD bn
 IFRS,Actual,2026-05,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,24.0,24.0,USD bn
 IFRS,Actual,2026-06,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,16.6219,95.4946,USD m
 IFRS,Actual,2026-06,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,16.8769,96.9596,USD m
@@ -87,7 +87,7 @@ IFRS,Actual,2026-06,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-06,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-06,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-25.194,-144.742,USD m
 IFRS,Actual,2026-06,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,16.218,93.174,USD m
-IFRS,Actual,2026-06,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.92,8.92,USD bn
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,8.92,8.92,USD bn
 IFRS,Actual,2026-06,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,24.02,24.02,USD bn
 IFRS,Actual,2026-07,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,16.296,111.7906,USD m
 IFRS,Actual,2026-07,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,16.546,113.5056,USD m
@@ -102,7 +102,7 @@ IFRS,Actual,2026-07,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-07,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-07,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-24.7,-169.442,USD m
 IFRS,Actual,2026-07,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,15.9,109.074,USD m
-IFRS,Actual,2026-07,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,9.14,9.14,USD bn
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,9.14,9.14,USD bn
 IFRS,Actual,2026-07,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,24.04,24.04,USD bn
 IFRS,Actual,2026-08,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,16.7849,128.5754,USD m
 IFRS,Actual,2026-08,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,19.0424,132.5479,USD m
@@ -117,7 +117,7 @@ IFRS,Actual,2026-08,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-08,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-08,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-25.441,-194.883,USD m
 IFRS,Actual,2026-08,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,16.377,125.451,USD m
-IFRS,Actual,2026-08,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,9.36,9.36,USD bn
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,9.36,9.36,USD bn
 IFRS,Actual,2026-08,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,24.06,24.06,USD bn
 IFRS,Actual,2026-09,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,16.296,144.8714,USD m
 IFRS,Actual,2026-09,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,16.546,149.0939,USD m
@@ -132,7 +132,7 @@ IFRS,Actual,2026-09,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-09,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-8.5,-8.5,USD m
 IFRS,Actual,2026-09,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-33.2,-228.083,USD m
 IFRS,Actual,2026-09,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,7.4,132.851,USD m
-IFRS,Actual,2026-09,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,9.58,9.58,USD bn
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,9.58,9.58,USD bn
 IFRS,Actual,2026-09,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,24.08,24.08,USD bn
 IFRS,Actual,2026-10,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,18.0886,162.96,USD m
 IFRS,Actual,2026-10,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,18.3661,167.4600,USD m
@@ -147,7 +147,7 @@ IFRS,Actual,2026-10,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-10,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,-8.5,USD m
 IFRS,Actual,2026-10,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-27.417,-255.5,USD m
 IFRS,Actual,2026-10,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,17.649,150.5,USD m
-IFRS,Actual,2026-10,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,9.8,9.8,USD bn
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,9.8,9.8,USD bn
 IFRS,Actual,2026-10,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,24.1,24.1,USD bn
 IFRS,Actual,2026-01,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,12.9476,12.9476,USD m
 IFRS,Actual,2026-01,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,11.765,11.765,USD m
@@ -162,7 +162,7 @@ IFRS,Actual,2026-01,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-01,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-01,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-15.792,-15.792,USD m
 IFRS,Actual,2026-01,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,14.57,14.57,USD m
-IFRS,Actual,2026-01,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,6.07,6.07,USD bn
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,6.07,6.07,USD bn
 IFRS,Actual,2026-01,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.53,16.53,USD bn
 IFRS,Actual,2026-02,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,12.6721,25.6196,USD m
 IFRS,Actual,2026-02,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,11.5147,23.2798,USD m
@@ -177,7 +177,7 @@ IFRS,Actual,2026-02,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-02,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-02,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-15.456,-31.248,USD m
 IFRS,Actual,2026-02,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,14.26,28.83,USD m
-IFRS,Actual,2026-02,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,6.24,6.24,USD bn
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,6.24,6.24,USD bn
 IFRS,Actual,2026-02,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.56,16.56,USD bn
 IFRS,Actual,2026-03,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,13.9117,39.5314,USD m
 IFRS,Actual,2026-03,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,12.6412,35.9209,USD m
@@ -192,7 +192,7 @@ IFRS,Actual,2026-03,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-03,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-03,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-16.968,-48.216,USD m
 IFRS,Actual,2026-03,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,21.655,50.485,USD m
-IFRS,Actual,2026-03,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,6.41,6.41,USD bn
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,6.41,6.41,USD bn
 IFRS,Actual,2026-03,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.59,16.59,USD bn
 IFRS,Actual,2026-04,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,13.3608,52.8922,USD m
 IFRS,Actual,2026-04,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,12.1405,48.0614,USD m
@@ -207,7 +207,7 @@ IFRS,Actual,2026-04,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-04,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-04,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-16.296,-64.512,USD m
 IFRS,Actual,2026-04,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,15.035,65.52,USD m
-IFRS,Actual,2026-04,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,6.58,6.58,USD bn
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,6.58,6.58,USD bn
 IFRS,Actual,2026-04,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.62,16.62,USD bn
 IFRS,Actual,2026-05,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,13.774,66.6662,USD m
 IFRS,Actual,2026-05,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,12.516,60.5774,USD m
@@ -222,7 +222,7 @@ IFRS,Actual,2026-05,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-05,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-05,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-16.8,-81.312,USD m
 IFRS,Actual,2026-05,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,15.5,81.02,USD m
-IFRS,Actual,2026-05,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,6.75,6.75,USD bn
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,6.75,6.75,USD bn
 IFRS,Actual,2026-05,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.65,16.65,USD bn
 IFRS,Actual,2026-06,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,14.0495,80.7156,USD m
 IFRS,Actual,2026-06,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,12.7663,73.3438,USD m
@@ -237,7 +237,7 @@ IFRS,Actual,2026-06,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-06,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-06,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-17.136,-98.448,USD m
 IFRS,Actual,2026-06,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,15.81,96.83,USD m
-IFRS,Actual,2026-06,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,6.92,6.92,USD bn
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,6.92,6.92,USD bn
 IFRS,Actual,2026-06,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.68,16.68,USD bn
 IFRS,Actual,2026-07,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,13.774,94.4896,USD m
 IFRS,Actual,2026-07,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,12.516,85.8598,USD m
@@ -252,7 +252,7 @@ IFRS,Actual,2026-07,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-07,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-07,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-16.8,-115.248,USD m
 IFRS,Actual,2026-07,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,15.5,112.33,USD m
-IFRS,Actual,2026-07,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.09,7.09,USD bn
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,7.09,7.09,USD bn
 IFRS,Actual,2026-07,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.71,16.71,USD bn
 IFRS,Actual,2026-08,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,14.1872,108.6769,USD m
 IFRS,Actual,2026-08,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,12.8915,98.7512,USD m
@@ -267,7 +267,7 @@ IFRS,Actual,2026-08,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-08,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-08,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-17.304,-132.552,USD m
 IFRS,Actual,2026-08,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,15.965,128.295,USD m
-IFRS,Actual,2026-08,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.26,7.26,USD bn
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,7.26,7.26,USD bn
 IFRS,Actual,2026-08,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.74,16.74,USD bn
 IFRS,Actual,2026-09,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,13.774,122.4509,USD m
 IFRS,Actual,2026-09,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,12.516,111.2672,USD m
@@ -282,7 +282,7 @@ IFRS,Actual,2026-09,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-09,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-09,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-16.8,-149.352,USD m
 IFRS,Actual,2026-09,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,15.5,143.795,USD m
-IFRS,Actual,2026-09,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.43,7.43,USD bn
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,7.43,7.43,USD bn
 IFRS,Actual,2026-09,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.77,16.77,USD bn
 IFRS,Actual,2026-10,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,15.2891,137.74,USD m
 IFRS,Actual,2026-10,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,13.8928,125.16,USD m
@@ -297,7 +297,7 @@ IFRS,Actual,2026-10,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-10,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-10,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-18.648,-168.0,USD m
 IFRS,Actual,2026-10,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,17.205,161.0,USD m
-IFRS,Actual,2026-10,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.6,7.6,USD bn
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,7.6,7.6,USD bn
 IFRS,Actual,2026-10,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.8,16.8,USD bn
 IFRS,Actual,2026-01,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,16.9595,16.9595,USD m
 IFRS,Actual,2026-01,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,16.1398,16.1398,USD m
@@ -312,7 +312,7 @@ IFRS,Actual,2026-01,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-01,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-01,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-18.8,-18.8,USD m
 IFRS,Actual,2026-01,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,21.996,21.996,USD m
-IFRS,Actual,2026-01,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.49,7.49,USD bn
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,7.49,7.49,USD bn
 IFRS,Actual,2026-01,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.41,22.41,USD bn
 IFRS,Actual,2026-02,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,16.5986,33.5581,USD m
 IFRS,Actual,2026-02,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,15.7964,31.9362,USD m
@@ -327,7 +327,7 @@ IFRS,Actual,2026-02,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-02,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-02,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-18.4,-37.2,USD m
 IFRS,Actual,2026-02,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,21.528,43.524,USD m
-IFRS,Actual,2026-02,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.68,7.68,USD bn
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,7.68,7.68,USD bn
 IFRS,Actual,2026-02,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.42,22.42,USD bn
 IFRS,Actual,2026-03,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,18.2224,51.7805,USD m
 IFRS,Actual,2026-03,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,17.3417,49.2779,USD m
@@ -342,7 +342,7 @@ IFRS,Actual,2026-03,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-03,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-03,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-20.2,-57.4,USD m
 IFRS,Actual,2026-03,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,23.634,67.158,USD m
-IFRS,Actual,2026-03,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.87,7.87,USD bn
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,7.87,7.87,USD bn
 IFRS,Actual,2026-03,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.43,22.43,USD bn
 IFRS,Actual,2026-04,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,17.5007,69.2813,USD m
 IFRS,Actual,2026-04,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,16.6549,65.9328,USD m
@@ -357,7 +357,7 @@ IFRS,Actual,2026-04,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-04,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-04,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-19.4,-76.8,USD m
 IFRS,Actual,2026-04,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,22.698,89.856,USD m
-IFRS,Actual,2026-04,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.06,8.06,USD bn
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,8.06,8.06,USD bn
 IFRS,Actual,2026-04,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.44,22.44,USD bn
 IFRS,Actual,2026-05,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,18.042,87.3233,USD m
 IFRS,Actual,2026-05,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,17.17,83.1028,USD m
@@ -372,7 +372,7 @@ IFRS,Actual,2026-05,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-05,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
 IFRS,Actual,2026-05,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-20.0,-96.8,USD m
 IFRS,Actual,2026-05,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,23.4,113.256,USD m
-IFRS,Actual,2026-05,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.25,8.25,USD bn
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,8.25,8.25,USD bn
 IFRS,Actual,2026-05,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.45,22.45,USD bn
 IFRS,Actual,2026-06,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,18.4028,105.7261,USD m
 IFRS,Actual,2026-06,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,17.5134,100.6162,USD m
@@ -387,7 +387,7 @@ IFRS,Actual,2026-06,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-06,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-12.0,-12.0,USD m
 IFRS,Actual,2026-06,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-32.4,-129.2,USD m
 IFRS,Actual,2026-06,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,11.868,125.124,USD m
-IFRS,Actual,2026-06,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.44,8.44,USD bn
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,8.44,8.44,USD bn
 IFRS,Actual,2026-06,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.46,22.46,USD bn
 IFRS,Actual,2026-07,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,18.042,123.7681,USD m
 IFRS,Actual,2026-07,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,17.17,117.7862,USD m
@@ -402,7 +402,7 @@ IFRS,Actual,2026-07,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-07,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,-12.0,USD m
 IFRS,Actual,2026-07,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-20.0,-149.2,USD m
 IFRS,Actual,2026-07,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,23.4,148.524,USD m
-IFRS,Actual,2026-07,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.63,8.63,USD bn
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,8.63,8.63,USD bn
 IFRS,Actual,2026-07,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.47,22.47,USD bn
 IFRS,Actual,2026-08,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,18.5833,142.3514,USD m
 IFRS,Actual,2026-08,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,17.6851,135.4713,USD m
@@ -417,7 +417,7 @@ IFRS,Actual,2026-08,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-08,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,-12.0,USD m
 IFRS,Actual,2026-08,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-20.6,-169.8,USD m
 IFRS,Actual,2026-08,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,24.102,172.626,USD m
-IFRS,Actual,2026-08,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.82,8.82,USD bn
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,8.82,8.82,USD bn
 IFRS,Actual,2026-08,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.48,22.48,USD bn
 IFRS,Actual,2026-09,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,18.042,160.3934,USD m
 IFRS,Actual,2026-09,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,17.17,152.6413,USD m
@@ -432,7 +432,7 @@ IFRS,Actual,2026-09,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-09,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,-12.0,USD m
 IFRS,Actual,2026-09,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-20.0,-189.8,USD m
 IFRS,Actual,2026-09,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,23.4,196.026,USD m
-IFRS,Actual,2026-09,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,9.01,9.01,USD bn
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,9.01,9.01,USD bn
 IFRS,Actual,2026-09,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.49,22.49,USD bn
 IFRS,Actual,2026-10,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,20.0266,180.42,USD m
 IFRS,Actual,2026-10,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,19.0587,171.7,USD m
@@ -447,5 +447,5 @@ IFRS,Actual,2026-10,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic an
 IFRS,Actual,2026-10,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,-12.0,USD m
 IFRS,Actual,2026-10,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-22.2,-212.0,USD m
 IFRS,Actual,2026-10,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,24.7740,220.8000,USD m
-IFRS,Actual,2026-10,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,9.2,9.2,USD bn
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_LOANS,"Loans and advances at amortised cost, net ($bn)",Month-end balance,9.2,9.2,USD bn
 IFRS,Actual,2026-10,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.5,22.5,USD bn

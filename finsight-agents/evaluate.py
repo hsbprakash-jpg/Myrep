@@ -31,6 +31,8 @@ def match_fault(f, x):
         return x["type"] == "largest_driver" and x["reference"] == f["journal_id"]
     if f["type"] == "validation_break":
         return x["type"] == "validation_break" and f["template"] in x["reference"]
+    if f["type"] == "statement_break":
+        return x["type"] == "statement_break" and f["statement"] in x["reference"]
     if f["type"] in ("mapping", "unexplained"):
         return x["type"] == f["type"]
     if f["type"] == "unallocated":

@@ -18,6 +18,7 @@ import csv
 import random
 
 import finrep_templates as FT
+import ifrs_statements as IS
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -255,7 +256,7 @@ IFRS_LINES = [
     ("IFRS_OTHX", "Other operating expenses (notable)"),
     ("IFRS_OPEX", "Total operating expenses"),
     ("IFRS_PBT", "Profit before tax"),
-    ("IFRS_LOANS", "Loans and advances to customers ($bn)"),
+    ("IFRS_LOANS", "Loans and advances at amortised cost, net ($bn)"),
     ("IFRS_DEPS", "Customer accounts ($bn)"),
 ]
 NII_TO_FVTPL = 0.03   # share of MR NII presented as trading income under IFRS
@@ -367,7 +368,31 @@ def build_tm1():
     return rows
 
 
-def build_recon(fusion, ifrs_monthly, finrep):
+def build_ifrs_primary(ifrs_monthly):
+    """IFRS primary statements: monthly income statement (periodic and YTD) and month-end balance sheet."""
+    rows = []
+    for mk, meta in MARKETS.items():
+        ytd_is, y = defaultdict(float), defaultdict(float)
+        for i, month in enumerate(MONTHS):
+            for k, x in ifrs_monthly[(mk, month)].items():
+                y[k] += x
+            period = f"{YEAR}-{i + 1:02d}"
+            st = IS.income_statement(ifrs_monthly[(mk, month)], FT.PARAMS[mk]["tax"])
+            for order, (code, name, lvl) in enumerate(IS.IS_LINES, 1):
+                ytd_is[code] += st[code]
+                rows.append({"scenario": "IFRS", "statement": "Income statement", "period": period, "market": mk,
+                             "legal_entity": meta["entity"], "line_order": order, "line_code": code, "line_name": name,
+                             "line_level": lvl, "section": "", "amount_periodic": round(st[code], 4) + 0.0,
+                             "amount_ytd": round(ytd_is[code], 4) + 0.0, "unit": "USD m"})
+            bs = IS.balance_sheet(mk, tm1_balance(mk, "loans", month) * 1000, tm1_balance(mk, "dep", month) * 1000, dict(y), (i + 1) / 3 - 1)
+            for order, (code, name, lvl, sec) in enumerate(IS.BS_LINES, 1):
+                rows.append({"scenario": "IFRS", "statement": "Balance sheet", "period": period, "market": mk,
+                             "legal_entity": meta["entity"], "line_order": order, "line_code": code, "line_name": name,
+                             "line_level": lvl, "section": sec, "amount_periodic": "", "amount_ytd": round(bs[code], 4) + 0.0, "unit": "USD m"})
+    return rows
+
+
+def build_recon(fusion, ifrs_monthly, finrep, primary=()):
     fus_mr = defaultdict(float)
     fus_all = defaultdict(float)
     for r in fusion:
@@ -405,6 +430,12 @@ def build_recon(fusion, ifrs_monthly, finrep):
             mk, qm = r["market"], month_end_to_month(r["reference_date"])
             add(mk, r["reference_date"][:7], "FINREP to IFRS (loans)", "Saracen FINREP F 01.01 loans and advances", r["amount"],
                 "Saracen IFRS loans and advances to customers", tm1_balance(mk, "loans", qm) * 1000, "")
+    bs = {(r["market"], r["period"], r["line_code"]): r["amount_ytd"] for r in primary if r["statement"] == "Balance sheet"}
+    for r in finrep:
+        if r["template"] == "F 01.03" and r["row_label"] == "TOTAL EQUITY":
+            mk, p = r["market"], r["reference_date"][:7]
+            add(mk, p, "IFRS to FINREP (equity)", "Saracen IFRS balance sheet total equity", bs[(mk, p, "BS_TE")],
+                "Saracen FINREP F 01.03 total equity", r["amount"], "")
     return rows
 
 
@@ -457,8 +488,9 @@ def main():
     fusion = build_fusion(rng)
     ifrs, finrep, ifrs_monthly = build_saracen(fusion)
     tm1_rows = build_tm1()
-    recon = build_recon(fusion, ifrs_monthly, finrep)
-    tables = [("TM1 reference", tm1_rows), ("Saracen IFRS", ifrs), ("Saracen FINREP", finrep),
+    primary = build_ifrs_primary(ifrs_monthly)
+    recon = build_recon(fusion, ifrs_monthly, finrep, primary)
+    tables = [("TM1 reference", tm1_rows), ("Saracen IFRS", ifrs), ("Saracen IFRS primary", primary), ("Saracen FINREP", finrep),
               ("Fusion cost detail", fusion), ("Reconciliation", recon)]
     for title, rows in tables:
         write_csv(title.lower().replace(" ", "_") + ".csv", rows)

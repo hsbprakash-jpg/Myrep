@@ -15,8 +15,9 @@ output is the same every time).
 | `tm1_reference.csv` | TM1 | 990 | The sample cube by month, market and MR line, for Actual, Target and PY |
 | `saracen_ifrs.csv` | Saracen · IFRS scenario | 450 | IFRS income statement lines by entity and month (periodic and YTD), plus loans and customer accounts |
 | `saracen_finrep.csv` | Saracen · FINREP scenario | 4,167 | The main EBA FINREP disclosures, by entity at Q1–Q3 2026 quarter ends, one row per cell (template, row, column): F 01.01–01.03 balance sheet; F 04.04.1 amortised cost by counterparty sector and IFRS 9 stage; F 05.01 loans by product and sector; F 08.01 deposits by sector and product; F 12.01 allowance movements by stage; F 18.00 performing and non-performing exposures; F 19.00 forborne exposures; F 02.00 profit or loss (YTD). Built in `finrep_templates.py` |
+| `saracen_ifrs_primary.csv` | Saracen · IFRS scenario | 1,740 | The IFRS primary statements by entity and month: consolidated income statement (27 lines, month and YTD, from interest income down to profit attributable to owners and non-controlling interests) and consolidated balance sheet at month end (31 lines: assets, liabilities, equity). Built in `ifrs_statements.py` |
 | `fusion_cost_detail.csv` | Fusion | 5,719 | Journal lines: legal entity, cost centre, natural account, cost category, supplier, journal source, local and USD amounts, and the MR, IFRS and FINREP line each maps to |
-| `reconciliation.csv` | All | 108 | The tie-out checks below, all tied |
+| `reconciliation.csv` | All | 117 | The tie-out checks below, all tied |
 | `finsight_synthetic_data.xlsx` | All | | The same five tables as sheets, plus a README sheet |
 
 ## How the sources tie
@@ -28,6 +29,17 @@ output is the same every time).
 | MR to external | TM1 PBT ex notables + notable items = Saracen IFRS Profit before tax |
 | FINREP to IFRS | Saracen FINREP profit before tax (YTD) = Saracen IFRS profit before tax (YTD) |
 | FINREP to IFRS (loans) | FINREP F 01.01 loans and advances (net) = Saracen IFRS loans and advances to customers, at each quarter end |
+| IFRS to FINREP (equity) | IFRS balance sheet total equity = FINREP F 01.03 total equity, at each quarter end |
+
+## IFRS primary statements
+
+`ifrs_statements.py` builds the income statement from the Saracen IFRS summary lines (gross interest and fees,
+insurance revenue and service expense, expense lines, tax at an illustrative rate per entity) and the balance sheet
+from the FINREP balance sheet plus the insurance subsidiary. IFRS consolidates the insurer line by line, so total
+assets are larger than in FINREP (prudential scope, where the insurer is an investment); equity and profit are the
+same in both. The statements pass 387 checks in `../finsight-agents/tools.py` (`ifrs_statement_checks`): subtotals,
+the balance sheet balances, the income statement agrees with the Saracen IFRS lines, and at quarter ends loans,
+equity and profit agree with FINREP.
 
 ### Mapping MR to IFRS (synthetic rules)
 

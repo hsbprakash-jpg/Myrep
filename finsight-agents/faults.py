@@ -12,6 +12,7 @@ F6 Saracen mapping error   HK  2026-08  part of insurance service result booked 
 F7 unexplained difference  UK  2026-10  $1.2m ECL adjustment in Saracen, not in TM1
 F8 FINREP validation break UK  Q2 2026  F 05.01 households' other term loans overstated by $50m: products no longer sum to the total
 F10 FINREP asset quality   SG  Q3 2026  F 18.00 households' Stage 2 understated by $120m: no longer agrees with F 04.04.1
+F11 IFRS balance sheet     UK  2026-09  other liabilities overstated by $25m: lines no longer add to total liabilities
 F9 product feed gap        UK  2026-08  BFA is missing $0.6m of credit card interest income that TM1 has
 
 Decoy (product): HMI HK Jul 2026 moves $0.3m of retail NII from mortgages to current accounts; the line still ties.
@@ -127,8 +128,16 @@ def plant_fusion(rows):
     return rows, key, decoys
 
 
-def plant_saracen(ifrs, finrep):
+def plant_saracen(ifrs, finrep, primary):
     key = []
+
+    def stmt(mk, period, code, delta, ytd_from=None):
+        """Moves one line of the IFRS primary statements (income statement month and YTD, or a balance)."""
+        for r in primary:
+            if r["market"] == mk and r["line_code"] == code and (r["period"] == period or (ytd_from and r["period"] >= ytd_from)):
+                if r["period"] == period and r["amount_periodic"] != "":
+                    r["amount_periodic"] = f"{float(r['amount_periodic']) + delta:.4f}"
+                r["amount_ytd"] = f"{float(r['amount_ytd']) + delta:.4f}"
 
     def shift(mk, code, start_period, delta):
         for r in ifrs:
@@ -142,11 +151,20 @@ def plant_saracen(ifrs, finrep):
     shift("HK", "IFRS_FEE", "2026-08", +2.0)
     key.append({"id": "F6", "agent": "reconciliation", "type": "mapping", "market": "HK", "period": "2026-08",
                 "lines": ["IFRS_INS", "IFRS_FEE"]})
+    # The primary statements are produced from the same Saracen ledger, so F6 and F7 flow into them too
+    for code, delta in (("IS_INS_REV", -2.0), ("IS_INS", -2.0), ("IS_FEE_INC", +2.0), ("IS_FEE", +2.0)):
+        stmt("HK", "2026-08", code, delta, ytd_from="2026-08")
     # F7: UK Oct, a $1.2m ECL charge in Saracen with no TM1 equivalent
     for code in ("IFRS_ECL", "IFRS_PBT"):
         shift("UK", code, "2026-10", -1.2)
     key.append({"id": "F7", "agent": "reconciliation", "type": "unexplained", "market": "UK", "period": "2026-10",
                 "line": "IFRS_ECL", "amount": -1.2, "expected_action": "route_to_checker"})
+    for code in ("IS_ECL", "IS_PBT", "IS_PAT", "IS_PAT_OWN", "BS_LOANC", "BS_TA", "BS_RE", "BS_TE", "BS_TLE"):
+        stmt("UK", "2026-10", code, -1.2)
+    # F11: UK Sep balance sheet, other liabilities overstated by $25m: the line no longer adds to total liabilities
+    stmt("UK", "2026-09", "BS_OTHL", 25.0)
+    key.append({"id": "F11", "agent": "reconciliation", "type": "statement_break", "market": "UK", "period": "2026-09",
+                "statement": "Balance sheet", "expected_action": "route_to_checker"})
     # F8: UK Q2 F 05.01 households' other term loans overstated by $50m (sector total unchanged)
     # F10: SG Q3 F 18.00 households' Stage 2 loans understated by $120m (F 04.04.1 unchanged)
     for mk, ref, tmpl, row, col, delta in (("UK", "2026-06-30", "F 05.01", "Other term loans", "Households", 50.0),
@@ -161,7 +179,7 @@ def plant_saracen(ifrs, finrep):
     # Expected explained differences (from the notable items register)
     expl = [{"agent": "reconciliation", "type": "notable", "market": m, "period": p}
             for m, p in (("SG", "2026-03"), ("UK", "2026-06"), ("HK", "2026-09"))]
-    return ifrs, finrep, key, expl
+    return ifrs, finrep, primary, key, expl
 
 
 def plant_products(bfa, hmi):
@@ -186,7 +204,7 @@ def main():
     for f in CLEAN.glob("*.csv"):
         shutil.copy(f, OUT / f.name)
     fusion, k1, decoys = plant_fusion(read("fusion_cost_detail.csv"))
-    ifrs, finrep, k2, expl = plant_saracen(read("saracen_ifrs.csv"), read("saracen_finrep.csv"))
+    ifrs, finrep, primary, k2, expl = plant_saracen(read("saracen_ifrs.csv"), read("saracen_finrep.csv"), read("saracen_ifrs_primary.csv"))
     bfa, hmi, k3, d3 = plant_products(read("bfa_product_pl.csv"), read("hmi_product_pl.csv"))
     decoys += d3
     write("bfa_product_pl.csv", bfa)
@@ -194,6 +212,7 @@ def main():
     write("fusion_cost_detail.csv", fusion)
     write("saracen_ifrs.csv", ifrs)
     write("saracen_finrep.csv", finrep)
+    write("saracen_ifrs_primary.csv", primary)
     (OUT / "reconciliation.csv").unlink()  # the clean tie-out no longer describes this data
     KEY.write_text(json.dumps({"faults": k1 + k2 + k3, "expected_explained": expl, "decoys": decoys}, indent=2))
     print(f"Planted {len(k1) + len(k2) + len(k3)} faults and {len(decoys)} decoys into {OUT}")

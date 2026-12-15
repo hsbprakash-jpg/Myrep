@@ -151,6 +151,73 @@ def reconcile_mr_to_ifrs(d, markets=("HK", "SG", "UK"), periods=MONTHS):
 
 
 # ---------------------------------------------------------------------------
+# IFRS primary statements (income statement and balance sheet)
+# ---------------------------------------------------------------------------
+def ifrs_statement(d, market, period, statement):
+    """One IFRS primary statement for one entity and month: Income statement (month and YTD) or Balance sheet (month end)."""
+    return [{"line_code": r["line_code"], "line_name": r["line_name"],
+             **({"month_usd_m": float(r["amount_periodic"]), "ytd_usd_m": float(r["amount_ytd"])} if statement == "Income statement"
+                else {"balance_usd_m": float(r["amount_ytd"])})}
+            for r in d.table("saracen_ifrs_primary") if r["market"] == market and r["period"] == period and r["statement"] == statement]
+
+
+def ifrs_statement_checks(d, markets=("HK", "SG", "UK"), periods=MONTHS):
+    """Checks the IFRS primary statements for every entity and month: subtotals, the balance sheet balances,
+    the income statement agrees with the Saracen IFRS summary lines, loans agree with the IFRS loans balance,
+    and at quarter ends equity and profit agree with FINREP."""
+    st = defaultdict(dict)
+    for r in d.table("saracen_ifrs_primary"):
+        k = (r["market"], r["period"])
+        if r["statement"] == "Income statement":
+            st[k]["m:" + r["line_code"]] = float(r["amount_periodic"])
+            st[k]["y:" + r["line_code"]] = float(r["amount_ytd"])
+        else:
+            st[k][r["line_code"]] = float(r["amount_ytd"])
+    fr = finrep_cells(d)
+    out = []
+    for mk in markets:
+        for p in periods:
+            v, s = st[(mk, p)], d.ifrs(mk, p)
+            M = lambda *c: sum(v["m:" + x] for x in c)
+            B = lambda *c: sum(v[x] for x in c)
+            rules = [
+                ("Income statement", "Net interest income = interest income + interest expense", M("IS_NII"), M("IS_INT_INC", "IS_INT_EXP")),
+                ("Income statement", "Net fee income = fee income + fee expense", M("IS_FEE"), M("IS_FEE_INC", "IS_FEE_EXP")),
+                ("Income statement", "Insurance service result = revenue + service expense", M("IS_INS"), M("IS_INS_REV", "IS_INS_EXP")),
+                ("Income statement", "Total operating income = sum of income lines", M("IS_TOI"), M("IS_NII", "IS_FEE", "IS_FVTPL", "IS_INS", "IS_OOI")),
+                ("Income statement", "Total operating expenses = sum of expense lines", M("IS_OPEX"), M("IS_STAFF", "IS_GA", "IS_DEP", "IS_AMORT", "IS_OTHX")),
+                ("Income statement", "Profit before tax = operating income + ECL + expenses + associates", M("IS_PBT"), M("IS_TOI", "IS_ECL", "IS_OPEX", "IS_ASSOC")),
+                ("Income statement", "Profit for the period = profit before tax + tax", M("IS_PAT"), M("IS_PBT", "IS_TAX")),
+                ("Income statement", "Income statement agrees with Saracen IFRS summary lines",
+                 sum(abs(M(a) - s.get(b, 0)) for a, b in (("IS_NII", "IFRS_NII"), ("IS_FEE", "IFRS_FEE"), ("IS_INS", "IFRS_INS"), ("IS_FVTPL", "IFRS_FVTPL"),
+                                                          ("IS_OOI", "IFRS_OOI"), ("IS_ECL", "IFRS_ECL"), ("IS_OPEX", "IFRS_OPEX"), ("IS_PBT", "IFRS_PBT"))), 0.0),
+                ("Balance sheet", "Total assets = sum of asset lines", B("BS_TA"),
+                 B("BS_CASH", "BS_TRADA", "BS_FVTPLA", "BS_DERA", "BS_LOANB", "BS_LOANC", "BS_FININV", "BS_INTANG", "BS_PPE", "BS_TAXA", "BS_OTHA")),
+                ("Balance sheet", "Total liabilities = sum of liability lines", B("BS_TL"),
+                 B("BS_DEPB", "BS_CUSTAC", "BS_TRADL", "BS_FVL", "BS_DERL", "BS_DEBT", "BS_INSL", "BS_TAXL", "BS_PROV", "BS_OTHL")),
+                ("Balance sheet", "Total equity = shareholders' equity + non-controlling interests", B("BS_TE"),
+                 B("BS_CAP", "BS_SHP", "BS_OTHR", "BS_RE", "BS_NCI")),
+                ("Balance sheet", "Balance sheet balances: total assets = total liabilities and equity", B("BS_TA"), B("BS_TL", "BS_TE")),
+            ]
+            q = f"{p}-{ {'03': '31', '06': '30', '09': '30'}.get(p[5:], '')}"
+            if (mk, q) in fr:
+                f = fr[(mk, q)]
+                cash = "Cash, cash balances at central banks and other demand deposits"
+                rules.append(("Balance sheet", "Loans to banks and customers = FINREP loans at amortised cost + other demand deposits",
+                              B("BS_LOANB", "BS_LOANC"),
+                              f[("F 01.01", "Financial assets at amortised cost · Loans and advances", "Carrying amount")]
+                              + f[("F 01.01", f"{cash} · Other demand deposits", "Carrying amount")]))
+                rules.append(("Balance sheet", "Total equity = FINREP F 01.03 total equity", B("BS_TE"), f[("F 01.03", "TOTAL EQUITY", "Carrying amount")]))
+                rules.append(("Income statement", "Profit for the period (YTD) = FINREP F 01.03 profit attributable",
+                              v["y:IS_PAT_OWN"], f[("F 01.03", "Profit or loss attributable to owners of the parent", "Carrying amount")]))
+            for stmt, name, left, right in rules:
+                diff = left - right
+                out.append({"market": mk, "period": p, "statement": stmt, "rule": name, "difference_usd_m": round(diff, 3),
+                            "status": "pass" if abs(diff) < TOLERANCE_M else "break"})
+    return out
+
+
+# ---------------------------------------------------------------------------
 # FINREP agent: validation rules and FINREP-to-IFRS tie
 # ---------------------------------------------------------------------------
 SECTORS = ["Central banks", "General governments", "Credit institutions", "Other financial corporations",

@@ -25,6 +25,22 @@ for r in d.table("saracen_ifrs"):
     inames[r["line_code"]] = r["line_name"]
 out["ifrs"] = {mk: dict(x) for mk, x in ifrs.items()}
 out["ifrsNames"] = inames
+# IFRS primary statements: {mk: {"is": {code: [[month..],[ytd..]]}, "bs": {code: [balance..]}}} plus line meta
+ip = {mk: {"is": defaultdict(lambda: [[0.0] * 10, [0.0] * 10]), "bs": defaultdict(lambda: [0.0] * 10)} for mk in MK}
+imeta = {"is": [], "bs": []}
+for r in d.table("saracen_ifrs_primary"):
+    i, mk = M.index(r["period"]), r["market"]
+    key = "is" if r["statement"] == "Income statement" else "bs"
+    if key == "is":
+        ip[mk]["is"][r["line_code"]][0][i] = round(float(r["amount_periodic"]), 3)
+        ip[mk]["is"][r["line_code"]][1][i] = round(float(r["amount_ytd"]), 3)
+    else:
+        ip[mk]["bs"][r["line_code"]][i] = round(float(r["amount_ytd"]), 2)
+    if mk == "HK" and i == 0:
+        imeta[key].append([r["line_code"], r["line_name"], int(r["line_level"]), r["section"]])
+out["ifrsPrimary"] = {mk: {k: dict(v) for k, v in x.items()} for mk, x in ip.items()}
+out["ifrsPrimaryMeta"] = imeta
+out["ifrsChecks"] = T.ifrs_statement_checks(d)
 # FINREP: compact cells {mk: {ref_date: {template: [[row_i, col_i, amt]]}}} plus row and column labels per template
 meta, fr = {}, defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
 for r in d.table("saracen_finrep"):
@@ -76,6 +92,6 @@ out["products"] = prod
 out["productNames"] = pnames
 out["productSource"] = {"HK": "HMI", "SG": "BFA", "UK": "BFA"}
 out["productTie"] = T.product_tieout(d)
-out["counts"] = {"journals": len(d.table("fusion_cost_detail")), "ifrsLines": len(d.table("saracen_ifrs")), "finrepRows": len(d.table("saracen_finrep")), "hmiRows": len(d.table("hmi_product_pl")), "bfaRows": len(d.table("bfa_product_pl"))}
+out["counts"] = {"journals": len(d.table("fusion_cost_detail")), "ifrsLines": len(d.table("saracen_ifrs")), "finrepRows": len(d.table("saracen_finrep")), "ifrsPrimaryRows": len(d.table("saracen_ifrs_primary")), "hmiRows": len(d.table("hmi_product_pl")), "bfaRows": len(d.table("bfa_product_pl"))}
 (HERE / "data.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
 print("data.json", (HERE / "data.json").stat().st_size, "bytes;", len(J), "journals;", len(cells), "cells")

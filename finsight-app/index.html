@@ -252,6 +252,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
     <nav class="side" aria-label="Workspace">
       <a href="#overview" data-v="overview">Overview<span class="ct" id="ctAll"></span></a>
       <a href="#reconciliation" data-v="reconciliation">Reconciliation</a>
+      <a href="#ifrs" data-v="ifrs">IFRS statements</a>
       <a href="#finrep" data-v="finrep">FINREP</a>
       <a href="#costs" data-v="costs">Cost detail</a>
       <a href="#products" data-v="products">Products</a>
@@ -259,7 +260,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
       <a href="#connections" data-v="connections">Connections</a>
       <div class="sl">Sources</div>
       <div class="srcst"><div><span class="chip c-tm1">TM1</span><span>Live</span></div><div><span class="chip c-sar">Saracen</span><span>Pilot data</span></div><div><span class="chip c-fus">Fusion</span><span>Pilot data</span></div><div><span class="chip c-hmi">HMI</span><span>Pilot API</span></div><div><span class="chip c-bfa">BFA</span><span>Pilot API</span></div></div>
-      <div class="sl">Synthetic pilot data with ten planted faults.</div>
+      <div class="sl">Synthetic pilot data with eleven planted faults.</div>
     </nav>
     <main class="view" id="view"></main>
   </div>
@@ -306,7 +307,7 @@ const inScope = x => mks().includes(x.market) && (x.period || '').slice(0, 7) <=
 const AGN = {reconciliation: 'Reconciliation', finrep: 'FINREP', cost_driver: 'Cost driver', cost_anomaly: 'Cost anomaly', product: 'Product'};
 const ASRC = {reconciliation: 'Saracen', finrep: 'Saracen', cost_driver: 'Fusion', cost_anomaly: 'Fusion', product: 'HMI+BFA'};
 const chipFor = x => CHIP[x.agent === 'product' ? D.productSource[x.market] : ASRC[x.agent]];
-const TYPEN = {notable: 'Notable item', mapping: 'Mapping error', timing: 'Timing difference', unexplained: 'Unexplained difference', validation_break: 'Validation break', duplicate_journal: 'Duplicate journal', miscoded_cost_centre: 'Miscoded cost centre', unreversed_accrual: 'Unreversed accrual', outsize_journal: 'Outsize journal', recharge_spike: 'Recharge spike', largest_driver: 'Largest cost driver', unallocated: 'Not allocated to a product', over_allocated: 'Products exceed TM1'};
+const TYPEN = {notable: 'Notable item', mapping: 'Mapping error', timing: 'Timing difference', unexplained: 'Unexplained difference', validation_break: 'Validation break', statement_break: 'Statement break', duplicate_journal: 'Duplicate journal', miscoded_cost_centre: 'Miscoded cost centre', unreversed_accrual: 'Unreversed accrual', outsize_journal: 'Outsize journal', recharge_spike: 'Recharge spike', largest_driver: 'Largest cost driver', unallocated: 'Not allocated to a product', over_allocated: 'Products exceed TM1'};
 const allFindings = () => Object.entries(D.findings).flatMap(([a, fs]) => fs.map((x, i) => ({...x, agent: a, id: a + ':' + i})));
 const needsAction = x => x.action !== 'explained' && !S.dec[x.id];
 
@@ -330,7 +331,7 @@ function landing() {
     ['3 of 3', 'notable items explained from the register, not sent to a person'],
     [D.counts.journals.toLocaleString('en-GB'), 'Fusion journal lines scanned, January to October 2026']
   ].map(([a, b]) => `<div><strong>${a}</strong><span>${b}</span></div>`).join('');
-  const FN = {F1:'Duplicate journal',F2:'Miscoded cost centre',F3:'Unreversed accrual',F4:'Outsize journal',F5:'Recharge spike',F6:'Mapping error',F7:'Unexplained $1.2m ECL',F8:'F 05.01 loans by product',F10:'F 18.00 Stage 2 vs F 04.04.1','F4-driver':'Advertising journal as top driver',F9:'BFA product gap'};
+  const FN = {F1:'Duplicate journal',F2:'Miscoded cost centre',F3:'Unreversed accrual',F4:'Outsize journal',F5:'Recharge spike',F6:'Mapping error',F7:'Unexplained $1.2m ECL',F8:'F 05.01 loans by product',F10:'F 18.00 Stage 2 vs F 04.04.1','F4-driver':'Advertising journal as top driver',F9:'BFA product gap',F11:'IFRS balance sheet line'};
   $('#resTable').innerHTML = `<thead><tr><th>Agent</th><th>Faults caught</th><th>Missed</th><th>False alarms</th><th>Sent to a person correctly</th></tr></thead><tbody>` + sc.map(r =>
     `<tr><td><b>${AGN[r.agent]}</b><br><span class="small">${CHIP[ASRC[r.agent]]}</span></td><td><span style="font:700 22px 'Inter Tight',Inter,sans-serif">${r.caught.length}</span> of ${r.planted.length}<br><span class="small">${r.caught.map(c => FN[c]).join(', ')}</span></td><td>${r.missed.length || 'None'}</td><td>${r.false_alarms_faulted + r.false_alarms_clean}</td><td>${['reconciliation','finrep','product'].includes(r.agent) ? (r.routed_correctly ? 'Yes' : 'No') : '—'}</td></tr>`).join('') + '</tbody>';
   const SRC = [
@@ -338,7 +339,7 @@ function landing() {
     ['HMI', 's4', 'Product P&L · Hong Kong', 'Splits each TM1 MR line across products, so Hong Kong results can be read by product.', [['Grain', 'Product × MR line × month'], ['Connects', 'REST API, OAuth'], ['Status', 'R3 · Mar 2027']]],
     ['Fusion', 's3', 'Granular cost detail', 'The ledger below the MR line: cost centres, accounts, suppliers and journals.', [['Grain', 'Journal line'], ['Connects', 'Ledger API'], ['Status', 'R4 · Apr 2027']]],
     ['BFA', 's5', 'Product P&L · SG and UK', 'The same product split for Singapore and the UK, read through its own API.', [['Grain', 'Product × MR line × month'], ['Connects', 'REST API, OAuth'], ['Status', 'R5 · May 2027']]],
-    ['Saracen', 's2', 'External reporting', 'IFRS results and FINREP balance sheet disclosures, so every management view ties back to what is reported externally.', [['Scenarios', 'IFRS, FINREP'], ['Connects', 'Reporting API'], ['Status', 'R6 · Jun 2027']]]
+    ['Saracen', 's2', 'External reporting', 'IFRS results with the primary income statement and balance sheet, and FINREP balance sheet disclosures, so every management view ties back to what is reported externally.', [['Scenarios', 'IFRS, FINREP'], ['Connects', 'Reporting API'], ['Status', 'R6 · Jun 2027']]]
   ];
   $('#srcs').innerHTML = SRC.map(([n, c, role, p, dl]) => `<div class="src ${c}"><h3>${n} ${CHIP[n]}</h3><div style="font-weight:600;margin-top:6px">${role}</div><p>${p}</p><dl>${dl.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`).join('');
   $('#flow').innerHTML = [['Connect', 'Read-only APIs to five systems'], ['Context', 'Maps codes to one hierarchy'], ['Planner', 'Picks sources and template'], ['Agents', 'Tie out, explain, scan'], ['Maker-checker', 'A person signs off'], ['Pack', 'Released with lineage']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
@@ -350,7 +351,7 @@ function landing() {
     ['Narrative', 'Answers questions through MIRA', 'FP&A insights lead', 'TM1', 'Live', '81% accepted first time'],
     ['Commentary', 'Drafts variance commentary', 'IWPB FP&A lead', 'TM1', 'In review', '86% accepted first time'],
     ['Ingestion', 'Reads DBRW templates into the library', 'MR template owner', 'TM1', 'Live', '80% accepted first time'],
-    ['Reconciliation', 'Ties TM1 to Saracen IFRS and explains each difference', 'External reporting lead', 'Saracen', 'Pilot', 'R6'],
+    ['Reconciliation', 'Ties TM1 to Saracen IFRS, explains each difference and checks the IFRS income statement and balance sheet', 'External reporting lead', 'Saracen', 'Pilot', 'R6'],
     ['FINREP', 'Validates FINREP balance sheet disclosures and drafts quarter-on-quarter commentary', 'Regulatory reporting lead', 'Saracen', 'Pilot', 'R6'],
     ['Cost driver', 'Explains cost moves down to cost centre, supplier and journal', 'Cost controller', 'Fusion', 'Pilot', 'R4'],
     ['Cost anomaly', 'Flags duplicate, miscoded and unreversed journals', 'Cost controller', 'Fusion', 'Pilot', 'R4'],
@@ -406,6 +407,57 @@ function reconciliation() {
   <div class="card"><div class="scroll"><table class="t"><thead><tr><th>$m · YTD</th><th>TM1 mapped</th><th>Saracen IFRS</th><th>Difference</th><th>Status</th></tr></thead><tbody>${rows.map(r => `<tr class="${r.c === 'IFRS_PBT' || r.c === 'IFRS_TOI' ? 'tot' : ''}"><td>${r.n}</td><td>${f1(r.a)}</td><td>${f1(r.b)}</td><td class="${r.d < -.05 ? 'neg' : ''}">${Math.abs(r.d) < .05 ? '0.0' : sg(r.d)}</td><td>${badge(r)}</td></tr>`).join('')}</tbody></table></div>
   <p class="small" style="margin:12px 0 0">Notable items in scope: ${nots.length ? nots.map(x => `${esc(x.item)} (${esc(x.market)}, ${esc(x.period)}, ${sg(x.usd_m)}m)`).join('; ') : 'none'}.</p></div>
   <div class="card"><div class="ch"><div><h2>Reconciliation agent findings</h2><div class="small">Unexplained differences of $0.5m or more go to a person</div></div></div>${findingList(fs, 'No differences in scope.')}</div>`;
+}
+
+const QE = {2: '2026-03-31', 5: '2026-06-30', 8: '2026-09-30'};
+function ifrsView() {
+  const u = S.mo, m = mks(), P = D.ifrsPrimary, MT = D.ifrsPrimaryMeta;
+  const isv = (c, k, i) => i < 0 ? null : m.reduce((t, x) => t + ((P[x].is[c] || [[], []])[k][i] || 0), 0);
+  const bsv = (c, i) => i < 0 ? null : m.reduce((t, x) => t + ((P[x].bs[c] || [])[i] || 0), 0);
+  const chk = D.ifrsChecks.filter(x => m.includes(x.market) && x.period === period(u)), bad = chk.filter(x => x.status !== 'pass');
+  const fs = filt(D.findings.reconciliation.map((x, i) => ({...x, agent: 'reconciliation', id: 'reconciliation:' + i})).filter(x => x.type === 'statement_break' && m.includes(x.market)));
+  const cell = v => `<td class="${v != null && v < -.05 ? 'neg' : ''}">${v == null ? '—' : f1(v)}</td>`;
+  const lbl = (n, lv) => `<td class="l" style="padding-left:${lv === 1 ? 28 : 10}px;min-width:min(220px,42vw);white-space:normal">${esc(n)}</td>`;
+  const isRows = MT.is.map(([c, n, lv]) => { const a = isv(c, 0, u), b = isv(c, 0, u - 1); return `<tr class="${lv === 2 ? 'tot' : ''}">${lbl(n, lv)}${cell(a)}${cell(b)}${cell(b == null ? null : a - b)}${cell(isv(c, 1, u))}</tr>`; }).join('');
+  const SN = {asset: 'Assets', liability: 'Liabilities', equity: 'Equity'};
+  let last = '';
+  const bsRows = MT.bs.map(([c, n, lv, sec]) => {
+    const a = bsv(c, u), b = bsv(c, u - 1);
+    const h = sec !== last ? `<tr><td colspan="4" class="l" style="font-weight:700;padding-top:14px">${SN[sec]}</td></tr>` : ''; last = sec;
+    const flag = c === 'BS_TL' && bad.some(x => x.rule.startsWith('Total liabilities')) || c === 'BS_TA' && bad.some(x => x.rule.startsWith('Total assets')) || c === 'BS_TE' && bad.some(x => x.rule.startsWith('Total equity ='));
+    return `${h}<tr class="${lv === 2 ? 'tot' : ''}${flag ? ' flag' : ''}">${lbl(n, lv)}${cell(a)}${cell(b)}${cell(b == null ? null : a - b)}</tr>`;
+  }).join('');
+  const ta = bsv('BS_TA', u), te = bsv('BS_TE', u), toi = isv('IS_TOI', 1, u), opex = isv('IS_OPEX', 1, u), pat = isv('IS_PAT', 1, u), pbt = isv('IS_PBT', 1, u);
+  const K = [['Profit for the period, YTD', '$' + f1(pat) + 'm', `Profit before tax $${f1(pbt)}m · tax $${f1(isv('IS_TAX', 1, u))}m`],
+    ['Total assets', '$' + (ta / 1000).toFixed(1) + 'bn', u ? sg(ta - bsv('BS_TA', u - 1)) + 'm vs ' + MON[u - 1] : 'At month end'],
+    ['Total equity', '$' + (te / 1000).toFixed(2) + 'bn', (te / ta * 100).toFixed(1) + '% of total assets'],
+    ['Cost efficiency ratio, YTD', (-opex / toi * 100).toFixed(1) + '%', 'Operating expenses over total operating income'],
+    ['Return on equity, annualised', (pat / (u + 1) * 12 / te * 100).toFixed(1) + '%', 'Profit for the period over total equity']];
+  const qs = Object.keys(QE).map(Number).filter(i => i <= u), qi = qs.length ? Math.max(...qs) : -1, qref = QE[qi];
+  let bridge = '<p class="small" style="margin:0">The first quarter end is March 2026. Choose March or a later month to compare with FINREP.</p>';
+  if (qref) {
+    const g = frv(qref), fa = g('F 01.01', 'TOTAL ASSETS'), feq = g('F 01.03', 'TOTAL EQUITY'), ia = bsv('BS_TA', qi), ie = bsv('BS_TE', qi);
+    const fpl = g('F 01.03', 'Profit or loss attributable to owners of the parent'), ipl = isv('IS_PAT_OWN', 1, qi);
+    const tie = (a, b) => Math.abs(a - b) < .05 ? '<span class="pill p-ok">Ties</span>' : '<span class="pill p-red">Should tie</span>';
+    const row = (n, a, b, st) => `<tr><td class="l" style="white-space:normal">${n}</td><td>${f1(a)}</td><td>${f1(b)}</td><td>${Math.abs(a - b) < .05 ? '0.0' : sg(a - b)}</td><td>${st}</td></tr>`;
+    bridge = `<div class="scroll"><table class="t"><thead><tr><th>$m at ${esc(qref)}</th><th>IFRS</th><th>FINREP</th><th>Diff</th><th></th></tr></thead><tbody>
+    ${row('Total assets', ia, fa, Math.abs(ia - fa) < .05 ? tie(ia, fa) : '<span class="pill p-grey">Scope</span>')}
+    ${row('Total equity', ie, feq, tie(ie, feq))}
+    ${row('Profit attributable to owners, YTD', ipl, fpl, tie(ipl, fpl))}</tbody></table></div>
+    <p class="small" style="margin:10px 0 0">Total assets differ by design: IFRS consolidates the insurance subsidiary line by line (its assets, and insurance contract liabilities of $${f1(bsv('BS_INSL', qi))}m), while FINREP uses the prudential scope and holds the subsidiary as an investment. Equity and profit must agree.</p>`;
+  }
+  const shown = bad.concat(chk.filter(x => x.status === 'pass' && x.market === m[0]));
+  return `<div class="vh"><div><h1>IFRS statements · ${MKN[S.mk]}, ${MON[u]} 2026 · ${bad.length ? `<span class="neg">${bad.length} check${bad.length > 1 ? 's' : ''} break${bad.length > 1 ? '' : 's'}</span>` : 'all checks pass'}</h1><p>The primary income statement and balance sheet from Saracen IFRS, laid out as in an annual report: the income statement for the month and year to date, the balance sheet at month end. ${chk.length} checks run every month: subtotals, the balance sheet balances, agreement with the Saracen IFRS lines and, at quarter ends, with FINREP.</p></div>${CHIP.Saracen}</div>
+  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${K.map(([n, v, d], i) => `<div class="kpi${i === 0 ? ' hot' : ''}"><div class="l">${n}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('')}</div>
+  <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>Consolidated income statement</h2><div class="small">$m · ${MKN[S.mk]} · costs and charges negative</div></div>${CHIP.Saracen}</div>
+  <div class="scroll"><table class="t"><thead><tr><th>$m</th><th>${MON[u]}</th><th>${u ? MON[u - 1] : '—'}</th><th>Change</th><th>YTD</th></tr></thead><tbody>${isRows}</tbody></table></div></div>
+  <div class="card"><div class="ch"><div><h2>Consolidated balance sheet</h2><div class="small">$m · ${MKN[S.mk]} · at month end</div></div>${CHIP.Saracen}</div>
+  <div class="scroll"><table class="t"><thead><tr><th>$m</th><th>${MON[u]}</th><th>${u ? MON[u - 1] : '—'}</th><th>Change</th></tr></thead><tbody>${bsRows}</tbody></table></div></div></div>
+  <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>IFRS to FINREP${qref ? ' · ' + QN[qref] : ''}</h2><div class="small">Latest quarter end up to the selected month · ${MKN[S.mk]}</div></div></div>${bridge}</div>
+  <div class="card"><div class="ch"><div><h2>Statement checks</h2><div class="small">${chk.length - bad.length} of ${chk.length} pass · ${MKN[S.mk]}, ${MON[u]}</div></div></div>
+  <div class="scroll"><table class="t"><thead><tr><th>Check</th><th>Entity</th><th>Diff</th><th>Result</th></tr></thead><tbody>${shown.map(x => `<tr class="${x.status !== 'pass' ? 'flag' : ''}"><td class="l" style="white-space:normal">${esc(x.rule)} <span class="small">${esc(x.statement)}</span></td><td>${esc(x.market)}</td><td>${Math.abs(x.difference_usd_m) < .05 ? '0.0' : sg(x.difference_usd_m)}</td><td>${x.status === 'pass' ? '<span class="pill p-ok">Pass</span>' : '<span class="pill p-red">Break</span>'}</td></tr>`).join('')}</tbody></table></div>
+  ${m.length > 1 ? `<p class="small" style="margin:10px 0 0">Passing checks shown for ${esc(m[0])}; breaks shown for every entity.</p>` : ''}</div></div>
+  <div class="card"><div class="ch"><div><h2>Statement breaks found by the Reconciliation agent</h2><div class="small">All months · each break goes to a person</div></div></div>${findingList(fs, 'No statement breaks found.')}</div>`;
 }
 
 const FT = [['F 01', 'Balance sheet', ['F 01.01', 'F 01.02', 'F 01.03']], ['F 04.04.1', 'Amortised cost by stage', ['F 04.04.1']], ['F 05.01', 'Loans by product', ['F 05.01']],
@@ -545,7 +597,7 @@ function products() {
 // ---------- connections ----------
 const CONN = [
   {src: 'TM1', holds: 'Management P&L by MR line', how: 'TM1 REST API · service account', status: ['Live', 'p-ok'], rows: () => '990 rows', fields: null},
-  {src: 'Saracen', holds: 'IFRS monthly and FINREP quarterly', how: 'Reporting extract API · pilot files today', status: ['Pilot data', 'p-warn'], rows: () => `${D.counts.ifrsLines} IFRS lines, ${D.counts.finrepRows} FINREP rows`, fields: null},
+  {src: 'Saracen', holds: 'IFRS monthly (summary lines and primary statements) and FINREP quarterly', how: 'Reporting extract API · pilot files today', status: ['Pilot data', 'p-warn'], rows: () => `${D.counts.ifrsLines} IFRS lines, ${D.counts.ifrsPrimaryRows} statement rows, ${D.counts.finrepRows} FINREP rows`, fields: null},
   {src: 'Fusion', holds: 'Journal lines by cost centre and account', how: 'Ledger API · pilot files today', status: ['Pilot data', 'p-warn'], rows: () => `${D.counts.journals.toLocaleString('en-GB')} journal lines`, fields: null},
   {src: 'HMI', holds: 'Product P&L · Hong Kong', how: 'REST API · OAuth client credentials · page-numbered, 500 rows', status: ['Pilot API', 'p-dark'], rows: () => `${D.counts.hmiRows.toLocaleString('en-GB')} product rows`,
    ep: ['POST /hmi/oauth/token', 'GET /hmi/api/v1/product-pl?entity=IWPB_HK&period=202610&version=ACT&page=1', 'GET /hmi/api/v1/health'],
@@ -583,7 +635,7 @@ function connections() {
 }
 
 const RUN = {
-  reconciliation: ['Read the notable items register', 'Rebuilt IFRS lines from TM1 through the mapping table', 'Compared 9 lines × 3 entities × 10 months with Saracen', 'Classified each difference', 'Sent the unexplained difference to a checker'],
+  reconciliation: ['Read the notable items register', 'Rebuilt IFRS lines from TM1 through the mapping table', 'Compared 9 lines × 3 entities × 10 months with Saracen', 'Classified each difference', 'Sent the unexplained difference to a checker', 'Checked the IFRS income statement and balance sheet: subtotals, balancing, ties to FINREP', 'Sent the statement break to a checker'],
   finrep: ['Read ten FINREP templates for Q1 to Q3', 'Checked the balance sheet totals and that it balances', 'Cross-checked stages, impairment, products and deposits between templates', 'Tied net loans and PBT to Saracen IFRS', 'Sent each break to a checker'],
   cost_driver: ['Pulled UK Fusion journals for Sep and Oct', 'Applied TM1 Target phasing by MR line', 'Ranked cost centre and account movements beyond plan', 'Named the largest journal behind the top mover'],
   product: ['Pulled HMI (HK) and BFA (SG, UK) product P&L through their APIs', 'Summed products for every market, month and MR line', 'Compared each sum with TM1', 'Sent the gap of $0.5m or more to a checker'],
@@ -597,7 +649,7 @@ function agentsView() {
   ${done >= n ? `<h3 style="font-size:16px;margin:16px 0 0">${fs.length} finding${fs.length === 1 ? '' : 's'}</h3>${findingList(fs.map((x, i) => ({...x, agent: a, id: a + ':' + i})).slice(0, 5), '')}` : ''}</div>`; }).join('')}</div>`;
 }
 
-const VIEWS = {overview, reconciliation, finrep, costs, products, 'workspace-agents': agentsView, connections};
+const VIEWS = {overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
 function render() {
   const h = location.hash.slice(1);
   const v = VIEWS[h] ? h : null;
