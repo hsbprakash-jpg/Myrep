@@ -201,6 +201,13 @@ table.t td.l{text-align:left}
 .sl1 input[type=range]{width:100%;min-height:32px;accent-color:var(--red)}
 .stdrv{display:flex;flex-direction:column;gap:10px}.sdr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px}.sdr b{text-align:right;font-variant-numeric:tabular-nums}
 .sbar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}.sbar i{display:block;height:100%;border-radius:5px}
+.dsh,.dsr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(60px,1fr) 80px 64px 64px;gap:10px;align-items:center}
+.dsh{font-size:12.5px;color:var(--sub);margin:16px 0 4px;padding:0 10px}.dsh span:nth-child(n+3){text-align:right}
+.dsl{display:flex;flex-direction:column;gap:4px}
+.dsr{width:100%;min-height:44px;border:1px solid transparent;border-radius:10px;background:none;padding:6px 10px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.dsr:hover{border-color:var(--line);background:var(--soft)}.dsr.on{border-color:var(--red)}
+.dsr b,.dsr .dse{text-align:right;font-variant-numeric:tabular-nums}.dsn{font-weight:600;font-size:14px}
+@media (max-width:600px){.dsh,.dsr{grid-template-columns:minmax(0,1fr) 70px 60px}.dsh span:nth-child(2),.dsr .sbar,.dsh span:nth-child(5),.dsr .dse:last-child{display:none}}
 .pack .ptag{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--sub);margin-bottom:6px}
 .pack .phead{font-size:17px;font-weight:600;margin:10px 0 12px}
 .pts{margin-top:14px;display:flex;flex-direction:column;gap:8px}.pt{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start}
@@ -1146,6 +1153,7 @@ function dashboard() {
   return `<div class="vh"><div><h1>Dashboard · ${MKN[S.mk]}, ${MON[u]} 2026</h1><p>One view across TM1, Saracen, Fusion, HMI and BFA, and the agents' checks. Every tile follows the market and month above and opens its screen. Pin any Ask FinSight request below to keep it on the ${TEAM.db ? 'team board, shared with everyone on this workspace' : 'board on this device'}.</p></div></div>
   ${TEAM.err ? `<div class="card" style="border-color:var(--warn)"><span class="small">${esc(TEAM.err)}</span></div>` : ''}
   <div class="dash">${tiles.join('')}</div>
+  ${stDash(S.mk)}
   <div class="card"><div class="ch"><div><h2>Profit before tax by month: management against statutory</h2><div class="small">$m · ${MKN[S.mk]} · TM1 Actual and Target, Saracen IFRS</div></div><span class="small"><b style="color:var(--ink)">■</b> TM1 Actual &nbsp;<b style="color:var(--red)">—</b> TM1 Target &nbsp;<b style="color:#8c8c88">●</b> Saracen IFRS</span></div><svg id="dch" width="100%" height="230" role="img" aria-label="Monthly profit before tax, TM1 against Saracen IFRS"></svg></div>
   <div class="vh" style="margin-top:6px"><div><h2 style="font-size:22px;margin:0">${TEAM.db ? 'Team board' : 'My board'}</h2><p class="small" style="margin:4px 0 0">${TEAM.db ? 'Tiles pinned by anyone on the workspace. They refresh with the data and follow the selectors unless the request names a market or month.' : 'Saved on this device. Open FinSight in Claude to share a board with your team.'}</p></div></div>
   <form id="pinF" class="pinf"><label for="pinQ" class="small" style="font-weight:600">Pin a tile</label><input id="pinQ" placeholder='For example: "FINREP stage 2 for UK" or "Fusion costs by cost centre"' autocomplete="off"><button class="btn red" type="submit">Pin</button></form>
@@ -1352,7 +1360,7 @@ function stressView() {
   <h3 style="font-size:16px;margin:18px 0 8px">Shocks by market</h3><div id="stProv">${stProv()}</div>
   <div class="small" style="margin:16px 0 6px;font-weight:600">Adjust shocks for</div><div class="seg" role="group" aria-label="Market to adjust">${['ALL', ...ST_MK].map(m => `<button type="button" data-sted="${m}" aria-pressed="${ed === m}">${m === 'ALL' ? 'All markets' : MKN[m]}</button>`).join('')}</div>
   <div class="stf">${ST_F.map(f => `<label class="sl1"><span class="slh"><b>${f.n}</b><output id="sto-${f.k}">${varies(f.k) ? 'varies by market' : f.fmt(sv(f.k))}</output></span><input type="range" id="st-${f.k}" data-stk="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${sv(f.k)}"><span class="small">${f.hint}</span></label>`).join('')}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn red" data-stpack="1">Produce a stress pack for a checker</button><a class="btn line" href="#ask-finsight">Ask in words instead</a></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn red" data-stpack="1">Produce a stress pack for a checker</button><button type="button" class="btn line" data-stpin="1">Pin to dashboard</button><a class="btn line" href="#ask-finsight">Ask in words instead</a></div></div>
   <div id="stOut"></div>`;
 }
 function stPaint() {
@@ -1658,6 +1666,35 @@ function agentRegister() {
   return `<div class="card"><div class="ch"><div><h2>Agent register · ${AG_REG.length} agents, one owner each</h2><div class="small">The agentic workspace: Planner to Commentary produce packs; the pilot agents check Saracen, Fusion, HMI and BFA</div></div></div><div class="scroll"><table class="t"><thead><tr><th>Agent</th><th style="text-align:left">What it does</th><th style="text-align:left">Source</th><th style="text-align:left">Owner</th><th>Release</th><th>Status</th></tr></thead><tbody>${AG_REG.map(([n, d, s, o, r, st]) => `<tr><td class="l"><b>${n}</b></td><td class="l" style="white-space:normal;min-width:220px">${d}</td><td class="l">${s === 'All' ? '<span class="chip p-grey">All</span>' : s === 'HMI+BFA' ? CHIP.HMI + ' ' + CHIP.BFA : CHIP[s]}</td><td class="l">${o}</td><td>${r}</td><td><span class="pill ${st === 'Live' ? 'p-dark' : st === 'Pilot' ? 'p-red' : 'p-warn'}">${st}</span></td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
+// ---------- Stress results on the dashboard ----------
+const ST_BM = ['boe25', 'fed26', 'eba25', 'imfhk', 'irrbbD', 'irrbbU'];
+function stDash(mk) {
+  const cur = stCalc(mk, ST.v), cn = stName(ST.p), d0 = cur.str - cur.base;
+  const rows = ST_BM.map(k => ({k, R: stCalc(mk, ST_P[k].v)})).sort((a, b) => (a.R.str - a.R.base) - (b.R.str - b.R.base));
+  const mx = Math.max(.01, ...rows.map(r => Math.abs(r.R.str - r.R.base)), Math.abs(d0));
+  const go = (p, v) => `data-goto="stress" data-gmk="${mk}" data-gmo="${S.mo}" data-gst="${esc(JSON.stringify({p, from: ST_P[p] ? p : ST.from, v}))}"`;
+  const row = (label, R, attrs, mine) => { const d = R.str - R.base; return `<button type="button" class="dsr${mine ? ' on' : ''}" ${attrs}><span class="dsn">${esc(label)}${mine ? ' <span class="pill p-red" style="font-size:11px;padding:1px 6px">On the stress page</span>' : ''}</span><span class="sbar"><i style="width:${Math.abs(d) / mx * 100}%;background:${d < 0 ? 'var(--red)' : 'var(--ink)'}"></i></span><b class="${d < -.05 ? 'neg' : ''}">${sg(d)}m</b><span class="dse ${R.deq < -.05 ? 'neg' : ''}">${pcs(R.deq / R.eqty)}</span><span class="dse">${pc(R.nplS, 2)}</span></button>`; };
+  const onPage = ST_BM.includes(ST.p);
+  return `<div class="card"><div class="ch"><div><h2>Stress results · next 12 months</h2><div class="small">${MKN[mk]} · baseline profit before tax $${f1(cur.base)}m · published benchmarks stored in FinSight, no Claude needed</div></div><a class="btn line" href="#stress">Stress scenarios</a></div>
+  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+  <div class="kpi hot"><div class="l">${esc(cn)}: PBT</div><div class="v">$${f1(cur.str)}m</div><div class="d">${d0 >= 0 ? '▲' : '▼'} ${sg(d0)}m vs baseline</div></div>
+  <div class="kpi"><div class="l">Equity after tax</div><div class="v ${cur.deq < -.05 ? 'neg' : ''}">${pcs(cur.deq / cur.eqty)}</div><div class="d">${sg(cur.deq)}m</div></div>
+  <div class="kpi"><div class="l">Non-performing loan ratio</div><div class="v">${pc(cur.nplS, 2)}</div><div class="d">from ${pc(cur.npl, 2)} at Q3</div></div>
+  <div class="kpi"><div class="l">Stage 2 share</div><div class="v">${pc(cur.s2S)}</div><div class="d">from ${pc(cur.s2)} at Q3</div></div></div>
+  <div class="dsh" aria-hidden="true"><span>Scenario, most severe first</span><span></span><span>PBT impact</span><span>Equity</span><span>NPL</span></div>
+  <div class="dsl">${onPage ? '' : row(cn, cur, go(ST.p, ST.v), true)}${rows.map(r => row(ST_P[r.k].n, r.R, go(r.k, ST_P[r.k].v), r.k === ST.p)).join('')}</div>
+  <p class="small" style="margin:10px 0 0">Select a scenario to open it. The top figures show the scenario set on the Stress scenarios page. Benchmark values with proxies and gaps are tagged there, with sources.</p></div>`;
+}
+// A prompt that rebuilds the scenario on the stress page, so it can be pinned and re-run offline.
+function stPinPrompt() {
+  if (ST.cmp && ST.q) return ST.q;
+  if (ST_P[ST.p] && ST.p !== 'file') return `Run the ${ST_P[ST.p].n} stress`;
+  const ph = {rate: v => `rates ${v < 0 ? 'down' : 'up'} ${Math.abs(v)}bp`, unemp: v => `unemployment up ${v}`, hpi: v => `house prices fall ${v}%`, eq: v => `equities fall ${v}%`, act: v => v < 0 ? `GDP falls ${-v}%` : '', cost: v => `costs up ${v}`, fx: v => `dollar up ${v}`};
+  const same = k => ST_MK.every(m => ST.v[m][k] === ST.v.HK[k]);
+  const parts = ST_F.flatMap(f => same(f.k) ? (ST.v.HK[f.k] ? [ph[f.k](ST.v.HK[f.k])] : []) : ST_MK.filter(m => ST.v[m][f.k]).map(m => `${MKN[m]} ${ph[f.k](ST.v[m][f.k])}`)).filter(Boolean);
+  return parts.length ? 'Stress: ' + parts.join(', ') : 'Run the baseline stress';
+}
+
 const VIEWS = {'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
 function render() {
   const h = location.hash.slice(1);
@@ -1707,6 +1744,7 @@ $('#view').addEventListener('click', e => {
   if (b.dataset.stp) { ST.cmp = null; ST.said = ''; ST.p = ST.from = b.dataset.stp; ST.v = stCopy(ST_P[ST.p].v); render(); const n = document.querySelector(`[data-stp="${ST.p}"]`); if (n) n.focus(); return; }
   if (b.dataset.sted) { ST.ed = b.dataset.sted; render(); const n = document.querySelector(`[data-sted="${ST.ed}"]`); if (n) n.focus(); return; }
   if (b.dataset.stexp) { stExport(); return; }
+  if (b.dataset.stpin) { const q = stPinPrompt(); addPin(q); b.textContent = 'Pinned to dashboard ✓'; return; }
   if (b.dataset.stpack) { const n = stName(ST.p); PK.stNext = {p: ST.p, n, v: stCopy(ST.v)}; PK.q = `Stress test pack · ${n} · ${MKN[S.mk]}`; location.hash = 'packs'; pkStart(PK.q); window.scrollTo(0, 0); return; }
   if (b.dataset.cert) { pkSetTpl(b.dataset.cert, {cert: 'ok'}); return; }
   if (b.dataset.lvl) { pkSetTpl(b.dataset.lid, {level: b.dataset.lvl}); return; }
