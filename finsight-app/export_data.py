@@ -1,0 +1,62 @@
+"""Export the pilot data (synthetic, with planted faults) and agent results to data.json for the FinSight app."""
+import json, sys
+from collections import defaultdict
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "finsight-agents"))
+import tools as T, agents as A
+
+d = T.Data("faulted")
+M = T.MONTHS
+MK = ["HK", "SG", "UK"]
+out = {"months": M, "markets": MK}
+# TM1 monthly by line and version
+tm1 = {mk: {v: defaultdict(lambda: [0.0] * 10) for v in ("Actual", "Target", "PY")} for mk in MK}
+names = {}
+for r in d.table("tm1_reference"):
+    tm1[r["market"]][r["version"]][r["mr_line"]][M.index(r["period"])] = round(float(r["amount_usd_m"]), 4)
+    names[r["mr_line"]] = r["mr_line_name"]
+out["tm1"] = {mk: {v: dict(x) for v, x in vs.items()} for mk, vs in tm1.items()}
+out["tm1Names"] = names
+# Saracen IFRS (periodic) and FINREP
+ifrs, inames = {mk: defaultdict(lambda: [0.0] * 10) for mk in MK}, {}
+for r in d.table("saracen_ifrs"):
+    ifrs[r["market"]][r["line_code"]][M.index(r["period"])] = round(float(r["amount_periodic"]), 4)
+    inames[r["line_code"]] = r["line_name"]
+out["ifrs"] = {mk: dict(x) for mk, x in ifrs.items()}
+out["ifrsNames"] = inames
+fr = defaultdict(lambda: defaultdict(list))
+for r in d.table("saracen_finrep"):
+    fr[r["market"]][r["reference_date"]].append([r["template"], r["row_label"], round(float(r["amount"]), 3)])
+out["finrep"] = {mk: dict(v) for mk, v in fr.items()}
+out["finrepChecks"] = T.finrep_validate(d)
+out["notables"] = T.notable_register(d)
+# Fusion: cost centre x account cells by month, plus journals
+cells = {}
+jr = defaultdict(list)
+for r in d.table("fusion_cost_detail"):
+    k = f"{r['market']}|{r['cost_centre']}|{r['account']}"
+    c = cells.setdefault(k, {"mk": r["market"], "cc": r["cost_centre"], "ccn": r["cost_centre_name"], "acct": r["account"],
+                             "an": r["account_name"], "cat": r["cost_category"], "mr": r["mr_line"], "m": [0.0] * 10})
+    c["m"][M.index(r["period"])] += float(r["amount_usd"]) / 1e6
+    jr[(r["market"], r["period"], r["cost_centre"])].append(r)
+for c in cells.values():
+    c["m"] = [round(x, 4) for x in c["m"]]
+out["cells"] = list(cells.values())
+an = T.scan_anomalies(d)
+flag = {x.get("journal_id") for x in an}
+J = []
+for (mk, p, cc), rs in jr.items():
+    rs.sort(key=lambda r: -abs(float(r["amount_usd"])))
+    keep = rs[:5] + [r for r in rs[5:] if r["journal_id"] in flag]
+    for r in keep:
+        J.append([mk, p, cc, r["journal_id"], r["account_name"], r["supplier"], r["journal_source"], r["accounting_date"], round(float(r["amount_usd"]) / 1e6, 4)])
+out["journals"] = J
+# Agent findings (offline playbook on the same data) and scores
+out["findings"] = {n: A.run_offline(n, "faulted")["findings"] for n in A.AGENTS}
+out["drivers"] = {mk: T.cost_drivers(d, mk, "2026-09", "2026-10") for mk in MK}
+import evaluate as E
+out["scores"] = [E.score(n, False) for n in A.AGENTS]
+out["counts"] = {"journals": len(d.table("fusion_cost_detail")), "ifrsLines": len(d.table("saracen_ifrs")), "finrepRows": len(d.table("saracen_finrep"))}
+(HERE / "data.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
+print("data.json", (HERE / "data.json").stat().st_size, "bytes;", len(J), "journals;", len(cells), "cells")

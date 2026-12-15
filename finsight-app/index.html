@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinSight</title>
+<meta name="claude:search" content="FinSight is a management reporting product with a landing page and a working workspace. It reconciles a TM1 management P&L with Saracen external reporting (IFRS and FINREP) and Fusion ledger cost detail, and shows agents that explain differences, trace costs to journals and flag anomalies for maker-checker review. Charcoal and signal red product UI with tie-out tables, cost drill-downs and an agent register, running on synthetic pilot data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111111);--app:light-dark(#f5f5f3,#0d0d0d);--panel:light-dark(#ffffff,#181818);--ink:light-dark(#161616,#f2f2f2);--sub:light-dark(#5c5c5c,#a9a9a9);
+--line:light-dark(#e6e6e3,#2a2a2a);--soft:light-dark(#f3f3f1,#202020);--red:#db0011;--redink:light-dark(#b0000e,#ff5a64);--redsoft:light-dark(#fdecee,#3a1215);
+--char:#171717;--char2:#222222;--good:light-dark(#1f6f4a,#6fd3a2);--goodsoft:light-dark(#e6f3ec,#163326);--warn:light-dark(#8a5a00,#f2c063);--warnsoft:light-dark(#fff4dc,#3a2e12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.05;margin:0;letter-spacing:-.01em}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ff5a64;outline-offset:2px}
+.scroll{overflow-x:auto}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;font-weight:600;text-decoration:none;font-size:15px}
+.btn.red{background:var(--red);color:#fff}.btn.red:hover{background:#b8000e}
+.btn.ghost{border-color:#4a4a4a;color:#fff}.btn.ghost:hover{background:#2a2a2a}
+.btn.line{border-color:var(--line);background:var(--panel)}.btn.line:hover{border-color:var(--sub)}
+.chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:700;white-space:nowrap;line-height:1.5}
+.c-tm1{background:#262626;color:#fff}.c-sar{background:var(--red);color:#fff}.c-fus{background:var(--redsoft);color:var(--redink);box-shadow:inset 0 0 0 1px #f4a6ad}
+.pill{display:inline-flex;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--goodsoft);color:var(--good)}.p-warn{background:var(--warnsoft);color:var(--warn)}.p-red{background:var(--redsoft);color:var(--redink)}.p-grey{background:var(--soft);color:var(--sub)}.p-dark{background:var(--ink);color:var(--bg)}
+.neg{color:var(--redink)}
+.small{font-size:13px;color:var(--sub)}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--char);color:#ddd;z-index:50;font-size:15px}
+/* ---------- landing ---------- */
+.top{background:var(--char);color:#fff;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:14px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:700 19px "Inter Tight",Inter,sans-serif;text-decoration:none;color:inherit}
+.mark{width:30px;height:30px;border-radius:7px;background:var(--red);display:grid;place-items:center;flex:none}
+.top nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.top nav a{color:#cfcfcf;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px}.top nav a:hover{color:#fff;background:#262626}
+.hero{background:var(--char);color:#fff;padding-top:clamp(28px,5vw,64px);padding-bottom:0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:end}
+.hero h1{font-size:clamp(36px,5.2vw,58px);max-width:12ch}
+.hero p.lead{font-size:18px;color:#cfcfcf;max-width:34em;margin:20px 0 28px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:clamp(28px,5vw,72px)}
+.kicker{color:#ff8a92;font-weight:600;font-size:15px;margin-bottom:14px}
+.window{background:var(--panel);color:var(--ink);border-radius:14px 14px 0 0;box-shadow:0 -1px 0 #333,0 30px 80px rgba(0,0,0,.5);overflow:hidden;position:relative}
+.wbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:light-dark(#f0f0ee,#202020);border-bottom:1px solid var(--line);font-size:13px;color:var(--sub)}
+.wbar i{width:10px;height:10px;border-radius:5px;background:light-dark(#d4d4d0,#3a3a3a);display:block}
+.wbody{display:grid;grid-template-columns:150px minmax(0,1fr);min-height:380px}
+.wside{border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
+.wside b{padding:7px 10px;border-radius:7px;font-weight:500}.wside b.on{background:var(--redsoft);color:var(--redink);font-weight:600}
+.wmain{padding:18px 18px 150px;display:flex;flex-direction:column;gap:14px}
+.wmain h3{font-size:18px}
+.mini{width:100%;border-collapse:collapse;font-size:13px}
+.mini td,.mini th{padding:7px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.mini th{color:var(--sub);font-weight:600;border-top:0;font-size:12px}
+.mini td:first-child,.mini th:first-child{text-align:left;white-space:normal}
+.float{position:absolute;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.25);font-size:13px;width:min(290px,70%)}
+.float b{display:block;font-size:14px;margin:4px 0 2px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border-top:3px solid var(--ink)}
+.figs div{padding:22px 20px 6px 0}
+.figs strong{display:block;font:700 clamp(40px,5vw,60px)/1 "Inter Tight",Inter,sans-serif}
+.figs strong em{font-style:normal;color:var(--red)}
+.figs span{display:block;margin-top:10px;color:var(--sub);max-width:22em}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.sec-h h2{font-size:clamp(28px,3.6vw,42px);max-width:20ch}
+.sec-h p{max-width:36em;color:var(--sub);margin:0}
+.srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.src{border-top:6px solid var(--ink);padding-top:18px}
+.src.s2{border-color:var(--red)}.src.s3{border-color:#f4a6ad}
+.src h3{font-size:26px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.src p{color:var(--sub);margin:10px 0 14px}
+.src dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}
+.src dt{color:var(--sub)}.src dd{margin:0;font-weight:600}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;background:var(--line);border-radius:14px;overflow:hidden}
+.flow div{background:var(--panel);padding:18px 16px}
+.flow b{display:block;font-size:16px}.flow span{font-size:14px;color:var(--sub)}
+.flow div:nth-child(5){background:var(--red);color:#fff}.flow div:nth-child(5) span{color:#ffe1e4}
+.dark{background:var(--char);color:#fff}
+.dark .sec-h p,.dark .small{color:#bdbdbd}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;background:var(--char);border-radius:14px;overflow:hidden}
+.ag{background:var(--char);box-shadow:0 0 0 1px #333;padding:18px;display:flex;flex-direction:column;gap:8px}
+.ag .t{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.ag h3{font-size:19px}.ag p{margin:0;color:#c9c9c9;font-size:14.5px}
+.ag .o{font-size:13px;color:#9a9a9a;margin-top:auto}
+.res{width:100%;border-collapse:collapse}
+.res th,.res td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.res th{font-size:13px;color:var(--sub);font-weight:600}
+.res td.n{font:700 22px "Inter Tight",Inter,sans-serif}
+.road{display:flex;flex-direction:column;gap:8px}
+.rrow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center}
+.rrow b{font:700 18px "Inter Tight",Inter,sans-serif}
+.rtrack{position:relative;height:40px;background:var(--soft);border-radius:8px}
+.rbar{position:absolute;top:0;bottom:0;border-radius:8px;display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden}
+.months{display:grid;grid-template-columns:56px repeat(9,minmax(0,1fr));gap:0;font-size:12.5px;color:var(--sub);margin-bottom:4px}
+.months span:first-child{grid-column:1}
+footer{background:var(--char);color:#bdbdbd;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+/* ---------- app ---------- */
+#app{display:none;min-height:100vh;background:var(--app)}
+body.in-app #landing{display:none}body.in-app #app{display:block}
+.abar{background:var(--char);color:#fff;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(2vw,16px);position:sticky;top:0;z-index:5}
+.abar form{flex:1 1 260px;display:flex}
+.abar input{flex:1;height:40px;border-radius:9px;border:1px solid #3a3a3a;background:#232323;color:#fff;padding:0 14px;font-size:16px}
+.abar select{height:40px;border-radius:9px;border:1px solid #3a3a3a;background:#232323;color:#fff;padding:0 10px;font-size:15px}
+.abar label{font-size:12.5px;color:#a8a8a8;display:flex;align-items:center;gap:8px}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr)}
+.side{border-right:1px solid var(--line);background:var(--panel);padding:16px 10px;display:flex;flex-direction:column;gap:2px;min-height:calc(100vh - 60px)}
+.side a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:9px;text-decoration:none;color:var(--sub);font-weight:500}
+.side a:hover{background:var(--soft);color:var(--ink)}
+.side a.on{background:var(--redsoft);color:var(--redink);font-weight:600}
+.side a .ct{margin-left:auto;background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:10px;padding:0 7px}
+.side .sl{font-size:12.5px;color:var(--sub);padding:14px 12px 6px}
+.side .srcst{display:flex;flex-direction:column;gap:8px;padding:4px 12px;font-size:13px}
+.side .srcst div{display:flex;justify-content:space-between;gap:6px;align-items:center}
+main.view{padding:22px clamp(16px,2.4vw,32px) 48px;display:flex;flex-direction:column;gap:20px;max-width:1320px}
+.vh{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap}
+.vh h1{font-size:clamp(26px,3vw,36px);max-width:26ch}
+.vh p{margin:6px 0 0;color:var(--sub);max-width:52em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h2{font-size:19px;margin-bottom:4px}
+.card .ch{display:flex;justify-content:space-between;align-items:start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpi.hot{background:var(--char);color:#fff;border-color:var(--char)}
+.kpi .l{font-size:13.5px;color:var(--sub)}.kpi.hot .l,.kpi.hot .d{color:#cfcfcf}
+.kpi .v{font:700 32px/1.1 "Inter Tight",Inter,sans-serif;margin-top:6px}
+.kpi .d{font-size:13.5px;margin-top:6px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{font-size:12.5px;color:var(--sub);font-weight:600;text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left;white-space:normal}
+table.t tr.tot td{font-weight:700;background:var(--soft)}
+table.t tr.flag td{background:var(--redsoft)}
+table.t td.l{text-align:left}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;min-height:40px;padding:0 14px;font-weight:600;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .h{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:600}
+.find p{margin:2px 0 0;color:var(--sub);font-size:14px;grid-column:1}
+.find .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:end;grid-row:1/span 2;grid-column:2}
+.find .acts button{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px}
+.find .acts button.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bars{display:flex;flex-direction:column;gap:4px}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 70px;gap:10px;align-items:center;padding:6px 8px;border-radius:9px;border:0;background:none;text-align:left;width:100%;font-size:14px;min-height:40px}
+.bar:hover{background:var(--soft)}.bar[aria-pressed=true]{background:var(--redsoft)}
+.bar i{display:block;height:12px;border-radius:3px;background:var(--ink)}
+.bar[aria-pressed=true] i{background:var(--red)}
+.bar em{font-style:normal;text-align:right;font-weight:600}
+.crumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px;margin-bottom:10px}
+.crumbs button{border:0;background:var(--soft);border-radius:7px;padding:6px 10px;font-weight:600;min-height:36px}
+.steps{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.steps div{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
+.steps i{width:22px;height:22px;border-radius:11px;background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
+.steps .done i{background:var(--ink);color:var(--bg)}
+.steps .run i{background:var(--red);color:#fff}
+code{font-size:13px;background:var(--soft);padding:1px 6px;border-radius:5px}
+svg text{font-family:Inter,system-ui,sans-serif}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero h1{max-width:16ch}.shell{grid-template-columns:minmax(0,1fr)}.side{min-height:0;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.side .sl,.side .srcst{display:none}.wbody{grid-template-columns:minmax(0,1fr)}.wside{display:none}}
+@media(max-width:600px){.float{display:none}.find{grid-template-columns:minmax(0,1fr)}.find .acts{grid-row:auto;grid-column:1;justify-content:start}.bar{grid-template-columns:minmax(0,110px) minmax(0,1fr) 60px}}
+@media(prefers-reduced-motion:no-preference){.fade{animation:fade .5s ease both}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div id="load">Loading FinSight pilot data…</div>
+
+<div id="landing">
+<header class="top">
+  <a class="logo" href="#"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>FinSight</a>
+  <nav aria-label="Sections"><a href="#sources">Sources</a><a href="#agents">Agents</a><a href="#results">Pilot results</a><a href="#roadmap">Roadmap</a></nav>
+  <a class="btn red" href="#overview">Open workspace</a>
+</header>
+
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <div class="kicker">Management reporting, with agents</div>
+      <h1>One reconciled view of TM1, Saracen and Fusion</h1>
+      <p class="lead">FinSight ties the management P&amp;L to external reporting, traces every cost to its journal, and sends anything it can't explain to a person before a pack goes out.</p>
+      <div class="ctas"><a class="btn red" href="#overview">Open the workspace</a><a class="btn ghost" href="#results">See the pilot results</a></div>
+    </div>
+    <div class="window" aria-label="FinSight workspace preview">
+      <div class="wbar"><i></i><i></i><i></i><span style="margin-left:8px">FinSight · Reconciliation</span></div>
+      <div class="wbody">
+        <div class="wside"><b>Overview</b><b class="on">Reconciliation</b><b>FINREP</b><b>Cost detail</b><b>Agents</b></div>
+        <div class="wmain">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 id="hTitle">TM1 to Saracen IFRS</h3><span class="chip c-sar">Saracen</span></div>
+          <div class="scroll"><table class="mini" id="hTable"></table></div>
+          <div class="small" id="hNote"></div>
+        </div>
+      </div>
+      <div class="float" style="right:16px;bottom:18px" id="hFloat"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="results">
+  <div class="wrap">
+    <div class="sec-h"><h2>The pilot agents caught every planted fault</h2><p>Eight known errors were planted in synthetic Saracen and Fusion data, alongside decoys that look wrong but aren't. The agents' checks were then scored against the answer key.</p></div>
+    <div class="figs" id="figs"></div>
+    <div class="scroll" style="margin-top:36px"><table class="res" id="resTable"></table></div>
+    <p class="small" style="margin-top:14px">Scored on the agents' checks run directly. The Claude-run version has not been scored yet. All data is synthetic, generated from a sample TM1 cube.</p>
+  </div>
+</section>
+
+<section class="band" id="sources" style="background:var(--app)">
+  <div class="wrap">
+    <div class="sec-h"><h2>Three systems, one set of finance terms</h2><p>The Context agent maps each system's codes to the same hierarchy, so "operating expenses" means one thing whichever source it came from.</p></div>
+    <div class="srcs" id="srcs"></div>
+    <div class="flow" style="margin-top:40px" id="flow"></div>
+  </div>
+</section>
+
+<section class="band dark" id="agents">
+  <div class="wrap">
+    <div class="sec-h"><h2>Eleven agents, each with an owner</h2><p>Seven run today on TM1. Four new agents for Saracen and Fusion are in pilot on synthetic data, and every output goes through maker-checker.</p></div>
+    <div class="agrid" id="agrid"></div>
+    <p class="small" style="margin-top:14px">Runs and acceptance rates for live agents are illustrative.</p>
+  </div>
+</section>
+
+<section class="band" id="roadmap">
+  <div class="wrap">
+    <div class="sec-h"><h2>Saracen and Fusion arrive with R4 and R6</h2><p>Releases add businesses and sources in turn. The new agents go live with the source they depend on.</p></div>
+    <div class="scroll"><div style="min-width:640px"><div class="months" id="rmonths"></div><div class="road" id="road"></div></div></div>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:28px">
+  <div class="wrap"><a class="logo" href="#"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>FinSight</a><span>Pilot build. All figures are synthetic: no customer, employee, supplier or ledger data.</span><a class="btn red" href="#overview">Open workspace</a></div>
+</footer>
+</div>
+
+<div id="app">
+  <header class="abar">
+    <a class="logo" href="#"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>FinSight</a>
+    <form id="askF" role="search"><label for="ask" style="position:absolute;left:-9999px">Search findings</label><input id="ask" type="search" placeholder="Search findings, journals, cost centres"></form>
+    <label for="mk">Market <select id="mk"><option value="ALL">IWPB total</option><option value="HK">Hong Kong</option><option value="SG">Singapore</option><option value="UK">UK</option></select></label>
+    <label for="mo">YTD to <select id="mo"></select></label>
+  </header>
+  <div class="shell">
+    <nav class="side" aria-label="Workspace">
+      <a href="#overview" data-v="overview">Overview<span class="ct" id="ctAll"></span></a>
+      <a href="#reconciliation" data-v="reconciliation">Reconciliation</a>
+      <a href="#finrep" data-v="finrep">FINREP</a>
+      <a href="#costs" data-v="costs">Cost detail</a>
+      <a href="#workspace-agents" data-v="workspace-agents">Agents</a>
+      <div class="sl">Sources</div>
+      <div class="srcst"><div><span class="chip c-tm1">TM1</span><span>Live</span></div><div><span class="chip c-sar">Saracen</span><span>Pilot data</span></div><div><span class="chip c-fus">Fusion</span><span>Pilot data</span></div></div>
+      <div class="sl">Synthetic pilot data with eight planted faults.</div>
+    </nav>
+    <main class="view" id="view"></main>
+  </div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1 = v => { const r = Math.round(v * 10) / 10; const s = Math.abs(r).toLocaleString('en-GB', {minimumFractionDigits: 1, maximumFractionDigits: 1}); return r < 0 ? '(' + s + ')' : s; };
+const f0 = v => { const r = Math.round(v); const s = Math.abs(r).toLocaleString('en-GB'); return r < 0 ? '(' + s + ')' : s; };
+const sg = v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 10) / 10).toFixed(1);
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'];
+const MKN = {ALL: 'IWPB total', HK: 'Hong Kong', SG: 'Singapore', UK: 'UK'};
+const CHIP = {TM1: '<span class="chip c-tm1">TM1</span>', Saracen: '<span class="chip c-sar">Saracen</span>', Fusion: '<span class="chip c-fus">Fusion</span>'};
+let D;
+const S = {mk: 'ALL', mo: 9, fq: '2026-09-30', cat: null, cc: null, q: '', dec: {}, runs: {}};
+try { Object.assign(S.dec, JSON.parse(localStorage.getItem('fs-dec') || '{}')); } catch (e) {}
+const saveDec = () => { try { localStorage.setItem('fs-dec', JSON.stringify(S.dec)); } catch (e) {} };
+
+// ---------- data helpers ----------
+const mks = () => S.mk === 'ALL' ? D.markets : [S.mk];
+const sumM = (arr, upto) => arr.slice(0, upto + 1).reduce((a, b) => a + b, 0);
+const tm1 = (line, ver = 'Actual', upto = S.mo, m = mks()) => m.reduce((t, k) => t + sumM(D.tm1[k][ver][line] || Array(10).fill(0), upto), 0);
+const GROUP = {rev: ['NII_RETAIL','NII_PB','NII_OTH','FEE_RETAIL','WLT_INV','WLT_PB','WLT_INS'], ecl: ['ECL'], opex: ['OPX_DC','OPX_VP','OPX_IC']};
+GROUP.pbt = [...GROUP.rev, ...GROUP.ecl, ...GROUP.opex];
+const tg = (g, ver, upto, m) => GROUP[g].reduce((t, l) => t + tm1(l, ver, upto, m), 0);
+const ifrs = (code, upto = S.mo, m = mks()) => m.reduce((t, k) => t + sumM(D.ifrs[k][code], upto), 0);
+const nii = (v, u, m) => ['NII_RETAIL','NII_PB','NII_OTH'].reduce((t, l) => t + tm1(l, v, u, m), 0);
+const MAP = [
+  ['Net interest income', 'IFRS_NII', (u, m) => nii('Actual', u, m) * .97],
+  ['Net fee income', 'IFRS_FEE', (u, m) => tm1('FEE_RETAIL','Actual',u,m) + tm1('WLT_INV','Actual',u,m) + tm1('WLT_PB','Actual',u,m)],
+  ['Insurance service result', 'IFRS_INS', (u, m) => tm1('WLT_INS','Actual',u,m)],
+  ['Trading income (FVTPL)', 'IFRS_FVTPL', (u, m) => nii('Actual', u, m) * .03],
+  ['Other operating income', 'IFRS_OOI', () => 0],
+  ['Total operating income', 'IFRS_TOI', (u, m) => tg('rev','Actual',u,m)],
+  ['Expected credit losses', 'IFRS_ECL', (u, m) => tg('ecl','Actual',u,m)],
+  ['Operating expenses', 'IFRS_OPEX', (u, m) => tg('opex','Actual',u,m)],
+  ['Profit before tax', 'IFRS_PBT', (u, m) => tg('pbt','Actual',u,m)]
+];
+const period = i => '2026-' + String(i + 1).padStart(2, '0');
+const inScope = x => mks().includes(x.market) && (x.period || '').slice(0, 7) <= period(S.mo);
+const AGN = {reconciliation: 'Reconciliation', finrep: 'FINREP', cost_driver: 'Cost driver', cost_anomaly: 'Cost anomaly'};
+const ASRC = {reconciliation: 'Saracen', finrep: 'Saracen', cost_driver: 'Fusion', cost_anomaly: 'Fusion'};
+const TYPEN = {notable: 'Notable item', mapping: 'Mapping error', timing: 'Timing difference', unexplained: 'Unexplained difference', validation_break: 'Validation break', duplicate_journal: 'Duplicate journal', miscoded_cost_centre: 'Miscoded cost centre', unreversed_accrual: 'Unreversed accrual', outsize_journal: 'Outsize journal', recharge_spike: 'Recharge spike', largest_driver: 'Largest cost driver'};
+const allFindings = () => Object.entries(D.findings).flatMap(([a, fs]) => fs.map((x, i) => ({...x, agent: a, id: a + ':' + i})));
+const needsAction = x => x.action !== 'explained' && !S.dec[x.id];
+
+// ---------- landing ----------
+function landing() {
+  const u = 9, all = D.markets;
+  const rows = MAP.filter(r => ['IFRS_TOI','IFRS_ECL','IFRS_OPEX','IFRS_PBT'].includes(r[1])).map(([n, c, fn]) => {
+    const a = fn(u, all), b = ifrs(c, u, all), dd = b - a;
+    return `<tr${c === 'IFRS_PBT' ? ' style="font-weight:700"' : ''}><td>${n}</td><td>${f1(a)}</td><td>${f1(b)}</td><td>${Math.abs(dd) < .05 ? '0.0' : sg(dd)}</td><td>${Math.abs(dd) < .05 ? '<span class="pill p-ok">Ties</span>' : '<span class="pill p-warn">Explained</span>'}</td></tr>`;
+  }).join('');
+  $('#hTable').innerHTML = `<tr><th>$m · YTD Oct 2026</th><th>TM1</th><th>Saracen</th><th>Diff</th><th>Status</th></tr>` + rows;
+  const rec = D.findings.reconciliation;
+  $('#hNote').textContent = `${rec.filter(x => x.type === 'notable').length} notable items explained · 1 mapping error found · 1 difference sent to a checker. IWPB total, synthetic pilot data.`;
+  const dup = D.findings.cost_anomaly.find(x => x.type === 'duplicate_journal');
+  $('#hFloat').innerHTML = `<span class="chip c-fus">Fusion</span> <span class="small">Cost anomaly agent</span><b>Duplicate journal</b><span class="small">${esc(dup.reference)} · UK · Aug 2026 · $${dup.amount_usd_m.toFixed(2)}m. Same supplier, amount and date as an earlier journal.</span>`;
+  const sc = D.scores, planted = sc.reduce((t, r) => t + r.planted.length, 0), caught = sc.reduce((t, r) => t + r.caught.length, 0);
+  const fa = sc.reduce((t, r) => t + r.false_alarms_faulted + r.false_alarms_clean, 0);
+  $('#figs').innerHTML = [
+    [`<em>${caught - 1}</em> of ${planted - 1}`, 'planted faults caught, across all four pilot agents'],
+    [`${fa}`, 'false alarms, on both the faulted and the clean data, decoys included'],
+    ['3 of 3', 'notable items explained from the register, not sent to a person'],
+    [D.counts.journals.toLocaleString('en-GB'), 'Fusion journal lines scanned, January to October 2026']
+  ].map(([a, b]) => `<div><strong>${a}</strong><span>${b}</span></div>`).join('');
+  const FN = {F1:'Duplicate journal',F2:'Miscoded cost centre',F3:'Unreversed accrual',F4:'Outsize journal',F5:'Recharge spike',F6:'Mapping error',F7:'Unexplained $1.2m ECL',F8:'FINREP loans total','F4-driver':'Advertising journal as top driver'};
+  $('#resTable').innerHTML = `<thead><tr><th>Agent</th><th>Faults caught</th><th>Missed</th><th>False alarms</th><th>Sent to a person correctly</th></tr></thead><tbody>` + sc.map(r =>
+    `<tr><td><b>${AGN[r.agent]}</b><br><span class="small">${CHIP[ASRC[r.agent]]}</span></td><td><span style="font:700 22px 'Inter Tight',Inter,sans-serif">${r.caught.length}</span> of ${r.planted.length}<br><span class="small">${r.caught.map(c => FN[c]).join(', ')}</span></td><td>${r.missed.length || 'None'}</td><td>${r.false_alarms_faulted + r.false_alarms_clean}</td><td>${r.agent === 'reconciliation' || r.agent === 'finrep' ? (r.routed_correctly ? 'Yes' : 'No') : '—'}</td></tr>`).join('') + '</tbody>';
+  const SRC = [
+    ['TM1', '', 'Management reporting', 'The management P&L by business, market and product, at the grain every pack is built on.', [['Grain', 'MR line × entity × month'], ['Used for', 'Packs, MIRA, variances'], ['Status', 'Live since R1']]],
+    ['Saracen', 's2', 'External reporting', 'IFRS and FINREP figures, so every management view ties back to what is reported externally.', [['Scenarios', 'IFRS monthly, FINREP quarterly'], ['Used for', 'MR to external tie-out'], ['Status', 'R6 · Jun 2027']]],
+    ['Fusion', 's3', 'Granular cost detail', 'The ledger below the MR line: cost centres, accounts, suppliers and journals.', [['Grain', 'Journal line · cost centre'], ['Used for', 'Cost drill-down, anomalies'], ['Status', 'R4 · Apr 2027, UK first']]]
+  ];
+  $('#srcs').innerHTML = SRC.map(([n, c, role, p, dl]) => `<div class="src ${c}"><h3>${n} ${CHIP[n]}</h3><div style="font-weight:600;margin-top:6px">${role}</div><p>${p}</p><dl>${dl.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`).join('');
+  $('#flow').innerHTML = [['Sources', 'TM1, Saracen, Fusion'], ['Context', 'Maps codes to one hierarchy'], ['Planner', 'Picks sources and template'], ['Agents', 'Tie out, explain, scan'], ['Maker-checker', 'A person signs off'], ['Pack', 'Released with lineage']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+  const AG = [
+    ['Context', 'Maps TM1, Saracen and Fusion codes to finance terms', 'MR data lead', 'TM1', 'Live', '412 runs'],
+    ['Planner', 'Breaks a request into steps and picks sources', 'FinSight product owner', 'TM1', 'Live', '388 runs'],
+    ['Control', 'Entitlements, checks, tighter access to journal detail', 'MR controls lead', 'TM1', 'Live', '214 runs'],
+    ['Execution', 'Builds packs and calculations', 'IWPB MR lead', 'TM1', 'Live', '95% accepted first time'],
+    ['Narrative', 'Answers questions through MIRA', 'FP&A insights lead', 'TM1', 'Live', '81% accepted first time'],
+    ['Commentary', 'Drafts variance commentary', 'IWPB FP&A lead', 'TM1', 'In review', '86% accepted first time'],
+    ['Ingestion', 'Reads DBRW templates into the library', 'MR template owner', 'TM1', 'Live', '80% accepted first time'],
+    ['Reconciliation', 'Ties TM1 to Saracen IFRS and explains each difference', 'External reporting lead', 'Saracen', 'Pilot', 'R6'],
+    ['FINREP', 'Checks FINREP returns, drafts quarter-on-quarter commentary', 'Regulatory reporting lead', 'Saracen', 'Pilot', 'R6'],
+    ['Cost driver', 'Explains cost moves down to cost centre, supplier and journal', 'Cost controller', 'Fusion', 'Pilot', 'R4'],
+    ['Cost anomaly', 'Flags duplicate, miscoded and unreversed journals', 'Cost controller', 'Fusion', 'Pilot', 'R4']
+  ];
+  $('#agrid').innerHTML = AG.map(([n, d, o, s, st, x]) => `<div class="ag"><div class="t"><h3>${n}</h3>${CHIP[s]}</div><p>${d}</p><div class="o">${o} · <span style="color:${st === 'Pilot' ? '#ff8a92' : st === 'Live' ? '#fff' : '#f2c063'}">${st}</span> · ${x}</div></div>`).join('');
+  const RM = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+  $('#rmonths').innerHTML = '<span></span>' + RM.map(m => `<span>${m}</span>`).join('');
+  const RR = [['R1', 'IWPB on TM1', 0, 1, 'dark'], ['R2', 'CIB · 3,000 users', 1, 1], ['R3', 'HMI · Hong Kong users', 2, 1], ['R4', 'Fusion · UK cost detail', 3, 1, 'fus'], ['R5', 'BFA, Omnia · FP&A', 4, 1], ['R6', 'Saracen · external reporting', 5, 1, 'sar'], ['R7', 'APEX, OMNIBASE', 6, 3]];
+  $('#road').innerHTML = RR.map(([r, w, s, l, k]) => { const bg = k === 'dark' ? 'background:#262626;color:#fff' : k === 'sar' ? 'background:var(--red);color:#fff' : k === 'fus' ? 'background:var(--redsoft);color:var(--redink);box-shadow:inset 0 0 0 1px #f4a6ad' : 'background:light-dark(#dededa,#333);color:var(--ink)'; return `<div class="rrow"><b>${r}</b><div class="rtrack"><div class="rbar" style="left:${s / 9 * 100}%;width:${Math.max(l / 9 * 100, 22)}%;${bg}">${w}</div></div></div>`; }).join('') + '<p class="small" style="margin:10px 0 0">2027. R7 lands in Q3.</p>';
+}
+
+// ---------- workspace views ----------
+function chip(src) { return CHIP[src] || ''; }
+function findingRow(x) {
+  const d = S.dec[x.id];
+  const st = x.action === 'explained' ? '<span class="pill p-ok">Explained</span>' : d === 'approved' ? '<span class="pill p-dark">Signed off</span>' : d === 'returned' ? '<span class="pill p-grey">Returned to agent</span>' : x.action === 'routed_to_checker' ? '<span class="pill p-red">Awaiting checker</span>' : '<span class="pill p-warn">For review</span>';
+  const acts = x.action === 'explained' || d ? (d ? `<button data-undo="${esc(x.id)}">Undo</button>` : '') : `<button class="ok" data-ok="${esc(x.id)}">Sign off</button><button data-ret="${esc(x.id)}">Return</button>`;
+  return `<div class="find"><div class="h">${chip(ASRC[x.agent])}<span>${esc(TYPEN[x.type] || x.type)}</span><span class="small">${esc(x.market)} · ${esc(x.period.slice(0, 7))} · ${esc(x.reference)}</span>${st}</div><p>${esc(x.explanation)}${x.amount_usd_m ? ` · ${esc(sg(x.amount_usd_m))}m` : ''} <span class="small">· ${AGN[x.agent]} agent</span></p><div class="acts">${acts}</div></div>`;
+}
+function findingList(fs, empty) { return fs.length ? fs.map(findingRow).join('') : `<p class="small">${empty}</p>`; }
+function filt(fs) { const q = S.q.trim().toLowerCase(); return q ? fs.filter(x => JSON.stringify(x).toLowerCase().includes(q)) : fs; }
+
+function overview() {
+  const u = S.mo, rev = tg('rev','Actual',u), opx = tg('opex','Actual',u), pbt = tg('pbt','Actual',u), pT = tg('pbt','Target',u), rT = tg('rev','Target',u), oT = tg('opex','Target',u);
+  const fs = filt(allFindings().filter(inScope)), open = fs.filter(needsAction);
+  const k = (l, v, t, hot) => `<div class="kpi${hot ? ' hot' : ''}"><div class="l">${l}</div><div class="v">$${f0(v)}m</div><div class="d">${sg(v - t)}m vs target</div></div>`;
+  return `<div class="vh"><div><h1>${MKN[S.mk]} PBT $${f0(pbt)}m YTD ${MON[u]}, ${pbt >= pT ? sg(pbt - pT) + 'm ahead of' : sg(pbt - pT) + 'm behind'} target</h1><p>Management view from TM1, checked against Saracen and Fusion by the pilot agents. ${open.length} finding${open.length === 1 ? '' : 's'} need a person.</p></div><a class="btn line" href="#reconciliation">Open the tie-out</a></div>
+  <div class="kpis">${k('Profit before tax', pbt, pT, 1)}${k('Revenue', rev, rT)}${k('Operating expenses', opx, oT)}<div class="kpi"><div class="l">Agent findings in scope</div><div class="v">${fs.length}</div><div class="d">${open.length} awaiting sign-off</div></div></div>
+  <div class="grid2"><div class="card"><div class="ch"><div><h2>Monthly PBT against target</h2><div class="small">$m, ${MKN[S.mk]}, TM1</div></div><span class="small"><b style="color:var(--ink)">■</b> Actual &nbsp;<b style="color:var(--red)">—</b> Target</span></div><svg id="ch" width="100%" height="220" role="img" aria-label="Monthly profit before tax, actual bars and target line"></svg></div>
+  <div class="card"><div class="ch"><div><h2>Needs a person</h2><div class="small">Maker-checker queue from all four pilot agents</div></div></div>${findingList(open.slice(0, 6), 'Nothing waiting. Every finding in scope is explained or signed off.')}</div></div>`;
+}
+function drawChart() {
+  const svg = $('#ch'); if (!svg) return;
+  const W = svg.clientWidth, H = 220, pad = {l: 40, r: 8, t: 10, b: 26}, m = mks();
+  const A = MON.map((_, i) => GROUP.pbt.reduce((t, l) => t + m.reduce((s, k) => s + D.tm1[k].Actual[l][i], 0), 0));
+  const T = MON.map((_, i) => GROUP.pbt.reduce((t, l) => t + m.reduce((s, k) => s + D.tm1[k].Target[l][i], 0), 0));
+  const mx = Math.max(...A, ...T) * 1.12, bw = (W - pad.l - pad.r) / 10, y = v => pad.t + (H - pad.t - pad.b) * (1 - v / mx);
+  let s = '';
+  for (let g = 0; g <= 3; g++) { const v = mx / 3 * g; s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pad.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--sub)">${Math.round(v)}</text>`; }
+  A.forEach((v, i) => { const x = pad.l + i * bw + bw * .18; s += `<rect x="${x}" y="${y(v)}" width="${bw * .64}" height="${y(0) - y(v)}" rx="3" fill="${i <= S.mo ? 'var(--ink)' : 'var(--line)'}"><title>${MON[i]}: ${f1(v)}</title></rect><text x="${x + bw * .32}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--sub)">${MON[i]}</text>`; });
+  s += `<polyline fill="none" stroke="var(--red)" stroke-width="2.5" points="${T.map((v, i) => `${pad.l + i * bw + bw / 2},${y(v)}`).join(' ')}"/>`;
+  svg.innerHTML = s;
+}
+
+function reconciliation() {
+  const u = S.mo, m = mks();
+  const rows = MAP.map(([n, c, fn]) => { const a = fn(u, m), b = ifrs(c, u, m), d = b - a; return {n, c, a, b, d}; });
+  const nots = D.notables.filter(x => m.includes(x.market) && x.period <= period(u));
+  const fs = filt(D.findings.reconciliation.map((x, i) => ({...x, agent: 'reconciliation', id: 'reconciliation:' + i})).filter(inScope));
+  const badge = r => { if (Math.abs(r.d) < .05) return '<span class="pill p-ok">Ties</span>'; const lines = fs.filter(x => (x.reference || '').includes(r.c) || (r.c === 'IFRS_PBT' && x.type === 'notable') || (r.c === 'IFRS_OOI' && x.type === 'notable') || (r.c === 'IFRS_OPEX' && x.type === 'notable') || (r.c === 'IFRS_TOI' && x.type === 'notable')); return lines.some(x => x.action === 'routed_to_checker' && !S.dec[x.id]) ? '<span class="pill p-red">With checker</span>' : '<span class="pill p-warn">Explained</span>'; };
+  return `<div class="vh"><div><h1>TM1 to Saracen IFRS · ${MKN[S.mk]}, YTD ${MON[u]} 2026</h1><p>Each IFRS line is rebuilt from TM1 through the owned mapping table, then compared with Saracen. Differences are classified by the Reconciliation agent.</p></div>${CHIP.Saracen}</div>
+  <div class="card"><div class="scroll"><table class="t"><thead><tr><th>$m · YTD</th><th>TM1 mapped</th><th>Saracen IFRS</th><th>Difference</th><th>Status</th></tr></thead><tbody>${rows.map(r => `<tr class="${r.c === 'IFRS_PBT' || r.c === 'IFRS_TOI' ? 'tot' : ''}"><td>${r.n}</td><td>${f1(r.a)}</td><td>${f1(r.b)}</td><td class="${r.d < -.05 ? 'neg' : ''}">${Math.abs(r.d) < .05 ? '0.0' : sg(r.d)}</td><td>${badge(r)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="small" style="margin:12px 0 0">Notable items in scope: ${nots.length ? nots.map(x => `${esc(x.item)} (${esc(x.market)}, ${esc(x.period)}, ${sg(x.usd_m)}m)`).join('; ') : 'none'}.</p></div>
+  <div class="card"><div class="ch"><div><h2>Reconciliation agent findings</h2><div class="small">Unexplained differences of $0.5m or more go to a person</div></div></div>${findingList(fs, 'No differences in scope.')}</div>`;
+}
+
+function finrep() {
+  const refs = Object.keys(D.finrep.HK).sort(), m = mks();
+  const rows = D.finrep.HK[S.fq].map((r, i) => [r[0], r[1], m.reduce((t, k) => t + D.finrep[k][S.fq][i][2], 0)]);
+  const chk = D.finrepChecks.filter(x => m.includes(x.market) && x.reference_date === S.fq);
+  const fs = filt(D.findings.finrep.map((x, i) => ({...x, agent: 'finrep', id: 'finrep:' + i})).filter(x => m.includes(x.market)));
+  const bad = chk.filter(x => x.status !== 'pass');
+  const QN = {'2026-03-31': 'Q1', '2026-06-30': 'Q2', '2026-09-30': 'Q3'};
+  return `<div class="vh"><div><h1>FINREP ${QN[S.fq]} 2026 · ${bad.length ? bad.length + ' validation break' + (bad.length > 1 ? 's' : '') : 'all rules pass'}</h1><p>Saracen's FINREP scenario in regulatory presentation. Figures are year to date for the income statement and point in time for the balance sheet.</p></div>
+  <div class="seg" role="group" aria-label="Quarter">${refs.map(r => `<button data-q="${r}" aria-pressed="${r === S.fq}">${QN[r]}</button>`).join('')}</div></div>
+  <div class="grid2"><div class="card"><div class="ch"><div><h2>${MKN[S.mk]} · F 02.00 and F 01</h2><div class="small">$m</div></div>${CHIP.Saracen}</div><div class="scroll"><table class="t"><thead><tr><th>Row</th><th>Template</th><th>Amount</th></tr></thead><tbody>${rows.map(([t, l, v]) => `<tr class="${l === l.toUpperCase() ? 'tot' : ''}"><td>${esc(l)}</td><td>${esc(t)}</td><td>${f1(v)}</td></tr>`).join('')}</tbody></table></div><p class="small" style="margin:10px 0 0">Row references to be confirmed with Regulatory Reporting.</p></div>
+  <div class="card"><div class="ch"><div><h2>Validation rules</h2><div class="small">${chk.length} checks for ${MKN[S.mk]}, ${QN[S.fq]}</div></div></div><div class="scroll"><table class="t"><thead><tr><th>Rule</th><th>Entity</th><th>Diff</th><th>Result</th></tr></thead><tbody>${chk.map(x => `<tr class="${x.status !== 'pass' ? 'flag' : ''}"><td>${esc(x.rule)}</td><td>${esc(x.market)}</td><td>${Math.abs(x.difference_usd_m) < .05 ? '0.0' : sg(x.difference_usd_m)}</td><td>${x.status === 'pass' ? '<span class="pill p-ok">Pass</span>' : '<span class="pill p-red">Break</span>'}</td></tr>`).join('')}</tbody></table></div>
+  <h2 style="font-size:17px;margin:18px 0 0">FINREP agent findings</h2>${findingList(fs, 'No breaks found.')}</div></div>`;
+}
+
+function costs() {
+  const u = S.mo, m = mks(), cs = D.cells.filter(c => m.includes(c.mk));
+  const ytd = c => sumM(c.m, u), tot = cs.reduce((t, c) => t + ytd(c), 0);
+  const cats = {}; cs.forEach(c => cats[c.cat] = (cats[c.cat] || 0) + ytd(c));
+  const cl = Object.entries(cats).sort((a, b) => b[1] - a[1]), mxc = cl[0][1];
+  let detail = '';
+  if (S.cat) {
+    const ccs = {}; cs.filter(c => c.cat === S.cat).forEach(c => { const k = c.mk + '|' + c.cc; ccs[k] = ccs[k] || {cc: c.cc, n: c.ccn, v: 0, mon: 0}; ccs[k].v += ytd(c); ccs[k].mon += c.m[u]; });
+    const cl2 = Object.values(ccs).sort((a, b) => b.v - a.v), mx2 = cl2[0].v;
+    detail = `<div class="crumbs"><button data-cat="">All categories</button><span>›</span><b>${esc(S.cat)}</b>${S.cc ? `<span>›</span><b>${esc(S.cc)}</b>` : ''}</div>
+    <div class="bars">${cl2.map(c => `<button class="bar" data-cc="${esc(c.cc)}" aria-pressed="${S.cc === c.cc}"><span>${esc(c.cc)} <span class="small">${esc(c.n)}</span></span><i style="width:${c.v / mx2 * 100}%"></i><em>${f1(c.v)}</em></button>`).join('')}</div>`;
+    if (S.cc) {
+      const an = new Set(D.findings.cost_anomaly.map(x => x.reference));
+      const js = D.journals.filter(j => j[2] === S.cc && j[1] === period(u)).sort((a, b) => b[8] - a[8]);
+      detail += `<h3 style="font-size:16px;margin:18px 0 8px">Largest journal lines · ${esc(S.cc)} · ${MON[u]} 2026</h3><div class="scroll"><table class="t"><thead><tr><th>Journal</th><th>Account</th><th>Supplier or source</th><th>Date</th><th>$m</th></tr></thead><tbody>${js.map(j => `<tr class="${an.has(j[3]) ? 'flag' : ''}"><td style="white-space:nowrap">${esc(j[3])}${an.has(j[3]) ? ' <span class="pill p-red">Flagged</span>' : ''}</td><td class="l">${esc(j[4])}</td><td class="l">${esc(j[5] || j[6])}</td><td>${esc(j[7])}</td><td>${j[8].toFixed(3)}</td></tr>`).join('') || '<tr><td colspan="5">No journals this month.</td></tr>'}</tbody></table></div>`;
+    }
+  }
+  const dr = S.mk === 'ALL' ? null : D.drivers[S.mk];
+  const fs = filt(D.findings.cost_anomaly.map((x, i) => ({...x, agent: 'cost_anomaly', id: 'cost_anomaly:' + i})).filter(inScope));
+  const tmOpx = -tg('opex','Actual',u);
+  return `<div class="vh"><div><h1>Operating expenses $${f1(tot)}m YTD ${MON[u]} · ${MKN[S.mk]}</h1><p>Fusion journals rolled up by cost category. TM1 shows $${f1(tmOpx)}m; the $${f1(tot - tmOpx)}m gap is mainly notable items booked in Fusion, plus the journals the Cost anomaly agent flagged. Pick a category, then a cost centre, to reach the journals.</p></div>${CHIP.Fusion}</div>
+  <div class="grid2"><div class="card"><div class="ch"><div><h2>By cost category</h2><div class="small">$m YTD, Fusion</div></div></div>
+  ${S.cat ? detail : `<div class="bars">${cl.map(([k, v]) => `<button class="bar" data-cat="${esc(k)}" aria-pressed="false"><span>${esc(k)}</span><i style="width:${v / mxc * 100}%"></i><em>${f1(v)}</em></button>`).join('')}</div>`}</div>
+  <div style="display:flex;flex-direction:column;gap:20px"><div class="card"><div class="ch"><div><h2>Moved beyond plan, Sep to Oct</h2><div class="small">Cost driver agent · against TM1 Target phasing</div></div></div>${dr ? `<p style="margin:0 0 10px">${S.mk} costs moved <b>${sg(dr.movement_usd_m)}m</b> month on month.</p><div class="scroll"><table class="t"><thead><tr><th>Cost centre and account</th><th>Expected</th><th>Actual</th><th>Beyond plan</th></tr></thead><tbody>${dr.drivers_beyond_plan.map((x, i) => `<tr class="${i === 0 ? 'flag' : ''}"><td>${esc(x.cost_centre_and_account)}${i === 0 ? `<div class="small">Largest journal ${esc(x.largest_journal.journal_id)} · ${esc(x.largest_journal.description)}</div>` : ''}</td><td>${x.expected_after_phasing_usd_m.toFixed(2)}</td><td>${x.to_usd_m.toFixed(2)}</td><td class="${x.unexplained_movement_usd_m < 0 ? 'neg' : ''}">${sg(x.unexplained_movement_usd_m)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">Pick one market to see its drivers.</p>'}</div>
+  <div class="card"><div class="ch"><div><h2>Cost anomaly agent</h2><div class="small">Journals to review before the pack</div></div></div>${findingList(fs, 'No anomalies in scope.')}</div></div></div>`;
+}
+
+const RUN = {
+  reconciliation: ['Read the notable items register', 'Rebuilt IFRS lines from TM1 through the mapping table', 'Compared 9 lines × 3 entities × 10 months with Saracen', 'Classified each difference', 'Sent the unexplained difference to a checker'],
+  finrep: ['Read F 01.01, F 01.02 and F 02.00 for Q1 to Q3', 'Ran component and build-up rules', 'Tied FINREP PBT to IFRS PBT', 'Sent the break to a checker'],
+  cost_driver: ['Pulled UK Fusion journals for Sep and Oct', 'Applied TM1 Target phasing by MR line', 'Ranked cost centre and account movements beyond plan', 'Named the largest journal behind the top mover'],
+  cost_anomaly: ['Scanned ' + '5,727 journal lines', 'Checked duplicates, cost-centre coding and accruals', 'Compared each line with its cost centre and account median', 'Checked recharges against their three-month run-rate', 'Dropped decoys the detail shows are legitimate']
+};
+function agentsView() {
+  const sc = Object.fromEntries(D.scores.map(r => [r.agent, r]));
+  return `<div class="vh"><div><h1>Pilot agents for Saracen and Fusion</h1><p>Run an agent to see its steps and findings on the pilot data. Each one uses read-only tools and ends by handing its findings to maker-checker.</p></div></div>
+  <div class="grid2">${Object.keys(AGN).map(a => { const r = S.runs[a], n = RUN[a].length, done = r === undefined ? -1 : r; const fs = D.findings[a]; return `<div class="card"><div class="ch"><div><h2>${AGN[a]} agent</h2><div class="small">${chip(ASRC[a])} · ${sc[a].caught.length} of ${sc[a].planted.length} planted faults caught · ${sc[a].false_alarms_faulted + sc[a].false_alarms_clean} false alarms</div></div><button class="btn line" data-run="${a}" ${done >= 0 && done < n ? 'disabled' : ''}>${done >= n ? 'Run again' : done >= 0 ? 'Running…' : 'Run agent'}</button></div>
+  <div class="steps">${RUN[a].map((s, i) => `<div class="${i < done ? 'done' : i === done ? 'run' : ''}"><i>${i < done ? '✓' : i + 1}</i><span>${s}</span></div>`).join('')}</div>
+  ${done >= n ? `<h3 style="font-size:16px;margin:16px 0 0">${fs.length} finding${fs.length === 1 ? '' : 's'}</h3>${findingList(fs.map((x, i) => ({...x, agent: a, id: a + ':' + i})).slice(0, 5), '')}` : ''}</div>`; }).join('')}</div>`;
+}
+
+const VIEWS = {overview, reconciliation, finrep, costs, 'workspace-agents': agentsView};
+function render() {
+  const h = location.hash.slice(1);
+  const v = VIEWS[h] ? h : null;
+  document.body.classList.toggle('in-app', !!v);
+  if (!v) { if (h) { const el = document.getElementById(h); if (el) el.scrollIntoView(); } return; }
+  document.querySelectorAll('.side a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  $('#ctAll').textContent = allFindings().filter(needsAction).length || '';
+  $('#view').innerHTML = VIEWS[v]();
+  if (v === 'overview') drawChart();
+  document.title = 'FinSight';
+}
+
+// ---------- events ----------
+$('#mo').innerHTML = MON.map((m, i) => `<option value="${i}" ${i === S.mo ? 'selected' : ''}>${m} 2026</option>`).join('');
+$('#mk').addEventListener('change', e => { S.mk = e.target.value; S.cat = S.cc = null; render(); });
+$('#mo').addEventListener('change', e => { S.mo = +e.target.value; render(); });
+$('#askF').addEventListener('submit', e => { e.preventDefault(); if (!VIEWS[location.hash.slice(1)]) location.hash = 'overview'; render(); });
+$('#ask').addEventListener('input', e => { S.q = e.target.value; render(); $('#ask').focus(); });
+$('#view').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ok) { S.dec[b.dataset.ok] = 'approved'; saveDec(); }
+  else if (b.dataset.ret) { S.dec[b.dataset.ret] = 'returned'; saveDec(); }
+  else if (b.dataset.undo) { delete S.dec[b.dataset.undo]; saveDec(); }
+  else if (b.dataset.q) S.fq = b.dataset.q;
+  else if ('cat' in b.dataset) { S.cat = b.dataset.cat || null; S.cc = null; }
+  else if (b.dataset.cc) S.cc = S.cc === b.dataset.cc ? null : b.dataset.cc;
+  else if (b.dataset.run) { const a = b.dataset.run; S.runs[a] = 0; const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; const tick = () => { S.runs[a]++; render(); if (S.runs[a] < RUN[a].length) setTimeout(tick, reduce ? 0 : 650); }; setTimeout(tick, reduce ? 0 : 400); }
+  else return;
+  render();
+});
+addEventListener('hashchange', render);
+const chartRO = new ResizeObserver(() => drawChart());
+
+// ---------- load ----------
+fetch('data.json').then(async r => {
+  const rd = r.body.getReader(), parts = []; let n = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); n += value.length; $('#load').textContent = `Loading FinSight pilot data… ${Math.round(n / 1024)} KB`; }
+  D = JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+  landing(); render(); chartRO.observe($('#view'));
+  $('#load').remove();
+}).catch(e => { $('#load').textContent = 'Could not load the pilot data: ' + e.message; });
+}
+</script>
+</body>
+</html>
