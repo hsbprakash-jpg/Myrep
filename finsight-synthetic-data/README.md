@@ -1,0 +1,60 @@
+# FinSight synthetic data: Saracen and Fusion
+
+Made-up data for building and demoing FinSight's Saracen and Fusion connections.
+It is generated from the same **sample TM1 cube** the FinSight prototype uses
+(IWPB Hong Kong, Singapore and UK, January to October 2026, USD), so all three
+sources reconcile to each other.
+
+Run `python3 generate.py` to rebuild everything in `output/` (fixed seed, so the
+output is the same every time).
+
+## What's in `output/`
+
+| File | Source | Rows | What it holds |
+|---|---|---|---|
+| `tm1_reference.csv` | TM1 | 990 | The sample cube by month, market and MR line, for Actual, Target and PY |
+| `saracen_ifrs.csv` | Saracen · IFRS scenario | 450 | IFRS income statement lines by entity and month (periodic and YTD), plus loans and customer accounts |
+| `saracen_finrep.csv` | Saracen · FINREP scenario | 180 | FINREP F 02.00 profit or loss (YTD) and F 01.01 / F 01.02 balance sheet rows, by entity, at Q1–Q3 2026 quarter ends |
+| `fusion_cost_detail.csv` | Fusion | 5,719 | Journal lines: legal entity, cost centre, natural account, cost category, supplier, journal source, local and USD amounts, and the MR, IFRS and FINREP line each maps to |
+| `reconciliation.csv` | All | 99 | The tie-out checks below, all tied |
+| `finsight_synthetic_data.xlsx` | All | | The same five tables as sheets, plus a README sheet |
+
+## How the sources tie
+
+| Check | Rule |
+|---|---|
+| Cost detail to MR | Fusion operating expenses, excluding notable items = TM1 Operating expenses (and by MR line: Direct cost ex VP, Variable pay, Indirect costs) |
+| External to ledger | Saracen IFRS Total operating expenses = Fusion operating expenses including notable items |
+| MR to external | TM1 PBT ex notables + notable items = Saracen IFRS Profit before tax |
+| FINREP to IFRS | Saracen FINREP profit before tax (YTD) = Saracen IFRS profit before tax (YTD) |
+
+### Mapping MR to IFRS (synthetic rules)
+
+- Net interest income = MR Banking NII less 3%, which IFRS presents as trading income (FVTPL).
+- Net fee income = Retail Banking fees + Wealth Investment Distribution + Wealth Private Bank.
+- Insurance service result = Wealth Insurance.
+- Operating expenses are built up from Fusion accounts: 61xxx staff → Employee compensation and benefits;
+  62xxx–68xxx → General and administrative; 69xxx → Depreciation and amortisation.
+- FINREP shows the same figures in regulatory presentation: gross interest and fee income and expense,
+  staff and other administrative expenses, depreciation, provisions (notable items) and impairment (ECL).
+
+### Notable items
+
+These are in Saracen and Fusion but not in TM1, which reports "ex notables":
+
+| Market | Month | Item | $m |
+|---|---|---|---|
+| SG | Mar 2026 | Gain on disposal of branch property | +6.0 |
+| UK | Jun 2026 | Customer redress provision | −12.0 |
+| HK | Sep 2026 | Restructuring costs | −8.5 |
+
+## Conventions and assumptions
+
+- Fusion amounts are debits (costs positive). TM1 and Saracen show costs as negatives.
+- USD is the reporting currency. Fusion local amounts use fixed synthetic rates
+  (HKD 7.80, SGD 1.34, GBP 0.79 per USD).
+- Entities (`LE_HK01`, `LE_SG01`, `LE_UK01`), cost centres and suppliers are invented.
+- Balances move evenly from the PY value at December 2025 to the Actual value at October 2026.
+- FINREP row references are left as `[EBA row reference to confirm]`. FINREP is produced for all three
+  entities here for illustration; in practice its scope follows the regulator's reporting perimeter.
+- No real customer, employee or supplier data is used.
