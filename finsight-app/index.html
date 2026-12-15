@@ -196,6 +196,11 @@ table.t td.l{text-align:left}
 .ax .aa{white-space:pre-wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.6}
 @media (min-width:1000px){.g-pk{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.g-lib{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
 @media (max-width:999px){.g-pk,.g-lib{grid-template-columns:minmax(0,1fr)}}
+.stf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 24px;margin-top:16px}
+.sl1{display:flex;flex-direction:column;gap:4px}.slh{display:flex;justify-content:space-between;gap:8px;font-size:14px}.slh output{font-weight:700;font-variant-numeric:tabular-nums}
+.sl1 input[type=range]{width:100%;min-height:32px;accent-color:var(--red)}
+.stdrv{display:flex;flex-direction:column;gap:10px}.sdr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px}.sdr b{text-align:right;font-variant-numeric:tabular-nums}
+.sbar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}.sbar i{display:block;height:100%;border-radius:5px}
 .pack .ptag{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--sub);margin-bottom:6px}
 .pack .phead{font-size:17px;font-weight:600;margin:10px 0 12px}
 .pts{margin-top:14px;display:flex;flex-direction:column;gap:8px}.pt{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start}
@@ -307,6 +312,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
       <a href="#finrep" data-v="finrep">FINREP</a>
       <a href="#costs" data-v="costs">Cost detail</a>
       <a href="#products" data-v="products">Products</a>
+      <a href="#stress" data-v="stress">Stress scenarios</a>
       <a href="#connections" data-v="connections">Connections</a>
       <div class="sl">Agentic workspace</div>
       <a href="#packs" data-v="packs">Request a pack</a>
@@ -775,7 +781,15 @@ const ASK_TOOLS = [
     description: 'Runs one pilot agent on the pilot data and returns its findings: reconciliation (TM1 to Saracen IFRS and the IFRS statements), finrep (FINREP validation), cost_driver (UK cost move Sep to Oct), cost_anomaly (Fusion journal scan), product (HMI and BFA to TM1).',
     inputSchema: {type: 'object', properties: {agent: {type: 'string', enum: Object.keys(AGN)}}, required: ['agent']},
     run: a => { const n = String(a.agent); if (!askAgents().includes(n)) throw new Error('that agent needs a source this session was not given'); const sc = D.scores.find(r => r.agent === n);
-      return {agent: n, findings: D.findings[n].map(x => ({market: x.market, period: x.period, type: x.type, reference: x.reference, amount_usd_m: x.amount_usd_m, explanation: x.explanation, action: x.action})), planted_faults_caught: sc && sc.caught}; }}
+      return {agent: n, findings: D.findings[n].map(x => ({market: x.market, period: x.period, type: x.type, reference: x.reference, amount_usd_m: x.amount_usd_m, explanation: x.explanation, action: x.action})), planted_faults_caught: sc && sc.caught}; }},
+  {src: 'TM1', name: 'stress_scenario', label: a => `Stress scenario · ${a.market || 'ALL'}`,
+    description: 'Runs a what-if stress on the next 12 months from the Aug to Oct 2026 TM1 run-rate, FINREP loans at 30 Sep and HMI/BFA products. Shocks: rate_bp (-300 to 300), unemployment_pp (0-6), house_price_fall_pct (0-40), equity_fall_pct (0-50), activity_pct (-20 to 10), cost_inflation_pct (0-10), usd_strength_pct (0-20, SGD and GBP only). Returns base and stressed PBT, impact by driver, equity, NPL ratio and Stage 2 by market, and the hardest-hit products. Illustrative sensitivities, not a regulatory stress test.',
+    inputSchema: {type: 'object', properties: {market: {type: 'string', enum: ['ALL', 'HK', 'SG', 'UK']}, rate_bp: {type: 'number'}, unemployment_pp: {type: 'number'}, house_price_fall_pct: {type: 'number'}, equity_fall_pct: {type: 'number'}, activity_pct: {type: 'number'}, cost_inflation_pct: {type: 'number'}, usd_strength_pct: {type: 'number'}}, required: ['market']},
+    run: a => { const c = (x, lo, hi) => Math.max(lo, Math.min(hi, +x || 0)), mk = ['ALL', 'HK', 'SG', 'UK'].includes(a.market) ? a.market : 'ALL';
+      const v = {rate: c(a.rate_bp, -300, 300), unemp: c(a.unemployment_pp, 0, 6), hpi: c(a.house_price_fall_pct, 0, 40), eq: c(a.equity_fall_pct, 0, 50), act: c(a.activity_pct, -20, 10), cost: c(a.cost_inflation_pct, 0, 10), fx: c(a.usd_strength_pct, 0, 20)}, R = stCalc(mk, v);
+      return {market: mk, shocks: v, pbt_base_usd_m: AX.r(R.base), pbt_stressed_usd_m: AX.r(R.str), impact_by_driver_usd_m: Object.fromEntries(ST_DRV.map(([k, l]) => [l, AX.r(R.drv[k])])), equity_change_after_tax_usd_m: AX.r(R.deq), equity_usd_m: AX.r(R.eqty),
+        by_market: Object.fromEntries(Object.entries(R.mk).map(([k, x]) => [k, {pbt_base: AX.r(x.base), pbt_stressed: AX.r(x.str), npl_ratio: [AX.r(x.npl), AX.r(x.nplS)], stage2_share: [AX.r(x.s2), AX.r(x.s2S)]}])),
+        products: Object.entries(R.prod).map(([p, o]) => ({product: D.productNames[p][0], base: AX.r(o[0]), stressed: AX.r(o[1])})).sort((x, y) => (x.stressed - x.base) - (y.stressed - y.base)).slice(0, 6)}; }}
 ];
 const askAgents = () => Object.keys(AGENT_NEEDS).filter(a => AGENT_NEEDS[a].every(s => ASK.on[s]) && (a !== 'product' || ASK.on.HMI || ASK.on.BFA));
 const askToolOn = t => t.src === 'HMI+BFA' ? ASK.on.HMI || ASK.on.BFA : t.src === 'Agents' ? askAgents().length > 0 : ASK.on[t.src];
@@ -788,7 +802,8 @@ const ASK_EX = [
   ['HMI', 'Which Hong Kong products are furthest behind Target, January to October?'],
   ['BFA', 'Compare credit cards in Singapore and the UK this year'],
   ['Fusion', 'Fusion costs by cost centre for UK, October'],
-  ['Saracen', 'Run the FINREP agent and explain each break']
+  ['Saracen', 'Run the FINREP agent and explain each break'],
+  ['TM1', 'What if rates fall 150bp and unemployment rises 3 in the UK?']
 ];
 function askRules() {
   const on = ASRCS.filter(s => ASK.on[s]);
@@ -873,9 +888,11 @@ function askParse(q) {
   const why = /\bwhy\b|explain|reason|compare|analy[sz]|trend|insight|what drove|driver|commentary|summar/.test(t);
   const has = re => re.test(t);
   let intent = null, extra = {};
-  const agent = has(/\bagent\b|\brun\b.*\b(check|scan|reconcil)/) && (has(/finrep/) ? 'finrep' : has(/reconcil|tie/) ? 'reconciliation' : has(/anomal|duplicate|scan/) ? 'cost_anomaly' : has(/driver/) ? 'cost_driver' : has(/product/) ? 'product' : null);
+  const stq = stParse(q);
+  const agent = !stq && has(/\bagent\b|\brun\b.*\b(check|scan|reconcil)/) && (has(/finrep/) ? 'finrep' : has(/reconcil|tie/) ? 'reconciliation' : has(/anomal|duplicate|scan/) ? 'cost_anomaly' : has(/driver/) ? 'cost_driver' : has(/product/) ? 'product' : null);
   const tm = t.match(/\bf ?(\d{2})\.(\d{2})(\.1)?\b/);
-  if (agent) { intent = 'agent'; extra.agent = agent; }
+  if (stq) { intent = 'stress'; extra.st = stq; }
+  else if (agent) { intent = 'agent'; extra.agent = agent; }
   else if (has(/finrep|\bcorep\b|regulatory return/) || tm) {
     intent = 'finrep';
     extra.tmpl = tm ? (`F ${tm[1]}.${tm[2]}${tm[3] || ''}` === 'F 04.04' ? 'F 04.04.1' : `F ${tm[1]}.${tm[2]}${tm[3] || ''}`)
@@ -892,7 +909,7 @@ function askParse(q) {
 }
 const ASK_INTENT = {
   ifrs_is: ['IFRS income statement', 'Saracen'], ifrs_bs: ['IFRS balance sheet', 'Saracen'], finrep: ['FINREP', 'Saracen'],
-  tm1: ['Management P&L', 'TM1'], costs: ['Operating costs', 'Fusion'], journals: ['Journal lines', 'Fusion'], products: ['Product P&L', 'HMI+BFA'], agent: ['Pilot agent', 'Agents']
+  tm1: ['Management P&L', 'TM1'], costs: ['Operating costs', 'Fusion'], journals: ['Journal lines', 'Fusion'], products: ['Product P&L', 'HMI+BFA'], agent: ['Pilot agent', 'Agents'], stress: ['Stress scenario', 'TM1']
 };
 function askLocal(x, r, free) {
   if (r.moErr) { x.state = 'err'; x.err = r.moErr + ' Ask for a month from January to October 2026.'; return; }
@@ -964,6 +981,13 @@ function askLocal(x, r, free) {
     const rows = Object.entries(agg).sort((a, b) => (a[1].pbt - a[1].tgt) - (b[1].pbt - b[1].tgt)), w = rows[0];
     x.text = `Product PBT year to date ${MON[u]} 2026 (${pm.map(k => MKN[k]).join(', ')}): **$${f1(rows.reduce((s, [, o]) => s + o.pbt, 0))}m**. Furthest behind Target: ${D.productNames[w[0]][0]} (${sg(w[1].pbt - w[1].tgt)}m).`;
     x.html = `<div class="scroll"><table class="t"><thead><tr><th>$m · YTD ${MON[u]}</th><th>Revenue</th><th>ECL</th><th>Costs</th><th>PBT</th><th>Target</th><th>vs Target</th></tr></thead><tbody>${rows.map(([p, o]) => `<tr><td class="l">${esc(D.productNames[p][0])}</td><td>${f1(o.rev)}</td><td>${f1(o.ecl)}</td><td>${f1(o.cost)}</td><td>${f1(o.pbt)}</td><td>${f1(o.tgt)}</td><td class="${o.pbt - o.tgt < -.05 ? 'neg' : ''}">${sg(o.pbt - o.tgt)}</td></tr>`).join('')}</tbody></table></div>${goto('products', 'Open products')}`;
+  } else if (r.intent === 'stress') {
+    const st = r.st, R = stCalc(mkSel, st.v), T = stTables(R, true);
+    x.route = `Stress scenario → TM1 run-rate, FINREP loans, HMI and BFA products · ${st.n} · ${MKN[mkSel]} · next 12 months`;
+    step('TM1', `Read the TM1 run-rate · ${MKN[mkSel]} · Aug to Oct 2026`); step('Saracen', 'Read FINREP loans, NPL and Stage 2 at 30 Sep 2026'); step('HMI', 'Read HMI and BFA product P&L');
+    step('TM1', 'Applied the shocks: ' + (ST_F.filter(f => st.v[f.k]).map(f => f.n.toLowerCase() + ' ' + f.fmt(st.v[f.k])).join(', ') || 'none'));
+    x.text = stText(R, mkSel, st.n);
+    x.html = `${T.drv}<div class="scroll" style="margin-top:12px">${T.mkt}</div><button type="button" class="btn line" data-goto="stress" data-gmk="${mkSel}" data-gmo="${u}" data-gst="${esc(JSON.stringify({p: st.p, v: st.v}))}" style="margin-top:12px">Open in Stress scenarios</button>`;
   } else if (r.intent === 'agent') {
     const a = r.agent;
     if (!free && !askAgents().includes(a)) { x.state = 'err'; x.err = `The ${AGN[a]} agent needs ${AGENT_NEEDS[a].join(' and ')}${a === 'product' ? ' and HMI or BFA' : ''}. Switch them on above.`; return; }
@@ -1140,7 +1164,7 @@ function teamView() {
   TEAM.comments.forEach(c => ev.push({at: c.at, by: c.by, t: `commented on ${lbl(c.fk)}: “${esc(c.text.slice(0, 120))}${c.text.length > 120 ? '…' : ''}”`, k: c.fk}));
   TEAM.pins.forEach(p => ev.push({at: p.at, by: p.by, t: `pinned “${esc(p.q)}” to the team board`}));
   ev.sort((a, b) => (b.at || 0) - (a.at || 0));
-  const VN = {'ask-finsight': 'Ask FinSight', dashboard: 'Dashboard', team: 'Team', overview: 'Overview', reconciliation: 'Reconciliation', ifrs: 'IFRS statements', finrep: 'FINREP', costs: 'Cost detail', products: 'Products', 'workspace-agents': 'Agent register', connections: 'Connections', packs: 'Request a pack', review: 'Pack review', library: 'Template library', home: 'Home page'};
+  const VN = {'ask-finsight': 'Ask FinSight', dashboard: 'Dashboard', team: 'Team', overview: 'Overview', reconciliation: 'Reconciliation', ifrs: 'IFRS statements', finrep: 'FINREP', costs: 'Cost detail', products: 'Products', stress: 'Stress scenarios', 'workspace-agents': 'Agent register', connections: 'Connections', packs: 'Request a pack', review: 'Pack review', library: 'Template library', home: 'Home page'};
   const here = TEAM.peers.filter(p => p.kind === 'viewer' && p.by), mineQ = allFindings().filter(x => { const v = TEAM.f[fkey(x)]; return v && v.assignee && isMe(v.assignee) && !v.state; });
   return `<div class="vh"><div><h1>Team</h1><p>Who is in the workspace now, what is waiting for you, and everything the team has signed off, assigned and discussed. Sign-offs and comments are shared with everyone this workspace is shared with.</p></div></div>
   ${TEAM.err ? `<div class="card" style="border-color:var(--warn)"><span class="small">${esc(TEAM.err)}</span></div>` : ''}
@@ -1149,6 +1173,120 @@ function teamView() {
   <div class="card"><div class="ch"><div><h2>Assigned to you</h2><div class="small">${mineQ.length} open</div></div></div>${findingList(mineQ, 'Nothing assigned to you. Use Assign on any finding to give it an owner.')}</div></div>
   <div class="card"><div class="ch"><div><h2>Activity</h2><div class="small">Latest first</div></div></div>
   <div class="feed">${ev.slice(0, 40).map(e => `<div class="ev">${av(e.by, 28)}<div><b>${who(e.by)}</b> ${e.t}<div class="small">${ago(e.at)}</div></div></div>`).join('') || '<p class="small">No team activity yet. Sign off, assign or comment on a finding and it shows here for everyone.</p>'}</div></div>`;
+}
+
+// ---------- Stress scenarios: what-if shocks on the next 12 months, from TM1 run-rate, FINREP loans and HMI/BFA products ----------
+const ST_F = [
+  {k: 'rate', n: 'Policy rates', min: -300, max: 300, step: 25, fmt: v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + 'bp', hint: 'Moves banking NII'},
+  {k: 'unemp', n: 'Unemployment rise', min: 0, max: 6, step: 0.5, fmt: v => '+' + v.toFixed(1) + 'pp', hint: 'Drives credit losses, NPL and Stage 2'},
+  {k: 'hpi', n: 'House price fall', min: 0, max: 40, step: 5, fmt: v => (v ? '−' : '') + v + '%', hint: 'Mortgage losses'},
+  {k: 'eq', n: 'Equity market fall', min: 0, max: 50, step: 5, fmt: v => (v ? '−' : '') + v + '%', hint: 'Wealth and insurance fees'},
+  {k: 'act', n: 'Card and transaction activity', min: -20, max: 10, step: 1, fmt: v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + '%', hint: 'Retail fees'},
+  {k: 'cost', n: 'Cost inflation', min: 0, max: 10, step: 0.5, fmt: v => '+' + v.toFixed(1) + '%', hint: 'Operating expenses'},
+  {k: 'fx', n: 'US dollar strength vs SGD and GBP', min: 0, max: 20, step: 1, fmt: v => '+' + v + '%', hint: 'Translation; HKD is pegged'}
+];
+const ST_P = {
+  base: {n: 'Baseline', d: 'No shocks: the run-rate carried forward', v: {rate: 0, unemp: 0, hpi: 0, eq: 0, act: 0, cost: 0, fx: 0}},
+  cuts: {n: 'Rate cuts', d: 'Central banks cut 150bp; activity a little softer', v: {rate: -150, unemp: 0.5, hpi: 0, eq: 0, act: -2, cost: 0, fx: 0}},
+  mild: {n: 'Mild recession', d: 'Shallow downturn, modest market fall', v: {rate: -100, unemp: 1.5, hpi: 10, eq: 15, act: -5, cost: 1, fx: 3}},
+  severe: {n: 'Severe recession', d: 'Deep downturn: rates cut hard, unemployment and house prices hit, markets fall', v: {rate: -250, unemp: 4, hpi: 25, eq: 35, act: -12, cost: 2, fx: 10}},
+  stag: {n: 'Stagflation', d: 'Rates rise into a slowdown with cost inflation', v: {rate: 200, unemp: 2, hpi: 15, eq: 20, act: -6, cost: 6, fx: 5}}
+};
+const ST = {p: 'severe', v: {...ST_P.severe.v}};
+const ST_DRV = [['rate', 'Interest rates (NII)'], ['credit', 'Credit losses (ECL)'], ['eq', 'Markets (wealth and insurance)'], ['act', 'Activity (retail fees)'], ['cost', 'Cost inflation'], ['fx', 'FX translation']];
+function stParse(q) {
+  const t = ' ' + q.toLowerCase() + ' ';
+  const p = /severe|deep|crisis|adverse|worst/.test(t) ? 'severe' : /stagflation|inflation shock/.test(t) ? 'stag' : /recession|downturn|mild/.test(t) ? 'mild' : /\brate cuts?\b/.test(t) && !/\d/.test(t) ? 'cuts' : /baseline|base case/.test(t) ? 'base' : null;
+  const v = {...ST_P[p || 'base'].v}; let any = !!p;
+  const num = re => { const m = t.match(re); return m ? parseFloat(m[m.length - 1]) : null; };
+  let x = t.match(/rates?\s+(up|down|rise|rises|fall|falls|cut|higher|lower|\+|-|−)?\s*(?:by\s*)?(\d+(?:\.\d+)?)\s*(bp|bps|basis|%)/);
+  if (x) { let n = parseFloat(x[2]) * (x[3] === '%' ? 100 : 1); if (/down|fall|cut|lower|-|−/.test(x[1] || '')) n = -n; v.rate = Math.max(-300, Math.min(300, n)); any = true; }
+  if ((x = num(/unemployment\s*(?:up|rises?|rising|by|\+)?\s*(?:by\s*)?(\d+(?:\.\d+)?)/)) != null) { v.unemp = Math.min(6, x); any = true; }
+  if ((x = num(/house prices?\s*(?:fall|falls|drop|down|-|−)?\s*(?:by\s*)?(\d+)/)) != null) { v.hpi = Math.min(40, x); any = true; }
+  if ((x = num(/(?:equit\w*|stock\w*|markets?)\s*(?:fall|falls|drop|down|crash|-|−)\s*(?:by\s*)?(\d+)/)) != null) { v.eq = Math.min(50, x); any = true; }
+  if ((x = num(/cost\w*\s*(?:inflation|up|rise|rises|grow)\s*(?:of|by)?\s*(\d+(?:\.\d+)?)/)) != null) { v.cost = Math.min(10, x); any = true; }
+  if ((x = num(/(?:dollar|usd)\s*(?:up|rises?|strengthens?|stronger)?\s*(?:by\s*)?(\d+)/)) != null) { v.fx = Math.min(20, x); any = true; }
+  if (!any && !/stress|scenario|what if|shock|sensitiv/.test(t)) return null;
+  const custom = p ? Object.keys(v).some(k => v[k] !== ST_P[p].v[k]) : true;
+  return {p: custom ? 'custom' : p, n: custom ? (p ? ST_P[p].n + ', adjusted' : 'Custom scenario') : ST_P[p].n, v};
+}
+function stLoans(k) { const g = frv('2026-09-30', [k]); return {gross: g('F 18.00', 'Loans and advances', 'Gross carrying amount'), npe: g('F 18.00', 'Loans and advances', 'Non-performing'), s2: g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · Stage 2')}; }
+function stCalc(mk, v) {
+  const m = mk === 'ALL' ? D.markets : [mk], R = {mk: {}, lines: {}, drv: Object.fromEntries(ST_DRV.map(([k]) => [k, 0])), prod: {}};
+  const rr = a => a.slice(7, 10).reduce((s, x) => s + x, 0) * 4;
+  m.forEach(k => {
+    const A = D.tm1[k].Actual, base = Object.fromEntries(Object.keys(A).map(l => [l, rr(A[l])])), s = {...base}, d = Object.fromEntries(ST_DRV.map(([q]) => [q, 0]));
+    const set = (l, val, drv) => { d[drv] += val - s[l]; s[l] = val; };
+    const SENS = {NII_RETAIL: .045, NII_PB: .03, NII_OTH: .06};
+    Object.entries(SENS).forEach(([l, b]) => set(l, s[l] * (1 + v.rate / 100 * b), 'rate'));
+    const L = stLoans(k), bp = 12 * v.unemp + .8 * v.hpi + Math.max(0, v.rate) / 100 * 2;
+    set('ECL', s.ECL - L.gross * bp / 1e4, 'credit');
+    set('WLT_INV', s.WLT_INV * (1 - .7 * v.eq / 100), 'eq'); set('WLT_PB', s.WLT_PB * (1 - .5 * v.eq / 100), 'eq'); set('WLT_INS', s.WLT_INS * (1 - .25 * v.eq / 100), 'eq');
+    set('FEE_RETAIL', s.FEE_RETAIL * (1 + v.act / 100), 'act');
+    ['OPX_DC', 'OPX_VP', 'OPX_IC'].forEach(l => set(l, s[l] * (1 + v.cost / 100), 'cost'));
+    const fx = k === 'HK' ? 1 : 1 / (1 + v.fx / 100);
+    Object.keys(s).forEach(l => set(l, s[l] * fx, 'fx'));
+    const pb = Object.values(base).reduce((a, b) => a + b, 0), ps = Object.values(s).reduce((a, b) => a + b, 0);
+    const tax = Math.abs(D.ifrsPrimary[k].is.IS_TAX[1][9] / D.ifrsPrimary[k].is.IS_PBT[1][9]) || .2, eqty = D.ifrsPrimary[k].bs.BS_TE[9];
+    const npl = L.npe / L.gross, s2 = L.s2 / L.gross;
+    R.mk[k] = {base: pb, str: ps, eqty, deq: (ps - pb) * (1 - tax), npl, nplS: Math.min(.5, npl + (.4 * v.unemp + .03 * v.hpi) / 100), s2, s2S: Math.min(.6, s2 + (2.5 * v.unemp + .1 * v.hpi) / 100), loans: L.gross, src: D.productSource[k]};
+    Object.keys(base).forEach(l => { const o = R.lines[l] = R.lines[l] || [0, 0]; o[0] += base[l]; o[1] += s[l]; });
+    Object.keys(d).forEach(q => { R.drv[q] += d[q]; });
+    Object.entries(D.products[k]).forEach(([p, PL]) => { const o = R.prod[p] = R.prod[p] || [0, 0]; Object.entries(PL).forEach(([l, vv]) => { const b = rr(vv.Actual); o[0] += b; o[1] += base[l] ? b * s[l] / base[l] : b; }); });
+  });
+  const ks = Object.values(R.mk);
+  R.base = ks.reduce((a, x) => a + x.base, 0); R.str = ks.reduce((a, x) => a + x.str, 0); R.eqty = ks.reduce((a, x) => a + x.eqty, 0); R.deq = ks.reduce((a, x) => a + x.deq, 0);
+  const lw = f => ks.reduce((a, x) => a + f(x) * x.loans, 0) / ks.reduce((a, x) => a + x.loans, 0);
+  R.npl = lw(x => x.npl); R.nplS = lw(x => x.nplS); R.s2 = lw(x => x.s2); R.s2S = lw(x => x.s2S);
+  return R;
+}
+const pc = (x, d = 1) => (x * 100).toFixed(d) + '%', pcs = x => (x < 0 ? '−' : x > 0 ? '+' : '') + Math.abs(x * 100).toFixed(1) + '%', lc1 = t => t[0].toLowerCase() + t.slice(1);
+function stText(R, mk, n) {
+  const big = ST_DRV.map(([k, l]) => [l, R.drv[k]]).sort((a, b) => a[1] - b[1]), pr = Object.entries(R.prod).filter(([, o]) => Math.abs(o[0]) > .5).map(([p, o]) => [p, o[1] - o[0]]).sort((a, b) => a[1] - b[1])[0];
+  const d = R.str - R.base;
+  return `Under the ${n.toLowerCase()} scenario, profit before tax for ${MKN[mk]} over the next 12 months moves from $${f1(R.base)}m to $${f1(R.str)}m (${sg(d)}m, ${R.base ? (d >= 0 ? '+' : '−') + Math.abs(d / R.base * 100).toFixed(0) + '%' : '—'}). `
+    + (d < -.05 ? `The biggest driver is ${lc1(big[0][0])} at ${sg(big[0][1])}m${big[1][1] < -.05 ? `, then ${lc1(big[1][0])} at ${sg(big[1][1])}m` : ''}. ` : '')
+    + `After tax, equity moves by ${sg(R.deq)}m (${pcs(R.deq / R.eqty)} of $${f1(R.eqty)}m). The non-performing loan ratio moves from ${pc(R.npl, 2)} to ${pc(R.nplS, 2)} and Stage 2 from ${pc(R.s2)} to ${pc(R.s2S)}.`
+    + (pr && pr[1] < -.05 ? ` The hardest-hit product is ${D.productNames[pr[0]][0].toLowerCase()} (${sg(pr[1])}m).` : '');
+}
+function stTables(R, compact) {
+  const neg = v => v < -.05 ? ' class="neg"' : '', mx = Math.max(.01, ...ST_DRV.map(([k]) => Math.abs(R.drv[k])));
+  const drv = `<div class="stdrv">${ST_DRV.map(([k, l]) => { const x = R.drv[k]; return `<div class="sdr"><span>${l}</span><div class="sbar"><i style="width:${Math.abs(x) / mx * 100}%;background:${x < 0 ? 'var(--red)' : 'var(--ink)'}"></i></div><b${neg(x)}>${sg(x)}</b></div>`; }).join('')}</div>`;
+  const lines = `<table class="t"><thead><tr><th>$m · next 12 months</th><th>Baseline</th><th>Stressed</th><th>Impact</th></tr></thead><tbody>${Object.entries(R.lines).map(([l, o]) => `<tr><td class="l">${esc(D.tm1Names[l])}</td><td>${f1(o[0])}</td><td>${f1(o[1])}</td><td${neg(o[1] - o[0])}>${sg(o[1] - o[0])}</td></tr>`).join('')}<tr class="tot"><td class="l">Profit before tax</td><td>${f1(R.base)}</td><td>${f1(R.str)}</td><td${neg(R.str - R.base)}>${sg(R.str - R.base)}</td></tr></tbody></table>`;
+  const mkt = `<table class="t"><thead><tr><th>Market</th><th>PBT base</th><th>PBT stressed</th><th>Impact</th><th>Equity</th><th>NPL ratio</th><th>Stage 2</th></tr></thead><tbody>${Object.entries(R.mk).map(([k, x]) => `<tr><td class="l">${MKN[k]}</td><td>${f1(x.base)}</td><td>${f1(x.str)}</td><td${neg(x.str - x.base)}>${sg(x.str - x.base)}</td><td${neg(x.deq)}>${pcs(x.deq / x.eqty)}</td><td>${pc(x.npl, 2)} → ${pc(x.nplS, 2)}</td><td>${pc(x.s2)} → ${pc(x.s2S)}</td></tr>`).join('')}</tbody></table>`;
+  const pr = Object.entries(R.prod).filter(([, o]) => Math.abs(o[0]) > .5 || Math.abs(o[1]) > .5).sort((a, b) => (a[1][1] - a[1][0]) - (b[1][1] - b[1][0])).slice(0, compact ? 5 : 11);
+  const prod = `<table class="t"><thead><tr><th>Product · ${[...new Set(Object.values(R.mk).map(x => x.src))].join(' and ')}</th><th>Base PBT</th><th>Stressed</th><th>Impact</th></tr></thead><tbody>${pr.map(([p, o]) => `<tr><td class="l">${esc(D.productNames[p][0])}</td><td>${f1(o[0])}</td><td>${f1(o[1])}</td><td${neg(o[1] - o[0])}>${sg(o[1] - o[0])}</td></tr>`).join('')}</tbody></table>`;
+  return {drv, lines, mkt, prod};
+}
+function stressView() {
+  return `<div class="vh"><div><h1>Stress scenarios</h1><p>Shock rates, unemployment, house prices, markets, activity, costs and FX, and see the next 12 months of profit, equity, asset quality and products move. The baseline is the August to October 2026 run-rate from TM1, with loans and asset quality from FINREP at 30 September and the product split from HMI and BFA.</p></div></div>
+  <div class="card"><div class="ch"><div><h2>Scenario</h2><div class="small" id="stDesc">${esc(ST.p === 'custom' ? 'Your own settings' : ST_P[ST.p].d)}</div></div></div>
+  <div class="seg" role="group" aria-label="Preset scenarios" style="flex-wrap:wrap">${Object.entries(ST_P).map(([k, p]) => `<button type="button" data-stp="${k}" aria-pressed="${ST.p === k}">${p.n}</button>`).join('')}<button type="button" disabled aria-pressed="${ST.p === 'custom'}" id="stCustom">Custom</button></div>
+  <div class="stf">${ST_F.map(f => `<label class="sl1"><span class="slh"><b>${f.n}</b><output id="sto-${f.k}">${f.fmt(ST.v[f.k])}</output></span><input type="range" id="st-${f.k}" data-stk="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${ST.v[f.k]}"><span class="small">${f.hint}</span></label>`).join('')}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn red" data-stpack="1">Produce a stress pack for a checker</button><a class="btn line" href="#ask-finsight">Ask in words instead</a></div></div>
+  <div id="stOut"></div>`;
+}
+function stPaint() {
+  const el = $('#stOut'); if (!el) return;
+  const R = stCalc(S.mk, ST.v), T = stTables(R), d = R.str - R.base, n = ST.p === 'custom' ? 'custom' : ST_P[ST.p].n;
+  el.innerHTML = `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+  <div class="kpi hot"><div class="l">PBT, next 12 months</div><div class="v">$${f1(R.str)}m</div><div class="d">${d >= 0 ? '▲' : '▼'} ${sg(d)}m vs baseline $${f1(R.base)}m</div></div>
+  <div class="kpi"><div class="l">Equity impact after tax</div><div class="v ${R.deq < -.05 ? 'neg' : ''}">${pcs(R.deq / R.eqty)}</div><div class="d">${sg(R.deq)}m of $${f1(R.eqty)}m</div></div>
+  <div class="kpi"><div class="l">Non-performing loan ratio</div><div class="v">${pc(R.nplS, 2)}</div><div class="d">from ${pc(R.npl, 2)} at Q3</div></div>
+  <div class="kpi"><div class="l">Stage 2 share of loans</div><div class="v">${pc(R.s2S)}</div><div class="d">from ${pc(R.s2)} at Q3</div></div></div>
+  <div class="card"><p style="margin:0"><b>Stress agent:</b> ${esc(stText(R, S.mk, n))}</p></div>
+  <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>What drives the change</h2><div class="small">PBT impact by shock, $m · ${MKN[S.mk]}</div></div></div>${T.drv}</div>
+  <div class="card"><div class="ch"><div><h2>Management P&L</h2><div class="small">${CHIP.TM1} run-rate, $m</div></div></div><div class="scroll">${T.lines}</div></div></div>
+  <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>By market</h2><div class="small">${CHIP.Saracen} equity and FINREP asset quality</div></div></div><div class="scroll">${T.mkt}</div></div>
+  <div class="card"><div class="ch"><div><h2>Products hit hardest</h2><div class="small">${CHIP.HMI} ${CHIP.BFA}</div></div></div><div class="scroll">${T.prod}</div></div></div>
+  <p class="small">Illustrative sensitivities on synthetic pilot data, for exploring what-ifs. This is not a regulatory stress test and has no capital model: equity impact is the after-tax change in profit. Change the market at the top to see one market.</p>`;
+}
+function stSet(k, val) {
+  ST.v[k] = val; const hit = Object.entries(ST_P).find(([, p]) => Object.keys(p.v).every(q => p.v[q] === ST.v[q])); ST.p = hit ? hit[0] : 'custom';
+  const o = $('#sto-' + k), f = ST_F.find(x => x.k === k); if (o && f) o.textContent = f.fmt(val);
+  document.querySelectorAll('[data-stp]').forEach(b => b.setAttribute('aria-pressed', b.dataset.stp === ST.p)); const c = $('#stCustom'); if (c) c.setAttribute('aria-pressed', ST.p === 'custom');
+  const ds = $('#stDesc'); if (ds) ds.textContent = ST.p === 'custom' ? 'Your own settings' : ST_P[ST.p].d;
+  stPaint();
 }
 
 // ---------- Agentic workspace: request a pack, the Planner picks a template, agents produce it, Control releases or sends to a checker ----------
@@ -1165,9 +1303,10 @@ const PK_TPL = [
   {id: 'nii', name: 'Banking NII by business line', file: 'IWPB_NII_BusinessLine.xlsx', audience: 'ALCO', business: 'IWPB', kind: 'nii', cadence: 'Monthly', owner: 'Treasury finance', dbrw: 980, cert: 'ok', level: 'L2', uses: 19, src: ['TM1', 'HMI', 'BFA'], tags: ['nii', 'net interest', 'margin', 'interest income', 'alco']},
   {id: 'commentary', name: 'Variance commentary pack', file: 'IWPB_Drivers.xlsx', audience: 'CFO', business: 'IWPB', kind: 'commentary', cadence: 'Monthly', owner: 'IWPB FP&A lead', dbrw: 410, cert: 'wait', level: 'L1', uses: 6, src: ['TM1', 'Fusion'], tags: ['commentary', 'drivers', 'variance explanation', 'narrative', 'variance']},
   {id: 'exco_cib', name: 'ExCo performance pack · CIB', file: 'CIB_ExCo_Pack.xlsx', audience: 'ExCo', business: 'CIB', kind: 'summary', cadence: 'Monthly', owner: 'CIB CFO office', dbrw: 610, cert: 'wait', level: 'L1', uses: 0, src: ['TM1'], tags: ['exco pack', 'exco', 'cib', 'pack']},
+  {id: 'stress', name: 'Stress test pack', file: 'IWPB_Stress.xlsx', audience: 'Risk', business: 'IWPB', kind: 'stress', cadence: 'On request', owner: 'Stress testing lead', dbrw: 1320, cert: 'ok', level: 'L1', uses: 4, src: ['TM1', 'Saracen', 'HMI', 'BFA'], tags: ['stress', 'stress test', 'scenario', 'recession', 'what if', 'shock', 'downturn', 'stagflation', 'sensitivity', 'rate cuts']},
   {id: 'fcst', name: 'Forecast pack', file: 'IWPB_Forecast.xlsx', audience: 'FP&A', business: 'IWPB', kind: 'perf', cadence: 'Monthly', owner: 'FP&A lead', dbrw: 2100, cert: 'na', level: '—', uses: 0, src: ['TM1'], tags: ['forecast', 'outlook', 'reforecast', 'fcst']}
 ];
-const PK_EX = ['Prepare the ExCo pack for October', 'CFO pack for Hong Kong, September, vs last year', 'IFRS statements pack for the UK, June', 'FINREP return review for Q3', 'Cost pack for the UK, October', 'Product P&L pack for Singapore', 'Board summary for September', 'ExCo pack for CIB'];
+const PK_EX = ['Prepare the ExCo pack for October', 'Stress test pack, severe recession, UK', 'CFO pack for Hong Kong, September, vs last year', 'IFRS statements pack for the UK, June', 'FINREP return review for Q3', 'Cost pack for the UK, October', 'Product P&L pack for Singapore', 'Board summary for September', 'ExCo pack for CIB'];
 const PK_LV = {L1: 'L1 · a checker reviews every run', L2: 'L2 · released when every check passes', L3: 'L3 · released, checker samples monthly'};
 const PK = {q: 'Prepare the ExCo pack for October', run: null, timers: [], tset: {}, packs: [], localPacks: [], libSel: 'exco_iwpb', libF: 'All', open: null};
 try { PK.localPacks = JSON.parse(localStorage.getItem('fs-packs') || '[]'); PK.tset = JSON.parse(localStorage.getItem('fs-tset') || '{}'); } catch (e) {}
@@ -1176,11 +1315,11 @@ const pkAll = () => PK_TPL.map(t => pkT(t.id));
 const pkPacks = () => TEAM.db ? PK.packs : PK.localPacks;
 function pkParse(q) {
   const r = askParse(q), t = ' ' + q.toLowerCase() + ' ';
-  return {q, mk: r.mk || 'ALL', mo: r.mo ?? S.mo, moErr: r.moErr, basis: /last year|prior year|\bpy\b|yoy|year on year/.test(t) ? 'PY' : 'Target', cib: /\bcib\b/.test(t)};
+  return {q, mk: r.mk || 'ALL', mo: r.mo ?? S.mo, moErr: r.moErr, basis: /last year|prior year|\bpy\b|yoy|year on year/.test(t) ? 'PY' : 'Target', cib: /\bcib\b/.test(t), st: PK.stNext || stParse(q) || {p: 'severe', n: ST_P.severe.n, v: {...ST_P.severe.v}}};
 }
 function pkRank(q) {
   const t = ' ' + q.toLowerCase() + ' ';
-  const AUD = {ExCo: ['exco', 'executive committee'], CFO: ['cfo'], Board: ['board'], COO: ['coo'], ALCO: ['alco'], 'FP&A': ['fp&a'], 'External reporting': ['statutory', 'external reporting'], 'Regulatory reporting': ['regulator', 'regulatory']};
+  const AUD = {ExCo: ['exco', 'executive committee'], CFO: ['cfo'], Board: ['board'], COO: ['coo'], ALCO: ['alco'], 'FP&A': ['fp&a'], 'External reporting': ['statutory', 'external reporting'], 'Regulatory reporting': ['regulator', 'regulatory'], Risk: ['risk', 'cro']};
   return pkAll().map(tp => {
     let score = 0; const why = [];
     if ((AUD[tp.audience] || []).some(w => t.includes(w))) { score += 40; why.push('Audience: ' + tp.audience); }
@@ -1263,6 +1402,11 @@ function pkBuild(tp, rq) {
     const tot = Object.values(cat).reduce((s, o) => s + o[0], 0), rows = Object.entries(cat).sort((a, b) => b[1][0] - a[1][0]);
     body = `<table class="t"><thead><tr><th>Fusion $m</th><th>${MON[u]}</th><th>YTD</th><th>Share</th></tr></thead><tbody>${rows.map(([n, o]) => `<tr><td class="l">${esc(n)}</td><td>${f1(o[1])}</td><td>${f1(o[0])}</td><td>${(o[0] / tot * 100).toFixed(1)}%</td></tr>`).join('')}<tr class="tot"><td class="l">Total incl. notable items</td><td>${f1(rows.reduce((s, [, o]) => s + o[1], 0))}</td><td>${f1(tot)}</td><td>100%</td></tr></tbody></table>`;
     const op = g('opex'); commentary = `TM1 operating expenses are $${f1(-op.a)}m YTD, ${op.a - op.c >= 0 ? f1(op.a - op.c) + 'm better than' : f1(Math.abs(op.a - op.c)) + 'm above'} ${cw}. ${rows[0][0]} is the largest cost type at ${(rows[0][1][0] / tot * 100).toFixed(0)}% of spend.`;
+  } else if (tp.kind === 'stress') {
+    const st = rq.st, R = stCalc(mk, st.v), T = stTables(R, true), d = R.str - R.base;
+    tiles = `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"><div class="kpi hot"><div class="l">PBT, next 12 months</div><div class="v">$${f1(R.str)}m</div><div class="d">${sg(d)}m vs baseline</div></div><div class="kpi"><div class="l">Equity after tax</div><div class="v">${pcs(R.deq / R.eqty)}</div><div class="d">${sg(R.deq)}m</div></div><div class="kpi"><div class="l">NPL ratio</div><div class="v">${pc(R.nplS, 2)}</div><div class="d">from ${pc(R.npl, 2)}</div></div></div>`;
+    body = `<p class="small" style="margin:0 0 8px">Shocks: ${esc(ST_F.filter(f => st.v[f.k]).map(f => f.n.toLowerCase() + ' ' + f.fmt(st.v[f.k])).join(', ') || 'none')}</p>${T.drv}<div style="margin-top:12px">${T.mkt}</div><div style="margin-top:12px">${T.prod}</div>`;
+    commentary = stText(R, mk, st.n) + ' Illustrative sensitivities on pilot data, not a regulatory stress test; every stress pack is reviewed by a checker.';
   } else if (tp.kind === 'wealth' || tp.kind === 'nii' || tp.kind === 'product') {
     const lines = tp.kind === 'wealth' ? MR_GROUP.wealth : tp.kind === 'nii' ? MR_GROUP.nii : null, agg = {};
     m.forEach(k => Object.entries(D.products[k]).forEach(([p, L]) => { const o = agg[p] = agg[p] || [0, 0]; Object.entries(L).forEach(([l, vv]) => { if (!lines || lines.includes(l)) { o[0] += sumM(vv.Actual, u); o[1] += sumM(vv.Target, u); } }); }));
@@ -1274,14 +1418,14 @@ function pkBuild(tp, rq) {
   }
   const checks = pkChecks(tp, mk, u), allOk = checks.every(c => c.ok), auto = tp.cert === 'ok' && tp.level !== 'L1' && allOk;
   const reason = tp.cert !== 'ok' ? 'Template not yet certified' : tp.level === 'L1' ? 'Template at level L1: a checker reviews every run' : !allOk ? 'A control check did not pass' : '';
-  return {title: `${tp.name.split(' · ')[0]} · ${where}`, headline, tiles, points, body, commentary, checks, auto, reason,
+  return {title: tp.kind === 'stress' ? `Stress test pack · ${rq.st.n} · ${MKN[mk]} · next 12 months` : `${tp.name.split(' · ')[0]} · ${where}`, headline, tiles, points, body, commentary, checks, auto, reason,
     lineage: `Built from ${tp.src.join(', ')} through ${tp.file} (${tp.dbrw.toLocaleString('en-GB')} DBRW cells, run as MDX). ${tp.src.includes('Saracen') ? 'Tied to Saracen IFRS. ' : ''}${tp.src.includes('Fusion') ? 'Costs tied to Fusion detail. ' : ''}Synthetic pilot data.`};
 }
 const PK_STEPS = [['Understood the request', 'Planner'], ['Searched the template library', 'Planner'], ['Resolved TM1 elements and source codes', 'Context'], ['Ran the template', 'Execution'], ['Ran control checks', 'Control'], ['Wrote commentary and released', 'Commentary and Control']];
 function pkStart(q) {
   q = (q || PK.q).trim(); if (!q) return;
   PK.timers.forEach(clearTimeout); PK.timers = []; PK.q = q;
-  const rq = pkParse(q);
+  const rq = pkParse(q); PK.stNext = null;
   if (rq.moErr) { PK.run = {rq, err: rq.moErr + ' Ask for a month from January to October 2026.', step: -1}; render(); return; }
   const ranked = pkRank(q);
   const miss = ranked.find(x => x.hit && x.tp.cert === 'na' && x.score + 40 >= ranked[0].score);
@@ -1294,7 +1438,7 @@ function pkStart(q) {
 async function pkSave() {
   const r = PK.run; if (!r || r.saved) return; r.saved = true;
   const o = pkBuild(r.tp, r.rq);
-  const doc = {q: r.rq.q, tpl: r.tp.id, mk: r.rq.mk, mo: r.rq.mo, basis: r.rq.basis, cib: !!r.rq.cib, status: o.auto ? 'released' : 'review', reason: o.reason, by: TEAM.me && TEAM.me.id || null, at: Date.now()};
+  const doc = {q: r.rq.q, tpl: r.tp.id, mk: r.rq.mk, mo: r.rq.mo, basis: r.rq.basis, cib: !!r.rq.cib, ...(r.tp.kind === 'stress' ? {st: r.rq.st} : {}), status: o.auto ? 'released' : 'review', reason: o.reason, by: TEAM.me && TEAM.me.id || null, at: Date.now()};
   if (!TEAM.db) { doc.id = 'l' + Date.now(); PK.localPacks.unshift(doc); PK.localPacks = PK.localPacks.slice(0, 30); try { localStorage.setItem('fs-packs', JSON.stringify(PK.localPacks)); } catch (e) {} r.id = doc.id; return; }
   try { const ref = await TEAM.db.collection('packs').add(doc); r.id = ref.id; } catch (e) { TEAM.err = 'The pack was produced but not saved for the team.'; render(); }
 }
@@ -1343,7 +1487,7 @@ function packsView() {
 const PKST = s => s === 'released' ? '<span class="pill p-dark">Released</span>' : s === 'approved' ? '<span class="pill p-ok">Approved by checker</span>' : s === 'returned' ? '<span class="pill p-grey">Sent back</span>' : '<span class="pill p-red">With a checker</span>';
 function reviewView() {
   const all = pkPacks().slice().sort((a, b) => (b.at || 0) - (a.at || 0)), q = all.filter(p => p.status === 'review'), hist = all.filter(p => p.status !== 'review').slice(0, 12);
-  const card = p => { const tp = pkT(p.tpl); if (!tp) return ''; const rq = {q: p.q, mk: p.mk, mo: p.mo, basis: p.basis, cib: p.cib}, o = pkBuild(tp, rq), open = PK.open === p.id, mine = TEAM.db && p.by && isMe(p.by);
+  const card = p => { const tp = pkT(p.tpl); if (!tp) return ''; const rq = {q: p.q, mk: p.mk, mo: p.mo, basis: p.basis, cib: p.cib, st: p.st || {p: 'severe', n: ST_P.severe.n, v: {...ST_P.severe.v}}}, o = pkBuild(tp, rq), open = PK.open === p.id, mine = TEAM.db && p.by && isMe(p.by);
     return `<div class="card"><div class="ch"><div><h2>${esc(o.title)}</h2><div class="small">“${esc(p.q)}”${p.by ? ` · requested by ${who(p.by)}` : ''} · ${ago(p.at)}</div></div>${PKST(p.status)}</div>
     ${p.status === 'released' ? '' : `<p style="margin:0"><b>Why a checker:</b> ${esc(p.reason || o.reason || 'Requested review')}</p>`}
     ${o.checks.filter(c => !c.ok).map(c => `<p class="small neg" style="margin:6px 0 0">! ${esc(c.n)}: ${esc(c.d)}</p>`).join('')}
@@ -1371,12 +1515,12 @@ function libraryView() {
   ${sel.cert !== 'na' ? `<div class="small" style="margin:14px 0 6px;font-weight:600">Autonomy level</div><div class="seg" role="group" aria-label="Autonomy level" style="flex-wrap:wrap">${['L1', 'L2', 'L3'].map(l => `<button data-lvl="${l}" data-lid="${esc(sel.id)}" aria-pressed="${sel.level === l}"${sel.cert !== 'ok' && l !== 'L1' ? ' disabled' : ''}>${l}</button>`).join('')}</div><p class="small" style="margin:6px 0 0">${esc(PK_LV[sel.level] || '')}${sel.cert !== 'ok' ? '. Certify the template before raising its level.' : ''}${o && o.by ? ` · last changed by ${who(o.by)} ${ago(o.at)}` : ''}</p>` : ''}
   ${sel.cert !== 'na' ? `<button type="button" class="btn red" style="margin-top:14px" data-pkx="Produce the ${esc(sel.name.split(' · ')[0])}${sel.business === 'CIB' ? ' for CIB' : ''}">Produce it now</button>` : ''}</div></div>`;
 }
-const AG_REG = [['Planner', 'Understands requests and picks the template', 'TM1', 'FinSight product owner', 'R1', 'Live'], ['Context', 'Maps TM1, Saracen, Fusion, HMI and BFA codes to finance terms', 'All', 'MR data lead', 'R1', 'Live'], ['Ingestion', 'Reads DBRW templates into the library', 'TM1', 'MR template owner', 'R1', 'Live'], ['Execution', 'Runs templates against TM1 and the other sources', 'TM1', 'IWPB MR lead', 'R1', 'Live'], ['Control', 'Checks, certifies and releases; tighter access to journal and supplier detail', 'All', 'MR controls lead', 'R1', 'Live'], ['Commentary', 'Drafts drivers and headlines', 'TM1', 'IWPB FP&A lead', 'R1', 'In review'], ['Narrative', 'Answers follow-up questions (Ask FinSight)', 'All', 'FP&A insights lead', 'R1–5', 'Live'], ['Reconciliation', 'Ties TM1 to Saracen IFRS and checks the IFRS statements', 'Saracen', 'External reporting lead', 'R6', 'Pilot'], ['FINREP', 'Validates FINREP returns and drafts commentary', 'Saracen', 'Regulatory reporting lead', 'R6', 'Pilot'], ['Cost driver', 'Explains cost moves down to journal', 'Fusion', 'Cost controller', 'R4', 'Pilot'], ['Cost anomaly', 'Flags duplicate, miscoded and unreversed journals', 'Fusion', 'Cost controller', 'R4', 'Pilot'], ['Product', 'Ties HMI and BFA product P&L to TM1', 'HMI+BFA', 'Product finance lead', 'R5', 'Pilot']];
+const AG_REG = [['Planner', 'Understands requests and picks the template', 'TM1', 'FinSight product owner', 'R1', 'Live'], ['Context', 'Maps TM1, Saracen, Fusion, HMI and BFA codes to finance terms', 'All', 'MR data lead', 'R1', 'Live'], ['Ingestion', 'Reads DBRW templates into the library', 'TM1', 'MR template owner', 'R1', 'Live'], ['Execution', 'Runs templates against TM1 and the other sources', 'TM1', 'IWPB MR lead', 'R1', 'Live'], ['Control', 'Checks, certifies and releases; tighter access to journal and supplier detail', 'All', 'MR controls lead', 'R1', 'Live'], ['Commentary', 'Drafts drivers and headlines', 'TM1', 'IWPB FP&A lead', 'R1', 'In review'], ['Narrative', 'Answers follow-up questions (Ask FinSight)', 'All', 'FP&A insights lead', 'R1–5', 'Live'], ['Reconciliation', 'Ties TM1 to Saracen IFRS and checks the IFRS statements', 'Saracen', 'External reporting lead', 'R6', 'Pilot'], ['FINREP', 'Validates FINREP returns and drafts commentary', 'Saracen', 'Regulatory reporting lead', 'R6', 'Pilot'], ['Cost driver', 'Explains cost moves down to journal', 'Fusion', 'Cost controller', 'R4', 'Pilot'], ['Cost anomaly', 'Flags duplicate, miscoded and unreversed journals', 'Fusion', 'Cost controller', 'R4', 'Pilot'], ['Product', 'Ties HMI and BFA product P&L to TM1', 'HMI+BFA', 'Product finance lead', 'R5', 'Pilot'], ['Stress', 'Runs what-if scenarios across TM1, FINREP and product P&L', 'All', 'Stress testing lead', 'R7', 'Pilot']];
 function agentRegister() {
   return `<div class="card"><div class="ch"><div><h2>Agent register · ${AG_REG.length} agents, one owner each</h2><div class="small">The agentic workspace: Planner to Commentary produce packs; the pilot agents check Saracen, Fusion, HMI and BFA</div></div></div><div class="scroll"><table class="t"><thead><tr><th>Agent</th><th style="text-align:left">What it does</th><th style="text-align:left">Source</th><th style="text-align:left">Owner</th><th>Release</th><th>Status</th></tr></thead><tbody>${AG_REG.map(([n, d, s, o, r, st]) => `<tr><td class="l"><b>${n}</b></td><td class="l" style="white-space:normal;min-width:220px">${d}</td><td class="l">${s === 'All' ? '<span class="chip p-grey">All</span>' : s === 'HMI+BFA' ? CHIP.HMI + ' ' + CHIP.BFA : CHIP[s]}</td><td class="l">${o}</td><td>${r}</td><td><span class="pill ${st === 'Live' ? 'p-dark' : st === 'Pilot' ? 'p-red' : 'p-warn'}">${st}</span></td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
-const VIEWS = {'ask-finsight': askView, dashboard, team: teamView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
+const VIEWS = {'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
 function render() {
   const h = location.hash.slice(1);
   const v = VIEWS[h] ? h : null;
@@ -1389,6 +1533,7 @@ function render() {
   if (v === 'overview') drawChart();
   if (v === 'ask-finsight') paintAsk();
   if (v === 'dashboard') drawDash();
+  if (v === 'stress') stPaint();
   setPresence(v); TEAM.pendingRender = false; fillNames();
   document.title = 'FinSight';
 }
@@ -1410,7 +1555,7 @@ $('#view').addEventListener('keydown', e => { if (e.target.id === 'askBox' && e.
 $('#view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-prod]')) { e.preventDefault(); pickProd(e); } });
 const pickLib = e => { const r = e.target.closest('tr[data-lib]'); if (!r) return false; PK.libSel = r.dataset.lib; render(); const n = document.querySelector(`tr[data-lib="${r.dataset.lib}"]`); if (n && e.type === 'keydown') n.focus(); return true; };
 $('#view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-lib]')) { e.preventDefault(); pickLib(e); } });
-$('#view').addEventListener('input', e => { if (e.target.id === 'pkQ') PK.q = e.target.value; });
+$('#view').addEventListener('input', e => { if (e.target.id === 'pkQ') PK.q = e.target.value; if (e.target.dataset.stk) stSet(e.target.dataset.stk, +e.target.value); });
 $('#view').addEventListener('click', e => {
   if (pickProd(e) || pickLib(e)) return;
   const b = e.target.closest('button'); if (!b) return;
@@ -1419,6 +1564,8 @@ $('#view').addEventListener('click', e => {
   if (b.dataset.pkok) { const n = $('#pkn-' + CSS.escape(b.dataset.pkok)); pkDecide(b.dataset.pkok, 'approved', n && n.value); return; }
   if (b.dataset.pkret) { const n = $('#pkn-' + CSS.escape(b.dataset.pkret)); if (!n || !n.value.trim()) { if (n) { n.focus(); n.placeholder = 'Add a note so the maker knows what to fix'; } return; } pkDecide(b.dataset.pkret, 'returned', n.value); return; }
   if (b.dataset.libf) { PK.libF = b.dataset.libf; render(); return; }
+  if (b.dataset.stp) { ST.p = b.dataset.stp; ST.v = {...ST_P[ST.p].v}; render(); const n = document.querySelector(`[data-stp="${ST.p}"]`); if (n) n.focus(); return; }
+  if (b.dataset.stpack) { const n = ST.p === 'custom' ? 'Custom scenario' : ST_P[ST.p].n; PK.stNext = {p: ST.p, n, v: {...ST.v}}; PK.q = `Stress test pack · ${n} · ${MKN[S.mk]}`; location.hash = 'packs'; pkStart(PK.q); window.scrollTo(0, 0); return; }
   if (b.dataset.cert) { pkSetTpl(b.dataset.cert, {cert: 'ok'}); return; }
   if (b.dataset.lvl) { pkSetTpl(b.dataset.lid, {level: b.dataset.lvl}); return; }
   const me = TEAM.me && TEAM.me.id;
@@ -1435,7 +1582,7 @@ $('#view').addEventListener('click', e => {
   else if (b.dataset.ex) { askGo(b.dataset.ex); return; }
   else if (b.dataset.askclear) { if (ASK.ctl) ASK.ctl.abort(); ASK.ex = []; }
   else if (b.id === 'askStop') { if (ASK.ctl) ASK.ctl.abort(); return; }
-  else if (b.dataset.goto) { S.mk = b.dataset.gmk; S.mo = +b.dataset.gmo; if (b.dataset.gfq) S.fq = b.dataset.gfq; S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; $('#mo').value = S.mo; location.hash = b.dataset.goto; return; }
+  else if (b.dataset.goto) { if (b.dataset.gst) { try { const g = JSON.parse(b.dataset.gst); ST.p = g.p; ST.v = {...ST.v, ...g.v}; } catch (e) {} } S.mk = b.dataset.gmk; S.mo = +b.dataset.gmo; if (b.dataset.gfq) S.fq = b.dataset.gfq; S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; $('#mo').value = S.mo; location.hash = b.dataset.goto; return; }
   else if (b.dataset.q) S.fq = b.dataset.q;
   else if (b.dataset.ft) S.ft = b.dataset.ft;
   else if ('cat' in b.dataset) { S.cat = b.dataset.cat || null; S.cc = null; }
