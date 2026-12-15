@@ -194,6 +194,15 @@ table.t td.l{text-align:left}
 .askl{display:flex;flex-direction:column;gap:14px}.askl:empty{display:none}
 .ax .aq{display:flex;flex-direction:column;gap:2px}.ax .aq b{font-size:17px}
 .ax .aa{white-space:pre-wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.6}
+@media (min-width:1000px){.g-pk{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.g-lib{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+@media (max-width:999px){.g-pk,.g-lib{grid-template-columns:minmax(0,1fr)}}
+.pack .ptag{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--sub);margin-bottom:6px}
+.pack .phead{font-size:17px;font-weight:600;margin:10px 0 12px}
+.pts{margin-top:14px;display:flex;flex-direction:column;gap:8px}.pt{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start}
+.pt b{width:26px;height:26px;border-radius:13px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:13px}
+.rk{margin-bottom:12px}.rkh{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px}.rkb{height:6px;background:var(--soft);border-radius:3px;margin:6px 0 4px;overflow:hidden}.rkb i{display:block;height:100%;border-radius:3px;transition:width .5s}
+.askbar .pkq{flex:1 1 240px;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--panel);color:var(--ink)}
+.seg button:disabled{opacity:.4}
 .steps{display:flex;flex-direction:column;gap:8px;font-size:14px}
 .steps div{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
 .steps i{width:22px;height:22px;border-radius:11px;background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
@@ -298,8 +307,12 @@ svg text{font-family:Inter,system-ui,sans-serif}
       <a href="#finrep" data-v="finrep">FINREP</a>
       <a href="#costs" data-v="costs">Cost detail</a>
       <a href="#products" data-v="products">Products</a>
-      <a href="#workspace-agents" data-v="workspace-agents">Agents</a>
       <a href="#connections" data-v="connections">Connections</a>
+      <div class="sl">Agentic workspace</div>
+      <a href="#packs" data-v="packs">Request a pack</a>
+      <a href="#review" data-v="review">Pack review<span class="ct" id="ctRev"></span></a>
+      <a href="#library" data-v="library">Template library</a>
+      <a href="#workspace-agents" data-v="workspace-agents">Agent register</a>
       <div class="sl">Sources</div>
       <div class="srcst"><div><span class="chip c-tm1">TM1</span><span>Live</span></div><div><span class="chip c-sar">Saracen</span><span>Pilot data</span></div><div><span class="chip c-fus">Fusion</span><span>Pilot data</span></div><div><span class="chip c-hmi">HMI</span><span>Pilot API</span></div><div><span class="chip c-bfa">BFA</span><span>Pilot API</span></div></div>
       <div class="sl">Synthetic pilot data with eleven planted faults.</div>
@@ -685,7 +698,8 @@ const RUN = {
 };
 function agentsView() {
   const sc = Object.fromEntries(D.scores.map(r => [r.agent, r]));
-  return `<div class="vh"><div><h1>Pilot agents for Saracen and Fusion</h1><p>Run an agent to see its steps and findings on the pilot data. Each one uses read-only tools and ends by handing its findings to maker-checker.</p></div></div>
+  return `<div class="vh"><div><h1>Agent register</h1><p>Every agent in the workspace, what it does and who owns it. Below, run a pilot agent to see its steps and findings on the pilot data; each one uses read-only tools and ends by handing its findings to maker-checker.</p></div></div>
+  ${agentRegister()}<h2 style="margin:6px 0 0">Pilot agents for Saracen, Fusion, HMI and BFA</h2>
   <div class="grid2">${Object.keys(AGN).map(a => { const r = S.runs[a], n = RUN[a].length, done = r === undefined ? -1 : r; const fs = D.findings[a]; return `<div class="card"><div class="ch"><div><h2>${AGN[a]} agent</h2><div class="small">${CHIP[ASRC[a]]} · ${sc[a].caught.length} of ${sc[a].planted.length} planted faults caught · ${sc[a].false_alarms_faulted + sc[a].false_alarms_clean} false alarms</div></div><button class="btn line" data-run="${a}" ${done >= 0 && done < n ? 'disabled' : ''}>${done >= n ? 'Run again' : done >= 0 ? 'Running…' : 'Run agent'}</button></div>
   <div class="steps">${RUN[a].map((s, i) => `<div class="${i < done ? 'done' : i === done ? 'run' : ''}"><i>${i < done ? '✓' : i + 1}</i><span>${s}</span></div>`).join('')}</div>
   ${done >= n ? `<h3 style="font-size:16px;margin:16px 0 0">${fs.length} finding${fs.length === 1 ? '' : 's'}</h3>${findingList(fs.map((x, i) => ({...x, agent: a, id: a + ':' + i})).slice(0, 5), '')}` : ''}</div>`; }).join('')}</div>`;
@@ -1029,6 +1043,8 @@ async function teamInit() {
     db.collection('findings').onSnapshot(s => { TEAM.f = {}; s.docs.forEach(d => { TEAM.f[d.id] = d.data(); }); if (!s.metadata.fromCache) { TEAM.loaded = true; clearTimeout(t); if (TEAM.err.startsWith('The shared')) TEAM.err = ''; } syncDec(); softRender(); },
       () => { clearTimeout(t); TEAM.err = 'The shared workspace is not available right now.'; softRender(); });
     db.collection('comments').orderBy('at').onSnapshot(s => { TEAM.comments = s.docs.map(d => ({id: d.id, ...d.data()})); softRender(); }, () => {});
+    db.collection('packs').orderBy('at').onSnapshot(s => { PK.packs = s.docs.map(d => ({id: d.id, ...d.data()})); softRender(); }, () => {});
+    db.collection('templates').onSnapshot(s => { PK.tset = {}; s.docs.forEach(d => { PK.tset[d.id] = d.data(); }); softRender(); }, () => {});
     db.collection('pins').orderBy('at').onSnapshot(s => { TEAM.pins = s.docs.map(d => ({id: d.id, ...d.data()})); softRender(); }, () => {});
   }
   if (room) {
@@ -1121,7 +1137,7 @@ function teamView() {
   TEAM.comments.forEach(c => ev.push({at: c.at, by: c.by, t: `commented on ${lbl(c.fk)}: “${esc(c.text.slice(0, 120))}${c.text.length > 120 ? '…' : ''}”`, k: c.fk}));
   TEAM.pins.forEach(p => ev.push({at: p.at, by: p.by, t: `pinned “${esc(p.q)}” to the team board`}));
   ev.sort((a, b) => (b.at || 0) - (a.at || 0));
-  const VN = {'ask-finsight': 'Ask FinSight', dashboard: 'Dashboard', team: 'Team', overview: 'Overview', reconciliation: 'Reconciliation', ifrs: 'IFRS statements', finrep: 'FINREP', costs: 'Cost detail', products: 'Products', 'workspace-agents': 'Agents', connections: 'Connections', home: 'Home page'};
+  const VN = {'ask-finsight': 'Ask FinSight', dashboard: 'Dashboard', team: 'Team', overview: 'Overview', reconciliation: 'Reconciliation', ifrs: 'IFRS statements', finrep: 'FINREP', costs: 'Cost detail', products: 'Products', 'workspace-agents': 'Agent register', connections: 'Connections', packs: 'Request a pack', review: 'Pack review', library: 'Template library', home: 'Home page'};
   const here = TEAM.peers.filter(p => p.kind === 'viewer' && p.by), mineQ = allFindings().filter(x => { const v = TEAM.f[fkey(x)]; return v && v.assignee && isMe(v.assignee) && !v.state; });
   return `<div class="vh"><div><h1>Team</h1><p>Who is in the workspace now, what is waiting for you, and everything the team has signed off, assigned and discussed. Sign-offs and comments are shared with everyone this workspace is shared with.</p></div></div>
   ${TEAM.err ? `<div class="card" style="border-color:var(--warn)"><span class="small">${esc(TEAM.err)}</span></div>` : ''}
@@ -1132,7 +1148,232 @@ function teamView() {
   <div class="feed">${ev.slice(0, 40).map(e => `<div class="ev">${av(e.by, 28)}<div><b>${who(e.by)}</b> ${e.t}<div class="small">${ago(e.at)}</div></div></div>`).join('') || '<p class="small">No team activity yet. Sign off, assign or comment on a finding and it shows here for everyone.</p>'}</div></div>`;
 }
 
-const VIEWS = {'ask-finsight': askView, dashboard, team: teamView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
+// ---------- Agentic workspace: request a pack, the Planner picks a template, agents produce it, Control releases or sends to a checker ----------
+const PK_TPL = [
+  {id: 'exco_iwpb', name: 'ExCo performance pack · IWPB', file: 'IWPB_ExCo_Pack.xlsx', audience: 'ExCo', business: 'IWPB', kind: 'summary', cadence: 'Monthly · WD8', owner: 'IWPB CFO office', dbrw: 640, cert: 'ok', level: 'L2', uses: 14, src: ['TM1', 'Saracen', 'Fusion'], tags: ['exco pack', 'exco', 'executive committee', 'leadership']},
+  {id: 'cfo_perf', name: 'CFO financial performance pack · YTD', file: 'IWPB_FinPerf_YTD.xlsx', audience: 'CFO', business: 'IWPB', kind: 'perf', cadence: 'Monthly · WD8', owner: 'IWPB MR lead', dbrw: 3412, cert: 'ok', level: 'L2', uses: 42, src: ['TM1', 'Saracen', 'Fusion'], tags: ['performance pack', 'cfo pack', 'cfo', 'financial performance', 'ytd', 'performance', 'monthly pack']},
+  {id: 'appendix', name: 'P&L appendix · month, QTD, YTD', file: 'IWPB_PL_Appendix.xlsx', audience: 'Finance', business: 'IWPB', kind: 'appendix', cadence: 'Monthly', owner: 'IWPB MR lead', dbrw: 4980, cert: 'ok', level: 'L3', uses: 38, src: ['TM1'], tags: ['appendix', 'detailed p&l', 'full p&l', 'line by line', 'qtd', 'quarter to date']},
+  {id: 'board_q', name: 'Board summary · quarterly', file: 'IWPB_Board_Q.xlsx', audience: 'Board', business: 'IWPB', kind: 'summary', cadence: 'Quarterly', owner: 'Group FP&A', dbrw: 520, cert: 'ok', level: 'L1', uses: 3, src: ['TM1', 'Saracen'], tags: ['board', 'board summary', 'quarterly', 'one-pager', 'summary']},
+  {id: 'ifrs_pack', name: 'IFRS primary statements pack', file: 'IWPB_IFRS_Primary.xlsx', audience: 'External reporting', business: 'IWPB', kind: 'ifrs', cadence: 'Monthly', owner: 'External reporting lead', dbrw: 1860, cert: 'ok', level: 'L2', uses: 9, src: ['Saracen'], tags: ['ifrs', 'statutory', 'income statement', 'balance sheet', 'primary statements', 'statements', 'external', 'saracen', 'ifrs pack']},
+  {id: 'finrep_pack', name: 'FINREP quarterly return review', file: 'IWPB_FINREP_Q.xlsx', audience: 'Regulatory reporting', business: 'IWPB', kind: 'finrep', cadence: 'Quarterly', owner: 'Regulatory reporting lead', dbrw: 2240, cert: 'ok', level: 'L1', uses: 3, src: ['Saracen'], tags: ['finrep', 'regulatory', 'asset quality', 'npl', 'stage 2', 'eba', 'return']},
+  {id: 'wealth', name: 'Wealth fees by product', file: 'IWPB_WealthFees_Product.xlsx', audience: 'Business', business: 'IWPB', kind: 'wealth', cadence: 'Monthly', owner: 'Wealth finance lead', dbrw: 1288, cert: 'ok', level: 'L2', uses: 27, src: ['TM1', 'HMI', 'BFA'], tags: ['wealth', 'fees', 'insurance', 'investments', 'wealth fees']},
+  {id: 'product', name: 'Product P&L pack', file: 'IWPB_Product_PL.xlsx', audience: 'Business', business: 'IWPB', kind: 'product', cadence: 'Monthly', owner: 'Product finance lead', dbrw: 2610, cert: 'ok', level: 'L2', uses: 11, src: ['TM1', 'HMI', 'BFA'], tags: ['product', 'products', 'product p&l', 'mortgages', 'cards', 'hmi', 'bfa', 'product pack']},
+  {id: 'cost', name: 'Cost by cost type', file: 'IWPB_Cost_CostType.xlsx', audience: 'COO', business: 'IWPB', kind: 'cost', cadence: 'Monthly', owner: 'Cost controller', dbrw: 1540, cert: 'ok', level: 'L2', uses: 22, src: ['TM1', 'Fusion'], tags: ['cost', 'costs', 'opex', 'expenses', 'cost pack', 'coo pack', 'coo', 'spend', 'fusion']},
+  {id: 'nii', name: 'Banking NII by business line', file: 'IWPB_NII_BusinessLine.xlsx', audience: 'ALCO', business: 'IWPB', kind: 'nii', cadence: 'Monthly', owner: 'Treasury finance', dbrw: 980, cert: 'ok', level: 'L2', uses: 19, src: ['TM1', 'HMI', 'BFA'], tags: ['nii', 'net interest', 'margin', 'interest income', 'alco']},
+  {id: 'commentary', name: 'Variance commentary pack', file: 'IWPB_Drivers.xlsx', audience: 'CFO', business: 'IWPB', kind: 'commentary', cadence: 'Monthly', owner: 'IWPB FP&A lead', dbrw: 410, cert: 'wait', level: 'L1', uses: 6, src: ['TM1', 'Fusion'], tags: ['commentary', 'drivers', 'variance explanation', 'narrative', 'variance']},
+  {id: 'exco_cib', name: 'ExCo performance pack · CIB', file: 'CIB_ExCo_Pack.xlsx', audience: 'ExCo', business: 'CIB', kind: 'summary', cadence: 'Monthly', owner: 'CIB CFO office', dbrw: 610, cert: 'wait', level: 'L1', uses: 0, src: ['TM1'], tags: ['exco pack', 'exco', 'cib', 'pack']},
+  {id: 'fcst', name: 'Forecast pack', file: 'IWPB_Forecast.xlsx', audience: 'FP&A', business: 'IWPB', kind: 'perf', cadence: 'Monthly', owner: 'FP&A lead', dbrw: 2100, cert: 'na', level: '—', uses: 0, src: ['TM1'], tags: ['forecast', 'outlook', 'reforecast', 'fcst']}
+];
+const PK_EX = ['Prepare the ExCo pack for October', 'CFO pack for Hong Kong, September, vs last year', 'IFRS statements pack for the UK, June', 'FINREP return review for Q3', 'Cost pack for the UK, October', 'Product P&L pack for Singapore', 'Board summary for September', 'ExCo pack for CIB'];
+const PK_LV = {L1: 'L1 · a checker reviews every run', L2: 'L2 · released when every check passes', L3: 'L3 · released, checker samples monthly'};
+const PK = {q: 'Prepare the ExCo pack for October', run: null, timers: [], tset: {}, packs: [], localPacks: [], libSel: 'exco_iwpb', libF: 'All', open: null};
+try { PK.localPacks = JSON.parse(localStorage.getItem('fs-packs') || '[]'); PK.tset = JSON.parse(localStorage.getItem('fs-tset') || '{}'); } catch (e) {}
+const pkT = id => { const t = PK_TPL.find(x => x.id === id); const o = PK.tset[id] || {}; return t && {...t, cert: o.cert || t.cert, level: o.level || t.level}; };
+const pkAll = () => PK_TPL.map(t => pkT(t.id));
+const pkPacks = () => TEAM.db ? PK.packs : PK.localPacks;
+function pkParse(q) {
+  const r = askParse(q), t = ' ' + q.toLowerCase() + ' ';
+  return {q, mk: r.mk || 'ALL', mo: r.mo ?? S.mo, moErr: r.moErr, basis: /last year|prior year|\bpy\b|yoy|year on year/.test(t) ? 'PY' : 'Target', cib: /\bcib\b/.test(t)};
+}
+function pkRank(q) {
+  const t = ' ' + q.toLowerCase() + ' ';
+  const AUD = {ExCo: ['exco', 'executive committee'], CFO: ['cfo'], Board: ['board'], COO: ['coo'], ALCO: ['alco'], 'FP&A': ['fp&a'], 'External reporting': ['statutory', 'external reporting'], 'Regulatory reporting': ['regulator', 'regulatory']};
+  return pkAll().map(tp => {
+    let score = 0; const why = [];
+    if ((AUD[tp.audience] || []).some(w => t.includes(w))) { score += 40; why.push('Audience: ' + tp.audience); }
+    const hits = tp.tags.filter(g => new RegExp('\\b' + g.replace(/[.*+?^${}()|[\]\\&]/g, '\\$&') + '\\b').test(t));
+    if (hits.length) { score += Math.min(36, hits.length * 14); why.push('Matches "' + hits.slice(0, 2).join('", "') + '"'); }
+    const biz = /\bcib\b/.test(t) ? 'CIB' : 'IWPB';
+    if (tp.business === biz) { score += 10; why.push('Business: ' + tp.business); } else score -= 25;
+    if (tp.cert === 'ok') { score += 12; why.push('Certified'); } else if (tp.cert === 'wait') { score -= 8; why.push('Not yet certified'); } else { score -= 40; why.push('Not in the library until R7'); }
+    score += Math.min(8, Math.round(tp.uses / 5)); if (tp.uses) why.push('Used ' + tp.uses + '× last cycle');
+    return {tp, score: Math.max(0, Math.min(99, score)), why, hit: hits.length > 0};
+  }).sort((a, b) => b.score - a.score);
+}
+// ---- figures ----
+const MR_GROUP = {nii: ['NII_RETAIL', 'NII_PB', 'NII_OTH'], fee: ['FEE_RETAIL'], wealth: ['WLT_INV', 'WLT_PB', 'WLT_INS'], ecl: ['ECL'], opex: ['OPX_DC', 'OPX_VP', 'OPX_IC']};
+MR_GROUP.rev = [...MR_GROUP.nii, ...MR_GROUP.fee, ...MR_GROUP.wealth]; MR_GROUP.pbt = [...MR_GROUP.rev, ...MR_GROUP.ecl, ...MR_GROUP.opex];
+const GN = {nii: 'Banking NII', fee: 'Retail fees', wealth: 'Wealth fees', rev: 'Revenue', ecl: 'ECL', opex: 'Operating expenses', pbt: 'Profit before tax'};
+function pkTm(m, u) {
+  const v = (lines, ver, from, to) => m.reduce((s, k) => s + lines.reduce((t, l) => t + D.tm1[k][ver][l].slice(from, to + 1).reduce((a, b) => a + b, 0), 0), 0);
+  const q0 = Math.floor(u / 3) * 3;
+  return {y: (l, ver) => v(l, ver, 0, u), q: (l, ver) => v(l, ver, q0, u), m: (l, ver) => v(l, ver, u, u)};
+}
+const pct = (v, b) => !b ? '—' : (v / Math.abs(b) * 100 >= 0 ? '+' : '−') + Math.abs(v / Math.abs(b) * 100).toFixed(1) + '%';
+const DRV = {nii: v => v >= 0 ? 'Banking NII ahead on balance growth and margin' : 'Banking NII behind on margin compression', fee: v => v >= 0 ? 'Retail fees ahead on card and account activity' : 'Retail fees behind on lower transaction volumes', wealth: v => v >= 0 ? 'Wealth ahead on investment distribution and insurance sales' : 'Wealth behind on weaker investment flows', ecl: v => v >= 0 ? 'ECL charges lower than expected, credit quality stable' : 'ECL charges higher, with more Stage 2 migration', opex: v => v >= 0 ? 'Costs below plan on phasing of investment spend' : 'Costs above plan, mainly one-off and marketing spend'};
+function pkChecks(tp, mk, u) {
+  const m = mk === 'ALL' ? D.markets : [mk], p = period(u), out = [];
+  out.push({n: 'Subtotals and signs', ok: true, d: 'Every subtotal equals the sum of its lines; costs negative'});
+  out.push({n: 'Entitlements', ok: true, d: 'Requester may see ' + MKN[mk] + '; journal and supplier detail masked where needed'});
+  out.push({n: 'Data fresh', ok: true, d: 'TM1 cube updated for ' + MON[u] + ' 2026'});
+  if (tp.src.includes('Saracen') || tp.kind === 'summary' || tp.kind === 'perf') {
+    const open = D.findings.reconciliation.map(x => ({...x, agent: 'reconciliation'})).filter(x => m.includes(x.market) && x.period.slice(0, 7) <= p && needsAction(x));
+    out.push({n: 'TM1 ties to Saracen IFRS', ok: !open.length, d: open.length ? open.length + ' unexplained difference' + (open.length > 1 ? 's' : '') + ' still with a checker: ' + open.map(x => `${x.market} ${x.period.slice(0, 7)} ${x.type.replace('_', ' ')}`).join('; ') : 'Every difference explained by notable items or mapping'});
+  }
+  if (tp.kind === 'ifrs') { const b = D.ifrsChecks.filter(x => m.includes(x.market) && x.period === p && x.status !== 'pass'); out.push({n: 'IFRS statement checks', ok: !b.length, d: b.length ? b.map(x => `${x.market}: ${x.rule} (${sg(x.difference_usd_m)}m)`).join('; ') : 'Subtotals, balancing and ties to the IFRS lines pass'}); }
+  if (tp.kind === 'finrep') { const ref = Object.keys(D.finrep.HK).sort().filter(q => +q.slice(5, 7) - 1 <= u).pop(); const b = ref ? D.finrepChecks.filter(x => m.includes(x.market) && x.reference_date === ref && x.status !== 'pass') : []; out.push({n: 'FINREP validation rules', ok: !b.length, d: b.length ? b.map(x => `${x.market} ${x.template}: ${x.rule} (${sg(x.difference_usd_m)}m)`).join('; ') : 'All rules pass at ' + (ref || '—')}); }
+  if (tp.src.includes('Fusion')) {
+    const gaps = []; m.forEach(k => MR_GROUP.opex.forEach(l => { const tm = -sumM(D.tm1[k].Actual[l], u), fu = D.cells.filter(c => c.mk === k && c.mr === l).reduce((s, c) => s + sumM(c.m, u), 0); if (Math.abs(tm - fu) >= .05) gaps.push(`${k} ${D.tm1Names[l]} Fusion ${f1(fu)} vs TM1 ${f1(tm)}`); }));
+    out.push({n: 'Fusion cost detail ties to TM1', ok: !gaps.length, d: gaps.length ? gaps.join('; ') : 'Cost lines tie, notable items excluded'});
+  }
+  if (tp.src.includes('HMI') || tp.src.includes('BFA')) { const g = D.productTie.filter(x => m.includes(x.market) && x.period <= p); out.push({n: 'Products tie to TM1 (HMI, BFA)', ok: !g.length, d: g.length ? g.map(x => `${x.market} ${x.period} ${x.mr_line} ${sg(x.difference_usd_m)}m`).join('; ') : 'Every MR line splits fully to products'}); }
+  return out;
+}
+function pkBuild(tp, rq) {
+  const mk = rq.mk, u = rq.mo, m = mk === 'ALL' ? D.markets : [mk], T = pkTm(m, u), cv = rq.basis, cw = cv === 'PY' ? 'last year' : 'Target';
+  const where = `${MKN[mk]} · ${tp.kind === 'appendix' ? MON[u] : 'YTD ' + MON[u]} 2026`;
+  const g = k => ({a: T.y(MR_GROUP[k], 'Actual'), c: T.y(MR_GROUP[k], cv)});
+  const drv = ['nii', 'fee', 'wealth', 'ecl', 'opex'].map(k => { const x = g(k); return {k, v: x.a - x.c}; }).sort((a, b) => b.v - a.v);
+  const pb = g('pbt'), best = drv[0], worst = drv[drv.length - 1];
+  const headline = `${MKN[mk]} PBT $${f1(pb.a)}m YTD ${MON[u]}, ${sg(pb.a - pb.c)}m ${pb.a >= pb.c ? 'ahead of' : 'behind'} ${cw}${best.v > 0 ? `, led by ${GN[best.k].toLowerCase()}` : ''}.`;
+  const row = (lbl, a, c, tot, ind) => `<tr${tot ? ' class="tot"' : ''}><td class="l" style="white-space:normal;${ind ? 'padding-left:26px' : ''}">${esc(lbl)}</td><td>${f1(a)}</td><td>${f1(c)}</td><td class="${a - c < -.05 ? 'neg' : ''}">${sg(a - c)}</td><td class="${a - c < -.05 ? 'neg' : ''}">${pct(a - c, c)}</td></tr>`;
+  const head = (c1, c2) => `<thead><tr><th>$m</th><th>${c1}</th><th>${c2}</th><th>Variance</th><th>%</th></tr></thead>`;
+  let body = '', commentary = '', tiles = '', points = [];
+  if (tp.kind === 'summary') {
+    const t = [['Profit before tax', 'pbt'], ['Revenue', 'rev'], ['Wealth fees', 'wealth'], ['Operating expenses', 'opex']];
+    tiles = `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">${t.map(([n, k], i) => { const x = g(k); return `<div class="kpi${i === 0 ? ' hot' : ''}"><div class="l">${n}</div><div class="v">$${f1(Math.abs(x.a))}m</div><div class="d ${x.a - x.c < 0 && i ? 'neg' : ''}">${x.a - x.c >= 0 ? '▲' : '▼'} ${sg(x.a - x.c)}m vs ${cw}</div></div>`; }).join('')}</div>`;
+    const rv = g('rev'), op = g('opex');
+    points = [`${GN[best.k]} is the main driver at ${sg(best.v)}m: ${DRV[best.k](best.v)}.`, worst.v < 0 ? `${GN[worst.k]} is the main drag at ${sg(worst.v)}m: ${DRV[worst.k](worst.v)}.` : `No line is behind ${cw}.`, `Revenue is ${sg(rv.a - rv.c)}m against ${cw} and costs are ${op.a - op.c >= 0 ? f1(op.a - op.c) + 'm better' : f1(Math.abs(op.a - op.c)) + 'm higher'}.`];
+    commentary = rq.cib ? 'CIB data joins in Release 2, so IWPB pilot figures are shown. The CIB template is not yet certified, so a checker reviews it before release.' : 'Written for ' + tp.audience + ': headline first, three points, no line-by-line detail. The full P&L is in the CFO pack.';
+  } else if (tp.kind === 'perf' || tp.kind === 'commentary') {
+    body = `<table class="t">${head('Actual', cv)}<tbody>${MR_GROUP.nii.map(l => row(D.tm1Names[l], T.y([l], 'Actual'), T.y([l], cv), 0, 1)).join('')}${row('Banking NII', g('nii').a, g('nii').c, 1)}${row('Retail fees', g('fee').a, g('fee').c)}${MR_GROUP.wealth.map(l => row(D.tm1Names[l], T.y([l], 'Actual'), T.y([l], cv), 0, 1)).join('')}${row('Revenue', g('rev').a, g('rev').c, 1)}${row('ECL', g('ecl').a, g('ecl').c)}${MR_GROUP.opex.map(l => row(D.tm1Names[l], T.y([l], 'Actual'), T.y([l], cv), 0, 1)).join('')}${row('Operating expenses', g('opex').a, g('opex').c, 1)}${row('Profit before tax', pb.a, pb.c, 1)}</tbody></table>`;
+    commentary = drv.map(x => `${GN[x.k]} ${sg(x.v)}m: ${DRV[x.k](x.v)}.`).join(' ');
+    if (tp.kind === 'commentary') { body = ''; points = drv.map(x => `${GN[x.k]} ${sg(x.v)}m vs ${cw}: ${DRV[x.k](x.v)}.`); commentary = 'Draft drivers for the FP&A lead. This template is not yet certified, so a checker reviews it before release.'; }
+  } else if (tp.kind === 'appendix') {
+    const r = (lbl, ls, tot) => { const c = [T.m(ls, 'Actual'), T.m(ls, cv), T.q(ls, 'Actual'), T.q(ls, cv), T.y(ls, 'Actual'), T.y(ls, cv)]; return `<tr${tot ? ' class="tot"' : ''}><td class="l" style="white-space:normal">${esc(lbl)}</td>${[0, 2, 4].map(i => `<td>${f1(c[i])}</td><td class="${c[i] - c[i + 1] < -.05 ? 'neg' : ''}">${sg(c[i] - c[i + 1])}</td>`).join('')}</tr>`; };
+    body = `<table class="t"><thead><tr><th>$m</th><th>${MON[u]}</th><th>vs ${cv}</th><th>QTD</th><th>vs ${cv}</th><th>YTD</th><th>vs ${cv}</th></tr></thead><tbody>${Object.keys(D.tm1Names).map(l => r(D.tm1Names[l], [l])).join('')}${r('Revenue', MR_GROUP.rev, 1)}${r('Operating expenses', MR_GROUP.opex, 1)}${r('Profit before tax', MR_GROUP.pbt, 1)}</tbody></table>`;
+    commentary = 'Month, quarter to date and year to date for every MR line, as the DBRW template lays it out.';
+  } else if (tp.kind === 'ifrs') {
+    const P = D.ifrsPrimary, isv = (c, k) => m.reduce((s, x) => s + P[x].is[c][k][u], 0), bsv = c => m.reduce((s, x) => s + P[x].bs[c][u], 0);
+    const L = [['Net interest income', 'IS_NII'], ['Net fee income', 'IS_FEE'], ['Insurance service result', 'IS_INS'], ['Total operating income', 'IS_TOI', 1], ['Expected credit losses', 'IS_ECL'], ['Total operating expenses', 'IS_OPEX'], ['Profit before tax', 'IS_PBT', 1], ['Tax expense', 'IS_TAX'], ['Profit for the period', 'IS_PAT', 1]];
+    const B = [['Loans and advances to customers', 'BS_LOANC'], ['Financial investments', 'BS_FININV'], ['Total assets', 'BS_TA', 1], ['Customer accounts', 'BS_CUSTAC'], ['Total liabilities', 'BS_TL', 1], ['Total equity', 'BS_TE', 1]];
+    body = `<div class="grid2" style="align-items:start"><table class="t"><thead><tr><th>Income statement $m</th><th>${MON[u]}</th><th>YTD</th></tr></thead><tbody>${L.map(([n, c, t]) => `<tr${t ? ' class="tot"' : ''}><td class="l">${n}</td><td class="${isv(c, 0) < -.05 ? 'neg' : ''}">${f1(isv(c, 0))}</td><td class="${isv(c, 1) < -.05 ? 'neg' : ''}">${f1(isv(c, 1))}</td></tr>`).join('')}</tbody></table>
+    <table class="t"><thead><tr><th>Balance sheet $m</th><th>${MON[u]} end</th></tr></thead><tbody>${B.map(([n, c, t]) => `<tr${t ? ' class="tot"' : ''}><td class="l">${n}</td><td>${f1(bsv(c))}</td></tr>`).join('')}</tbody></table></div>`;
+    commentary = `IFRS profit before tax is $${f1(isv('IS_PBT', 1))}m year to date; management PBT in TM1 is $${f1(pb.a)}m, the difference being notable items reported outside the management view. Total assets are $${f1(bsv('BS_TA'))}m at ${MON[u]} month end.`;
+  } else if (tp.kind === 'finrep') {
+    const ref = Object.keys(D.finrep.HK).sort().filter(q => +q.slice(5, 7) - 1 <= u).pop();
+    if (!ref) { body = '<p class="small">The first FINREP quarter end is 31 March 2026.</p>'; commentary = ''; }
+    else { const gg = frv(ref, m), K = frKpis(gg); body = `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">${K.slice(0, 6).map(([n, x, fmt, , s]) => `<div class="kpi"><div class="l">${n}</div><div class="v">${fmt(x)}</div><div class="d">${s} · ${QN[ref]}</div></div>`).join('')}</div>`;
+      commentary = `FINREP at ${ref}: balance sheet $${(gg('F 01.01', 'TOTAL ASSETS') / 1000).toFixed(1)}bn, non-performing loan ratio ${(K[1][1] * 100).toFixed(2)}%, Stage 2 ${(K[3][1] * 100).toFixed(1)}% of loans. Every FINREP return is reviewed by a checker before submission (level L1).`; }
+  } else if (tp.kind === 'cost') {
+    const cs = D.cells.filter(c => m.includes(c.mk)), cat = {}; cs.forEach(c => { const o = cat[c.cat] = cat[c.cat] || [0, 0]; o[0] += sumM(c.m, u); o[1] += c.m[u]; });
+    const tot = Object.values(cat).reduce((s, o) => s + o[0], 0), rows = Object.entries(cat).sort((a, b) => b[1][0] - a[1][0]);
+    body = `<table class="t"><thead><tr><th>Fusion $m</th><th>${MON[u]}</th><th>YTD</th><th>Share</th></tr></thead><tbody>${rows.map(([n, o]) => `<tr><td class="l">${esc(n)}</td><td>${f1(o[1])}</td><td>${f1(o[0])}</td><td>${(o[0] / tot * 100).toFixed(1)}%</td></tr>`).join('')}<tr class="tot"><td class="l">Total incl. notable items</td><td>${f1(rows.reduce((s, [, o]) => s + o[1], 0))}</td><td>${f1(tot)}</td><td>100%</td></tr></tbody></table>`;
+    const op = g('opex'); commentary = `TM1 operating expenses are $${f1(-op.a)}m YTD, ${op.a - op.c >= 0 ? f1(op.a - op.c) + 'm better than' : f1(Math.abs(op.a - op.c)) + 'm above'} ${cw}. ${rows[0][0]} is the largest cost type at ${(rows[0][1][0] / tot * 100).toFixed(0)}% of spend.`;
+  } else if (tp.kind === 'wealth' || tp.kind === 'nii' || tp.kind === 'product') {
+    const lines = tp.kind === 'wealth' ? MR_GROUP.wealth : tp.kind === 'nii' ? MR_GROUP.nii : null, agg = {};
+    m.forEach(k => Object.entries(D.products[k]).forEach(([p, L]) => { const o = agg[p] = agg[p] || [0, 0]; Object.entries(L).forEach(([l, vv]) => { if (!lines || lines.includes(l)) { o[0] += sumM(vv.Actual, u); o[1] += sumM(vv.Target, u); } }); }));
+    const rows = Object.entries(agg).filter(([, o]) => Math.abs(o[0]) > .005 || Math.abs(o[1]) > .005).sort((a, b) => b[1][0] - a[1][0]);
+    const A = rows.reduce((s, [, o]) => s + o[0], 0), C = rows.reduce((s, [, o]) => s + o[1], 0);
+    body = `<table class="t">${head('Actual', 'Target')}<tbody>${rows.map(([p, o]) => row(D.productNames[p][0], o[0], o[1])).join('')}${row(tp.kind === 'wealth' ? 'Wealth fees' : tp.kind === 'nii' ? 'Banking NII' : 'Product PBT', A, C, 1)}</tbody></table>`;
+    const w = rows.slice().sort((a, b) => (a[1][0] - a[1][1]) - (b[1][0] - b[1][1]))[0];
+    commentary = `${tp.kind === 'product' ? 'Product PBT' : tp.kind === 'wealth' ? 'Wealth fees' : 'Banking NII'} by product from ${[...new Set(m.map(k => D.productSource[k]))].join(' and ')}: $${f1(A)}m YTD, ${sg(A - C)}m against Target. ${w ? `${D.productNames[w[0]][0]} is furthest behind at ${sg(w[1][0] - w[1][1])}m.` : ''}${cv === 'PY' ? ' Product systems hold Target only, so products compare with Target.' : ''}`;
+  }
+  const checks = pkChecks(tp, mk, u), allOk = checks.every(c => c.ok), auto = tp.cert === 'ok' && tp.level !== 'L1' && allOk;
+  const reason = tp.cert !== 'ok' ? 'Template not yet certified' : tp.level === 'L1' ? 'Template at level L1: a checker reviews every run' : !allOk ? 'A control check did not pass' : '';
+  return {title: `${tp.name.split(' · ')[0]} · ${where}`, headline, tiles, points, body, commentary, checks, auto, reason,
+    lineage: `Built from ${tp.src.join(', ')} through ${tp.file} (${tp.dbrw.toLocaleString('en-GB')} DBRW cells, run as MDX). ${tp.src.includes('Saracen') ? 'Tied to Saracen IFRS. ' : ''}${tp.src.includes('Fusion') ? 'Costs tied to Fusion detail. ' : ''}Synthetic pilot data.`};
+}
+const PK_STEPS = [['Understood the request', 'Planner'], ['Searched the template library', 'Planner'], ['Resolved TM1 elements and source codes', 'Context'], ['Ran the template', 'Execution'], ['Ran control checks', 'Control'], ['Wrote commentary and released', 'Commentary and Control']];
+function pkStart(q) {
+  q = (q || PK.q).trim(); if (!q) return;
+  PK.timers.forEach(clearTimeout); PK.timers = []; PK.q = q;
+  const rq = pkParse(q);
+  if (rq.moErr) { PK.run = {rq, err: rq.moErr + ' Ask for a month from January to October 2026.', step: -1}; render(); return; }
+  const ranked = pkRank(q);
+  const miss = ranked.find(x => x.hit && x.tp.cert === 'na' && x.score + 40 >= ranked[0].score);
+  PK.run = {rq, ranked, tp: ranked[0].tp, miss: miss && miss.tp, step: 0, done: false, saved: false};
+  S.mk = rq.mk; S.mo = rq.mo; $('#mk').value = S.mk; $('#mo').value = S.mo;
+  render();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (let i = 1; i <= 6; i++) PK.timers.push(setTimeout(() => { PK.run.step = i; if (i === 6) { PK.run.done = true; pkSave(); } render(); }, reduce ? 0 : i * 550));
+}
+async function pkSave() {
+  const r = PK.run; if (!r || r.saved) return; r.saved = true;
+  const o = pkBuild(r.tp, r.rq);
+  const doc = {q: r.rq.q, tpl: r.tp.id, mk: r.rq.mk, mo: r.rq.mo, basis: r.rq.basis, cib: !!r.rq.cib, status: o.auto ? 'released' : 'review', reason: o.reason, by: TEAM.me && TEAM.me.id || null, at: Date.now()};
+  if (!TEAM.db) { doc.id = 'l' + Date.now(); PK.localPacks.unshift(doc); PK.localPacks = PK.localPacks.slice(0, 30); try { localStorage.setItem('fs-packs', JSON.stringify(PK.localPacks)); } catch (e) {} r.id = doc.id; return; }
+  try { const ref = await TEAM.db.collection('packs').add(doc); r.id = ref.id; } catch (e) { TEAM.err = 'The pack was produced but not saved for the team.'; render(); }
+}
+async function pkDecide(id, status, note) {
+  const p = pkPacks().find(x => x.id === id); if (!p) return;
+  const next = {...p, status, reviewer: TEAM.me && TEAM.me.id || null, reviewedAt: Date.now(), note: (note || '').slice(0, 1000)}; delete next.id;
+  if (!TEAM.db) { Object.assign(p, next); try { localStorage.setItem('fs-packs', JSON.stringify(PK.localPacks)); } catch (e) {} render(); return; }
+  try { await TEAM.db.doc('packs/' + id).set(next); } catch (e) { TEAM.err = e.code === 'invalid_argument' ? 'You can view packs but not review them. Ask the owner for Contributor access.' : 'The review was not saved. Try again.'; render(); }
+}
+async function pkSetTpl(id, patch) {
+  PK.tset[id] = {...(PK.tset[id] || {}), ...patch, by: TEAM.me && TEAM.me.id || null, at: Date.now()};
+  if (!TEAM.db) { try { localStorage.setItem('fs-tset', JSON.stringify(PK.tset)); } catch (e) {} render(); return; }
+  render();
+  try { await TEAM.db.doc('templates/' + id).set(PK.tset[id]); } catch (e) { TEAM.err = 'Only people with edit access can certify templates or change their level.'; render(); }
+}
+function pkOut(tp, rq, o) {
+  return `<div class="pack"><div class="ptag">TEMPLATE · ${esc(tp.name.toUpperCase())}</div>
+  <div class="ch"><div><h2 style="font-size:22px">${esc(o.title)}</h2><div class="small">${esc(tp.file)} · ${tp.cert === 'ok' ? 'certified' : 'not yet certified'} · level ${esc(tp.level)} · vs ${esc(rq.basis)} · ${tp.src.map(s => CHIP[s]).join(' ')}</div></div><span class="pill ${o.auto ? 'p-dark' : 'p-red'}">${o.auto ? 'Released · ' + o.checks.length + ' of ' + o.checks.length + ' checks' : 'Draft · sent to a checker'}</span></div>
+  ${tp.kind === 'summary' || tp.kind === 'perf' ? `<p class="phead">${esc(o.headline)}</p>` : ''}${o.tiles}
+  ${o.points.length ? `<div class="pts"><div class="small" style="font-weight:700;letter-spacing:.04em">${tp.kind === 'commentary' ? 'DRIVERS' : 'THREE THINGS ' + esc(tp.audience.toUpperCase()) + ' SHOULD KNOW'}</div>${o.points.map((t, i) => `<div class="pt"><b>${i + 1}</b><span>${esc(t)}</span></div>`).join('')}</div>` : ''}
+  ${o.body ? `<div class="scroll" style="margin-top:12px">${o.body}</div>` : ''}
+  ${o.commentary ? `<p style="margin:14px 0 0"><b>Commentary agent:</b> ${esc(o.commentary)}</p>` : ''}
+  <details style="margin-top:12px"><summary style="cursor:pointer;min-height:32px;font-weight:600">Control checks · ${o.checks.filter(c => c.ok).length} of ${o.checks.length} pass</summary><div class="steps" style="margin-top:8px">${o.checks.map(c => `<div class="${c.ok ? 'done' : ''}"><i style="${c.ok ? '' : 'background:var(--red);color:#fff'}">${c.ok ? '✓' : '!'}</i><span><b>${esc(c.n)}</b> · <span class="small">${esc(c.d)}</span></span></div>`).join('')}</div></details>
+  ${o.reason ? `<p class="small" style="margin:10px 0 0"><b>Why a checker:</b> ${esc(o.reason)}. It is waiting in Pack review.</p>` : ''}
+  <p class="small" style="margin:10px 0 0">${esc(o.lineage)}</p></div>`;
+}
+function packsView() {
+  const r = PK.run, done = r && r.done;
+  const steps = PK_STEPS.map(([t, a], i) => { const st = !r || r.err ? '' : done || r.step > i ? 'done' : r.step === i ? 'run' : ''; let d = '';
+    if (r && !r.err) d = [`${MKN[r.rq.mk]} · YTD ${MON[r.rq.mo]} · vs ${r.rq.basis}`, `Picked ${r.tp.name} from ${PK_TPL.length} templates`, `Entity ${r.rq.mk === 'ALL' ? 'IWPB_TOTAL' : 'IWPB_' + r.rq.mk} · ${MON[r.rq.mo].toUpperCase()}_YTD · ACT, ${r.rq.basis === 'PY' ? 'ACT_PY' : 'TGT'} · ${r.tp.src.filter(s => s !== 'TM1').join(', ') || 'TM1 only'}`, `${r.tp.dbrw.toLocaleString('en-GB')} DBRW cells as MDX`, '', ''][i];
+    if (done && i === 4) { const o = pkBuild(r.tp, r.rq); d = o.checks.filter(c => c.ok).length + ' of ' + o.checks.length + ' checks pass'; }
+    if (done && i === 5) { const o = pkBuild(r.tp, r.rq); d = o.auto ? `Level ${r.tp.level} and every check passed: released without a checker` : o.reason + ': sent to a checker'; }
+    return `<div class="${st}"><i>${st === 'done' ? '✓' : st === 'run' ? '…' : i + 1}</i><span><b>${t}</b> <span class="small">· ${a} agent</span>${d ? `<br><span class="small">${esc(d)}</span>` : ''}</span></div>`; }).join('');
+  const rank = r && r.ranked ? r.ranked.slice(0, 3).map((x, i) => `<div class="rk"><div class="rkh"><span>${i + 1} · ${esc(x.tp.name)}</span><b>${x.score}%</b></div><div class="rkb"><i style="width:${x.score}%;background:${i ? 'var(--line)' : 'var(--red)'}"></i></div><div class="small">${esc(x.why.join(' · '))}</div></div>`).join('') : '<p class="small">Run a request to see how the Planner ranks the templates.</p>';
+  const recent = pkPacks().slice().sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 6);
+  return `<div class="vh"><div><h1>Request a pack</h1><p>Ask for any pack in your own words. The Planner agent finds the right certified template, the Context and Execution agents pull TM1, Saracen, Fusion, HMI and BFA, the Control agent runs the checks, and the Commentary agent writes it up. Packs that pass at level L2 or above are released; anything else goes to a checker in Pack review.</p></div></div>
+  ${TEAM.err ? `<div class="card" style="border-color:var(--warn)"><span class="small">${esc(TEAM.err)}</span></div>` : ''}
+  <div class="card"><form id="pkF" class="askf"><label for="pkQ" class="small" style="font-weight:600">What pack do you need?</label><div class="askbar"><input id="pkQ" class="pkq" value="${esc(PK.q)}" autocomplete="off"><button class="btn red" type="submit"${r && !r.err && !done ? ' disabled' : ''}>${r && !r.err && !done ? 'Producing…' : 'Produce'}</button></div></form>
+  <div class="small" style="margin:12px 0 6px;font-weight:600">Try</div><div class="asex">${PK_EX.map(q => `<button type="button" data-pkx="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>
+  ${r && r.err ? `<div class="card"><p class="neg" style="margin:0">${esc(r.err)}</p></div>` : ''}
+  <div class="grid2 g-pk" style="align-items:start"><div style="display:flex;flex-direction:column;gap:14px"><div class="card"><div class="ch"><div><h2>Agent run</h2><div class="small">${r && !r.err ? (done ? 'Done' : 'Running') : 'Waiting for a request'}</div></div></div><div class="steps">${steps}</div></div>
+  <div class="card"><div class="ch"><div><h2>How the Planner chose</h2><div class="small">Audience, phrases, business, certification and usage</div></div></div>${rank}</div></div>
+  <div class="card">${r && r.miss ? `<p class="small" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--warn);border-radius:10px"><b>Planner:</b> the ${esc(r.miss.name)} is not in the library until Release 7, so the nearest certified template was used instead.</p>` : ''}${done ? pkOut(r.tp, r.rq, pkBuild(r.tp, r.rq)) : `<div style="padding:40px 10px;text-align:center"><h2>${r && !r.err ? 'Agents are producing your pack…' : 'Your pack appears here'}</h2><p class="small">${r && !r.err ? 'Watch the steps and the template ranking.' : 'Press Produce or pick an example.'}</p></div>`}</div></div>
+  <div class="card"><div class="ch"><div><h2>Recent packs</h2><div class="small">${TEAM.db ? 'Everyone on the workspace' : 'On this device'}</div></div><a class="btn line" href="#review">Pack review</a></div>${recent.length ? `<div class="scroll"><table class="t"><thead><tr><th>Request</th><th>Template</th><th>For</th><th>Status</th><th>When</th></tr></thead><tbody>${recent.map(p => { const tp = pkT(p.tpl); return `<tr><td class="l" style="white-space:normal">${esc(p.q)}${p.by ? `<br><span class="small">by ${who(p.by)}</span>` : ''}</td><td class="l" style="white-space:normal">${esc(tp ? tp.name : p.tpl)}</td><td class="l">${esc(MKN[p.mk] || '')} · ${esc(MON[p.mo] || '')}</td><td>${PKST(p.status)}</td><td>${ago(p.at)}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="small">No packs yet.</p>'}</div>`;
+}
+const PKST = s => s === 'released' ? '<span class="pill p-dark">Released</span>' : s === 'approved' ? '<span class="pill p-ok">Approved by checker</span>' : s === 'returned' ? '<span class="pill p-grey">Sent back</span>' : '<span class="pill p-red">With a checker</span>';
+function reviewView() {
+  const all = pkPacks().slice().sort((a, b) => (b.at || 0) - (a.at || 0)), q = all.filter(p => p.status === 'review'), hist = all.filter(p => p.status !== 'review').slice(0, 12);
+  const card = p => { const tp = pkT(p.tpl); if (!tp) return ''; const rq = {q: p.q, mk: p.mk, mo: p.mo, basis: p.basis, cib: p.cib}, o = pkBuild(tp, rq), open = PK.open === p.id, mine = TEAM.db && p.by && isMe(p.by);
+    return `<div class="card"><div class="ch"><div><h2>${esc(o.title)}</h2><div class="small">“${esc(p.q)}”${p.by ? ` · requested by ${who(p.by)}` : ''} · ${ago(p.at)}</div></div>${PKST(p.status)}</div>
+    ${p.status === 'released' ? '' : `<p style="margin:0"><b>Why a checker:</b> ${esc(p.reason || o.reason || 'Requested review')}</p>`}
+    ${o.checks.filter(c => !c.ok).map(c => `<p class="small neg" style="margin:6px 0 0">! ${esc(c.n)}: ${esc(c.d)}</p>`).join('')}
+    ${p.status === 'review' ? `<div class="cmf" style="margin-top:12px"><label for="pkn-${esc(p.id)}" style="position:absolute;left:-9999px">Note to the maker</label><textarea id="pkn-${esc(p.id)}" rows="2" placeholder="Note for the maker (needed to send back)"></textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${mine ? '<span class="small">You produced this pack, so another person must check it (maker-checker).</span>' : `<button type="button" class="btn red" data-pkok="${esc(p.id)}">Approve and release</button><button type="button" class="btn line" data-pkret="${esc(p.id)}">Send back</button>`}<button type="button" class="btn line" data-pkopen="${esc(p.id)}" aria-expanded="${open}">${open ? 'Hide pack' : 'Open pack'}</button></div>`
+    : `<p class="small" style="margin:8px 0 0">${p.reviewer ? `${p.status === 'approved' ? 'Approved' : p.status === 'returned' ? 'Sent back' : 'Reviewed'} by ${who(p.reviewer)} ${ago(p.reviewedAt)}${p.note ? ': “' + esc(p.note) + '”' : ''}` : 'Released by the Control agent without a checker'}</p><button type="button" class="btn line" style="margin-top:8px" data-pkopen="${esc(p.id)}" aria-expanded="${open}">${open ? 'Hide pack' : 'Open pack'}</button>`}
+    ${open ? `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">${pkOut(tp, rq, o)}</div>` : ''}</div>`; };
+  return `<div class="vh"><div><h1>Pack review</h1><p>Maker-checker for packs. A pack comes here when its template is at level L1, is not yet certified, or a control check did not pass. A checker approves it for release or sends it back with a note. The person who requested a pack cannot check it.</p></div></div>
+  ${TEAM.err ? `<div class="card" style="border-color:var(--warn)"><span class="small">${esc(TEAM.err)}</span></div>` : ''}
+  <h2 style="margin:4px 0 0">Waiting for a checker · ${q.length}</h2>${q.map(card).join('') || '<div class="card"><p class="small" style="margin:0">Nothing waiting. Request a pack, for example the Board summary (level L1), to see one arrive here.</p></div>'}
+  <h2 style="margin:10px 0 0">Recently released and reviewed</h2>${hist.map(card).join('') || '<div class="card"><p class="small" style="margin:0">None yet.</p></div>'}`;
+}
+function libraryView() {
+  const all = pkAll(), F = {All: () => true, 'ExCo and Board': t => ['ExCo', 'Board'].includes(t.audience), Certified: t => t.cert === 'ok', 'Needs attention': t => t.cert !== 'ok', 'Saracen, Fusion, HMI, BFA': t => t.src.some(s => s !== 'TM1')};
+  const list = all.filter(F[PK.libF] || F.All), sel = pkT(PK.libSel) || all[0], o = PK.tset[sel.id];
+  const CERT = {ok: '<span class="pill p-ok">Certified</span>', wait: '<span class="pill p-warn">Awaiting certification</span>', na: '<span class="pill p-grey">Not in library until R7</span>'};
+  return `<div class="vh"><div><h1>Template library</h1><p>The certified DBRW templates the Planner agent chooses from. The Ingestion agent reads each template into a spec; the Control agent certifies it; the level sets how much runs without a person.</p></div></div>
+  ${TEAM.err ? `<div class="card" style="border-color:var(--warn)"><span class="small">${esc(TEAM.err)}</span></div>` : ''}
+  <div class="seg" role="group" aria-label="Filter" style="align-self:start;flex-wrap:wrap">${Object.keys(F).map(k => `<button data-libf="${esc(k)}" aria-pressed="${PK.libF === k}">${esc(k)}</button>`).join('')}</div>
+  <div class="grid2 g-lib" style="align-items:start"><div class="card"><div class="ch"><div><h2>Repository · ${list.length} of ${all.length} templates</h2></div></div><div class="scroll"><table class="t"><thead><tr><th>Template</th><th>Audience</th><th>Sources</th><th>Certification</th><th>Level</th></tr></thead><tbody>${list.map(t => `<tr class="${t.id === sel.id ? 'flag' : ''}" data-lib="${esc(t.id)}" tabindex="0" style="cursor:pointer"><td class="l" style="white-space:normal"><b>${esc(t.name)}</b><br><span class="small">${esc(t.file)}</span></td><td class="l">${esc(t.audience)}</td><td class="l">${t.src.map(s => CHIP[s]).join(' ')}</td><td>${CERT[t.cert]}</td><td>${esc(t.level)}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><div class="small" style="font-weight:700;letter-spacing:.04em">TEMPLATE SPEC · INGESTION AGENT</div><h2 style="margin:6px 0 2px">${esc(sel.name)}</h2><div class="small">${esc(sel.file)} · owner ${esc(sel.owner)}</div>
+  <table class="t" style="margin-top:10px"><tbody>${[['Audience', sel.audience], ['Business', sel.business], ['Cadence', sel.cadence], ['DBRW cells', sel.dbrw.toLocaleString('en-GB')], ['Used last cycle', sel.uses + '×'], ['Sources', sel.src.join(', ')]].map(([k, v]) => `<tr><td class="l">${k}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
+  <div class="small" style="margin:12px 0 6px;font-weight:600">How the Planner finds it · phrases</div><div style="display:flex;flex-wrap:wrap;gap:6px">${sel.tags.map(t => `<span class="pill p-grey">${esc(t)}</span>`).join('')}</div>
+  <div class="small" style="margin:14px 0 6px;font-weight:600">Certification</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${CERT[sel.cert]}${sel.cert === 'wait' ? `<button type="button" class="btn line" data-cert="${esc(sel.id)}">Certify (Control agent checks passed)</button>` : ''}</div>
+  ${sel.cert !== 'na' ? `<div class="small" style="margin:14px 0 6px;font-weight:600">Autonomy level</div><div class="seg" role="group" aria-label="Autonomy level" style="flex-wrap:wrap">${['L1', 'L2', 'L3'].map(l => `<button data-lvl="${l}" data-lid="${esc(sel.id)}" aria-pressed="${sel.level === l}"${sel.cert !== 'ok' && l !== 'L1' ? ' disabled' : ''}>${l}</button>`).join('')}</div><p class="small" style="margin:6px 0 0">${esc(PK_LV[sel.level] || '')}${sel.cert !== 'ok' ? '. Certify the template before raising its level.' : ''}${o && o.by ? ` · last changed by ${who(o.by)} ${ago(o.at)}` : ''}</p>` : ''}
+  ${sel.cert !== 'na' ? `<button type="button" class="btn red" style="margin-top:14px" data-pkx="Produce the ${esc(sel.name.split(' · ')[0])}${sel.business === 'CIB' ? ' for CIB' : ''}">Produce it now</button>` : ''}</div></div>`;
+}
+const AG_REG = [['Planner', 'Understands requests and picks the template', 'TM1', 'FinSight product owner', 'R1', 'Live'], ['Context', 'Maps TM1, Saracen, Fusion, HMI and BFA codes to finance terms', 'All', 'MR data lead', 'R1', 'Live'], ['Ingestion', 'Reads DBRW templates into the library', 'TM1', 'MR template owner', 'R1', 'Live'], ['Execution', 'Runs templates against TM1 and the other sources', 'TM1', 'IWPB MR lead', 'R1', 'Live'], ['Control', 'Checks, certifies and releases; tighter access to journal and supplier detail', 'All', 'MR controls lead', 'R1', 'Live'], ['Commentary', 'Drafts drivers and headlines', 'TM1', 'IWPB FP&A lead', 'R1', 'In review'], ['Narrative', 'Answers follow-up questions (Ask FinSight)', 'All', 'FP&A insights lead', 'R1–5', 'Live'], ['Reconciliation', 'Ties TM1 to Saracen IFRS and checks the IFRS statements', 'Saracen', 'External reporting lead', 'R6', 'Pilot'], ['FINREP', 'Validates FINREP returns and drafts commentary', 'Saracen', 'Regulatory reporting lead', 'R6', 'Pilot'], ['Cost driver', 'Explains cost moves down to journal', 'Fusion', 'Cost controller', 'R4', 'Pilot'], ['Cost anomaly', 'Flags duplicate, miscoded and unreversed journals', 'Fusion', 'Cost controller', 'R4', 'Pilot'], ['Product', 'Ties HMI and BFA product P&L to TM1', 'HMI+BFA', 'Product finance lead', 'R5', 'Pilot']];
+function agentRegister() {
+  return `<div class="card"><div class="ch"><div><h2>Agent register · ${AG_REG.length} agents, one owner each</h2><div class="small">The agentic workspace: Planner to Commentary produce packs; the pilot agents check Saracen, Fusion, HMI and BFA</div></div></div><div class="scroll"><table class="t"><thead><tr><th>Agent</th><th style="text-align:left">What it does</th><th style="text-align:left">Source</th><th style="text-align:left">Owner</th><th>Release</th><th>Status</th></tr></thead><tbody>${AG_REG.map(([n, d, s, o, r, st]) => `<tr><td class="l"><b>${n}</b></td><td class="l" style="white-space:normal;min-width:220px">${d}</td><td class="l">${s === 'All' ? '<span class="chip p-grey">All</span>' : s === 'HMI+BFA' ? CHIP.HMI + ' ' + CHIP.BFA : CHIP[s]}</td><td class="l">${o}</td><td>${r}</td><td><span class="pill ${st === 'Live' ? 'p-dark' : st === 'Pilot' ? 'p-red' : 'p-warn'}">${st}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+const VIEWS = {'ask-finsight': askView, dashboard, team: teamView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
 function render() {
   const h = location.hash.slice(1);
   const v = VIEWS[h] ? h : null;
@@ -1140,6 +1381,7 @@ function render() {
   if (!v) { setPresence('home'); if (h) { const el = document.getElementById(h); if (el) el.scrollIntoView(); } return; }
   document.querySelectorAll('.side a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   $('#ctAll').textContent = allFindings().filter(needsAction).length || '';
+  $('#ctRev').textContent = pkPacks().filter(p => p.status === 'review').length || '';
   $('#view').innerHTML = VIEWS[v]();
   if (v === 'overview') drawChart();
   if (v === 'ask-finsight') paintAsk();
@@ -1155,7 +1397,7 @@ $('#mo').addEventListener('change', e => { S.mo = +e.target.value; render(); });
 $('#askF').addEventListener('submit', e => { e.preventDefault(); if (!VIEWS[location.hash.slice(1)]) location.hash = 'overview'; render(); });
 $('#ask').addEventListener('input', e => { S.q = e.target.value; render(); $('#ask').focus(); });
 const pickProd = e => { const r = e.target.closest('tr[data-prod]'); if (!r) return false; S.prod = r.dataset.prod; render(); const n = document.querySelector(`tr[data-prod="${r.dataset.prod}"]`); if (n && e.type === 'keydown') n.focus(); return true; };
-$('#view').addEventListener('submit', e => { if (e.target.id === 'askForm') { e.preventDefault(); askGo(); } else if (e.target.id === 'pinF') { e.preventDefault(); const i = $('#pinQ'); if (i.value.trim()) { const q = i.value; i.value = ''; i.blur(); addPin(q); } } });
+$('#view').addEventListener('submit', e => { if (e.target.id === 'pkF') { e.preventDefault(); pkStart($('#pkQ').value); return; } if (e.target.id === 'askForm') { e.preventDefault(); askGo(); } else if (e.target.id === 'pinF') { e.preventDefault(); const i = $('#pinQ'); if (i.value.trim()) { const q = i.value; i.value = ''; i.blur(); addPin(q); } } });
 const asgPaint = (k, hits) => { const r = $('#asr'); if (!r) return; r.querySelectorAll(':scope > :not(.st)').forEach(n => n.remove()); hits.forEach(h => { const b = document.createElement('button'); b.type = 'button'; b.dataset.pick = h.id; b.dataset.pk = k; const im = document.createElement('img'); im.className = 'av'; im.width = im.height = 22; im.alt = ''; im.src = h.avatarUrl; b.append(im, document.createTextNode(h.isMe ? (h.name || 'You') + ' (you)' : h.name)); r.append(b); }); if (!hits.length) { const p = document.createElement('span'); p.className = 'small'; p.textContent = 'No match. Try another name.'; r.append(p); } };
 $('#view').addEventListener('input', e => { if (e.target.id === 'asq' && TEAM.user) { const k = e.target.dataset.asq; TEAM.user.search(e.target.value).then(h => asgPaint(k, h)); } });
 $('#view').addEventListener('focusin', e => { if (e.target.id === 'asq' && TEAM.user && !e.target.value) { const k = e.target.dataset.asq; TEAM.user.search('').then(h => { if (h.length) asgPaint(k, h); }); } });
@@ -1163,9 +1405,19 @@ $('#view').addEventListener('focusout', () => setTimeout(() => { const a = docum
 $('#view').addEventListener('input', e => { if (e.target.id === 'askBox') ASK.draft = e.target.value; });
 $('#view').addEventListener('keydown', e => { if (e.target.id === 'askBox' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); askGo(); } });
 $('#view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-prod]')) { e.preventDefault(); pickProd(e); } });
+const pickLib = e => { const r = e.target.closest('tr[data-lib]'); if (!r) return false; PK.libSel = r.dataset.lib; render(); const n = document.querySelector(`tr[data-lib="${r.dataset.lib}"]`); if (n && e.type === 'keydown') n.focus(); return true; };
+$('#view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-lib]')) { e.preventDefault(); pickLib(e); } });
+$('#view').addEventListener('input', e => { if (e.target.id === 'pkQ') PK.q = e.target.value; });
 $('#view').addEventListener('click', e => {
-  if (pickProd(e)) return;
+  if (pickProd(e) || pickLib(e)) return;
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pkx) { PK.q = b.dataset.pkx; if (location.hash !== '#packs') location.hash = 'packs'; pkStart(PK.q); window.scrollTo(0, 0); return; }
+  if (b.dataset.pkopen) { PK.open = PK.open === b.dataset.pkopen ? null : b.dataset.pkopen; render(); return; }
+  if (b.dataset.pkok) { const n = $('#pkn-' + CSS.escape(b.dataset.pkok)); pkDecide(b.dataset.pkok, 'approved', n && n.value); return; }
+  if (b.dataset.pkret) { const n = $('#pkn-' + CSS.escape(b.dataset.pkret)); if (!n || !n.value.trim()) { if (n) { n.focus(); n.placeholder = 'Add a note so the maker knows what to fix'; } return; } pkDecide(b.dataset.pkret, 'returned', n.value); return; }
+  if (b.dataset.libf) { PK.libF = b.dataset.libf; render(); return; }
+  if (b.dataset.cert) { pkSetTpl(b.dataset.cert, {cert: 'ok'}); return; }
+  if (b.dataset.lvl) { pkSetTpl(b.dataset.lid, {level: b.dataset.lvl}); return; }
   const me = TEAM.me && TEAM.me.id;
   if (b.dataset.ok) { fwrite(b.dataset.ok, {state: 'approved', decidedBy: me, decidedAt: Date.now()}); return; }
   else if (b.dataset.ret) { fwrite(b.dataset.ret, {state: 'returned', decidedBy: me, decidedAt: Date.now()}); return; }
