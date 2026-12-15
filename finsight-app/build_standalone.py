@@ -10,6 +10,6 @@ html = html.replace(old, new).replace('</body>', '<script type="application/json
 # data script must sit before the main script runs its promise; it is parsed before the microtask only if earlier in the document
 html = html.replace('<script type="application/json" id="fs-data">' + data + '</script>\n</body>', '</body>')
 i = html.index('<script>') if '<script>' in html else html.index('<script')
-html = html[:i] + '<script type="application/json" id="fs-data">' + data + '</script>\n' + html[i:]
+html = html[:i] + '<script>window.FS_OFFLINE = true;</script>\n<script type="application/json" id="fs-data">' + data + '</script>\n' + html[i:]
 (here / 'FinSight.html').write_text(html)
 print('FinSight.html', round(len(html) / 1024), 'KB')
