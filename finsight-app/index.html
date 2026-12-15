@@ -986,12 +986,20 @@ function askLocal(x, r, free) {
     x.text = `Product PBT year to date ${MON[u]} 2026 (${pm.map(k => MKN[k]).join(', ')}): **$${f1(rows.reduce((s, [, o]) => s + o.pbt, 0))}m**. Furthest behind Target: ${D.productNames[w[0]][0]} (${sg(w[1].pbt - w[1].tgt)}m).`;
     x.html = `<div class="scroll"><table class="t"><thead><tr><th>$m · YTD ${MON[u]}</th><th>Revenue</th><th>ECL</th><th>Costs</th><th>PBT</th><th>Target</th><th>vs Target</th></tr></thead><tbody>${rows.map(([p, o]) => `<tr><td class="l">${esc(D.productNames[p][0])}</td><td>${f1(o.rev)}</td><td>${f1(o.ecl)}</td><td>${f1(o.cost)}</td><td>${f1(o.pbt)}</td><td>${f1(o.tgt)}</td><td class="${o.pbt - o.tgt < -.05 ? 'neg' : ''}">${sg(o.pbt - o.tgt)}</td></tr>`).join('')}</tbody></table></div>${goto('products', 'Open products')}`;
   } else if (r.intent === 'stress') {
-    const st = r.st, R = stCalc(mkSel, st.v), T = stTables(R, true);
-    x.route = `Stress scenario → TM1 run-rate, FINREP loans, HMI and BFA products · ${st.n} · ${MKN[mkSel]} · next 12 months`;
-    step('TM1', `Read the TM1 run-rate · ${MKN[mkSel]} · Aug to Oct 2026`); step('Saracen', 'Read FINREP loans, NPL and Stage 2 at 30 Sep 2026'); step('HMI', 'Read HMI and BFA product P&L');
-    step('TM1', 'Applied the shocks: ' + stShocks(st.v, mkSel));
-    x.text = stText(R, mkSel, st.n);
-    x.html = `${T.drv}<div class="scroll" style="margin-top:12px">${T.mkt}</div><button type="button" class="btn line" data-goto="stress" data-gmk="${mkSel}" data-gmo="${u}" data-gst="${esc(JSON.stringify({p: st.p, v: st.v}))}" style="margin-top:12px">Open in Stress scenarios</button>`;
+    const st = r.st, mkS = st.mk || mkSel;
+    step('TM1', `Read the TM1 run-rate · ${MKN[mkS]} · Aug to Oct 2026`); step('Saracen', 'Read FINREP loans, NPL and Stage 2 at 30 Sep 2026'); step('HMI', 'Read HMI and BFA product P&L');
+    const open = g => `<button type="button" class="btn line" data-goto="stress" data-gmk="${mkS}" data-gmo="${u}" data-gst="${esc(JSON.stringify(g))}" style="margin-top:12px">Open in Stress scenarios</button>`;
+    if (st.cmp) {
+      x.route = `Compare stress scenarios → ${st.cmp.map(k => ST_P[k].n).join(', ')} · ${MKN[mkS]} · next 12 months`;
+      st.cmp.forEach(k => step('TM1', `Ran ${ST_P[k].n}: ${stShocks(ST_P[k].v, mkS)}`));
+      const c = stCompare(st.cmp, mkS); x.text = c.text; x.html = c.html + open({p: st.cmp[0], from: st.cmp[0], v: ST_P[st.cmp[0]].v});
+    } else {
+      const R = stCalc(mkS, st.v), T = stTables(R, true);
+      x.route = `Stress scenario → TM1 run-rate, FINREP loans, HMI and BFA products · ${st.n} · ${MKN[mkS]} · next 12 months`;
+      step('TM1', 'Applied the shocks: ' + stShocks(st.v, mkS));
+      x.text = stText(R, mkS, st.n);
+      x.html = `${T.drv}<div class="scroll" style="margin-top:12px">${T.mkt}</div>${open({p: st.p, from: st.from, v: st.v})}`;
+    }
   } else if (r.intent === 'agent') {
     const a = r.agent;
     if (!free && !askAgents().includes(a)) { x.state = 'err'; x.err = `The ${AGN[a]} agent needs ${AGENT_NEEDS[a].join(' and ')}${a === 'product' ? ' and HMI or BFA' : ''}. Switch them on above.`; return; }
@@ -1229,22 +1237,46 @@ const ST_BENCH = {boe25: 'Published results (2 December 2025): the UK banking sy
 const ST = {p: 'boe25', from: 'boe25', v: stCopy(ST_P.boe25.v), ed: 'ALL', msg: ''};
 const ST_DRV = [['rate', 'Interest rates (NII)'], ['credit', 'Credit losses (ECL)'], ['eq', 'Markets (wealth and insurance)'], ['act', 'Activity (retail fees)'], ['cost', 'Cost inflation'], ['fx', 'FX translation']];
 const stName = p => p === 'custom' ? 'Custom scenario' : (ST_P[p] || ST_P.base).n;
+const ST_PRE = [['boe25', /bank of england|\bboe\b|\bbcst\b|\bpra\b|uk stress test/], ['fed26', /\bfed\b|federal reserve|\bccar\b|\bdfast\b|severely adverse/], ['eba25', /\beba\b|eu.wide|\becb\b/], ['imfhk', /\bimf\b|\bfsap\b/], ['irrbbU', /(irrbb|parallel|basel)[^,;.]*\b(up|rise|higher)\b|\b(up|rise|higher)\b[^,;.]*(irrbb|parallel|basel)/], ['irrbbD', /irrbb|parallel|basel/], ['base', /baseline|base case/]];
+const ST_MKRE = [['HK', /hong ?kong|\bhk\b/], ['SG', /singapore|\bsg\b/], ['UK', /\buk\b|united kingdom|britain|england/]];
+// Finds every benchmark a prompt names, in the order named.
+function stPresets(t) {
+  if (/\ball (the )?(benchmarks|scenarios)\b|every (benchmark|scenario)/.test(t)) return ['boe25', 'fed26', 'eba25', 'imfhk', 'irrbbD', 'irrbbU'];
+  const hit = ST_PRE.map(([k, re]) => [k, t.search(re)]).filter(([, i]) => i >= 0);
+  const out = hit.filter(([k]) => !(k === 'irrbbD' && hit.some(([q]) => q === 'irrbbU'))).sort((a, b) => a[1] - b[1]).map(([k]) => k);
+  if (/\bbasel\b|irrbb|parallel/.test(t) && /\bboth\b|up and down|down and up/.test(t)) return [...new Set([...out.filter(k => !/^irrbb/.test(k)), 'irrbbD', 'irrbbU'])];
+  return out;
+}
+// Reads a stress prompt with no Claude: a benchmark, shocks per market ("UK unemployment up 3, Hong Kong house prices fall 30%"), or several benchmarks to compare.
 function stParse(q) {
-  const t = ' ' + q.toLowerCase() + ' ';
-  const p = /bank of england|\bboe\b|\bbcst\b|\bpra\b|uk stress test/.test(t) ? 'boe25' : /\bfed\b|federal reserve|\bccar\b|\bdfast\b|severely adverse/.test(t) ? 'fed26' : /\beba\b|eu.wide|\becb\b/.test(t) ? 'eba25' : /\bimf\b|\bfsap\b/.test(t) ? 'imfhk'
-    : /irrbb|parallel|basel/.test(t) ? (/up|rise|higher|\+/.test(t) ? 'irrbbU' : 'irrbbD') : /baseline|base case/.test(t) ? 'base'
-    : /severe|recession|downturn|crisis|adverse|worst|stress test/.test(t) ? 'boe25' : null;
-  const v = stCopy(ST_P[p || 'base'].v), all = o => ST_MK.forEach(m => Object.assign(v[m], o)); let any = !!p, own = false;
-  const num = re => { const m = t.match(re); return m ? parseFloat(m[m.length - 1]) : null; };
-  let x = t.match(/rates?\s+(up|down|rise|rises|fall|falls|cut|higher|lower|\+|-|−)?\s*(?:by\s*)?(\d+(?:\.\d+)?)\s*(bp|bps|basis|%)/);
-  if (x) { let n = parseFloat(x[2]) * (x[3] === '%' ? 100 : 1); if (/down|fall|cut|lower|-|−/.test(x[1] || '')) n = -n; all({rate: Math.max(-400, Math.min(400, n))}); own = true; }
-  if ((x = num(/unemployment\s*(?:up|rises?|rising|by|\+)?\s*(?:by\s*)?(\d+(?:\.\d+)?)/)) != null) { all({unemp: Math.min(8, x)}); own = true; }
-  if ((x = num(/house prices?\s*(?:fall|falls|drop|down|-|−)?\s*(?:by\s*)?(\d+)/)) != null) { all({hpi: Math.min(60, x)}); own = true; }
-  if ((x = num(/(?:equit\w*|stock\w*|markets?)\s*(?:fall|falls|drop|down|crash|-|−)\s*(?:by\s*)?(\d+)/)) != null) { all({eq: Math.min(70, x)}); own = true; }
-  if ((x = num(/cost\w*\s*(?:inflation|up|rise|rises|grow)\s*(?:of|by)?\s*(\d+(?:\.\d+)?)/)) != null) { all({cost: Math.min(10, x)}); own = true; }
-  if ((x = num(/(?:dollar|usd)\s*(?:up|rises?|strengthens?|stronger)?\s*(?:by\s*)?(\d+)/)) != null) { all({fx: Math.min(30, x)}); own = true; }
-  if (!any && !own && !/stress|scenario|what if|shock|sensitiv/.test(t)) return null;
-  return {p: own || !p ? 'custom' : p, n: own ? (p ? stName(p) + ', adjusted' : 'Custom scenario') : stName(p || 'base'), v};
+  const t = ' ' + q.toLowerCase().replace(/[’']/g, '').replace(/percent|per cent/g, '%') + ' ';
+  const pre = stPresets(t), cmp = pre.length > 1 || /\bcompare\b|\bversus\b|\bvs\.?\b/.test(t) && pre.length > 0 ? pre : null;
+  let p = pre[0] || (/severe|recession|downturn|crisis|adverse|worst|stress test/.test(t) ? 'boe25' : null);
+  const v = stCopy(ST_P[p || 'base'].v); let own = false;
+  const clauses = t.split(/[,;]|\band\b|\bwhile\b|\bwith\b|\bplus\b|\bbut\b|\bthen\b/).map(c => ' ' + c + ' ');
+  clauses.forEach(c => {
+    const ms = ST_MKRE.filter(([, re]) => re.test(c)).map(([m]) => m), tgt = ms.length ? ms : ST_MK, put = (k, n) => { tgt.forEach(m => { v[m][k] = n; }); own = true; };
+    const num = re => { const m = c.match(re); return m ? parseFloat(m[m.length - 1]) : null; };
+    let x = c.match(/(?:rates?|bank rate|hibor|sora|interest)\s+(?:are\s+|go\s+)?(up|down|rise|rises|fall|falls|cut|higher|lower|increase|decrease|\+|-|−)?\s*(?:by\s*)?(\d+(?:\.\d+)?)\s*(bp|bps|basis|%)/) || c.match(/(cut|raise|hike)\s+(?:rates?\s+)?(?:by\s*)?(\d+(?:\.\d+)?)\s*(bp|bps|basis|%)/);
+    if (x) { let n = parseFloat(x[2]) * (x[3] === '%' ? 100 : 1); if (/\b(down|falls?|cuts?|lower|decreases?|reduce[sd]?)\b|-\s*\d|−\s*\d/.test(c)) n = -n; put('rate', Math.max(-400, Math.min(400, n))); }
+    if ((x = num(/unemployment\s*(?:rate\s*)?(?:up|rises?|rising|increases?|by|\+)\s*(?:by\s*)?(\d+(?:\.\d+)?)/)) != null) put('unemp', Math.min(8, x));
+    if ((x = num(/(?:house|property|home|residential)\s*(?:prices?|values?)?\s*(?:fall|falls|drop|drops|down|decline|declines|crash|-|−)\s*(?:by\s*)?(\d+)/)) != null) put('hpi', Math.min(60, x));
+    if ((x = num(/(?:equit\w*|stock\w*|share\w*|markets?|hang seng|ftse|sti)\s*(?:prices?\s*)?(?:fall|falls|drop|drops|down|decline|declines|crash|-|−)\s*(?:by\s*)?(\d+)/)) != null) put('eq', Math.min(70, x));
+    if ((x = num(/(?:gdp|activity|spending|transactions?)\s*(?:falls?|drops?|down|declines?|contracts?|-|−)\s*(?:by\s*)?(\d+(?:\.\d+)?)/)) != null) put('act', -Math.min(20, x));
+    if ((x = num(/cost\w*\s*(?:inflation|up|rise|rises|grow|increase)\s*(?:of|by)?\s*(\d+(?:\.\d+)?)/)) != null) put('cost', Math.min(10, x));
+    if ((x = num(/(?:dollar|usd)\s*(?:up|rises?|strengthens?|stronger|appreciates?)\s*(?:by\s*)?(\d+)/)) != null) put('fx', Math.min(30, x));
+  });
+  if (!p && !own && !/stress|scenario|what if|shock|sensitiv/.test(t)) return null;
+  const mks = ST_MKRE.filter(([, re]) => re.test(t)).map(([m]) => m);
+  return {p: own || !p ? 'custom' : p, from: p || 'base', n: own ? (p ? stName(p) + ', adjusted' : 'Custom scenario') : stName(p || 'base'), v, cmp: cmp && !own ? cmp : null, mk: mks.length > 1 ? 'ALL' : mks[0] || null};
+}
+function stCompare(keys, mk) {
+  const rows = keys.map(k => { const R = stCalc(mk, ST_P[k].v), big = ST_DRV.map(([q, l]) => [l, R.drv[q]]).sort((a, b) => a[1] - b[1])[0]; return {k, R, big}; });
+  const worst = rows.slice().sort((a, b) => (a.R.str - a.R.base) - (b.R.str - b.R.base))[0];
+  const neg = x => x < -.05 ? ' class="neg"' : '';
+  const html = `<div class="scroll"><table class="t"><thead><tr><th>Scenario · ${MKN[mk]}</th><th>PBT 12m</th><th>Impact</th><th>Equity</th><th>NPL ratio</th><th>Stage 2</th><th>Biggest driver</th></tr></thead><tbody>${rows.map(({k, R, big}) => `<tr><td class="l" style="white-space:normal">${esc(ST_P[k].n)}</td><td>${f1(R.str)}</td><td${neg(R.str - R.base)}>${sg(R.str - R.base)}</td><td${neg(R.deq)}>${pcs(R.deq / R.eqty)}</td><td>${pc(R.nplS, 2)}</td><td>${pc(R.s2S)}</td><td class="l" style="white-space:normal">${big[1] < -.05 ? esc(big[0]) + ' ' + sg(big[1]) : '—'}</td></tr>`).join('')}</tbody></table></div>`;
+  const text = `Compared for ${MKN[mk]} over the next 12 months (baseline profit $${f1(rows[0].R.base)}m): the most severe is **${ST_P[worst.k].n}**, taking profit to $${f1(worst.R.str)}m (${sg(worst.R.str - worst.R.base)}m) and equity ${pcs(worst.R.deq / worst.R.eqty)} after tax, driven mainly by ${lc1(worst.big[0])}.`;
+  return {html, text};
 }
 function stLoans(k) { const g = frv('2026-09-30', [k]); return {gross: g('F 18.00', 'Loans and advances', 'Gross carrying amount'), npe: g('F 18.00', 'Loans and advances', 'Non-performing'), s2: g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · Stage 2')}; }
 // Sensitivities. Set here so they can be reviewed in one place; they are FinSight assumptions, not taken from the benchmarks.
@@ -1277,14 +1309,14 @@ function stCalc(mk, vIn) {
   R.npl = lw(x => x.npl); R.nplS = lw(x => x.nplS); R.s2 = lw(x => x.s2); R.s2S = lw(x => x.s2S);
   return R;
 }
-const pc = (x, d = 1) => (x * 100).toFixed(d) + '%', pcs = x => (x < 0 ? '−' : x > 0 ? '+' : '') + Math.abs(x * 100).toFixed(1) + '%', lc1 = t => t[0].toLowerCase() + t.slice(1);
+const pc = (x, d = 1) => (x * 100).toFixed(d) + '%', pcs = x => (x < 0 ? '−' : x > 0 ? '+' : '') + Math.abs(x * 100).toFixed(1) + '%', lc1 = t => /^[A-Z]{2}/.test(t) ? t : t[0].toLowerCase() + t.slice(1);
 const stShocks = (v, mk) => { const V = stNorm(v), ms = mk === 'ALL' ? ST_MK : [mk]; return ST_F.filter(f => ms.some(m => V[m][f.k])).map(f => { const vals = ms.map(m => V[m][f.k]); return f.n.toLowerCase() + ' ' + (vals.every(x => x === vals[0]) ? f.fmt(vals[0]) : ms.map(m => m + ' ' + f.fmt(V[m][f.k])).join(', ')); }).join('; ') || 'none'; };
 function stText(R, mk, n) {
   const big = ST_DRV.map(([k, l]) => [l, R.drv[k]]).sort((a, b) => a[1] - b[1]), pr = Object.entries(R.prod).filter(([, o]) => Math.abs(o[0]) > .5).map(([p, o]) => [p, o[1] - o[0]]).sort((a, b) => a[1] - b[1])[0];
   const d = R.str - R.base;
   return `Under the ${n.replace(/ scenario$/i, '')} scenario, profit before tax for ${MKN[mk]} over the next 12 months moves from $${f1(R.base)}m to $${f1(R.str)}m (${sg(d)}m, ${R.base ? (d >= 0 ? '+' : '−') + Math.abs(d / R.base * 100).toFixed(0) + '%' : '—'}). `
     + (d < -.05 ? `The biggest driver is ${lc1(big[0][0])} at ${sg(big[0][1])}m${big[1][1] < -.05 ? `, then ${lc1(big[1][0])} at ${sg(big[1][1])}m` : ''}. ` : '')
-    + `After tax, equity moves by ${sg(R.deq)}m (${pcs(R.deq / R.eqty)} of $${f1(R.eqty)}m), about ${Math.round(-R.deq / R.rwa * 1e4)}bp of estimated risk-weighted assets. The non-performing loan ratio moves from ${pc(R.npl, 2)} to ${pc(R.nplS, 2)} and Stage 2 from ${pc(R.s2)} to ${pc(R.s2S)}.`
+    + `After tax, equity moves by ${sg(R.deq)}m (${pcs(R.deq / R.eqty)} of $${f1(R.eqty)}m), ${R.deq < 0 ? 'using' : 'adding'} about ${Math.abs(Math.round(R.deq / R.rwa * 1e4))}bp of estimated risk-weighted assets. The non-performing loan ratio moves from ${pc(R.npl, 2)} to ${pc(R.nplS, 2)} and Stage 2 from ${pc(R.s2)} to ${pc(R.s2S)}.`
     + (pr && pr[1] < -.05 ? ` The hardest-hit product is ${lc1(D.productNames[pr[0]][0])} (${sg(pr[1])}m).` : '');
 }
 function stTables(R, compact) {
@@ -1310,6 +1342,10 @@ function stressView() {
   const P = ST_P[ST.p], ed = ST.ed, sv = k => ed === 'ALL' ? ST.v.HK[k] : ST.v[ed][k], varies = k => ed === 'ALL' && ST_MK.some(m => ST.v[m][k] !== ST.v.HK[k]);
   return `<div class="vh"><div><h1>Stress scenarios</h1><p>Run published supervisory scenarios (Bank of England, US Federal Reserve, EBA, IMF, Basel rate shocks) on the next 12 months. Everything runs inside FinSight, with no Claude and no internet: the benchmark figures are stored in the app, and you can load newer ones from a file. The starting point is the August to October 2026 TM1 run-rate, FINREP loans and asset quality at 30 September, and the HMI and BFA product split.</p></div></div>
   ${ST.msg ? `<div class="card" style="border-color:var(--warn)"><span class="small">${esc(ST.msg)}</span></div>` : ''}
+  <div class="card"><form id="stF" class="askf"><label for="stQ" class="small" style="font-weight:600">Describe a scenario in words</label><div class="askbar"><input id="stQ" class="pkq" value="${esc(ST.q || '')}" placeholder="For example: Bank of England 2025, but Hong Kong house prices fall 30%" autocomplete="off"><button class="btn red" type="submit">Run</button></div></form>
+  <div class="asex" style="margin-top:10px">${['Fed severely adverse for Hong Kong', 'UK unemployment up 3, Hong Kong house prices fall 30%, equities down 25%', 'Compare Bank of England, Fed and EBA', 'Basel rates up and down for Singapore', 'Bank of England 2025 but rates cut 100bp'].map(q => `<button type="button" data-stq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  ${ST.said ? `<p class="small" role="status" style="margin:10px 0 0"><b>Understood:</b> ${esc(ST.said)}</p>` : ''}</div>
+  <div id="stCmp">${ST.cmp ? (c => `<div class="card"><div class="ch"><div><h2>Comparison</h2><div class="small">${MKN[S.mk]} · next 12 months</div></div></div><p style="margin:0 0 10px">${esc(c.text.replace(/\*\*/g, ''))}</p>${c.html}</div>`)(stCompare(ST.cmp, S.mk)) : ''}</div>
   <div class="card"><div class="ch"><div><h2>Benchmark scenario</h2><div class="small" id="stDesc">${esc(ST.p === 'custom' ? stCustomD() : P ? P.d : '')}</div></div></div>
   <div class="seg" role="group" aria-label="Benchmark scenarios" style="flex-wrap:wrap">${Object.entries(ST_P).map(([k, p]) => `<button type="button" data-stp="${k}" aria-pressed="${ST.p === k}">${esc(p.n)}</button>`).join('')}<button type="button" disabled aria-pressed="${ST.p === 'custom'}" id="stCustom">Custom</button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><label class="btn line" style="cursor:pointer;position:relative;overflow:hidden">Load scenario file<input type="file" id="stFile" accept=".json,.csv,text/csv,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label><button type="button" class="btn line" data-stexp="1">Download this scenario</button><span class="small">JSON or CSV with columns market, shock, value</span></div>
@@ -1353,9 +1389,19 @@ function stMark() {
 const stCustomD = () => 'Your own settings, starting from ' + stName(ST.from) + '.';
 function stSet(k, val) {
   (ST.ed === 'ALL' ? ST_MK : [ST.ed]).forEach(m => { ST.v[m][k] = val; });
+  if (ST.cmp) { ST.cmp = null; const c = $('#stCmp'); if (c) c.innerHTML = ''; }
   const o = $('#sto-' + k), f = ST_F.find(x => x.k === k); if (o && f) o.textContent = f.fmt(val);
   stMark(); const pv = $('#stProv'); if (pv) pv.innerHTML = stProv();
   stPaint();
+}
+function stPrompt(q) {
+  q = String(q || '').trim(); ST.q = q; if (!q) return;
+  const r = stParse(q);
+  if (!r) { ST.said = 'No stress shocks found. Name a benchmark (Bank of England, Fed, EBA, IMF, Basel) or shocks such as "UK unemployment up 3" or "house prices fall 20%".'; ST.cmp = null; render(); return; }
+  if (r.mk) { S.mk = r.mk; $('#mk').value = S.mk; }
+  ST.cmp = r.cmp; ST.v = stCopy(r.cmp ? ST_P[r.cmp[0]].v : r.v); ST.from = r.cmp ? r.cmp[0] : r.from; ST.p = r.cmp ? r.cmp[0] : r.p; ST.ed = 'ALL';
+  ST.said = r.cmp ? `Compare ${r.cmp.map(k => ST_P[k].n).join(', ')} · ${MKN[S.mk]}. Showing ${ST_P[r.cmp[0]].n} in detail below.` : `${r.n} · ${MKN[S.mk]} · ${stShocks(ST.v, S.mk)}`;
+  render();
 }
 function stLoad(name, text) {
   const out = stAll({}), touched = new Set(), keyOf = s => { s = String(s || '').toLowerCase().trim(); return ST_K.includes(s) ? s : {rates: 'rate', policy_rate: 'rate', rate_bp: 'rate', unemployment: 'unemp', unemployment_pp: 'unemp', house_prices: 'hpi', house_price_fall: 'hpi', house_price_fall_pct: 'hpi', equity: 'eq', equities: 'eq', equity_fall: 'eq', equity_fall_pct: 'eq', activity: 'act', gdp: 'act', cost_inflation: 'cost', costs: 'cost', usd: 'fx', usd_strength: 'fx'}[s]; };
@@ -1637,7 +1683,7 @@ $('#mo').addEventListener('change', e => { S.mo = +e.target.value; render(); });
 $('#askF').addEventListener('submit', e => { e.preventDefault(); if (!VIEWS[location.hash.slice(1)]) location.hash = 'overview'; render(); });
 $('#ask').addEventListener('input', e => { S.q = e.target.value; render(); $('#ask').focus(); });
 const pickProd = e => { const r = e.target.closest('tr[data-prod]'); if (!r) return false; S.prod = r.dataset.prod; render(); const n = document.querySelector(`tr[data-prod="${r.dataset.prod}"]`); if (n && e.type === 'keydown') n.focus(); return true; };
-$('#view').addEventListener('submit', e => { if (e.target.id === 'pkF') { e.preventDefault(); pkStart($('#pkQ').value); return; } if (e.target.id === 'askForm') { e.preventDefault(); askGo(); } else if (e.target.id === 'pinF') { e.preventDefault(); const i = $('#pinQ'); if (i.value.trim()) { const q = i.value; i.value = ''; i.blur(); addPin(q); } } });
+$('#view').addEventListener('submit', e => { if (e.target.id === 'stF') { e.preventDefault(); stPrompt($('#stQ').value); return; } if (e.target.id === 'pkF') { e.preventDefault(); pkStart($('#pkQ').value); return; } if (e.target.id === 'askForm') { e.preventDefault(); askGo(); } else if (e.target.id === 'pinF') { e.preventDefault(); const i = $('#pinQ'); if (i.value.trim()) { const q = i.value; i.value = ''; i.blur(); addPin(q); } } });
 const asgPaint = (k, hits) => { const r = $('#asr'); if (!r) return; r.querySelectorAll(':scope > :not(.st)').forEach(n => n.remove()); hits.forEach(h => { const b = document.createElement('button'); b.type = 'button'; b.dataset.pick = h.id; b.dataset.pk = k; const im = document.createElement('img'); im.className = 'av'; im.width = im.height = 22; im.alt = ''; im.src = h.avatarUrl; b.append(im, document.createTextNode(h.isMe ? (h.name || 'You') + ' (you)' : h.name)); r.append(b); }); if (!hits.length) { const p = document.createElement('span'); p.className = 'small'; p.textContent = 'No match. Try another name.'; r.append(p); } };
 $('#view').addEventListener('input', e => { if (e.target.id === 'asq' && TEAM.user) { const k = e.target.dataset.asq; TEAM.user.search(e.target.value).then(h => asgPaint(k, h)); } });
 $('#view').addEventListener('focusin', e => { if (e.target.id === 'asq' && TEAM.user && !e.target.value) { const k = e.target.dataset.asq; TEAM.user.search('').then(h => { if (h.length) asgPaint(k, h); }); } });
@@ -1648,7 +1694,7 @@ $('#view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key ==
 const pickLib = e => { const r = e.target.closest('tr[data-lib]'); if (!r) return false; PK.libSel = r.dataset.lib; render(); const n = document.querySelector(`tr[data-lib="${r.dataset.lib}"]`); if (n && e.type === 'keydown') n.focus(); return true; };
 $('#view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-lib]')) { e.preventDefault(); pickLib(e); } });
 $('#view').addEventListener('change', e => { if (e.target.id !== 'stFile' || !e.target.files[0]) return; const f = e.target.files[0]; if (f.size > 200000) { ST.msg = 'That file is too large for a scenario (over 200 KB).'; render(); return; } f.text().then(t => { try { stLoad(f.name, t); } catch (er) { ST.msg = 'Could not read ' + f.name + ': ' + er.message + '. Use JSON {"name", "markets": {"UK": {"unemp": 4}}} or CSV rows market,shock,value.'; } render(); }); });
-$('#view').addEventListener('input', e => { if (e.target.id === 'pkQ') PK.q = e.target.value; if (e.target.dataset.stk) stSet(e.target.dataset.stk, +e.target.value); });
+$('#view').addEventListener('input', e => { if (e.target.id === 'stQ') ST.q = e.target.value; if (e.target.id === 'pkQ') PK.q = e.target.value; if (e.target.dataset.stk) stSet(e.target.dataset.stk, +e.target.value); });
 $('#view').addEventListener('click', e => {
   if (pickProd(e) || pickLib(e)) return;
   const b = e.target.closest('button'); if (!b) return;
@@ -1657,7 +1703,8 @@ $('#view').addEventListener('click', e => {
   if (b.dataset.pkok) { const n = $('#pkn-' + CSS.escape(b.dataset.pkok)); pkDecide(b.dataset.pkok, 'approved', n && n.value); return; }
   if (b.dataset.pkret) { const n = $('#pkn-' + CSS.escape(b.dataset.pkret)); if (!n || !n.value.trim()) { if (n) { n.focus(); n.placeholder = 'Add a note so the maker knows what to fix'; } return; } pkDecide(b.dataset.pkret, 'returned', n.value); return; }
   if (b.dataset.libf) { PK.libF = b.dataset.libf; render(); return; }
-  if (b.dataset.stp) { ST.p = ST.from = b.dataset.stp; ST.v = stCopy(ST_P[ST.p].v); render(); const n = document.querySelector(`[data-stp="${ST.p}"]`); if (n) n.focus(); return; }
+  if (b.dataset.stq) { stPrompt(b.dataset.stq); return; }
+  if (b.dataset.stp) { ST.cmp = null; ST.said = ''; ST.p = ST.from = b.dataset.stp; ST.v = stCopy(ST_P[ST.p].v); render(); const n = document.querySelector(`[data-stp="${ST.p}"]`); if (n) n.focus(); return; }
   if (b.dataset.sted) { ST.ed = b.dataset.sted; render(); const n = document.querySelector(`[data-sted="${ST.ed}"]`); if (n) n.focus(); return; }
   if (b.dataset.stexp) { stExport(); return; }
   if (b.dataset.stpack) { const n = stName(ST.p); PK.stNext = {p: ST.p, n, v: stCopy(ST.v)}; PK.q = `Stress test pack · ${n} · ${MKN[S.mk]}`; location.hash = 'packs'; pkStart(PK.q); window.scrollTo(0, 0); return; }
@@ -1677,7 +1724,7 @@ $('#view').addEventListener('click', e => {
   else if (b.dataset.ex) { askGo(b.dataset.ex); return; }
   else if (b.dataset.askclear) { if (ASK.ctl) ASK.ctl.abort(); ASK.ex = []; }
   else if (b.id === 'askStop') { if (ASK.ctl) ASK.ctl.abort(); return; }
-  else if (b.dataset.goto) { if (b.dataset.gst) { try { const g = JSON.parse(b.dataset.gst); ST.p = g.p; if (ST_P[g.p]) ST.from = g.p; ST.v = stNorm(g.v); } catch (e) {} } S.mk = b.dataset.gmk; S.mo = +b.dataset.gmo; if (b.dataset.gfq) S.fq = b.dataset.gfq; S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; $('#mo').value = S.mo; location.hash = b.dataset.goto; return; }
+  else if (b.dataset.goto) { if (b.dataset.gst) { try { const g = JSON.parse(b.dataset.gst); ST.p = g.p; ST.from = ST_P[g.from] ? g.from : ST_P[g.p] ? g.p : ST.from; ST.v = stNorm(g.v); } catch (e) {} } S.mk = b.dataset.gmk; S.mo = +b.dataset.gmo; if (b.dataset.gfq) S.fq = b.dataset.gfq; S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; $('#mo').value = S.mo; location.hash = b.dataset.goto; return; }
   else if (b.dataset.q) S.fq = b.dataset.q;
   else if (b.dataset.ft) S.ft = b.dataset.ft;
   else if ('cat' in b.dataset) { S.cat = b.dataset.cat || null; S.cc = null; }
