@@ -156,6 +156,28 @@ table.t td.l{text-align:left}
 .bar em{font-style:normal;text-align:right;font-weight:600}
 .crumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px;margin-bottom:10px}
 .crumbs button{border:0;background:var(--soft);border-radius:7px;padding:6px 10px;font-weight:600;min-height:36px}
+.here{display:flex;align-items:center;gap:0;color:#cfcfcf;text-decoration:none;font-size:13px;min-height:44px}.here .av{margin-left:-6px;border:2px solid var(--char)}.here .av:first-child{margin-left:0}.here span{margin-left:8px}
+.av{border-radius:50%;object-fit:cover;flex:none;background:var(--soft)}
+.dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--ink);min-height:150px;position:relative}
+.tile:hover{border-color:var(--sub)}.tile .th{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--sub);flex-wrap:wrap}
+.tile .tv{font:700 30px/1.15 "Inter Tight",Inter,sans-serif;margin-top:6px}.tile .td{font-size:13.5px;color:var(--sub)}
+.tile.hot{background:var(--char);color:#fff;border-color:var(--char)}.tile.hot .th,.tile.hot .td{color:#cfcfcf}.tile.hot .spk polyline:last-of-type{stroke:#fff}.tile.hot .spk circle{fill:#fff}
+.spk{margin-top:auto;align-self:flex-end}
+.pinf{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pinf label{flex-basis:100%}.pinf input{flex:1 1 260px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font:inherit;background:var(--panel);color:var(--ink)}
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px}
+.ptile .ch{flex-wrap:nowrap;align-items:flex-start}.ptile .ch>div{min-width:0}.ptile h2{font-size:17px}.pbody{max-height:320px;overflow:auto;margin-top:10px;border-top:1px solid var(--line)}
+.pin-x{border:1px solid var(--line);background:var(--panel);border-radius:9px;min-width:44px;min-height:44px;font-size:15px}
+.fteam{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.fta{display:flex;gap:6px}.fta button,.asr button{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:13.5px}
+.fta button[aria-expanded=true]{background:var(--soft)}
+.fpick{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}.fpick input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--bg);color:var(--ink)}
+.asr{display:flex;flex-wrap:wrap;gap:6px}.asr button{display:flex;gap:8px;align-items:center}
+.thr{grid-column:1/-1;background:var(--soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.cm{display:flex;gap:10px;font-size:14px}.cm p{margin:2px 0 0;white-space:pre-wrap}
+.cmf{display:flex;gap:8px;align-items:flex-end}.cmf textarea{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--ink);resize:vertical}
+.people{display:flex;flex-direction:column;gap:10px}.pp{display:flex;gap:12px;align-items:center}.pp>div{flex:1}
+.feed{display:flex;flex-direction:column}.ev{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}.ev:last-child{border-bottom:0}
 .askf{display:flex;flex-direction:column;gap:8px}
 .askf textarea{width:100%;min-height:84px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;background:var(--bg);color:var(--ink)}
 .askf textarea:focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}
@@ -263,10 +285,13 @@ svg text{font-family:Inter,system-ui,sans-serif}
     <form id="askF" role="search"><label for="ask" style="position:absolute;left:-9999px">Search findings</label><input id="ask" type="search" placeholder="Search findings, journals, cost centres"></form>
     <label for="mk">Market <select id="mk"><option value="ALL">IWPB total</option><option value="HK">Hong Kong</option><option value="SG">Singapore</option><option value="UK">UK</option></select></label>
     <label for="mo">YTD to <select id="mo"></select></label>
+    <a id="here" class="here" href="#team" hidden></a>
   </header>
   <div class="shell">
     <nav class="side" aria-label="Workspace">
       <a href="#ask-finsight" data-v="ask-finsight">Ask FinSight</a>
+      <a href="#dashboard" data-v="dashboard">Dashboard</a>
+      <a href="#team" data-v="team">Team</a>
       <a href="#overview" data-v="overview">Overview<span class="ct" id="ctAll"></span></a>
       <a href="#reconciliation" data-v="reconciliation">Reconciliation</a>
       <a href="#ifrs" data-v="ifrs">IFRS statements</a>
@@ -326,7 +351,7 @@ const ASRC = {reconciliation: 'Saracen', finrep: 'Saracen', cost_driver: 'Fusion
 const chipFor = x => CHIP[x.agent === 'product' ? D.productSource[x.market] : ASRC[x.agent]];
 const TYPEN = {notable: 'Notable item', mapping: 'Mapping error', timing: 'Timing difference', unexplained: 'Unexplained difference', validation_break: 'Validation break', statement_break: 'Statement break', duplicate_journal: 'Duplicate journal', miscoded_cost_centre: 'Miscoded cost centre', unreversed_accrual: 'Unreversed accrual', outsize_journal: 'Outsize journal', recharge_spike: 'Recharge spike', largest_driver: 'Largest cost driver', unallocated: 'Not allocated to a product', over_allocated: 'Products exceed TM1'};
 const allFindings = () => Object.entries(D.findings).flatMap(([a, fs]) => fs.map((x, i) => ({...x, agent: a, id: a + ':' + i})));
-const needsAction = x => x.action !== 'explained' && !S.dec[x.id];
+const needsAction = x => x.action !== 'explained' && !S.dec[fkey(x)];
 
 // ---------- landing ----------
 function landing() {
@@ -384,10 +409,10 @@ function landing() {
 // ---------- workspace views ----------
 function chip(src) { return CHIP[src] || ''; }
 function findingRow(x) {
-  const d = S.dec[x.id];
+  const k = fkey(x), d = S.dec[k];
   const st = x.action === 'explained' ? '<span class="pill p-ok">Explained</span>' : d === 'approved' ? '<span class="pill p-dark">Signed off</span>' : d === 'returned' ? '<span class="pill p-grey">Returned to agent</span>' : x.action === 'routed_to_checker' ? '<span class="pill p-red">Awaiting checker</span>' : '<span class="pill p-warn">For review</span>';
-  const acts = x.action === 'explained' || d ? (d ? `<button data-undo="${esc(x.id)}">Undo</button>` : '') : `<button class="ok" data-ok="${esc(x.id)}">Sign off</button><button data-ret="${esc(x.id)}">Return</button>`;
-  return `<div class="find"><div class="h">${chipFor(x)}<span>${esc(TYPEN[x.type] || x.type)}</span><span class="small">${esc(x.market)} · ${esc(x.period.slice(0, 7))} · ${esc(x.reference)}</span>${st}</div><p>${esc(x.explanation)}${x.amount_usd_m ? ` · ${esc(sg(x.amount_usd_m))}m` : ''} <span class="small">· ${AGN[x.agent]} agent</span></p><div class="acts">${acts}</div></div>`;
+  const acts = x.action === 'explained' || d ? (d ? `<button data-undo="${esc(k)}">Undo</button>` : '') : `<button class="ok" data-ok="${esc(k)}">Sign off</button><button data-ret="${esc(k)}">Return</button>`;
+  return `<div class="find"><div class="h">${chipFor(x)}<span>${esc(TYPEN[x.type] || x.type)}</span><span class="small">${esc(x.market)} · ${esc(x.period.slice(0, 7))} · ${esc(x.reference)}</span>${st}</div><p>${esc(x.explanation)}${x.amount_usd_m ? ` · ${esc(sg(x.amount_usd_m))}m` : ''} <span class="small">· ${AGN[x.agent]} agent</span></p><div class="acts">${acts}</div>${x.action === 'explained' ? '' : findingTeam(x, k)}</div>`;
 }
 function findingList(fs, empty) { return fs.length ? fs.map(findingRow).join('') : `<p class="small">${empty}</p>`; }
 function filt(fs) { const q = S.q.trim().toLowerCase(); return q ? fs.filter(x => JSON.stringify(x).toLowerCase().includes(q)) : fs; }
@@ -419,7 +444,7 @@ function reconciliation() {
   const rows = MAP.map(([n, c, fn]) => { const a = fn(u, m), b = ifrs(c, u, m), d = b - a; return {n, c, a, b, d}; });
   const nots = D.notables.filter(x => m.includes(x.market) && x.period <= period(u));
   const fs = filt(D.findings.reconciliation.map((x, i) => ({...x, agent: 'reconciliation', id: 'reconciliation:' + i})).filter(inScope));
-  const badge = r => { if (Math.abs(r.d) < .05) return '<span class="pill p-ok">Ties</span>'; const lines = fs.filter(x => (x.reference || '').includes(r.c) || (r.c === 'IFRS_PBT' && x.type === 'notable') || (r.c === 'IFRS_OOI' && x.type === 'notable') || (r.c === 'IFRS_OPEX' && x.type === 'notable') || (r.c === 'IFRS_TOI' && x.type === 'notable')); return lines.some(x => x.action === 'routed_to_checker' && !S.dec[x.id]) ? '<span class="pill p-red">With checker</span>' : '<span class="pill p-warn">Explained</span>'; };
+  const badge = r => { if (Math.abs(r.d) < .05) return '<span class="pill p-ok">Ties</span>'; const lines = fs.filter(x => (x.reference || '').includes(r.c) || (r.c === 'IFRS_PBT' && x.type === 'notable') || (r.c === 'IFRS_OOI' && x.type === 'notable') || (r.c === 'IFRS_OPEX' && x.type === 'notable') || (r.c === 'IFRS_TOI' && x.type === 'notable')); return lines.some(x => x.action === 'routed_to_checker' && !S.dec[fkey(x)]) ? '<span class="pill p-red">With checker</span>' : '<span class="pill p-warn">Explained</span>'; };
   return `<div class="vh"><div><h1>TM1 to Saracen IFRS · ${MKN[S.mk]}, YTD ${MON[u]} 2026</h1><p>Each IFRS line is rebuilt from TM1 through the owned mapping table, then compared with Saracen. Differences are classified by the Reconciliation agent.</p></div>${CHIP.Saracen}</div>
   <div class="card"><div class="scroll"><table class="t"><thead><tr><th>$m · YTD</th><th>TM1 mapped</th><th>Saracen IFRS</th><th>Difference</th><th>Status</th></tr></thead><tbody>${rows.map(r => `<tr class="${r.c === 'IFRS_PBT' || r.c === 'IFRS_TOI' ? 'tot' : ''}"><td>${r.n}</td><td>${f1(r.a)}</td><td>${f1(r.b)}</td><td class="${r.d < -.05 ? 'neg' : ''}">${Math.abs(r.d) < .05 ? '0.0' : sg(r.d)}</td><td>${badge(r)}</td></tr>`).join('')}</tbody></table></div>
   <p class="small" style="margin:12px 0 0">Notable items in scope: ${nots.length ? nots.map(x => `${esc(x.item)} (${esc(x.market)}, ${esc(x.period)}, ${sg(x.usd_m)}m)`).join('; ') : 'none'}.</p></div>
@@ -797,7 +822,7 @@ function paintAsk() {
   ${x.steps.length ? `<div class="steps" style="margin:12px 0">${x.steps.map(s => `<div class="${s.state === 'done' ? 'done' : s.state === 'run' ? 'run' : ''}"><i>${s.state === 'done' ? '✓' : s.state === 'err' ? '!' : '…'}</i><span>${askChip(s.src)} ${esc(s.label)}</span></div>`).join('')}</div>` : ''}
   ${x.state === 'think' ? `<p class="small" role="status" style="margin:10px 0 0">${x.steps.length ? 'Working…' : 'Thinking… the first answer can take up to a minute while Claude picks and runs the tools.'}</p>` : ''}
   ${x.route ? `<p class="small" style="margin:10px 0 0"><b>Understood:</b> ${esc(x.route)}</p>` : ''}
-  ${x.text ? `<div class="aa">${askMd(x.text)}</div>` : ''}${x.html ? `<div style="margin-top:12px">${x.html}</div>` : ''}${x.cut ? '<p class="small">The answer was cut short. Ask for less at a time.</p>' : ''}
+  ${x.text ? `<div class="aa">${askMd(x.text)}</div>` : ''}${x.html ? `<div style="margin-top:12px">${x.html}</div>` : ''}${x.route && x.state === 'done' && !x.agent ? `<div style="margin-top:8px"><button type="button" class="btn line" data-pinq="${esc(x.q)}">${(TEAM.db ? TEAM.pins : TEAM.localPins).some(p => p.q === x.q) ? 'Pinned to dashboard ✓' : 'Pin to dashboard'}</button></div>` : ''}${x.cut ? '<p class="small">The answer was cut short. Ask for less at a time.</p>' : ''}
   ${x.agent ? findingList(D.findings[x.agent].map((f, j) => ({...f, agent: x.agent, id: x.agent + ':' + j})), '') : ''}
   ${x.err ? `<p class="small neg" style="margin:10px 0 0">${esc(x.err)}</p>` : ''}${x.state === 'stopped' ? '<p class="small">Stopped.</p>' : ''}</div>`).join('');
   const stop = document.getElementById('askStop'); if (stop) stop.hidden = !ASK.busy || !ASK.ctl;
@@ -852,11 +877,11 @@ const ASK_INTENT = {
   ifrs_is: ['IFRS income statement', 'Saracen'], ifrs_bs: ['IFRS balance sheet', 'Saracen'], finrep: ['FINREP', 'Saracen'],
   tm1: ['Management P&L', 'TM1'], costs: ['Operating costs', 'Fusion'], journals: ['Journal lines', 'Fusion'], products: ['Product P&L', 'HMI+BFA'], agent: ['Pilot agent', 'Agents']
 };
-function askLocal(x, r) {
+function askLocal(x, r, free) {
   if (r.moErr) { x.state = 'err'; x.err = r.moErr + ' Ask for a month from January to October 2026.'; return; }
   const u = r.mo ?? S.mo, mkSel = r.mk || S.mk, m = mkSel === 'ALL' ? D.markets : [mkSel], where = `${MKN[mkSel]} · ${MON[u]} 2026`;
   const [what, src] = ASK_INTENT[r.intent];
-  const srcOn = src === 'HMI+BFA' ? ASK.on.HMI || ASK.on.BFA : src === 'Agents' || ASK.on[src];
+  const srcOn = free || (src === 'HMI+BFA' ? ASK.on.HMI || ASK.on.BFA : src === 'Agents' || ASK.on[src]);
   if (!srcOn) { x.state = 'err'; x.err = `That needs ${src === 'HMI+BFA' ? 'HMI or BFA' : src}, which is switched off above. Switch it on and ask again.`; return; }
   const step = (s, l) => x.steps.push({src: s, label: l, state: 'done'});
   x.route = `${what} → ${src === 'HMI+BFA' ? 'HMI and BFA' : src}${r.intent === 'agent' ? '' : ' · ' + where}${r.mo == null && r.intent !== 'agent' ? ' (month from the workspace selector)' : ''}`;
@@ -913,7 +938,7 @@ function askLocal(x, r) {
       x.html = `<div class="scroll"><table class="t"><thead><tr><th>Journal</th><th>Cost centre</th><th>Account</th><th>Supplier or source</th><th>$m</th></tr></thead><tbody>${js.map(j => `<tr class="${an.has(j[3]) ? 'flag' : ''}"><td class="l" style="white-space:nowrap">${esc(j[3])}</td><td class="l">${esc(j[2])}</td><td class="l">${esc(j[4])}</td><td class="l">${esc(j[5] || j[6])}</td><td>${j[8].toFixed(3)}</td></tr>`).join('')}</tbody></table></div>${goto('costs', 'Open cost detail')}`;
     }
   } else if (r.intent === 'products') {
-    const pm = m.filter(k => (D.productSource[k] === 'HMI' ? ASK.on.HMI : ASK.on.BFA));
+    const pm = m.filter(k => free || (D.productSource[k] === 'HMI' ? ASK.on.HMI : ASK.on.BFA));
     if (!pm.length) { x.state = 'err'; x.err = `${m.map(k => D.productSource[k]).filter((v, i, a) => a.indexOf(v) === i).join(' and ')} is switched off above.`; return; }
     x.route = `Product P&L → ${[...new Set(pm.map(k => D.productSource[k]))].join(' and ')} · ${MKN[mkSel]} · Jan to ${MON[u]} 2026`;
     pm.forEach(k => step(D.productSource[k] === 'HMI' ? 'HMI' : 'BFA', `Read ${D.productSource[k]} product P&L · ${k} · Jan to ${MON[u]} 2026`));
@@ -924,24 +949,202 @@ function askLocal(x, r) {
     x.html = `<div class="scroll"><table class="t"><thead><tr><th>$m · YTD ${MON[u]}</th><th>Revenue</th><th>ECL</th><th>Costs</th><th>PBT</th><th>Target</th><th>vs Target</th></tr></thead><tbody>${rows.map(([p, o]) => `<tr><td class="l">${esc(D.productNames[p][0])}</td><td>${f1(o.rev)}</td><td>${f1(o.ecl)}</td><td>${f1(o.cost)}</td><td>${f1(o.pbt)}</td><td>${f1(o.tgt)}</td><td class="${o.pbt - o.tgt < -.05 ? 'neg' : ''}">${sg(o.pbt - o.tgt)}</td></tr>`).join('')}</tbody></table></div>${goto('products', 'Open products')}`;
   } else if (r.intent === 'agent') {
     const a = r.agent;
-    if (!askAgents().includes(a)) { x.state = 'err'; x.err = `The ${AGN[a]} agent needs ${AGENT_NEEDS[a].join(' and ')}${a === 'product' ? ' and HMI or BFA' : ''}. Switch them on above.`; return; }
+    if (!free && !askAgents().includes(a)) { x.state = 'err'; x.err = `The ${AGN[a]} agent needs ${AGENT_NEEDS[a].join(' and ')}${a === 'product' ? ' and HMI or BFA' : ''}. Switch them on above.`; return; }
     RUN[a].forEach(l => step(ASRC[a], l)); x.agent = a; x.route = `Run the ${AGN[a]} agent → ${ASRC[a] === 'HMI+BFA' ? 'HMI, BFA and TM1' : AGENT_NEEDS[a].join(' and ')}`;
     x.text = `The ${AGN[a]} agent found ${D.findings[a].length} item${D.findings[a].length === 1 ? '' : 's'}${D.findings[a].some(f => f.action === 'routed_to_checker') ? ', and sent the ones that need a person to a checker' : ''}.`;
   }
   x.state = 'done';
 }
 
-const VIEWS = {'ask-finsight': askView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
+// ---------- Coworking: shared sign-offs, assignments, discussion, team board, who is here ----------
+const TEAM = {db: null, user: null, room: null, me: null, f: {}, comments: [], pins: [], peers: [], names: {}, avs: {}, err: '', loaded: false, lastPres: '', pendingRender: false, localPins: []};
+try { TEAM.localPins = JSON.parse(localStorage.getItem('fs-pins') || '[]'); } catch (e) {}
+S.thr = {}; S.asg = null;
+const fhash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const fkey = x => [x.agent, x.market, String(x.period).slice(0, 10), x.type, fhash(x.reference)].join(':');
+const ago = t => { if (!t) return ''; const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}); };
+const who = id => id ? `<span data-uid="${esc(id)}">${esc(TEAM.names[id] || 'Someone')}</span>` : 'Someone';
+const av = (id, sz = 26) => `<img class="av" data-uav="${esc(id)}" alt="" width="${sz}" height="${sz}" src="${esc(TEAM.avs[id] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')}">`;
+const isMe = id => TEAM.me && id === TEAM.me.id;
+async function fillNames() {
+  if (!TEAM.user) return;
+  const els = [...document.querySelectorAll('[data-uid],[data-uav]')], ids = [...new Set(els.map(e => e.dataset.uid || e.dataset.uav))];
+  if (!ids.length) return;
+  const ps = await TEAM.user.profiles(ids);
+  ids.forEach(id => { const p = ps[id]; if (!p) return; TEAM.names[id] = p.isMe ? (p.name ? p.name + ' (you)' : 'You') : (p.name || 'Someone'); TEAM.avs[id] = p.avatarUrl; });
+  document.querySelectorAll('[data-uid]').forEach(e => { const n = TEAM.names[e.dataset.uid]; if (n && e.textContent !== n) e.textContent = n; });
+  document.querySelectorAll('[data-uav]').forEach(e => { const a = TEAM.avs[e.dataset.uav]; if (a && e.getAttribute('src') !== a) e.src = a; });
+}
+function syncDec() { if (!TEAM.db) return; S.dec = {}; Object.entries(TEAM.f).forEach(([k, v]) => { if (v.state) S.dec[k] = v.state; }); }
+function softRender() {
+  const a = document.activeElement;
+  if (a && $('#view').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) { TEAM.pendingRender = true; return; }
+  render();
+}
+async function fwrite(k, patch) {
+  if (!TEAM.db) { if ('state' in patch) { if (patch.state) S.dec[k] = patch.state; else delete S.dec[k]; saveDec(); } render(); return; }
+  const next = {...(TEAM.f[k] || {}), ...patch};
+  TEAM.f[k] = next; syncDec(); render();
+  try { await TEAM.db.doc('findings/' + k).set(next); TEAM.err = ''; }
+  catch (e) { TEAM.err = e.code === 'invalid_argument' ? 'You can view this workspace but not change it. Ask the owner for Contributor access.' : 'That change was not saved. Try again.'; render(); }
+}
+async function postComment(k, text) {
+  text = text.trim().slice(0, 2000); if (!text || !TEAM.db) return;
+  try { await TEAM.db.collection('comments').add({fk: k, by: TEAM.me.id, at: Date.now(), text}); TEAM.err = ''; }
+  catch (e) { TEAM.err = e.code === 'quota_exceeded' ? 'The discussion store is full.' : e.code === 'invalid_argument' ? 'You can view this workspace but not comment. Ask the owner for Contributor access.' : 'Your comment was not saved. Try again.'; }
+  render();
+}
+async function addPin(q) {
+  q = q.trim().slice(0, 300); if (!q) return;
+  if (!TEAM.db) { TEAM.localPins.push({id: 'l' + Date.now(), q, at: Date.now()}); try { localStorage.setItem('fs-pins', JSON.stringify(TEAM.localPins)); } catch (e) {} render(); return; }
+  try { await TEAM.db.collection('pins').add({q, by: TEAM.me.id, at: Date.now()}); TEAM.err = ''; }
+  catch (e) { TEAM.err = e.code === 'invalid_argument' ? 'You can view the team board but not change it.' : 'The tile was not saved. Try again.'; render(); }
+}
+async function dropPin(id) {
+  if (!TEAM.db) { TEAM.localPins = TEAM.localPins.filter(p => p.id !== id); try { localStorage.setItem('fs-pins', JSON.stringify(TEAM.localPins)); } catch (e) {} render(); return; }
+  try { await TEAM.db.doc('pins/' + id).delete(); } catch (e) { TEAM.err = 'The tile was not removed. Try again.'; render(); }
+}
+function setPresence(v) {
+  if (!TEAM.room) return;
+  const p = {view: v || 'home', mk: S.mk, mo: S.mo}, j = JSON.stringify(p);
+  if (j !== TEAM.lastPres) { TEAM.lastPres = j; TEAM.room.presence(p).catch(() => {}); }
+}
+const others = () => { const seen = new Set(); return TEAM.peers.filter(p => p.kind === 'viewer' && !p.isMe && p.by && !seen.has(p.by) && seen.add(p.by)); };
+function paintPresence() {
+  const el = $('#here'); if (!el) return;
+  const o = others();
+  el.hidden = !TEAM.room;
+  el.innerHTML = o.length ? `${o.slice(0, 4).map(p => av(p.by, 28)).join('')}<span>${o.length} here</span>` : '<span>Only you here</span>';
+  fillNames();
+  if (location.hash === '#team') softRender();
+}
+async function teamInit() {
+  if (!window.claude) return;
+  const [user, db, room] = await Promise.all(['user', 'db', 'room'].map(n => window.claude.use(n).catch(() => null)));
+  TEAM.user = user;
+  if (user) TEAM.me = await user.me();
+  if (db && TEAM.me && TEAM.me.id) {
+    TEAM.db = db;
+    const t = setTimeout(() => { if (!TEAM.loaded) { TEAM.err = 'The shared workspace cannot be reached yet. Sign-offs shown may be out of date.'; softRender(); } }, 10000);
+    db.collection('findings').onSnapshot(s => { TEAM.f = {}; s.docs.forEach(d => { TEAM.f[d.id] = d.data(); }); if (!s.metadata.fromCache) { TEAM.loaded = true; clearTimeout(t); if (TEAM.err.startsWith('The shared')) TEAM.err = ''; } syncDec(); softRender(); },
+      () => { clearTimeout(t); TEAM.err = 'The shared workspace is not available right now.'; softRender(); });
+    db.collection('comments').orderBy('at').onSnapshot(s => { TEAM.comments = s.docs.map(d => ({id: d.id, ...d.data()})); softRender(); }, () => {});
+    db.collection('pins').orderBy('at').onSnapshot(s => { TEAM.pins = s.docs.map(d => ({id: d.id, ...d.data()})); softRender(); }, () => {});
+  }
+  if (room) {
+    TEAM.room = room;
+    room.onPeers(ch => { TEAM.peers = ch.peers; paintPresence(); }, () => { TEAM.room = null; paintPresence(); });
+    setPresence(location.hash.slice(1));
+    if (TEAM.me) room.presence({who: {c: TEAM.me.color, t: Date.now()}}).catch(() => {});
+  }
+  render();
+}
+// The part of a finding row that belongs to the team: who decided, who owns it, the discussion
+function findingTeam(x, k) {
+  if (!TEAM.db) return '';
+  const T = TEAM.f[k] || {}, cs = TEAM.comments.filter(c => c.fk === k), d = T.state;
+  const meta = [d && T.decidedBy ? `${d === 'approved' ? 'Signed off' : 'Returned'} by ${who(T.decidedBy)} · ${ago(T.decidedAt)}` : '', T.assignee ? `Owner: ${who(T.assignee)}` : ''].filter(Boolean).join(' · ');
+  let out = `<div class="fteam"><span class="small">${meta}</span><span class="fta"><button type="button" data-asg="${esc(k)}" aria-expanded="${S.asg === k}">${T.assignee ? 'Reassign' : 'Assign'}</button><button type="button" data-thr="${esc(k)}" aria-expanded="${!!S.thr[k]}">Discuss${cs.length ? ' · ' + cs.length : ''}</button></span></div>`;
+  if (S.asg === k) out += `<div class="fpick"><label class="small" for="asq">Assign to</label><input id="asq" data-asq="${esc(k)}" type="search" placeholder="Type a colleague's name" autocomplete="off"><div id="asr" class="asr"><button type="button" class="st" data-pick="${esc(TEAM.me.id)}" data-pk="${esc(k)}">Assign to me</button>${T.assignee ? `<button type="button" class="st" data-pick="" data-pk="${esc(k)}">Unassign</button>` : ''}</div></div>`;
+  if (S.thr[k]) out += `<div class="thr">${cs.map(c => `<div class="cm">${av(c.by, 26)}<div><b>${who(c.by)}</b> <span class="small">${ago(c.at)}</span><p>${esc(c.text)}</p></div></div>`).join('') || '<p class="small">No comments yet. Start the discussion for the checker.</p>'}
+  <div class="cmf"><label class="small" for="cm-${esc(k)}" style="position:absolute;left:-9999px">Comment</label><textarea id="cm-${esc(k)}" rows="2" placeholder="Add a comment for the team"></textarea><button type="button" class="btn line" data-post="${esc(k)}">Post</button></div></div>`;
+  return out;
+}
+
+// ---------- Dashboard ----------
+const spark = (vals, cut, col = 'var(--ink)', tgt) => {
+  const W = 120, H = 34, all = vals.concat(tgt || []), mx = Math.max(...all), mn = Math.min(0, ...all), y = v => H - 3 - (H - 6) * (v - mn) / ((mx - mn) || 1), x = i => 2 + i * (W - 4) / (vals.length - 1);
+  const pts = a => a.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  return `<svg class="spk" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${tgt ? `<polyline fill="none" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="3 2" points="${pts(tgt.slice(0, cut + 1))}"/>` : ''}<polyline fill="none" stroke="${col}" stroke-width="2" points="${pts(vals.slice(0, cut + 1))}"/><circle cx="${x(cut)}" cy="${y(vals[cut])}" r="3" fill="${col}"/></svg>`;
+};
+function dashboard() {
+  const u = S.mo, m = mks(), sum = (f) => m.reduce((s, k) => s + f(k), 0);
+  const tm = (ver, i) => sum(k => Object.values(D.tm1[k][ver]).reduce((s, a) => s + a[i], 0));
+  const pA = MON.map((_, i) => tm('Actual', i)), pT = MON.map((_, i) => tm('Target', i)), cum = a => a.map((_, i) => sumM(a, i));
+  const P = D.ifrsPrimary, isv = (c, k2, i) => sum(k => P[k].is[c][k2][i]), bsv = (c, i) => sum(k => P[k].bs[c][i]);
+  const ifrsPat = MON.map((_, i) => isv('IS_PAT', 0, i)), ta = MON.map((_, i) => bsv('BS_TA', i));
+  const ref = Object.keys(D.finrep.HK).sort().filter(q => +q.slice(5, 7) - 1 <= u).pop(), g = ref && frv(ref, m);
+  const npl = g ? g('F 18.00', 'Loans and advances', 'Non-performing') / g('F 18.00', 'Loans and advances', 'Gross carrying amount') : null;
+  const s2 = g ? g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · Stage 2') / ['Stage 1', 'Stage 2', 'Stage 3'].reduce((t, x) => t + g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · ' + x), 0) : null;
+  const cs = D.cells.filter(c => m.includes(c.mk)), opx = MON.map((_, i) => cs.reduce((s, c) => s + c.m[i], 0));
+  const cat = {}; cs.forEach(c => { cat[c.cat] = (cat[c.cat] || 0) + c.m[u] - (u ? c.m[u - 1] : 0); }); const mover = Object.entries(cat).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+  const tie = D.productTie.filter(x => m.includes(x.market) && x.period <= period(u));
+  const fs = allFindings().filter(inScope), open = fs.filter(needsAction);
+  const chk = D.ifrsChecks.filter(x => m.includes(x.market) && x.period === period(u)).concat(ref ? D.finrepChecks.filter(x => m.includes(x.market) && x.reference_date === ref) : []), bad = chk.filter(x => x.status !== 'pass');
+  const mine = TEAM.db ? Object.entries(TEAM.f).filter(([, v]) => v.assignee && isMe(v.assignee) && !v.state).length : null;
+  const tile = (src, l, v, d, viz, href, hot) => `<a class="tile${hot ? ' hot' : ''}" href="#${href}"><div class="th">${src}<span>${l}</span></div><div class="tv">${v}</div><div class="td">${d}</div>${viz || ''}</a>`;
+  const yA = sumM(pA, u), yT = sumM(pT, u);
+  const tiles = [
+    tile(CHIP.TM1, 'PBT, year to date', '$' + f1(yA) + 'm', `${sg(yA - yT)}m vs Target · ${MON[u]} ${sg(pA[u] - pT[u])}m`, spark(cum(pA), u, 'var(--ink)', cum(pT)), 'overview', 1),
+    tile(CHIP.Saracen, 'IFRS profit for the period, YTD', '$' + f1(sumM(ifrsPat, u)) + 'm', `Month ${f1(ifrsPat[u])}m · income statement`, spark(ifrsPat, u), 'ifrs'),
+    tile(CHIP.Saracen, 'IFRS total assets', '$' + (ta[u] / 1000).toFixed(1) + 'bn', `Equity ${(bsv('BS_TE', u) / ta[u] * 100).toFixed(1)}% of assets · ${MON[u]} month end`, spark(ta, u), 'ifrs'),
+    tile(CHIP.Saracen, `FINREP ${ref ? QN[ref] : ''} asset quality`, npl == null ? '—' : (npl * 100).toFixed(2) + '%', npl == null ? 'First quarter end is March' : `Non-performing loan ratio · Stage 2 ${(s2 * 100).toFixed(1)}% of loans`, '', 'finrep'),
+    tile(CHIP.Fusion, `Operating costs, ${MON[u]}`, '$' + f1(opx[u]) + 'm', u ? `${sg(opx[u] - opx[u - 1])}m on ${MON[u - 1]}${mover ? ' · biggest mover ' + esc(mover[0]) + ' ' + sg(mover[1]) + 'm' : ''}` : 'First month', spark(opx, u, 'var(--redink)'), 'costs'),
+    tile(CHIP.HMI + ' ' + CHIP.BFA, 'Products tie to TM1', tie.length ? tie.length + ' gap' + (tie.length > 1 ? 's' : '') : 'All tie', tie.length ? tie.map(x => `${esc(x.market)} ${esc(x.period)} ${esc(x.mr_line)} ${sg(x.difference_usd_m)}m`).join(' · ') : 'Every MR line splits fully to products', '', 'products'),
+    tile('<span class="chip p-dark">Agents</span>', 'Waiting for a person', String(open.length), `${fs.length} findings in scope · ${chk.length - bad.length} of ${chk.length} checks pass`, '', 'overview'),
+    tile('<span class="chip p-grey">Team</span>', TEAM.db ? 'Assigned to you' : 'Team working', TEAM.db ? String(mine) : 'Off', TEAM.db ? `${others().length} colleague${others().length === 1 ? '' : 's'} here now · ${TEAM.comments.length} comments` : 'Shared sign-offs need FinSight opened in Claude', '', 'team')
+  ];
+  const pins = TEAM.db ? TEAM.pins : TEAM.localPins;
+  const pinHtml = pins.map(p => { const r = askParse(p.q), x = {q: p.q, steps: []}; if (r.intent) askLocal(x, r, true); else { x.state = 'err'; x.err = 'FinSight could not tell which source this tile needs.'; }
+    return `<div class="card ptile"><div class="ch"><div><h2>${esc(p.q)}</h2><div class="small">${x.route ? esc(x.route) : ''}${TEAM.db && p.by ? ` · pinned by ${who(p.by)} ${ago(p.at)}` : ''}</div></div><button type="button" class="pin-x" data-unpin="${esc(p.id)}" aria-label="Remove tile">✕</button></div>
+    ${x.err ? `<p class="small neg">${esc(x.err)}</p>` : `<div class="aa" style="margin-top:0;padding-top:0;border:0">${askMd(x.text || '')}</div><div class="pbody">${(x.html || '').replace(/<button[^>]*data-goto[^>]*>.*?<\/button>/, '')}</div>`}</div>`; }).join('');
+  return `<div class="vh"><div><h1>Dashboard · ${MKN[S.mk]}, ${MON[u]} 2026</h1><p>One view across TM1, Saracen, Fusion, HMI and BFA, and the agents' checks. Every tile follows the market and month above and opens its screen. Pin any Ask FinSight request below to keep it on the ${TEAM.db ? 'team board, shared with everyone on this workspace' : 'board on this device'}.</p></div></div>
+  ${TEAM.err ? `<div class="card" style="border-color:var(--warn)"><span class="small">${esc(TEAM.err)}</span></div>` : ''}
+  <div class="dash">${tiles.join('')}</div>
+  <div class="card"><div class="ch"><div><h2>Profit before tax by month: management against statutory</h2><div class="small">$m · ${MKN[S.mk]} · TM1 Actual and Target, Saracen IFRS</div></div><span class="small"><b style="color:var(--ink)">■</b> TM1 Actual &nbsp;<b style="color:var(--red)">—</b> TM1 Target &nbsp;<b style="color:#8c8c88">●</b> Saracen IFRS</span></div><svg id="dch" width="100%" height="230" role="img" aria-label="Monthly profit before tax, TM1 against Saracen IFRS"></svg></div>
+  <div class="vh" style="margin-top:6px"><div><h2 style="font-size:22px;margin:0">${TEAM.db ? 'Team board' : 'My board'}</h2><p class="small" style="margin:4px 0 0">${TEAM.db ? 'Tiles pinned by anyone on the workspace. They refresh with the data and follow the selectors unless the request names a market or month.' : 'Saved on this device. Open FinSight in Claude to share a board with your team.'}</p></div></div>
+  <form id="pinF" class="pinf"><label for="pinQ" class="small" style="font-weight:600">Pin a tile</label><input id="pinQ" placeholder='For example: "FINREP stage 2 for UK" or "Fusion costs by cost centre"' autocomplete="off"><button class="btn red" type="submit">Pin</button></form>
+  <div class="pins">${pinHtml || '<p class="small">No tiles pinned yet. Pin a request above, or use "Pin to dashboard" on an Ask FinSight answer.</p>'}</div>`;
+}
+function drawDash() {
+  const svg = $('#dch'); if (!svg) return;
+  const W = svg.clientWidth || 600, H = 230, pad = {l: 40, r: 8, t: 10, b: 26}, m = mks(), sum = f => m.reduce((s, k) => s + f(k), 0);
+  const A = MON.map((_, i) => sum(k => Object.values(D.tm1[k].Actual).reduce((s, a) => s + a[i], 0))), T = MON.map((_, i) => sum(k => Object.values(D.tm1[k].Target).reduce((s, a) => s + a[i], 0)));
+  const I = MON.map((_, i) => sum(k => D.ifrsPrimary[k].is.IS_PBT[0][i]));
+  const mx = Math.max(...A, ...T, ...I) * 1.12, mn = Math.min(0, ...A, ...I), bw = (W - pad.l - pad.r) / 10, y = v => pad.t + (H - pad.t - pad.b) * (mx - v) / (mx - mn);
+  let s = '';
+  for (let gq = 0; gq <= 3; gq++) { const v = mn + (mx - mn) / 3 * gq; s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pad.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--sub)">${Math.round(v)}</text>`; }
+  A.forEach((v, i) => { const x = pad.l + i * bw + bw * .2; s += `<rect x="${x}" y="${Math.min(y(v), y(0))}" width="${bw * .6}" height="${Math.abs(y(0) - y(v))}" rx="3" fill="${i <= S.mo ? 'var(--ink)' : 'var(--line)'}"><title>${MON[i]} TM1 Actual ${f1(v)}, Target ${f1(T[i])}, Saracen IFRS ${f1(I[i])}</title></rect><text x="${x + bw * .3}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--sub)">${MON[i]}</text>`; });
+  s += `<polyline fill="none" stroke="var(--red)" stroke-width="2.5" points="${T.map((v, i) => `${pad.l + i * bw + bw / 2},${y(v)}`).join(' ')}"/>`;
+  s += I.map((v, i) => `<circle cx="${pad.l + i * bw + bw / 2}" cy="${y(v)}" r="4.5" fill="#8c8c88" stroke="var(--panel)" stroke-width="1.5"><title>${MON[i]} Saracen IFRS PBT ${f1(v)}</title></circle>`).join('');
+  svg.innerHTML = s;
+}
+
+// ---------- Team ----------
+function teamView() {
+  if (!TEAM.db && !TEAM.room) return `<div class="vh"><div><h1>Team</h1><p>Work on FinSight together: shared sign-offs that show who signed, owners for each finding, a discussion under every finding, a team board on the dashboard, and who else is in the workspace right now.</p></div></div>
+  <div class="card"><b>Team working needs FinSight opened in Claude.</b><p class="small" style="margin:6px 0 0">There, sign-offs and comments are saved for everyone the workspace is shared with. In this view they stay on this device.</p></div>`;
+  const fmap = {}; allFindings().forEach(x => { fmap[fkey(x)] = x; });
+  const lbl = k => { const x = fmap[k]; return x ? `${esc(TYPEN[x.type] || x.type)} · ${esc(x.market)} ${esc(String(x.period).slice(0, 7))}` : 'a finding'; };
+  const ev = [];
+  Object.entries(TEAM.f).forEach(([k, v]) => { if (v.state && v.decidedBy) ev.push({at: v.decidedAt, by: v.decidedBy, t: `${v.state === 'approved' ? 'signed off' : 'returned'} ${lbl(k)}`, k}); if (v.assignee && v.assignedBy) ev.push({at: v.assignedAt, by: v.assignedBy, t: `gave ${lbl(k)} to ${who(v.assignee)}`, k}); });
+  TEAM.comments.forEach(c => ev.push({at: c.at, by: c.by, t: `commented on ${lbl(c.fk)}: “${esc(c.text.slice(0, 120))}${c.text.length > 120 ? '…' : ''}”`, k: c.fk}));
+  TEAM.pins.forEach(p => ev.push({at: p.at, by: p.by, t: `pinned “${esc(p.q)}” to the team board`}));
+  ev.sort((a, b) => (b.at || 0) - (a.at || 0));
+  const VN = {'ask-finsight': 'Ask FinSight', dashboard: 'Dashboard', team: 'Team', overview: 'Overview', reconciliation: 'Reconciliation', ifrs: 'IFRS statements', finrep: 'FINREP', costs: 'Cost detail', products: 'Products', 'workspace-agents': 'Agents', connections: 'Connections', home: 'Home page'};
+  const here = TEAM.peers.filter(p => p.kind === 'viewer' && p.by), mineQ = allFindings().filter(x => { const v = TEAM.f[fkey(x)]; return v && v.assignee && isMe(v.assignee) && !v.state; });
+  return `<div class="vh"><div><h1>Team</h1><p>Who is in the workspace now, what is waiting for you, and everything the team has signed off, assigned and discussed. Sign-offs and comments are shared with everyone this workspace is shared with.</p></div></div>
+  ${TEAM.err ? `<div class="card" style="border-color:var(--warn)"><span class="small">${esc(TEAM.err)}</span></div>` : ''}
+  <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>Here now</h2><div class="small">${TEAM.room ? 'Live' : 'Not connected'}</div></div></div>
+  <div class="people">${here.map(p => { const pr = p.presence || {}; return `<div class="pp">${av(p.by, 36)}<div><b>${who(p.by)}</b>${p.sameTab ? '' : p.isMe ? ' <span class="small">(your other tab)</span>' : ''}<div class="small">${esc(VN[pr.view] || 'Home page')}${pr.mk ? ' · ' + esc(MKN[pr.mk] || '') : ''}${pr.mo != null && MON[pr.mo] ? ' · ' + esc(MON[pr.mo]) : ''}</div></div>${!p.isMe && pr.view && VN[pr.view] ? `<button type="button" class="btn line" data-goto="${esc(pr.view)}" data-gmk="${esc(MKN[pr.mk] ? pr.mk : S.mk)}" data-gmo="${MON[pr.mo] ? +pr.mo : S.mo}">Join</button>` : ''}</div>`; }).join('') || '<p class="small">Just you for now.</p>'}</div></div>
+  <div class="card"><div class="ch"><div><h2>Assigned to you</h2><div class="small">${mineQ.length} open</div></div></div>${findingList(mineQ, 'Nothing assigned to you. Use Assign on any finding to give it an owner.')}</div></div>
+  <div class="card"><div class="ch"><div><h2>Activity</h2><div class="small">Latest first</div></div></div>
+  <div class="feed">${ev.slice(0, 40).map(e => `<div class="ev">${av(e.by, 28)}<div><b>${who(e.by)}</b> ${e.t}<div class="small">${ago(e.at)}</div></div></div>`).join('') || '<p class="small">No team activity yet. Sign off, assign or comment on a finding and it shows here for everyone.</p>'}</div></div>`;
+}
+
+const VIEWS = {'ask-finsight': askView, dashboard, team: teamView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
 function render() {
   const h = location.hash.slice(1);
   const v = VIEWS[h] ? h : null;
   document.body.classList.toggle('in-app', !!v);
-  if (!v) { if (h) { const el = document.getElementById(h); if (el) el.scrollIntoView(); } return; }
+  if (!v) { setPresence('home'); if (h) { const el = document.getElementById(h); if (el) el.scrollIntoView(); } return; }
   document.querySelectorAll('.side a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   $('#ctAll').textContent = allFindings().filter(needsAction).length || '';
   $('#view').innerHTML = VIEWS[v]();
   if (v === 'overview') drawChart();
   if (v === 'ask-finsight') paintAsk();
+  if (v === 'dashboard') drawDash();
+  setPresence(v); TEAM.pendingRender = false; fillNames();
   document.title = 'FinSight';
 }
 
@@ -952,16 +1155,27 @@ $('#mo').addEventListener('change', e => { S.mo = +e.target.value; render(); });
 $('#askF').addEventListener('submit', e => { e.preventDefault(); if (!VIEWS[location.hash.slice(1)]) location.hash = 'overview'; render(); });
 $('#ask').addEventListener('input', e => { S.q = e.target.value; render(); $('#ask').focus(); });
 const pickProd = e => { const r = e.target.closest('tr[data-prod]'); if (!r) return false; S.prod = r.dataset.prod; render(); const n = document.querySelector(`tr[data-prod="${r.dataset.prod}"]`); if (n && e.type === 'keydown') n.focus(); return true; };
-$('#view').addEventListener('submit', e => { if (e.target.id === 'askForm') { e.preventDefault(); askGo(); } });
+$('#view').addEventListener('submit', e => { if (e.target.id === 'askForm') { e.preventDefault(); askGo(); } else if (e.target.id === 'pinF') { e.preventDefault(); const i = $('#pinQ'); if (i.value.trim()) { const q = i.value; i.value = ''; i.blur(); addPin(q); } } });
+const asgPaint = (k, hits) => { const r = $('#asr'); if (!r) return; r.querySelectorAll(':scope > :not(.st)').forEach(n => n.remove()); hits.forEach(h => { const b = document.createElement('button'); b.type = 'button'; b.dataset.pick = h.id; b.dataset.pk = k; const im = document.createElement('img'); im.className = 'av'; im.width = im.height = 22; im.alt = ''; im.src = h.avatarUrl; b.append(im, document.createTextNode(h.isMe ? (h.name || 'You') + ' (you)' : h.name)); r.append(b); }); if (!hits.length) { const p = document.createElement('span'); p.className = 'small'; p.textContent = 'No match. Try another name.'; r.append(p); } };
+$('#view').addEventListener('input', e => { if (e.target.id === 'asq' && TEAM.user) { const k = e.target.dataset.asq; TEAM.user.search(e.target.value).then(h => asgPaint(k, h)); } });
+$('#view').addEventListener('focusin', e => { if (e.target.id === 'asq' && TEAM.user && !e.target.value) { const k = e.target.dataset.asq; TEAM.user.search('').then(h => { if (h.length) asgPaint(k, h); }); } });
+$('#view').addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (TEAM.pendingRender && !(a && $('#view').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); }, 0));
 $('#view').addEventListener('input', e => { if (e.target.id === 'askBox') ASK.draft = e.target.value; });
 $('#view').addEventListener('keydown', e => { if (e.target.id === 'askBox' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); askGo(); } });
 $('#view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-prod]')) { e.preventDefault(); pickProd(e); } });
 $('#view').addEventListener('click', e => {
   if (pickProd(e)) return;
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.ok) { S.dec[b.dataset.ok] = 'approved'; saveDec(); }
-  else if (b.dataset.ret) { S.dec[b.dataset.ret] = 'returned'; saveDec(); }
-  else if (b.dataset.undo) { delete S.dec[b.dataset.undo]; saveDec(); }
+  const me = TEAM.me && TEAM.me.id;
+  if (b.dataset.ok) { fwrite(b.dataset.ok, {state: 'approved', decidedBy: me, decidedAt: Date.now()}); return; }
+  else if (b.dataset.ret) { fwrite(b.dataset.ret, {state: 'returned', decidedBy: me, decidedAt: Date.now()}); return; }
+  else if (b.dataset.undo) { fwrite(b.dataset.undo, {state: null, decidedBy: me, decidedAt: Date.now()}); return; }
+  else if (b.dataset.asg) { S.asg = S.asg === b.dataset.asg ? null : b.dataset.asg; render(); const i = $('#asq'); if (i) i.focus(); return; }
+  else if (b.dataset.thr) { S.thr[b.dataset.thr] = !S.thr[b.dataset.thr]; }
+  else if ('pick' in b.dataset && b.dataset.pk) { S.asg = null; fwrite(b.dataset.pk, {assignee: b.dataset.pick || null, assignedBy: me, assignedAt: Date.now()}); return; }
+  else if (b.dataset.post) { const t = document.getElementById('cm-' + b.dataset.post); if (t && t.value.trim()) { const v = t.value; t.value = ''; postComment(b.dataset.post, v); } return; }
+  else if (b.dataset.unpin) { dropPin(b.dataset.unpin); return; }
+  else if (b.dataset.pinq) { if (!(TEAM.db ? TEAM.pins : TEAM.localPins).some(p => p.q === b.dataset.pinq)) addPin(b.dataset.pinq); b.textContent = 'Pinned to dashboard ✓'; return; }
   else if (b.dataset.asrc) { if (!ASK.busy) ASK.on[b.dataset.asrc] = !ASK.on[b.dataset.asrc]; }
   else if (b.dataset.ex) { askGo(b.dataset.ex); return; }
   else if (b.dataset.askclear) { if (ASK.ctl) ASK.ctl.abort(); ASK.ex = []; }
@@ -977,14 +1191,14 @@ $('#view').addEventListener('click', e => {
   render();
 });
 addEventListener('hashchange', render);
-const chartRO = new ResizeObserver(() => drawChart());
+const chartRO = new ResizeObserver(() => { drawChart(); drawDash(); });
 
 // ---------- load ----------
 fetch('data.json').then(async r => {
   const rd = r.body.getReader(), parts = []; let n = 0;
   for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); n += value.length; $('#load').textContent = `Loading FinSight pilot data… ${Math.round(n / 1024)} KB`; }
   D = JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
-  landing(); render(); chartRO.observe($('#view'));
+  landing(); render(); chartRO.observe($('#view')); teamInit();
   $('#load').remove();
 }).catch(e => { $('#load').textContent = 'Could not load the pilot data: ' + e.message; });
 }
