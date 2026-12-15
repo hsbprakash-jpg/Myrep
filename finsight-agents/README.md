@@ -6,7 +6,7 @@ built and tested on the synthetic data in `../finsight-synthetic-data`.
 | Agent | Source | Owner | Release | What it does |
 |---|---|---|---|---|
 | Reconciliation | Saracen | External reporting lead | R6 | Ties TM1 to Saracen IFRS every month and classifies each difference as notable, mapping, timing or unexplained. Unexplained differences of $0.5m or more go to a person. |
-| FINREP | Saracen | Regulatory reporting lead | R6 | Runs 19 validation rules on each FINREP return, mostly balance sheet: totals and balance (F 01), loans by product (F 05.01), stages and impairment (F 18.00), deposits (F 08.01), and the ties of net loans and PBT to IFRS. Groups breaks by entity and quarter, routes them to a person, and drafts quarter-on-quarter balance sheet commentary. |
+| FINREP | Saracen | Regulatory reporting lead | R6 | Runs 30 validation rules on each FINREP return across the main EBA disclosures: balance sheet (F 01), amortised cost by stage (F 04.04.1), loans by product (F 05.01), deposits (F 08.01), allowance movements (F 12.01), performing and non-performing (F 18.00), forborne (F 19.00), profit or loss (F 02.00), and the ties to IFRS. Groups breaks by entity and quarter, routes them to a person, and drafts commentary on asset quality movements. |
 | Cost driver | Fusion | Cost controller | R4 | Explains a cost movement from the TM1 line down to cost centre, account, supplier and journal, separating planned phasing from movement beyond plan. |
 | Cost anomaly | Fusion | Cost controller | R4 | Flags duplicate journals, miscoded cost centres, unreversed accruals, outsize journals and recharge spikes before numbers reach a pack. |
 | Product | HMI, BFA | Product finance lead | R3, R5 | Checks that HMI (Hong Kong) and BFA (Singapore, UK) products sum to every TM1 MR line, routes gaps of $0.5m or more to a person, and names the products furthest behind Target. |
@@ -56,8 +56,8 @@ check, the API's server-side fallback reruns it on another model.
 | F5 | Cost anomaly | SG, Sep 2026: group functions recharge about 40% above run-rate |
 | F6 | Reconciliation | HK, Aug 2026: $2.0m of insurance service result booked under net fee income |
 | F7 | Reconciliation | UK, Oct 2026: a $1.2m ECL charge in Saracen with no TM1 equivalent |
-| F8 | FINREP | UK, Q2 2026: F 05.01 other term loans overstated by $50m, so loans by product no longer sum to the total |
-| F10 | FINREP | SG, Q3 2026: F 18.00 Stage 2 understated by $120m, so performing no longer equals Stage 1 + Stage 2 |
+| F8 | FINREP | UK, Q2 2026: F 05.01 households' other term loans overstated by $50m, so products no longer sum to the sector total |
+| F10 | FINREP | SG, Q3 2026: F 18.00 households' Stage 2 loans understated by $120m, so F 18.00 no longer agrees with F 04.04.1 |
 | F9 | Product | UK, Aug 2026: BFA is missing $0.6m of credit card interest income that TM1 has |
 | Decoys | Cost anomaly, Product | Two accruals that do reverse; one invoice legitimately split across two cost centres; a product-to-product transfer in HMI that still ties |
 

@@ -153,60 +153,110 @@ def reconcile_mr_to_ifrs(d, markets=("HK", "SG", "UK"), periods=MONTHS):
 # ---------------------------------------------------------------------------
 # FINREP agent: validation rules and FINREP-to-IFRS tie
 # ---------------------------------------------------------------------------
+SECTORS = ["Central banks", "General governments", "Credit institutions", "Other financial corporations",
+           "Non-financial corporations", "Households"]
+STAGES = ("Stage 1", "Stage 2", "Stage 3")
+
+
 def finrep_rules(v, ifrs_pbt_ytd, ifrs_loans):
-    """FINREP validation rules for one entity and quarter end: (template, rule, left, right). v maps row label -> amount."""
-    S = lambda *k: sum(v[x] for x in k)
-    A = ["Cash, cash balances at central banks and other demand deposits", "Financial assets held for trading",
-         "Financial assets at fair value through other comprehensive income", "Financial assets at amortised cost · Debt securities",
-         "Financial assets at amortised cost · Loans and advances", "Tangible assets", "Intangible assets", "Tax assets", "Other assets"]
-    L = ["Financial liabilities held for trading", "Financial liabilities at amortised cost · Deposits",
-         "Financial liabilities at amortised cost · Debt securities issued", "Financial liabilities at amortised cost · Other financial liabilities",
-         "Provisions", "Insurance contract liabilities", "Tax liabilities", "Other liabilities"]
-    E = ["Capital", "Retained earnings", "Accumulated other comprehensive income", "Profit or loss attributable to owners of the parent"]
+    """FINREP validation rules for one entity and quarter end: (template, rule, left, right).
+    v maps (template, row_label, column_label) -> amount; single-column templates use their one column."""
+    one = {"F 01.01": "Carrying amount", "F 01.02": "Carrying amount", "F 01.03": "Carrying amount", "F 02.00": "Current period"}
+    V = lambda t, r, c=None: v.get((t, r, c or one.get(t)), 0.0)
+    A = lambda *r: sum(V("F 01.01", x) for x in r)
+    f04 = lambda row, kind: sum(V("F 04.04.1", row, f"{kind} · {st}") for st in STAGES)
+    f18s = lambda col: sum(V("F 18.00", f"Loans and advances · {s}", col) for s in SECTORS)
     pbt = "PROFIT OR (-) LOSS BEFORE TAX FROM CONTINUING OPERATIONS"
     return [
-        ("F 01.01", "Total assets = sum of asset rows", v["TOTAL ASSETS"], S(*A)),
-        ("F 01.02", "Total liabilities = sum of liability rows", v["TOTAL LIABILITIES"], S(*L)),
-        ("F 01.03", "Total equity = sum of equity rows", v["TOTAL EQUITY"], S(*E)),
-        ("F 01.03", "Total equity and liabilities = liabilities + equity", v["TOTAL EQUITY AND TOTAL LIABILITIES"], v["TOTAL LIABILITIES"] + v["TOTAL EQUITY"]),
-        ("F 01.01", "Balance sheet balances: total assets = total equity and liabilities", v["TOTAL ASSETS"], v["TOTAL EQUITY AND TOTAL LIABILITIES"]),
-        ("F 05.01", "Loans total = on demand + credit cards + other term loans", v["TOTAL LOANS AND ADVANCES (GROSS)"],
-         S("On demand (call) and short notice (current account)", "Credit card debt", "Other term loans")),
-        ("F 05.01", "Loans total = households + non-financial corporations", v["TOTAL LOANS AND ADVANCES (GROSS)"],
-         S("of which: households", "of which: non-financial corporations")),
-        ("F 18.00", "Performing = Stage 1 + Stage 2", v["Gross carrying amount · Performing"],
-         S("Gross carrying amount · Performing · Stage 1", "Gross carrying amount · Performing · Stage 2")),
-        ("F 18.00", "Gross total = performing + non-performing", v["Gross carrying amount · TOTAL"],
-         S("Gross carrying amount · Performing", "Gross carrying amount · Non-performing (Stage 3)")),
-        ("F 18.00", "Impairment total = performing + non-performing", v["Accumulated impairment · TOTAL"],
-         S("Accumulated impairment · Performing", "Accumulated impairment · Non-performing")),
-        ("F 18.00", "Gross loans in F 18.00 = F 05.01", v["Gross carrying amount · TOTAL"], v["TOTAL LOANS AND ADVANCES (GROSS)"]),
-        ("F 01.01", "Net loans = F 18.00 gross - accumulated impairment", v["Financial assets at amortised cost · Loans and advances"],
-         v["Gross carrying amount · TOTAL"] - v["Accumulated impairment · TOTAL"]),
-        ("F 08.01", "Deposits by counterparty = F 01.02 deposits", v["TOTAL DEPOSITS · by counterparty"],
-         S("Households", "Non-financial corporations", "Other financial corporations")),
-        ("F 08.01", "Deposits by product = deposits by counterparty", v["TOTAL DEPOSITS · by product"],
-         S("Current accounts / overnight deposits", "Deposits with agreed maturity", "Deposits redeemable at notice")),
-        ("F 08.01", "F 08.01 deposits = F 01.02 deposits", v["TOTAL DEPOSITS · by counterparty"], v["Financial liabilities at amortised cost · Deposits"]),
-        ("F 01.01", "FINREP net loans = Saracen IFRS loans balance", v["Financial assets at amortised cost · Loans and advances"], ifrs_loans),
-        ("F 02.00", "Total operating income = sum of income rows", v["TOTAL OPERATING INCOME, NET"],
-         S("Interest income", "(Interest expenses)", "Fee and commission income", "(Fee and commission expenses)",
-           "Gains or losses on financial assets and liabilities held for trading, net", "Insurance service result", "Other operating income")),
-        ("F 02.00", "PBT = income + expenses + provisions + impairment", v[pbt],
-         v["TOTAL OPERATING INCOME, NET"] + S("(Administrative expenses) · (Staff expenses)", "(Administrative expenses) · (Other administrative expenses)",
-                                              "(Depreciation)", "(Provisions or (-) reversal of provisions)",
-                                              "(Impairment or (-) reversal of impairment on financial assets not measured at FVTPL)")),
-        ("F 02.00", "FINREP PBT = IFRS PBT (YTD)", v[pbt], ifrs_pbt_ytd),
+        ("F 01.01", "Total assets = sum of asset rows", V("F 01.01", "TOTAL ASSETS"),
+         A("Cash, cash balances at central banks and other demand deposits", "Financial assets held for trading",
+           "Non-trading financial assets mandatorily at fair value through profit or loss",
+           "Financial assets at fair value through other comprehensive income", "Financial assets at amortised cost",
+           "Derivatives – Hedge accounting", "Investments in subsidiaries, joint ventures and associates", "Tangible assets",
+           "Intangible assets", "Tax assets", "Other assets")),
+        ("F 01.01", "Cash = cash on hand + central banks + other demand deposits", V("F 01.01", "Cash, cash balances at central banks and other demand deposits"),
+         A(*("Cash, cash balances at central banks and other demand deposits · " + x for x in ("Cash on hand", "Cash balances at central banks", "Other demand deposits")))),
+        ("F 01.01", "Amortised cost = debt securities + loans and advances", V("F 01.01", "Financial assets at amortised cost"), A("Financial assets at amortised cost · Debt securities", "Financial assets at amortised cost · Loans and advances")),
+        ("F 01.02", "Total liabilities = sum of liability rows", V("F 01.02", "TOTAL LIABILITIES"),
+         sum(V("F 01.02", r) for r in ("Financial liabilities held for trading", "Financial liabilities designated at fair value through profit or loss",
+                                        "Financial liabilities measured at amortised cost", "Derivatives – Hedge accounting", "Provisions",
+                                        "Tax liabilities", "Other liabilities"))),
+        ("F 01.02", "Amortised cost = deposits + debt securities issued + other", V("F 01.02", "Financial liabilities measured at amortised cost"),
+         sum(V("F 01.02", "Financial liabilities measured at amortised cost · " + r) for r in ("Deposits", "Debt securities issued", "Other financial liabilities"))),
+        ("F 01.03", "Total equity = sum of equity rows", V("F 01.03", "TOTAL EQUITY"),
+         sum(V("F 01.03", r) for r in ("Capital", "Share premium", "Accumulated other comprehensive income", "Retained earnings",
+                                        "Other reserves", "Profit or loss attributable to owners of the parent"))),
+        ("F 01.03", "Total equity and liabilities = liabilities + equity", V("F 01.03", "TOTAL EQUITY AND TOTAL LIABILITIES"),
+         V("F 01.02", "TOTAL LIABILITIES") + V("F 01.03", "TOTAL EQUITY")),
+        ("F 01.01", "Balance sheet balances: total assets = total equity and liabilities", V("F 01.01", "TOTAL ASSETS"), V("F 01.03", "TOTAL EQUITY AND TOTAL LIABILITIES")),
+        ("F 04.04.1", "Net loans (gross less impairment, all stages) = F 01.01 loans and advances",
+         f04("Loans and advances", "Gross carrying amount") - f04("Loans and advances", "Accumulated impairment"), V("F 01.01", "Financial assets at amortised cost · Loans and advances")),
+        ("F 04.04.1", "Net debt securities = F 01.01 debt securities at amortised cost",
+         f04("Debt securities", "Gross carrying amount") - f04("Debt securities", "Accumulated impairment"), V("F 01.01", "Financial assets at amortised cost · Debt securities")),
+        ("F 04.04.1", "Loans and advances = sum of counterparty sectors (gross)", f04("Loans and advances", "Gross carrying amount"),
+         sum(f04(f"Loans and advances · {s}", "Gross carrying amount") for s in SECTORS)),
+        ("F 05.01", "Loans and advances = sum of products, every sector", sum(V("F 05.01", "LOANS AND ADVANCES", s) for s in SECTORS),
+         sum(V("F 05.01", r, s) for s in SECTORS for r in ("On demand [call] and short notice [current account]", "Credit card debt",
+                                                            "Trade receivables", "Finance leases", "Reverse repurchase loans",
+                                                            "Other term loans", "Advances that are not loans"))),
+        ("F 05.01", "F 05.01 loans = F 04.04.1 gross loans", sum(V("F 05.01", "LOANS AND ADVANCES", s) for s in SECTORS),
+         f04("Loans and advances", "Gross carrying amount")),
+        ("F 08.01", "Deposits = sum of counterparty sectors", V("F 08.01", "DEPOSITS", "Amortised cost"),
+         sum(V("F 08.01", f"Deposits · {s}", "Amortised cost") for s in SECTORS)),
+        ("F 08.01", "Each sector's deposits = sum of deposit products", sum(V("F 08.01", f"Deposits · {s}", "Amortised cost") for s in SECTORS),
+         sum(V("F 08.01", f"Deposits · {s} · {p}", "Amortised cost") for s in SECTORS for p in
+             ("Current accounts / overnight deposits", "Deposits with agreed maturity", "Deposits redeemable at notice", "Repurchase agreements"))),
+        ("F 08.01", "F 08.01 deposits = F 01.02 deposits", V("F 08.01", "DEPOSITS", "Amortised cost"), V("F 01.02", "Financial liabilities measured at amortised cost · Deposits")),
+        ("F 18.00", "Gross = performing + non-performing (loans)", V("F 18.00", "Loans and advances", "Gross carrying amount"),
+         V("F 18.00", "Loans and advances", "Performing") + V("F 18.00", "Loans and advances", "Non-performing")),
+        ("F 18.00", "Non-performing = unlikely to pay + past due > 90 days", V("F 18.00", "Loans and advances", "Non-performing"),
+         V("F 18.00", "Loans and advances", "Non-performing · unlikely to pay, not past due or <= 90 days")
+         + V("F 18.00", "Loans and advances", "Non-performing · past due > 90 days")),
+        ("F 18.00", "F 18.00 gross loans = F 04.04.1 gross loans", V("F 18.00", "Loans and advances", "Gross carrying amount"),
+         f04("Loans and advances", "Gross carrying amount")),
+        ("F 18.00", "Stage 2 loans by sector = F 04.04.1 Stage 2", f18s("Performing · of which Stage 2"),
+         V("F 04.04.1", "Loans and advances", "Gross carrying amount · Stage 2")),
+        ("F 18.00", "Stage 3 loans by sector = F 04.04.1 Stage 3", f18s("Non-performing · of which Stage 3"),
+         V("F 04.04.1", "Loans and advances", "Gross carrying amount · Stage 3")),
+        ("F 18.00", "Accumulated impairment by sector = F 04.04.1 impairment", f18s("Accumulated impairment · performing") + f18s("Accumulated impairment · non-performing"),
+         f04("Loans and advances", "Accumulated impairment")),
+        ("F 19.00", "Forborne = performing forborne + non-performing forborne",
+         V("F 19.00", "Loans and advances", "Gross carrying amount of exposures with forbearance measures"),
+         V("F 19.00", "Loans and advances", "Performing forborne") + V("F 19.00", "Loans and advances", "Non-performing forborne")),
+        ("F 19.00", "Non-performing forborne within F 18.00 non-performing",
+         max(0.0, V("F 19.00", "Loans and advances", "Non-performing forborne") - V("F 18.00", "Loans and advances", "Non-performing")), 0.0),
+        ("F 12.01", "Closing allowance = opening + movements, every stage", sum(V("F 12.01", "Closing balance", st) for st in STAGES),
+         sum(V("F 12.01", r, st) for st in STAGES for r in ("Opening balance", "Increases due to origination and acquisition",
+                                                             "Decreases due to derecognition", "Changes due to change in credit risk (net)",
+                                                             "Decrease in allowance account due to write-offs"))),
+        ("F 12.01", "Closing allowance = F 04.04.1 accumulated impairment", sum(V("F 12.01", "Closing balance", st) for st in STAGES),
+         f04("Loans and advances", "Accumulated impairment") + f04("Debt securities", "Accumulated impairment")),
+        ("F 01.01", "FINREP net loans = Saracen IFRS loans balance", V("F 01.01", "Financial assets at amortised cost · Loans and advances"), ifrs_loans),
+        ("F 02.00", "Total operating income = sum of income rows", V("F 02.00", "TOTAL OPERATING INCOME, NET"),
+         sum(V("F 02.00", r) for r in ("Interest income", "(Interest expenses)", "Fee and commission income", "(Fee and commission expenses)",
+                                        "Gains or losses on financial assets and liabilities held for trading, net", "Insurance service result",
+                                        "Other operating income"))),
+        ("F 02.00", "PBT = income + expenses + provisions + impairment", V("F 02.00", pbt),
+         V("F 02.00", "TOTAL OPERATING INCOME, NET") + sum(V("F 02.00", r) for r in (
+             "(Administrative expenses) · (Staff expenses)", "(Administrative expenses) · (Other administrative expenses)", "(Depreciation)",
+             "(Provisions or (-) reversal of provisions)", "(Impairment or (-) reversal of impairment on financial assets not measured at FVTPL)"))),
+        ("F 02.00", "FINREP PBT = IFRS PBT (YTD)", V("F 02.00", pbt), ifrs_pbt_ytd),
     ]
 
 
-def finrep_validate(d):
-    """Runs every FINREP rule (balance sheet, loans, asset quality, deposits, profit or loss) for every entity and quarter end."""
+def finrep_cells(d):
     by = defaultdict(dict)
     for r in d.table("saracen_finrep"):
-        by[(r["market"], r["reference_date"])][r["row_label"]] = float(r["amount"])
+        by[(r["market"], r["reference_date"])][(r["template"], r["row_label"], r["column_label"])] = float(r["amount"])
+    return by
+
+
+def finrep_validate(d):
+    """Runs every FINREP rule for every entity and quarter end: balance sheet (F 01), amortised cost by stage (F 04.04.1),
+    loans by product (F 05.01), deposits (F 08.01), allowance movements (F 12.01), performing and non-performing (F 18.00),
+    forborne (F 19.00), profit or loss (F 02.00), and the ties of net loans and PBT to Saracen IFRS."""
     out = []
-    for (mk, ref), v in sorted(by.items()):
+    for (mk, ref), v in sorted(finrep_cells(d).items()):
         ytd_ifrs = sum(d.ifrs(mk, p).get("IFRS_PBT", 0) for p in MONTHS if p <= ref[:7])
         loans = d.ifrs(mk, ref[:7]).get("IFRS_LOANS", 0) * 1000
         for tmpl, name, left, right in finrep_rules(v, ytd_ifrs, loans):
@@ -216,27 +266,24 @@ def finrep_validate(d):
     return out
 
 
-def finrep_qoq(d, market):
-    """Quarter-on-quarter movement of every FINREP row for one entity. Balance sheet rows compare quarter-end balances;
-    F 02.00 rows (reported YTD) compare each quarter's own amount."""
-    q, tmpl = defaultdict(dict), {}
-    for r in d.table("saracen_finrep"):
-        if r["market"] == market:
-            q[r["reference_date"]][r["row_label"]] = float(r["amount"])
-            tmpl[r["row_label"]] = r["template"]
-    refs = sorted(q)
+def finrep_qoq(d, market, template):
+    """Quarter-on-quarter movement of every cell in one FINREP template for one entity. Balances compare quarter ends;
+    F 02.00 (reported YTD) compares each quarter's own amount."""
+    cells = finrep_cells(d)
+    refs = sorted(ref for mk, ref in cells if mk == market)
     out = []
     for i in range(1, len(refs)):
-        for k in q[refs[i]]:
-            if tmpl[k] == "F 02.00":
-                prev = q[refs[i - 1]][k] - (q[refs[i - 2]][k] if i >= 2 else 0)
-                this = q[refs[i]][k] - q[refs[i - 1]][k]
+        cur, prv = cells[(market, refs[i])], cells[(market, refs[i - 1])]
+        older = cells[(market, refs[i - 2])] if i >= 2 else {}
+        for k, x in cur.items():
+            if k[0] != template:
+                continue
+            if template == "F 02.00":
+                prev, this = prv.get(k, 0) - older.get(k, 0), x - prv.get(k, 0)
             else:
-                prev, this = q[refs[i - 1]][k], q[refs[i]][k]
-            mv = this - prev
-            out.append({"template": tmpl[k], "from": refs[i - 1], "to": refs[i], "row": k, "previous": round(prev, 2),
-                        "current": round(this, 2), "movement": round(mv, 2),
-                        "movement_pct": round(mv / abs(prev) * 100, 1) if prev else None})
+                prev, this = prv.get(k, 0), x
+            out.append({"from": refs[i - 1], "to": refs[i], "row": k[1], "column": k[2], "previous": round(prev, 2), "current": round(this, 2),
+                        "movement": round(this - prev, 2), "movement_pct": round((this - prev) / abs(prev) * 100, 1) if prev else None})
     return out
 
 

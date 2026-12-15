@@ -16,6 +16,8 @@ All figures are made up. Run:  python3 generate.py   (writes ./output)
 
 import csv
 import random
+
+import finrep_templates as FT
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -306,7 +308,7 @@ def ifrs_row(mk, meta, month, code, name, periodic, ytd, kind):
 
 
 def build_finrep(ifrs_monthly):
-    rows = []
+    rows, prev = [], {}
     for mk, meta in MARKETS.items():
         for qm, q in QUARTER_ENDS.items():
             months = MONTHS[: MONTHS.index(qm) + 1]
@@ -333,82 +335,21 @@ def build_finrep(ifrs_monthly):
                 ("(Impairment or (-) reversal of impairment on financial assets not measured at FVTPL)", y["IFRS_ECL"]),
                 ("PROFIT OR (-) LOSS BEFORE TAX FROM CONTINUING OPERATIONS", y["IFRS_PBT"]),
             ]
-            for i, (label, amt) in enumerate(p_and_l, 1):
-                rows.append(finrep_row(mk, meta, qm, q, "F 02.00", "Statement of profit or loss", i, label, amt, "USD m", "YTD"))
-            for i, (t, tn, label, amt) in enumerate(balance_sheet(mk, qm, y), len(p_and_l) + 1):
-                rows.append(finrep_row(mk, meta, qm, q, t, tn, i, label, amt, "USD m", "Point in time"))
+            for label, amt in p_and_l:
+                rows.append(finrep_row(mk, meta, qm, q, "F 02.00", "", label, "010", "Current period", amt, "YTD"))
+            bs, prev[mk] = FT.disclosures(mk, tm1_balance(mk, "loans", qm) * 1000, tm1_balance(mk, "dep", qm) * 1000, y, prev.get(mk), list(QUARTER_ENDS).index(qm))
+            for t, rr, rl, cr, cl, amt in bs:
+                rows.append(finrep_row(mk, meta, qm, q, t, rr, rl, cr, cl, amt, "Point in time" if t != "F 12.01" else "Quarter to date"))
     return rows
 
 
-# Balance sheet disclosures. Ratios are illustrative; loans (net) and deposits come from the Saracen IFRS balances.
-BS_RATIOS = {  # ECL allowance / net loans, non-performing share, Stage 2 share, tax rate
-    "HK": {"allow": .0055, "npe": .011, "s2": .070, "tax": .165},
-    "SG": {"allow": .0060, "npe": .012, "s2": .080, "tax": .17},
-    "UK": {"allow": .0075, "npe": .016, "s2": .090, "tax": .25},
-}
-T_ASSETS, T_LIAB, T_EQ = ("F 01.01", "Balance sheet · assets"), ("F 01.02", "Balance sheet · liabilities"), ("F 01.03", "Balance sheet · equity")
-T_LOANS, T_QUAL, T_DEPS = ("F 05.01", "Loans and advances by product"), ("F 18.00", "Performing and non-performing exposures"), ("F 08.01", "Deposits by counterparty and product")
-
-
-def balance_sheet(mk, qm, y):
-    """FINREP balance sheet templates at a quarter end ($m). y holds YTD IFRS flows to that quarter."""
-    r = BS_RATIOS[mk]
-    net = tm1_balance(mk, "loans", qm) * 1000
-    deps = tm1_balance(mk, "dep", qm) * 1000
-    allow = net * r["allow"]
-    gross = net + allow
-    npe, s2 = gross * r["npe"], gross * r["s2"]
-    s1 = gross - npe - s2
-    a_npe, a_perf = allow * .55, allow * .45
-    out = []
-    # Liabilities
-    liab = [("Financial liabilities held for trading", deps * .015),
-            ("Financial liabilities at amortised cost · Deposits", deps),
-            ("Financial liabilities at amortised cost · Debt securities issued", deps * .04),
-            ("Financial liabilities at amortised cost · Other financial liabilities", deps * .025),
-            ("Provisions", deps * .003 - y["IFRS_OTHX"]),
-            ("Insurance contract liabilities", deps * .09),
-            ("Tax liabilities", deps * .004),
-            ("Other liabilities", deps * .012)]
-    tl = sum(v for _, v in liab)
-    eq = [("Capital", tl * .045), ("Retained earnings", tl * .025), ("Accumulated other comprehensive income", tl * .002),
-          ("Profit or loss attributable to owners of the parent", y["IFRS_PBT"] * (1 - r["tax"]))]
-    te = sum(v for _, v in eq)
-    assets = [("Cash, cash balances at central banks and other demand deposits", deps * .14),
-              ("Financial assets held for trading", deps * .02),
-              ("Financial assets at fair value through other comprehensive income", deps * .40),
-              ("Financial assets at amortised cost · Debt securities", deps * .20),
-              ("Financial assets at amortised cost · Loans and advances", net),
-              ("Tangible assets", net * .006), ("Intangible assets", net * .002), ("Tax assets", deps * .002)]
-    other = tl + te - sum(v for _, v in assets)
-    assert other > 0, (mk, qm, other)
-    assets.append(("Other assets", other))
-    out += [(*T_ASSETS, k, v) for k, v in assets] + [(*T_ASSETS, "TOTAL ASSETS", tl + te)]
-    out += [(*T_LIAB, k, v) for k, v in liab] + [(*T_LIAB, "TOTAL LIABILITIES", tl)]
-    out += [(*T_EQ, k, v) for k, v in eq] + [(*T_EQ, "TOTAL EQUITY", te), (*T_EQ, "TOTAL EQUITY AND TOTAL LIABILITIES", tl + te)]
-    out += [(*T_LOANS, k, v) for k, v in (
-        ("On demand (call) and short notice (current account)", gross * .02), ("Credit card debt", gross * .05),
-        ("Other term loans", gross * .93), ("TOTAL LOANS AND ADVANCES (GROSS)", gross),
-        ("of which: lending for house purchase", gross * .58), ("of which: consumer credit", gross * .12),
-        ("of which: households", gross * .90), ("of which: non-financial corporations", gross * .10))]
-    out += [(*T_QUAL, k, v) for k, v in (
-        ("Gross carrying amount · Performing", s1 + s2), ("Gross carrying amount · Performing · Stage 1", s1),
-        ("Gross carrying amount · Performing · Stage 2", s2), ("Gross carrying amount · Non-performing (Stage 3)", npe),
-        ("Gross carrying amount · TOTAL", gross), ("Accumulated impairment · Performing", a_perf),
-        ("Accumulated impairment · Non-performing", a_npe), ("Accumulated impairment · TOTAL", allow))]
-    out += [(*T_DEPS, k, v) for k, v in (
-        ("Households", deps * .78), ("Non-financial corporations", deps * .15), ("Other financial corporations", deps * .07),
-        ("TOTAL DEPOSITS · by counterparty", deps), ("Current accounts / overnight deposits", deps * .55),
-        ("Deposits with agreed maturity", deps * .35), ("Deposits redeemable at notice", deps * .10),
-        ("TOTAL DEPOSITS · by product", deps))]
-    return out
-
-
-def finrep_row(mk, meta, qm, q, template, tname, seq, label, amt, unit, measure):
+def finrep_row(mk, meta, qm, q, template, row_ref, row_label, col_ref, col_label, amt, measure):
+    def ref(kind, code):
+        return "" if not code else code if (template, kind, code) in FT.CONFIRMED_REFS else f"{code} (to confirm)"
     return {"scenario": "FINREP", "version": "Actual", "reference_date": month_end(qm).isoformat(),
             "quarter": f"{q} {YEAR}", "market": mk, "legal_entity": meta["entity"], "template": template,
-            "template_name": tname, "row_seq": seq, "row_label": label, "measure": measure,
-            "amount": round(amt, 4), "unit": unit, "row_ref": "[EBA row reference to confirm]"}
+            "template_name": FT.TEMPLATES[template], "row_ref": ref("r", row_ref), "row_label": row_label,
+            "column_ref": ref("c", col_ref), "column_label": col_label, "measure": measure, "amount": round(amt, 4), "unit": "USD m"}
 
 
 # ---------------------------------------------------------------------------
@@ -460,7 +401,7 @@ def build_recon(fusion, ifrs_monthly, finrep):
             mk, qm = r["market"], month_end_to_month(r["reference_date"])
             ytd = sum(ifrs_monthly[(mk, m)]["IFRS_PBT"] for m in MONTHS[: MONTHS.index(qm) + 1])
             add(mk, r["reference_date"][:7], "FINREP to IFRS", "Saracen FINREP PBT (YTD)", r["amount"], "Saracen IFRS PBT (YTD)", ytd, "")
-        if r["row_label"] == "Financial assets at amortised cost · Loans and advances":
+        if r["template"] == "F 01.01" and r["row_label"] == "Financial assets at amortised cost · Loans and advances":
             mk, qm = r["market"], month_end_to_month(r["reference_date"])
             add(mk, r["reference_date"][:7], "FINREP to IFRS (loans)", "Saracen FINREP F 01.01 loans and advances", r["amount"],
                 "Saracen IFRS loans and advances to customers", tm1_balance(mk, "loans", qm) * 1000, "")

@@ -46,10 +46,11 @@ TOOLS = {
                              {}, [], lambda d, a: T.notable_register(d)),
     "reconcile_mr_to_ifrs": tool("reconcile_mr_to_ifrs", "Ties TM1 to Saracen IFRS for every market and month using the owned mapping table, and classifies each difference as notable, mapping, timing or unexplained.",
                                  {}, [], lambda d, a: T.reconcile_mr_to_ifrs(d)),
-    "finrep_validate": tool("finrep_validate", "Runs the FINREP validation rules for every entity and quarter end: balance sheet totals and balance (F 01.01-01.03), loans by product (F 05.01), performing and non-performing exposures by stage (F 18.00), deposits (F 08.01), profit or loss build-up (F 02.00), and the ties of net loans and PBT to Saracen IFRS.",
+    "finrep_validate": tool("finrep_validate", "Runs 30 FINREP validation rules for every entity and quarter end: balance sheet (F 01), amortised cost by stage (F 04.04.1), loans by product (F 05.01), deposits (F 08.01), allowance movements (F 12.01), performing and non-performing exposures (F 18.00), forborne exposures (F 19.00), profit or loss (F 02.00), and the ties of net loans and PBT to Saracen IFRS.",
                             {}, [], lambda d, a: T.finrep_validate(d)),
-    "finrep_qoq": tool("finrep_qoq", "Quarter-on-quarter movement of every FINREP row for one entity: balance sheet rows as quarter-end balances, F 02.00 as each quarter's own amount.",
-                       {"market": MKT}, ["market"], lambda d, a: T.finrep_qoq(d, **a)),
+    "finrep_qoq": tool("finrep_qoq", "Quarter-on-quarter movement of every cell in one FINREP template for one entity: balances as quarter ends, F 02.00 as each quarter's own amount.",
+                       {"market": MKT, "template": {"type": "string", "enum": ["F 01.01", "F 01.02", "F 01.03", "F 02.00", "F 04.04.1", "F 05.01", "F 08.01", "F 12.01", "F 18.00", "F 19.00"]}},
+                       ["market", "template"], lambda d, a: T.finrep_qoq(d, **a)),
     "fusion_summary": tool("fusion_summary", "Fusion cost totals for one market and month, grouped by cost_category, cost_centre or account.",
                            {"market": MKT, "period": PERIOD, "by": {"type": "string", "enum": ["cost_category", "cost_centre", "account"]}},
                            ["market", "period", "by"], lambda d, a: T.fusion_summary(d, **a)),
@@ -102,12 +103,13 @@ For each difference: explain notable items and mapping or timing differences in 
 for every unexplained difference at or above $0.5m, call route_to_checker before submitting.""",
                        "task": "Reconcile TM1 to Saracen IFRS for January to October 2026 and report every difference."},
     "finrep": {"owner": "Regulatory reporting lead", "tools": ["finrep_validate", "finrep_qoq", "saracen_lines"], "route": True,
-               "brief": """You are the FINREP agent. FINREP here is mostly balance sheet disclosure: assets, liabilities and equity
-(F 01.01-01.03), loans by product (F 05.01), performing and non-performing exposures by stage with impairment (F 18.00)
-and deposits (F 08.01), plus profit or loss (F 02.00). Run finrep_validate. Rules that break at the same entity and
+               "brief": """You are the FINREP agent. FINREP here covers the main EBA balance sheet and asset quality disclosures:
+balance sheet (F 01.01-01.03), financial assets at amortised cost by stage (F 04.04.1), loans by product (F 05.01),
+deposits (F 08.01), movements in allowances (F 12.01), performing and non-performing exposures (F 18.00) and forborne
+exposures (F 19.00), plus profit or loss (F 02.00). Run finrep_validate. Rules that break at the same entity and
 quarter end usually share one cause: report them as one validation_break finding whose reference lists each template
 and rule, and route it to a person with route_to_checker. Then use finrep_qoq to draft short commentary on each entity's
-largest balance sheet movements in the latest quarter, including Stage 2 and non-performing balances
+largest movements in the latest quarter: balance sheet size, Stage 2 and non-performing loans, coverage and forbearance
 (as for_review findings of type 'commentary').""",
                "task": "Check the FINREP returns for Q1 to Q3 2026 and draft the Q3 commentary."},
     "cost_driver": {"owner": "Cost controller", "tools": ["cost_drivers", "fusion_summary", "fusion_journals", "tm1_lines"], "route": False,

@@ -330,7 +330,7 @@ function landing() {
     ['3 of 3', 'notable items explained from the register, not sent to a person'],
     [D.counts.journals.toLocaleString('en-GB'), 'Fusion journal lines scanned, January to October 2026']
   ].map(([a, b]) => `<div><strong>${a}</strong><span>${b}</span></div>`).join('');
-  const FN = {F1:'Duplicate journal',F2:'Miscoded cost centre',F3:'Unreversed accrual',F4:'Outsize journal',F5:'Recharge spike',F6:'Mapping error',F7:'Unexplained $1.2m ECL',F8:'F 05.01 loans by product',F10:'F 18.00 Stage 2','F4-driver':'Advertising journal as top driver',F9:'BFA product gap'};
+  const FN = {F1:'Duplicate journal',F2:'Miscoded cost centre',F3:'Unreversed accrual',F4:'Outsize journal',F5:'Recharge spike',F6:'Mapping error',F7:'Unexplained $1.2m ECL',F8:'F 05.01 loans by product',F10:'F 18.00 Stage 2 vs F 04.04.1','F4-driver':'Advertising journal as top driver',F9:'BFA product gap'};
   $('#resTable').innerHTML = `<thead><tr><th>Agent</th><th>Faults caught</th><th>Missed</th><th>False alarms</th><th>Sent to a person correctly</th></tr></thead><tbody>` + sc.map(r =>
     `<tr><td><b>${AGN[r.agent]}</b><br><span class="small">${CHIP[ASRC[r.agent]]}</span></td><td><span style="font:700 22px 'Inter Tight',Inter,sans-serif">${r.caught.length}</span> of ${r.planted.length}<br><span class="small">${r.caught.map(c => FN[c]).join(', ')}</span></td><td>${r.missed.length || 'None'}</td><td>${r.false_alarms_faulted + r.false_alarms_clean}</td><td>${['reconciliation','finrep','product'].includes(r.agent) ? (r.routed_correctly ? 'Yes' : 'No') : '—'}</td></tr>`).join('') + '</tbody>';
   const SRC = [
@@ -408,59 +408,79 @@ function reconciliation() {
   <div class="card"><div class="ch"><div><h2>Reconciliation agent findings</h2><div class="small">Unexplained differences of $0.5m or more go to a person</div></div></div>${findingList(fs, 'No differences in scope.')}</div>`;
 }
 
-const FT = [['F 01', 'Balance sheet', ['F 01.01', 'F 01.02', 'F 01.03']], ['F 05.01', 'Loans by product', ['F 05.01']], ['F 18.00', 'Asset quality', ['F 18.00']], ['F 08.01', 'Deposits', ['F 08.01']], ['F 02.00', 'Profit or loss', ['F 02.00']]];
-const FTN = {'F 01.01': 'Assets', 'F 01.02': 'Liabilities', 'F 01.03': 'Equity'};
+const FT = [['F 01', 'Balance sheet', ['F 01.01', 'F 01.02', 'F 01.03']], ['F 04.04.1', 'Amortised cost by stage', ['F 04.04.1']], ['F 05.01', 'Loans by product', ['F 05.01']],
+  ['F 08.01', 'Deposits', ['F 08.01']], ['F 18.00', 'Performing and non-performing', ['F 18.00']], ['F 19.00', 'Forborne', ['F 19.00']],
+  ['F 12.01', 'Allowance movements', ['F 12.01']], ['F 02.00', 'Profit or loss', ['F 02.00']]];
 const QN = {'2026-03-31': 'Q1', '2026-06-30': 'Q2', '2026-09-30': 'Q3'};
+const SECT = ['Central banks', 'General governments', 'Credit institutions', 'Other financial corporations', 'Non-financial corporations', 'Households'];
 function frv(ref, m = mks()) {
-  const v = {}; if (!ref) return null;
-  m.forEach(k => D.finrep[k][ref].forEach(([t, l, a]) => { v[l] = (v[l] || 0) + a; }));
-  return v;
+  if (!ref) return null;
+  const v = new Map();
+  m.forEach(k => Object.entries(D.finrep[k][ref]).forEach(([t, cells]) => { const M = D.finrepMeta[t]; cells.forEach(([ri, ci, a]) => { const key = t + '|' + M.rows[ri][1] + '|' + M.cols[ci][1]; v.set(key, (v.get(key) || 0) + a); }); }));
+  const g = (t, r, c) => v.get(t + '|' + r + '|' + (c || D.finrepMeta[t].cols[0][1])) || 0;
+  return g;
 }
-function frKpis(v) {
-  const g = v['Gross carrying amount · TOTAL'], npe = v['Gross carrying amount · Non-performing (Stage 3)'];
-  return [['Total assets', v['TOTAL ASSETS'] / 1000, x => '$' + x.toFixed(1) + 'bn', 1],
-    ['Loans to deposits', v['TOTAL LOANS AND ADVANCES (GROSS)'] / v['Financial liabilities at amortised cost · Deposits'], x => Math.round(x * 100) + '%', 0],
-    ['Non-performing ratio', npe / g, x => (x * 100).toFixed(2) + '%', 0],
-    ['Stage 2 share', v['Gross carrying amount · Performing · Stage 2'] / g, x => (x * 100).toFixed(1) + '%', 0],
-    ['Non-performing coverage', v['Accumulated impairment · Non-performing'] / npe, x => Math.round(x * 100) + '%', 0],
-    ['Equity to assets', v['TOTAL EQUITY'] / v['TOTAL ASSETS'], x => (x * 100).toFixed(1) + '%', 0]];
+function frKpis(g) {
+  const gross = g('F 18.00', 'Loans and advances', 'Gross carrying amount'), npe = g('F 18.00', 'Loans and advances', 'Non-performing');
+  const s2 = g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · Stage 2');
+  const lHN = g('F 18.00', 'Loans and advances · Households', 'Gross carrying amount') + g('F 18.00', 'Loans and advances · Non-financial corporations', 'Gross carrying amount');
+  const dHN = g('F 08.01', 'Deposits · Households', 'Amortised cost') + g('F 08.01', 'Deposits · Non-financial corporations', 'Amortised cost');
+  const pct = d => x => (x * 100).toFixed(d) + '%';
+  return [['Total assets', g('F 01.01', 'TOTAL ASSETS') / 1000, x => '$' + x.toFixed(1) + 'bn', 1, 'F 01.01'],
+    ['Non-performing loan ratio', npe / gross, pct(2), 0, 'F 18.00'],
+    ['Non-performing coverage', g('F 18.00', 'Loans and advances', 'Accumulated impairment · non-performing') / npe, pct(0), 0, 'F 18.00'],
+    ['Stage 2 share of loans', s2 / ['Stage 1', 'Stage 2', 'Stage 3'].reduce((t, x) => t + g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · ' + x), 0), pct(1), 0, 'F 04.04.1'],
+    ['Stage 2 coverage', g('F 04.04.1', 'Loans and advances', 'Accumulated impairment · Stage 2') / s2, pct(2), 0, 'F 04.04.1'],
+    ['Forbearance ratio', g('F 19.00', 'Loans and advances', 'Gross carrying amount of exposures with forbearance measures') / gross, pct(2), 0, 'F 19.00'],
+    ['Loans to deposits (households and NFCs)', lHN / dHN, pct(0), 0, 'F 18.00, F 08.01'],
+    ['Equity to assets', g('F 01.03', 'TOTAL EQUITY') / g('F 01.01', 'TOTAL ASSETS'), pct(1), 0, 'F 01.03']];
 }
 function bsBar(title, parts, total) {
   return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><b>${title}</b><span>$${(total / 1000).toFixed(1)}bn</span></div>
-  <div style="display:flex;height:46px;border-radius:8px;overflow:hidden;gap:2px">${parts.map(([n, v, bg, fg]) => `<div title="${esc(n)}: $${(v / 1000).toFixed(2)}bn" style="flex:${v} 1 0;background:${bg};color:${fg};padding:5px 8px;font-size:12px;line-height:1.25;overflow:hidden;white-space:nowrap">${v / total > .12 ? `${esc(n)}<br><b>$${(v / 1000).toFixed(1)}bn</b>` : ''}</div>`).join('')}</div>
-  <div class="small" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px">${parts.filter(([, v]) => v / total <= .12).map(([n, v, bg]) => `<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bg};margin-right:5px;vertical-align:-1px"></i>${esc(n)} $${(v / 1000).toFixed(1)}bn</span>`).join('')}</div></div>`;
+  <div style="display:flex;height:46px;border-radius:8px;overflow:hidden;gap:2px">${parts.map(([n, v, bg, fg]) => `<div title="${esc(n)}: $${(v / 1000).toFixed(2)}bn" style="flex:${Math.max(v, 0)} 1 0;background:${bg};color:${fg};padding:5px 8px;font-size:12px;line-height:1.25;overflow:hidden;white-space:nowrap">${v / total > .12 ? `${esc(n)}<br><b>$${(v / 1000).toFixed(1)}bn</b>` : ''}</div>`).join('')}</div>
+  <div class="small" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px">${parts.filter(([, v]) => v / total <= .12).map(([n, v, bg]) => `<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bg};margin-right:5px;vertical-align:-1px"></i>${esc(n)} $${(v / 1000).toFixed(v < 1000 ? 2 : 1)}bn</span>`).join('')}</div></div>`;
+}
+const refTag = r => !r ? '' : r.includes('to confirm') ? `<span class="small" style="opacity:.75" title="Code to confirm against the current EBA taxonomy">${esc(r.split(' ')[0])}?</span>` : `<span class="small" style="color:var(--ink);font-weight:600" title="Code confirmed from EBA sources">${esc(r)}</span>`;
+function frTable(t, g, pg, single) {
+  const M = D.finrepMeta[t];
+  const rowLbl = l => { const parts = l.split(' · '); return `<td style="padding-left:${10 + (parts.length - 1) * 16}px;min-width:220px">${esc(parts[parts.length - 1])}</td>`; };
+  const tot = l => l === l.toUpperCase() || ['Loans and advances', 'Debt securities', 'Closing balance'].includes(l) && t !== 'F 01.01';
+  if (single) {
+    return `<table class="t"><thead><tr><th>Row</th><th>Code</th><th>${QN[S.fq]}</th><th>${pg ? 'Previous' : '—'}</th><th>Change</th></tr></thead><tbody>${M.rows.map(([rr, l]) => { const c = g(t, l), p = pg && t !== 'F 02.00' ? pg(t, l) : null; return `<tr class="${tot(l) ? 'tot' : ''}">${rowLbl(l)}<td>${refTag(rr)}</td><td>${f1(c)}</td><td>${p == null ? '—' : f1(p)}</td><td class="${p != null && c - p < 0 ? 'neg' : ''}">${p == null ? '—' : sg(c - p)}</td></tr>`; }).join('')}</tbody></table>`;
+  }
+  return `<table class="t"><thead><tr><th>Row</th>${M.cols.map(([cr, cl]) => `<th style="white-space:normal;min-width:92px;vertical-align:bottom">${esc(cl)}<br>${refTag(cr)}</th>`).join('')}</tr></thead><tbody>${M.rows.map(([rr, l]) => `<tr class="${tot(l) ? 'tot' : ''}">${rowLbl(l)}${M.cols.map(([, cl]) => `<td>${f1(g(t, l, cl))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function finrep() {
   const refs = Object.keys(D.finrep.HK).sort(), m = mks(), qi = refs.indexOf(S.fq), pref = refs[qi - 1];
-  const v = frv(S.fq), pv = frv(pref), ft = FT.find(x => x[0] === S.ft) || FT[0];
+  const g = frv(S.fq), pg = frv(pref), ft = FT.find(x => x[0] === S.ft) || FT[0];
   const chk = D.finrepChecks.filter(x => m.includes(x.market) && x.reference_date === S.fq), bad = chk.filter(x => x.status !== 'pass');
   const fs = filt(D.findings.finrep.map((x, i) => ({...x, agent: 'finrep', id: 'finrep:' + i})).filter(x => m.includes(x.market)));
-  const K = frKpis(v), PK = pv && frKpis(pv);
+  const K = frKpis(g), PK = pg && frKpis(pg);
   const N = '#8c8c88', L = 'light-dark(#d9d9d5,#444)', I = 'var(--ink)', IB = 'var(--bg)';
-  const sec = v['Financial assets at fair value through other comprehensive income'] + v['Financial assets at amortised cost · Debt securities'] + v['Financial assets held for trading'];
-  const assets = [['Loans and advances', v['Financial assets at amortised cost · Loans and advances'], 'var(--red)', '#fff'], ['Securities', sec, I, IB],
-    ['Cash and central banks', v['Cash, cash balances at central banks and other demand deposits'], N, '#fff'], ['Other assets', v['TOTAL ASSETS'] - sec - v['Financial assets at amortised cost · Loans and advances'] - v['Cash, cash balances at central banks and other demand deposits'], L, I]];
-  const dep = v['Financial liabilities at amortised cost · Deposits'], ins = v['Insurance contract liabilities'];
-  const le = [['Customer deposits', dep, 'var(--red)', '#fff'], ['Insurance liabilities', ins, N, '#fff'], ['Other liabilities', v['TOTAL LIABILITIES'] - dep - ins, L, I], ['Equity', v['TOTAL EQUITY'], I, IB]];
-  const rows = m.length ? D.finrep[m[0]][S.fq].map(r => r[1]).filter((l, i) => ft[2].includes(D.finrep[m[0]][S.fq][i][0])) : [];
-  const tOf = l => D.finrep[m[0]][S.fq].find(r => r[1] === l)[0];
-  const isTot = l => l === l.toUpperCase() || l.endsWith('TOTAL') || l.includes('· TOTAL') || l.startsWith('TOTAL');
-  let lastT = '';
-  const body = rows.map(l => { const t = tOf(l); const head = ft[0] === 'F 01' && t !== lastT ? `<tr class="tot"><td colspan="4">${esc(t)} · ${FTN[t]}</td></tr>` : ''; lastT = t;
-    const c = v[l], p = pv ? (t === 'F 02.00' ? null : pv[l]) : null, sub = l.startsWith('of which') || l.includes('· Stage');
-    const brk = bad.some(x => x.template === t && x.rule && ((l === 'Other term loans' && x.rule.startsWith('Loans total = on demand')) || (l.includes('Stage 2') && x.rule.startsWith('Performing'))));
-    return head + `<tr class="${isTot(l) ? 'tot' : ''}${brk ? ' flag' : ''}"><td${sub ? ' style="padding-left:26px"' : ''}>${esc(l)}</td><td>${f1(c)}</td><td>${p == null ? '—' : f1(p)}</td><td class="${p != null && c - p < 0 ? 'neg' : ''}">${p == null ? '—' : sg(c - p)}</td></tr>`; }).join('');
-  const byT = FT.map(([k, n, ts]) => { const c = chk.filter(x => ts.includes(x.template)); const b = c.filter(x => x.status !== 'pass').length; return [k, n, c.length, b]; });
-  return `<div class="vh"><div><h1>FINREP ${QN[S.fq]} 2026 · balance sheet $${(v['TOTAL ASSETS'] / 1000).toFixed(1)}bn, ${bad.length ? `<span class="neg">${bad.length} rule break${bad.length > 1 ? 's' : ''}</span>` : 'all rules pass'}</h1><p>Saracen's FINREP scenario for ${MKN[S.mk]}: balance sheet, loans by product, asset quality by stage and deposits at the quarter end, plus profit or loss year to date. ${chk.length} validation rules run on every return.</p></div>
+  const A = r => g('F 01.01', r), TA = A('TOTAL ASSETS');
+  const LN = 'Financial assets at amortised cost · Loans and advances', sec = A('Financial assets held for trading') + A('Non-trading financial assets mandatorily at fair value through profit or loss') + A('Financial assets at fair value through other comprehensive income') + A('Financial assets at amortised cost · Debt securities');
+  const assets = [['Loans and advances', A(LN), 'var(--red)', '#fff'], ['Securities', sec, I, IB],
+    ['Cash and central banks', A('Cash, cash balances at central banks and other demand deposits'), N, '#fff'], ['Other assets', TA - sec - A(LN) - A('Cash, cash balances at central banks and other demand deposits'), L, I]];
+  const dep = g('F 01.02', 'Financial liabilities measured at amortised cost · Deposits');
+  const le = [['Deposits', dep, 'var(--red)', '#fff'], ['Other liabilities', g('F 01.02', 'TOTAL LIABILITIES') - dep, L, I], ['Equity', g('F 01.03', 'TOTAL EQUITY'), I, IB]];
+  const st = ['Stage 1', 'Stage 2', 'Stage 3'].map(x => [x, g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · ' + x), g('F 04.04.1', 'Loans and advances', 'Accumulated impairment · ' + x)]);
+  const sTot = st.reduce((a, x) => a + x[1], 0);
+  const single = ['F 01', 'F 02.00'].includes(ft[0]);
+  const byT = FT.map(([k, n, ts]) => { const c = chk.filter(x => ts.includes(x.template)); return [k, n, c.length, c.filter(x => x.status !== 'pass').length]; }).filter(x => x[2]);
+  return `<div class="vh"><div><h1>FINREP ${QN[S.fq]} 2026 · balance sheet $${(TA / 1000).toFixed(1)}bn, ${bad.length ? `<span class="neg">${bad.length} rule break${bad.length > 1 ? 's' : ''}</span>` : 'all rules pass'}</h1><p>The main EBA FINREP disclosures for ${MKN[S.mk]}, from Saracen: balance sheet, amortised cost by IFRS 9 stage, loans by product, deposits, performing and non-performing exposures, forbearance and allowance movements. Indicators follow the EBA risk dashboard. ${chk.length} validation rules run on every return.</p></div>
   <div class="seg" role="group" aria-label="Quarter">${refs.map(r => `<button data-q="${r}" aria-pressed="${r === S.fq}">${QN[r]}</button>`).join('')}</div></div>
-  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${K.map(([n, x, fmt, hot], i) => `<div class="kpi${hot ? ' hot' : ''}"><div class="l">${n}</div><div class="v">${fmt(x)}</div><div class="d">${PK ? (n === 'Total assets' ? sg(x - PK[i][1]) + 'bn' : (Math.abs(x - PK[i][1]) < .00005 ? 'No change' : ((x - PK[i][1]) >= 0 ? '+' : '−') + Math.abs((x - PK[i][1]) * 100).toFixed(2) + ' pts')) + ' vs ' + QN[pref] : 'First quarter shown'}</div></div>`).join('')}</div>
-  <div class="card"><div class="ch"><div><h2>Balance sheet at ${esc(S.fq)}</h2><div class="small">F 01.01 to F 01.03 · ${MKN[S.mk]}</div></div>${CHIP.Saracen}</div>${bsBar('Assets', assets, v['TOTAL ASSETS'])}${bsBar('Liabilities and equity', le, v['TOTAL EQUITY AND TOTAL LIABILITIES'])}</div>
+  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${K.map(([n, x, fmt, hot, src], i) => `<div class="kpi${hot ? ' hot' : ''}"><div class="l">${n}</div><div class="v">${fmt(x)}</div><div class="d">${PK ? (i === 0 ? sg(x - PK[i][1]) + 'bn' : Math.abs(x - PK[i][1]) < .00005 ? 'No change' : ((x - PK[i][1]) >= 0 ? '+' : '−') + Math.abs((x - PK[i][1]) * 100).toFixed(2) + ' pts') + ' vs ' + QN[pref] : 'First quarter shown'} · ${src}</div></div>`).join('')}</div>
+  <div class="grid2"><div class="card"><div class="ch"><div><h2>Balance sheet at ${esc(S.fq)}</h2><div class="small">F 01.01 to F 01.03 · ${MKN[S.mk]}</div></div>${CHIP.Saracen}</div>${bsBar('Assets', assets, TA)}${bsBar('Liabilities and equity', le, g('F 01.03', 'TOTAL EQUITY AND TOTAL LIABILITIES'))}</div>
+  <div class="card"><div class="ch"><div><h2>Loan book by IFRS 9 stage</h2><div class="small">F 04.04.1 · loans and advances at amortised cost</div></div></div>${bsBar('Gross carrying amount', [['Stage 1', st[0][1], I, IB], ['Stage 2', st[1][1], N, '#fff'], ['Stage 3', st[2][1], 'var(--red)', '#fff']], sTot)}
+  <div class="scroll"><table class="t"><thead><tr><th>Stage</th><th>Gross $m</th><th>Share</th><th>Impairment $m</th><th>Coverage</th></tr></thead><tbody>${st.map(([n, gr, im]) => `<tr><td>${n}</td><td>${f1(gr)}</td><td>${(gr / sTot * 100).toFixed(1)}%</td><td>${f1(im)}</td><td>${(im / gr * 100).toFixed(2)}%</td></tr>`).join('')}</tbody></table></div></div></div>
   <div class="seg" role="group" aria-label="Template" style="align-self:start;flex-wrap:wrap">${FT.map(([k, n]) => `<button data-ft="${k}" aria-pressed="${k === ft[0]}">${n}</button>`).join('')}</div>
-  <div class="grid2"><div class="card"><div class="ch"><div><h2>${ft[1]}</h2><div class="small">${ft[2].join(', ')} · $m · ${ft[0] === 'F 02.00' ? 'year to date' : 'quarter-end balances'}</div></div></div><div class="scroll"><table class="t"><thead><tr><th>Row</th><th>${QN[S.fq]}</th><th>${pref ? QN[pref] : '—'}</th><th>Change</th></tr></thead><tbody>${body}</tbody></table></div><p class="small" style="margin:10px 0 0">EBA row references to be confirmed with Regulatory Reporting.${ft[0] === 'F 02.00' ? ' Profit or loss is reported year to date, so quarters are not compared here.' : ''}</p></div>
-  <div style="display:flex;flex-direction:column;gap:20px"><div class="card"><div class="ch"><div><h2>Validation rules</h2><div class="small">${chk.length - bad.length} of ${chk.length} pass · ${MKN[S.mk]}, ${QN[S.fq]}</div></div></div>
+  <div class="card"><div class="ch"><div><h2>${ft[2].map(t => esc(t) + ' ' + esc(D.finrepMeta[t].name)).join(' · ')}</h2><div class="small">$m · ${MKN[S.mk]} · ${ft[0] === 'F 02.00' ? 'year to date' : ft[0] === 'F 12.01' ? 'quarter to date' : 'at ' + esc(S.fq)}</div></div>${CHIP.Saracen}</div>
+  <div class="scroll">${ft[2].map(t => frTable(t, g, pg, single)).join('<div style="height:14px"></div>')}</div>
+  <p class="small" style="margin:10px 0 0">Codes in bold are confirmed from public EBA sources; codes marked ? are to confirm against the current EBA taxonomy with Regulatory Reporting.${ft[0] === 'F 02.00' ? ' Profit or loss is year to date, so quarters are not compared.' : ''}</p></div>
+  <div class="grid2"><div class="card"><div class="ch"><div><h2>Validation rules</h2><div class="small">${chk.length - bad.length} of ${chk.length} pass · ${MKN[S.mk]}, ${QN[S.fq]}</div></div></div>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${byT.map(([k, n, c, b]) => `<button class="pill ${b ? 'p-red' : 'p-ok'}" data-ft="${k}" style="border:0;min-height:32px">${n} · ${b ? b + ' break' + (b > 1 ? 's' : '') : c + ' pass'}</button>`).join('')}</div>
   <div class="scroll"><table class="t"><thead><tr><th>Rule</th><th>Entity</th><th>Diff</th><th>Result</th></tr></thead><tbody>${chk.filter(x => ft[2].includes(x.template) || x.status !== 'pass').map(x => `<tr class="${x.status !== 'pass' ? 'flag' : ''}"><td>${esc(x.rule)} <span class="small">${esc(x.template)}</span></td><td>${esc(x.market)}</td><td>${Math.abs(x.difference_usd_m) < .05 ? '0.0' : sg(x.difference_usd_m)}</td><td>${x.status === 'pass' ? '<span class="pill p-ok">Pass</span>' : '<span class="pill p-red">Break</span>'}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="card"><div class="ch"><div><h2>FINREP agent findings</h2><div class="small">All quarters · breaks go to a person</div></div></div>${findingList(fs, 'No breaks found.')}</div></div></div>`;
+  <div class="card"><div class="ch"><div><h2>FINREP agent findings</h2><div class="small">All quarters · breaks go to a person</div></div></div>${findingList(fs, 'No breaks found.')}</div></div>`;
 }
 
 function costs() {
@@ -564,7 +584,7 @@ function connections() {
 
 const RUN = {
   reconciliation: ['Read the notable items register', 'Rebuilt IFRS lines from TM1 through the mapping table', 'Compared 9 lines × 3 entities × 10 months with Saracen', 'Classified each difference', 'Sent the unexplained difference to a checker'],
-  finrep: ['Read F 01, F 05.01, F 18.00, F 08.01 and F 02.00 for Q1 to Q3', 'Checked the balance sheet totals and that it balances', 'Cross-checked loans, stages and deposits between templates', 'Tied net loans and PBT to Saracen IFRS', 'Sent each break to a checker'],
+  finrep: ['Read ten FINREP templates for Q1 to Q3', 'Checked the balance sheet totals and that it balances', 'Cross-checked stages, impairment, products and deposits between templates', 'Tied net loans and PBT to Saracen IFRS', 'Sent each break to a checker'],
   cost_driver: ['Pulled UK Fusion journals for Sep and Oct', 'Applied TM1 Target phasing by MR line', 'Ranked cost centre and account movements beyond plan', 'Named the largest journal behind the top mover'],
   product: ['Pulled HMI (HK) and BFA (SG, UK) product P&L through their APIs', 'Summed products for every market, month and MR line', 'Compared each sum with TM1', 'Sent the gap of $0.5m or more to a checker'],
   cost_anomaly: ['Scanned ' + '5,727 journal lines', 'Checked duplicates, cost-centre coding and accruals', 'Compared each line with its cost centre and account median', 'Checked recharges against their three-month run-rate', 'Dropped decoys the detail shows are legitimate']

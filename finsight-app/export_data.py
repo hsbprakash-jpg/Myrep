@@ -25,10 +25,19 @@ for r in d.table("saracen_ifrs"):
     inames[r["line_code"]] = r["line_name"]
 out["ifrs"] = {mk: dict(x) for mk, x in ifrs.items()}
 out["ifrsNames"] = inames
-fr = defaultdict(lambda: defaultdict(list))
+# FINREP: compact cells {mk: {ref_date: {template: [[row_i, col_i, amt]]}}} plus row and column labels per template
+meta, fr = {}, defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
 for r in d.table("saracen_finrep"):
-    fr[r["market"]][r["reference_date"]].append([r["template"], r["row_label"], round(float(r["amount"]), 3)])
-out["finrep"] = {mk: dict(v) for mk, v in fr.items()}
+    m = meta.setdefault(r["template"], {"name": r["template_name"], "rows": [], "cols": [], "_r": {}, "_c": {}})
+    if r["row_label"] not in m["_r"]:
+        m["_r"][r["row_label"]] = len(m["rows"]); m["rows"].append([r["row_ref"], r["row_label"]])
+    if r["column_label"] not in m["_c"]:
+        m["_c"][r["column_label"]] = len(m["cols"]); m["cols"].append([r["column_ref"], r["column_label"]])
+    fr[r["market"]][r["reference_date"]][r["template"]].append([m["_r"][r["row_label"]], m["_c"][r["column_label"]], round(float(r["amount"]), 2)])
+for m in meta.values():
+    del m["_r"], m["_c"]
+out["finrep"] = {mk: {ref: dict(t) for ref, t in v.items()} for mk, v in fr.items()}
+out["finrepMeta"] = meta
 out["finrepChecks"] = T.finrep_validate(d)
 out["notables"] = T.notable_register(d)
 # Fusion: cost centre x account cells by month, plus journals
