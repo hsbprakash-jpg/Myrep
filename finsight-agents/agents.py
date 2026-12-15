@@ -16,6 +16,8 @@ import argparse
 import json
 import sys
 
+from collections import defaultdict
+
 import tools as T
 
 MODEL = "claude-opus-5-5"
@@ -44,9 +46,9 @@ TOOLS = {
                              {}, [], lambda d, a: T.notable_register(d)),
     "reconcile_mr_to_ifrs": tool("reconcile_mr_to_ifrs", "Ties TM1 to Saracen IFRS for every market and month using the owned mapping table, and classifies each difference as notable, mapping, timing or unexplained.",
                                  {}, [], lambda d, a: T.reconcile_mr_to_ifrs(d)),
-    "finrep_validate": tool("finrep_validate", "Runs FINREP validation rules (component totals, income and PBT build-up) and the FINREP-to-IFRS PBT tie for every entity and quarter end.",
+    "finrep_validate": tool("finrep_validate", "Runs the FINREP validation rules for every entity and quarter end: balance sheet totals and balance (F 01.01-01.03), loans by product (F 05.01), performing and non-performing exposures by stage (F 18.00), deposits (F 08.01), profit or loss build-up (F 02.00), and the ties of net loans and PBT to Saracen IFRS.",
                             {}, [], lambda d, a: T.finrep_validate(d)),
-    "finrep_qoq": tool("finrep_qoq", "Quarter-on-quarter movement of each FINREP F 02.00 row for one entity.",
+    "finrep_qoq": tool("finrep_qoq", "Quarter-on-quarter movement of every FINREP row for one entity: balance sheet rows as quarter-end balances, F 02.00 as each quarter's own amount.",
                        {"market": MKT}, ["market"], lambda d, a: T.finrep_qoq(d, **a)),
     "fusion_summary": tool("fusion_summary", "Fusion cost totals for one market and month, grouped by cost_category, cost_centre or account.",
                            {"market": MKT, "period": PERIOD, "by": {"type": "string", "enum": ["cost_category", "cost_centre", "account"]}},
@@ -100,9 +102,12 @@ For each difference: explain notable items and mapping or timing differences in 
 for every unexplained difference at or above $0.5m, call route_to_checker before submitting.""",
                        "task": "Reconcile TM1 to Saracen IFRS for January to October 2026 and report every difference."},
     "finrep": {"owner": "Regulatory reporting lead", "tools": ["finrep_validate", "finrep_qoq", "saracen_lines"], "route": True,
-               "brief": """You are the FINREP agent. Run the validation rules and the FINREP-to-IFRS tie for every entity and quarter end.
-Report every rule break as a validation_break finding and route it to a person with route_to_checker.
-Then draft short quarter-on-quarter commentary for each entity's largest F 02.00 movements in the latest quarter
+               "brief": """You are the FINREP agent. FINREP here is mostly balance sheet disclosure: assets, liabilities and equity
+(F 01.01-01.03), loans by product (F 05.01), performing and non-performing exposures by stage with impairment (F 18.00)
+and deposits (F 08.01), plus profit or loss (F 02.00). Run finrep_validate. Rules that break at the same entity and
+quarter end usually share one cause: report them as one validation_break finding whose reference lists each template
+and rule, and route it to a person with route_to_checker. Then use finrep_qoq to draft short commentary on each entity's
+largest balance sheet movements in the latest quarter, including Stage 2 and non-performing balances
 (as for_review findings of type 'commentary').""",
                "task": "Check the FINREP returns for Q1 to Q3 2026 and draft the Q3 commentary."},
     "cost_driver": {"owner": "Cost controller", "tools": ["cost_drivers", "fusion_summary", "fusion_journals", "tm1_lines"], "route": False,
@@ -201,11 +206,15 @@ def run_offline(name, dataset="faulted"):
                       "amount_usd_m": x["difference_usd_m"], "explanation": x["explanation"],
                       "action": "routed_to_checker" if x["action"] == "route_to_checker" else "explained"})
     elif name == "finrep":
+        # One finding per entity and quarter end, listing every rule that breaks there (they usually share one cause)
+        br = defaultdict(list)
         for x in T.finrep_validate(d):
             if x["status"] == "break":
-                f.append({"market": x["market"], "period": x["reference_date"], "type": "validation_break",
-                          "reference": f"{x['template']} · {x['rule']}", "amount_usd_m": x["difference_usd_m"],
-                          "explanation": f"{x['rule']} fails by {x['difference_usd_m']:+.1f}m", "action": "routed_to_checker"})
+                br[(x["market"], x["reference_date"])].append(x)
+        for (mk, ref), xs in br.items():
+            f.append({"market": mk, "period": ref, "type": "validation_break",
+                      "reference": "; ".join(f"{x['template']} · {x['rule']}" for x in xs), "amount_usd_m": xs[0]["difference_usd_m"],
+                      "explanation": "; ".join(f"{x['rule']} fails by {x['difference_usd_m']:+.1f}m" for x in xs), "action": "routed_to_checker"})
     elif name == "cost_driver":
         cd = T.cost_drivers(d, "UK", "2026-09", "2026-10")
         top = cd["drivers_beyond_plan"][0]

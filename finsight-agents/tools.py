@@ -153,31 +153,63 @@ def reconcile_mr_to_ifrs(d, markets=("HK", "SG", "UK"), periods=MONTHS):
 # ---------------------------------------------------------------------------
 # FINREP agent: validation rules and FINREP-to-IFRS tie
 # ---------------------------------------------------------------------------
+def finrep_rules(v, ifrs_pbt_ytd, ifrs_loans):
+    """FINREP validation rules for one entity and quarter end: (template, rule, left, right). v maps row label -> amount."""
+    S = lambda *k: sum(v[x] for x in k)
+    A = ["Cash, cash balances at central banks and other demand deposits", "Financial assets held for trading",
+         "Financial assets at fair value through other comprehensive income", "Financial assets at amortised cost · Debt securities",
+         "Financial assets at amortised cost · Loans and advances", "Tangible assets", "Intangible assets", "Tax assets", "Other assets"]
+    L = ["Financial liabilities held for trading", "Financial liabilities at amortised cost · Deposits",
+         "Financial liabilities at amortised cost · Debt securities issued", "Financial liabilities at amortised cost · Other financial liabilities",
+         "Provisions", "Insurance contract liabilities", "Tax liabilities", "Other liabilities"]
+    E = ["Capital", "Retained earnings", "Accumulated other comprehensive income", "Profit or loss attributable to owners of the parent"]
+    pbt = "PROFIT OR (-) LOSS BEFORE TAX FROM CONTINUING OPERATIONS"
+    return [
+        ("F 01.01", "Total assets = sum of asset rows", v["TOTAL ASSETS"], S(*A)),
+        ("F 01.02", "Total liabilities = sum of liability rows", v["TOTAL LIABILITIES"], S(*L)),
+        ("F 01.03", "Total equity = sum of equity rows", v["TOTAL EQUITY"], S(*E)),
+        ("F 01.03", "Total equity and liabilities = liabilities + equity", v["TOTAL EQUITY AND TOTAL LIABILITIES"], v["TOTAL LIABILITIES"] + v["TOTAL EQUITY"]),
+        ("F 01.01", "Balance sheet balances: total assets = total equity and liabilities", v["TOTAL ASSETS"], v["TOTAL EQUITY AND TOTAL LIABILITIES"]),
+        ("F 05.01", "Loans total = on demand + credit cards + other term loans", v["TOTAL LOANS AND ADVANCES (GROSS)"],
+         S("On demand (call) and short notice (current account)", "Credit card debt", "Other term loans")),
+        ("F 05.01", "Loans total = households + non-financial corporations", v["TOTAL LOANS AND ADVANCES (GROSS)"],
+         S("of which: households", "of which: non-financial corporations")),
+        ("F 18.00", "Performing = Stage 1 + Stage 2", v["Gross carrying amount · Performing"],
+         S("Gross carrying amount · Performing · Stage 1", "Gross carrying amount · Performing · Stage 2")),
+        ("F 18.00", "Gross total = performing + non-performing", v["Gross carrying amount · TOTAL"],
+         S("Gross carrying amount · Performing", "Gross carrying amount · Non-performing (Stage 3)")),
+        ("F 18.00", "Impairment total = performing + non-performing", v["Accumulated impairment · TOTAL"],
+         S("Accumulated impairment · Performing", "Accumulated impairment · Non-performing")),
+        ("F 18.00", "Gross loans in F 18.00 = F 05.01", v["Gross carrying amount · TOTAL"], v["TOTAL LOANS AND ADVANCES (GROSS)"]),
+        ("F 01.01", "Net loans = F 18.00 gross - accumulated impairment", v["Financial assets at amortised cost · Loans and advances"],
+         v["Gross carrying amount · TOTAL"] - v["Accumulated impairment · TOTAL"]),
+        ("F 08.01", "Deposits by counterparty = F 01.02 deposits", v["TOTAL DEPOSITS · by counterparty"],
+         S("Households", "Non-financial corporations", "Other financial corporations")),
+        ("F 08.01", "Deposits by product = deposits by counterparty", v["TOTAL DEPOSITS · by product"],
+         S("Current accounts / overnight deposits", "Deposits with agreed maturity", "Deposits redeemable at notice")),
+        ("F 08.01", "F 08.01 deposits = F 01.02 deposits", v["TOTAL DEPOSITS · by counterparty"], v["Financial liabilities at amortised cost · Deposits"]),
+        ("F 01.01", "FINREP net loans = Saracen IFRS loans balance", v["Financial assets at amortised cost · Loans and advances"], ifrs_loans),
+        ("F 02.00", "Total operating income = sum of income rows", v["TOTAL OPERATING INCOME, NET"],
+         S("Interest income", "(Interest expenses)", "Fee and commission income", "(Fee and commission expenses)",
+           "Gains or losses on financial assets and liabilities held for trading, net", "Insurance service result", "Other operating income")),
+        ("F 02.00", "PBT = income + expenses + provisions + impairment", v[pbt],
+         v["TOTAL OPERATING INCOME, NET"] + S("(Administrative expenses) · (Staff expenses)", "(Administrative expenses) · (Other administrative expenses)",
+                                              "(Depreciation)", "(Provisions or (-) reversal of provisions)",
+                                              "(Impairment or (-) reversal of impairment on financial assets not measured at FVTPL)")),
+        ("F 02.00", "FINREP PBT = IFRS PBT (YTD)", v[pbt], ifrs_pbt_ytd),
+    ]
+
+
 def finrep_validate(d):
-    rows = d.table("saracen_finrep")
+    """Runs every FINREP rule (balance sheet, loans, asset quality, deposits, profit or loss) for every entity and quarter end."""
     by = defaultdict(dict)
-    for r in rows:
+    for r in d.table("saracen_finrep"):
         by[(r["market"], r["reference_date"])][r["row_label"]] = float(r["amount"])
     out = []
     for (mk, ref), v in sorted(by.items()):
-        rules = [
-            ("Loans total = households + NFC", v["Loans and advances · Total"],
-             v["Loans and advances · Households"] + v["Loans and advances · Non-financial corporations"], "F 01.01"),
-            ("Deposits total = households + NFC", v["Deposits · Total"],
-             v["Deposits · Households"] + v["Deposits · Non-financial corporations"], "F 01.02"),
-            ("Total operating income = sum of income rows", v["TOTAL OPERATING INCOME, NET"],
-             sum(v[k] for k in ("Interest income", "(Interest expenses)", "Fee and commission income", "(Fee and commission expenses)",
-                                "Gains or losses on financial assets and liabilities held for trading, net",
-                                "Insurance service result", "Other operating income")), "F 02.00"),
-            ("PBT = income + expenses + provisions + impairment", v["PROFIT OR (-) LOSS BEFORE TAX FROM CONTINUING OPERATIONS"],
-             v["TOTAL OPERATING INCOME, NET"] + sum(v[k] for k in (
-                 "(Administrative expenses) · (Staff expenses)", "(Administrative expenses) · (Other administrative expenses)",
-                 "(Depreciation)", "(Provisions or (-) reversal of provisions)",
-                 "(Impairment or (-) reversal of impairment on financial assets not measured at FVTPL)")), "F 02.00"),
-        ]
         ytd_ifrs = sum(d.ifrs(mk, p).get("IFRS_PBT", 0) for p in MONTHS if p <= ref[:7])
-        rules.append(("FINREP PBT = IFRS PBT (YTD)", v["PROFIT OR (-) LOSS BEFORE TAX FROM CONTINUING OPERATIONS"], ytd_ifrs, "F 02.00"))
-        for name, left, right, tmpl in rules:
+        loans = d.ifrs(mk, ref[:7]).get("IFRS_LOANS", 0) * 1000
+        for tmpl, name, left, right in finrep_rules(v, ytd_ifrs, loans):
             diff = left - right
             out.append({"market": mk, "reference_date": ref, "template": tmpl, "rule": name, "difference_usd_m": round(diff, 3),
                         "status": "pass" if abs(diff) < TOLERANCE_M else "break"})
@@ -185,21 +217,26 @@ def finrep_validate(d):
 
 
 def finrep_qoq(d, market):
-    """Quarter-on-quarter movement of F 02.00 rows (YTD converted to the quarter's own amount)."""
-    rows = [r for r in d.table("saracen_finrep") if r["market"] == market and r["template"] == "F 02.00"]
-    q = defaultdict(dict)
-    for r in rows:
-        q[r["reference_date"]][r["row_label"]] = float(r["amount"])
+    """Quarter-on-quarter movement of every FINREP row for one entity. Balance sheet rows compare quarter-end balances;
+    F 02.00 rows (reported YTD) compare each quarter's own amount."""
+    q, tmpl = defaultdict(dict), {}
+    for r in d.table("saracen_finrep"):
+        if r["market"] == market:
+            q[r["reference_date"]][r["row_label"]] = float(r["amount"])
+            tmpl[r["row_label"]] = r["template"]
     refs = sorted(q)
     out = []
     for i in range(1, len(refs)):
-        prev_q = {k: q[refs[i - 1]][k] - (q[refs[i - 2]][k] if i >= 2 else 0) for k in q[refs[i - 1]]}
-        this_q = {k: q[refs[i]][k] - q[refs[i - 1]][k] for k in q[refs[i]]}
-        for k in this_q:
-            mv = this_q[k] - prev_q[k]
-            out.append({"from": refs[i - 1], "to": refs[i], "row": k, "prev_quarter": round(prev_q[k], 2),
-                        "this_quarter": round(this_q[k], 2), "movement": round(mv, 2),
-                        "movement_pct": round(mv / abs(prev_q[k]) * 100, 1) if prev_q[k] else None})
+        for k in q[refs[i]]:
+            if tmpl[k] == "F 02.00":
+                prev = q[refs[i - 1]][k] - (q[refs[i - 2]][k] if i >= 2 else 0)
+                this = q[refs[i]][k] - q[refs[i - 1]][k]
+            else:
+                prev, this = q[refs[i - 1]][k], q[refs[i]][k]
+            mv = this - prev
+            out.append({"template": tmpl[k], "from": refs[i - 1], "to": refs[i], "row": k, "previous": round(prev, 2),
+                        "current": round(this, 2), "movement": round(mv, 2),
+                        "movement_pct": round(mv / abs(prev) * 100, 1) if prev else None})
     return out
 
 

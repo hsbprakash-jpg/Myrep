@@ -10,7 +10,8 @@ F4 outsize one-off journal UK  2026-10  advertising journal about 6x normal
 F5 recharge spike          SG  2026-09  group functions recharge about 40% above run-rate
 F6 Saracen mapping error   HK  2026-08  part of insurance service result booked under net fee income
 F7 unexplained difference  UK  2026-10  $1.2m ECL adjustment in Saracen, not in TM1
-F8 FINREP validation break UK  Q2 2026  loans total is not the sum of its components (+$50m)
+F8 FINREP validation break UK  Q2 2026  F 05.01 other term loans overstated by $50m: products no longer sum to the total
+F10 FINREP asset quality   SG  Q3 2026  F 18.00 Stage 2 understated by $120m: performing no longer equals Stage 1 + Stage 2
 F9 product feed gap        UK  2026-08  BFA is missing $0.6m of credit card interest income that TM1 has
 
 Decoy (product): HMI HK Jul 2026 moves $0.3m of retail NII from mortgages to current accounts; the line still ties.
@@ -146,12 +147,17 @@ def plant_saracen(ifrs, finrep):
         shift("UK", code, "2026-10", -1.2)
     key.append({"id": "F7", "agent": "reconciliation", "type": "unexplained", "market": "UK", "period": "2026-10",
                 "line": "IFRS_ECL", "amount": -1.2, "expected_action": "route_to_checker"})
-    # F8: UK Q2 FINREP loans total overstated by $50m
-    for r in finrep:
-        if r["market"] == "UK" and r["reference_date"] == "2026-06-30" and r["row_label"] == "Loans and advances · Total":
-            r["amount"] = f"{float(r['amount']) + 50:.4f}"
+    # F8: UK Q2 F 05.01 other term loans overstated by $50m (total unchanged)
+    # F10: SG Q3 F 18.00 Stage 2 gross carrying amount understated by $120m (performing total unchanged)
+    for mk, ref, label, delta in (("UK", "2026-06-30", "Other term loans", 50.0),
+                                  ("SG", "2026-09-30", "Gross carrying amount · Performing · Stage 2", -120.0)):
+        hit = [r for r in finrep if r["market"] == mk and r["reference_date"] == ref and r["row_label"] == label]
+        assert len(hit) == 1, (mk, ref, label)
+        hit[0]["amount"] = f"{float(hit[0]['amount']) + delta:.4f}"
     key.append({"id": "F8", "agent": "finrep", "type": "validation_break", "market": "UK", "reference_date": "2026-06-30",
-                "template": "F 01.01"})
+                "template": "F 05.01"})
+    key.append({"id": "F10", "agent": "finrep", "type": "validation_break", "market": "SG", "reference_date": "2026-09-30",
+                "template": "F 18.00"})
     # Expected explained differences (from the notable items register)
     expl = [{"agent": "reconciliation", "type": "notable", "market": m, "period": p}
             for m, p in (("SG", "2026-03"), ("UK", "2026-06"), ("HK", "2026-09"))]

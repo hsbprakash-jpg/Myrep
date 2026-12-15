@@ -78,7 +78,15 @@
       "type": "validation_break",
       "market": "UK",
       "reference_date": "2026-06-30",
-      "template": "F 01.01"
+      "template": "F 05.01"
+    },
+    {
+      "id": "F10",
+      "agent": "finrep",
+      "type": "validation_break",
+      "market": "SG",
+      "reference_date": "2026-09-30",
+      "template": "F 18.00"
     },
     {
       "id": "F9",

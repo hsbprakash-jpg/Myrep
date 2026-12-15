@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FinSight</title>
-<meta name="claude:search" content="FinSight is a management reporting product with a landing page and a working workspace. It reconciles a TM1 management P&L with Saracen external reporting (IFRS and FINREP) and Fusion ledger cost detail, and shows agents that explain differences, trace costs to journals and flag anomalies for maker-checker review. Charcoal and signal red product UI with tie-out tables, cost drill-downs and an agent register, running on synthetic pilot data.">
+<meta name="claude:search" content="FinSight is a management reporting product with a landing page and a working workspace. It reconciles a TM1 management P&L with Saracen external reporting (IFRS and FINREP balance sheet disclosures), HMI and BFA product P&L and Fusion ledger cost detail, and shows agents that explain differences, trace costs to journals and flag anomalies for maker-checker review. Charcoal and signal red product UI with tie-out tables, cost drill-downs and an agent register, running on synthetic pilot data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -206,7 +206,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
 
 <section class="band" id="results">
   <div class="wrap">
-    <div class="sec-h"><h2>The pilot agents caught every planted fault</h2><p>Nine known errors were planted in synthetic Saracen, Fusion and BFA data, alongside decoys that look wrong but aren't. The agents' checks were then scored against the answer key.</p></div>
+    <div class="sec-h"><h2>The pilot agents caught every planted fault</h2><p>Ten known errors were planted in synthetic Saracen, Fusion and BFA data, alongside decoys that look wrong but aren't. The agents' checks were then scored against the answer key.</p></div>
     <div class="figs" id="figs"></div>
     <div class="scroll" style="margin-top:36px"><table class="res" id="resTable"></table></div>
     <p class="small" style="margin-top:14px">Scored on the agents' checks run directly. The Claude-run version has not been scored yet. All data is synthetic, generated from a sample TM1 cube.</p>
@@ -259,7 +259,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
       <a href="#connections" data-v="connections">Connections</a>
       <div class="sl">Sources</div>
       <div class="srcst"><div><span class="chip c-tm1">TM1</span><span>Live</span></div><div><span class="chip c-sar">Saracen</span><span>Pilot data</span></div><div><span class="chip c-fus">Fusion</span><span>Pilot data</span></div><div><span class="chip c-hmi">HMI</span><span>Pilot API</span></div><div><span class="chip c-bfa">BFA</span><span>Pilot API</span></div></div>
-      <div class="sl">Synthetic pilot data with nine planted faults.</div>
+      <div class="sl">Synthetic pilot data with ten planted faults.</div>
     </nav>
     <main class="view" id="view"></main>
   </div>
@@ -271,13 +271,13 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1 = v => { const r = Math.round(v * 10) / 10; const s = Math.abs(r).toLocaleString('en-GB', {minimumFractionDigits: 1, maximumFractionDigits: 1}); return r < 0 ? '(' + s + ')' : s; };
 const f0 = v => { const r = Math.round(v); const s = Math.abs(r).toLocaleString('en-GB'); return r < 0 ? '(' + s + ')' : s; };
-const sg = v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 10) / 10).toFixed(1);
+const sg = v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 10) / 10).toLocaleString('en-GB', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'];
 const MKN = {ALL: 'IWPB total', HK: 'Hong Kong', SG: 'Singapore', UK: 'UK'};
 const CHIP = {TM1: '<span class="chip c-tm1">TM1</span>', Saracen: '<span class="chip c-sar">Saracen</span>', Fusion: '<span class="chip c-fus">Fusion</span>', HMI: '<span class="chip c-hmi">HMI</span>', BFA: '<span class="chip c-bfa">BFA</span>'};
 CHIP['HMI+BFA'] = CHIP.HMI + ' ' + CHIP.BFA;
 let D;
-const S = {mk: 'ALL', mo: 9, fq: '2026-09-30', cat: null, cc: null, prod: null, q: '', dec: {}, runs: {}, tests: {}};
+const S = {mk: 'ALL', mo: 9, fq: '2026-09-30', ft: 'F 01', cat: null, cc: null, prod: null, q: '', dec: {}, runs: {}, tests: {}};
 try { Object.assign(S.dec, JSON.parse(localStorage.getItem('fs-dec') || '{}')); } catch (e) {}
 const saveDec = () => { try { localStorage.setItem('fs-dec', JSON.stringify(S.dec)); } catch (e) {} };
 
@@ -330,7 +330,7 @@ function landing() {
     ['3 of 3', 'notable items explained from the register, not sent to a person'],
     [D.counts.journals.toLocaleString('en-GB'), 'Fusion journal lines scanned, January to October 2026']
   ].map(([a, b]) => `<div><strong>${a}</strong><span>${b}</span></div>`).join('');
-  const FN = {F1:'Duplicate journal',F2:'Miscoded cost centre',F3:'Unreversed accrual',F4:'Outsize journal',F5:'Recharge spike',F6:'Mapping error',F7:'Unexplained $1.2m ECL',F8:'FINREP loans total','F4-driver':'Advertising journal as top driver',F9:'BFA product gap'};
+  const FN = {F1:'Duplicate journal',F2:'Miscoded cost centre',F3:'Unreversed accrual',F4:'Outsize journal',F5:'Recharge spike',F6:'Mapping error',F7:'Unexplained $1.2m ECL',F8:'F 05.01 loans by product',F10:'F 18.00 Stage 2','F4-driver':'Advertising journal as top driver',F9:'BFA product gap'};
   $('#resTable').innerHTML = `<thead><tr><th>Agent</th><th>Faults caught</th><th>Missed</th><th>False alarms</th><th>Sent to a person correctly</th></tr></thead><tbody>` + sc.map(r =>
     `<tr><td><b>${AGN[r.agent]}</b><br><span class="small">${CHIP[ASRC[r.agent]]}</span></td><td><span style="font:700 22px 'Inter Tight',Inter,sans-serif">${r.caught.length}</span> of ${r.planted.length}<br><span class="small">${r.caught.map(c => FN[c]).join(', ')}</span></td><td>${r.missed.length || 'None'}</td><td>${r.false_alarms_faulted + r.false_alarms_clean}</td><td>${['reconciliation','finrep','product'].includes(r.agent) ? (r.routed_correctly ? 'Yes' : 'No') : '—'}</td></tr>`).join('') + '</tbody>';
   const SRC = [
@@ -338,7 +338,7 @@ function landing() {
     ['HMI', 's4', 'Product P&L · Hong Kong', 'Splits each TM1 MR line across products, so Hong Kong results can be read by product.', [['Grain', 'Product × MR line × month'], ['Connects', 'REST API, OAuth'], ['Status', 'R3 · Mar 2027']]],
     ['Fusion', 's3', 'Granular cost detail', 'The ledger below the MR line: cost centres, accounts, suppliers and journals.', [['Grain', 'Journal line'], ['Connects', 'Ledger API'], ['Status', 'R4 · Apr 2027']]],
     ['BFA', 's5', 'Product P&L · SG and UK', 'The same product split for Singapore and the UK, read through its own API.', [['Grain', 'Product × MR line × month'], ['Connects', 'REST API, OAuth'], ['Status', 'R5 · May 2027']]],
-    ['Saracen', 's2', 'External reporting', 'IFRS and FINREP figures, so every management view ties back to what is reported externally.', [['Scenarios', 'IFRS, FINREP'], ['Connects', 'Reporting API'], ['Status', 'R6 · Jun 2027']]]
+    ['Saracen', 's2', 'External reporting', 'IFRS results and FINREP balance sheet disclosures, so every management view ties back to what is reported externally.', [['Scenarios', 'IFRS, FINREP'], ['Connects', 'Reporting API'], ['Status', 'R6 · Jun 2027']]]
   ];
   $('#srcs').innerHTML = SRC.map(([n, c, role, p, dl]) => `<div class="src ${c}"><h3>${n} ${CHIP[n]}</h3><div style="font-weight:600;margin-top:6px">${role}</div><p>${p}</p><dl>${dl.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`).join('');
   $('#flow').innerHTML = [['Connect', 'Read-only APIs to five systems'], ['Context', 'Maps codes to one hierarchy'], ['Planner', 'Picks sources and template'], ['Agents', 'Tie out, explain, scan'], ['Maker-checker', 'A person signs off'], ['Pack', 'Released with lineage']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
@@ -351,7 +351,7 @@ function landing() {
     ['Commentary', 'Drafts variance commentary', 'IWPB FP&A lead', 'TM1', 'In review', '86% accepted first time'],
     ['Ingestion', 'Reads DBRW templates into the library', 'MR template owner', 'TM1', 'Live', '80% accepted first time'],
     ['Reconciliation', 'Ties TM1 to Saracen IFRS and explains each difference', 'External reporting lead', 'Saracen', 'Pilot', 'R6'],
-    ['FINREP', 'Checks FINREP returns, drafts quarter-on-quarter commentary', 'Regulatory reporting lead', 'Saracen', 'Pilot', 'R6'],
+    ['FINREP', 'Validates FINREP balance sheet disclosures and drafts quarter-on-quarter commentary', 'Regulatory reporting lead', 'Saracen', 'Pilot', 'R6'],
     ['Cost driver', 'Explains cost moves down to cost centre, supplier and journal', 'Cost controller', 'Fusion', 'Pilot', 'R4'],
     ['Cost anomaly', 'Flags duplicate, miscoded and unreversed journals', 'Cost controller', 'Fusion', 'Pilot', 'R4'],
     ['Product', 'Ties HMI and BFA product P&L to TM1 and explains product performance', 'Product finance lead', 'HMI+BFA', 'Pilot', 'R3, R5']
@@ -408,18 +408,59 @@ function reconciliation() {
   <div class="card"><div class="ch"><div><h2>Reconciliation agent findings</h2><div class="small">Unexplained differences of $0.5m or more go to a person</div></div></div>${findingList(fs, 'No differences in scope.')}</div>`;
 }
 
+const FT = [['F 01', 'Balance sheet', ['F 01.01', 'F 01.02', 'F 01.03']], ['F 05.01', 'Loans by product', ['F 05.01']], ['F 18.00', 'Asset quality', ['F 18.00']], ['F 08.01', 'Deposits', ['F 08.01']], ['F 02.00', 'Profit or loss', ['F 02.00']]];
+const FTN = {'F 01.01': 'Assets', 'F 01.02': 'Liabilities', 'F 01.03': 'Equity'};
+const QN = {'2026-03-31': 'Q1', '2026-06-30': 'Q2', '2026-09-30': 'Q3'};
+function frv(ref, m = mks()) {
+  const v = {}; if (!ref) return null;
+  m.forEach(k => D.finrep[k][ref].forEach(([t, l, a]) => { v[l] = (v[l] || 0) + a; }));
+  return v;
+}
+function frKpis(v) {
+  const g = v['Gross carrying amount · TOTAL'], npe = v['Gross carrying amount · Non-performing (Stage 3)'];
+  return [['Total assets', v['TOTAL ASSETS'] / 1000, x => '$' + x.toFixed(1) + 'bn', 1],
+    ['Loans to deposits', v['TOTAL LOANS AND ADVANCES (GROSS)'] / v['Financial liabilities at amortised cost · Deposits'], x => Math.round(x * 100) + '%', 0],
+    ['Non-performing ratio', npe / g, x => (x * 100).toFixed(2) + '%', 0],
+    ['Stage 2 share', v['Gross carrying amount · Performing · Stage 2'] / g, x => (x * 100).toFixed(1) + '%', 0],
+    ['Non-performing coverage', v['Accumulated impairment · Non-performing'] / npe, x => Math.round(x * 100) + '%', 0],
+    ['Equity to assets', v['TOTAL EQUITY'] / v['TOTAL ASSETS'], x => (x * 100).toFixed(1) + '%', 0]];
+}
+function bsBar(title, parts, total) {
+  return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><b>${title}</b><span>$${(total / 1000).toFixed(1)}bn</span></div>
+  <div style="display:flex;height:46px;border-radius:8px;overflow:hidden;gap:2px">${parts.map(([n, v, bg, fg]) => `<div title="${esc(n)}: $${(v / 1000).toFixed(2)}bn" style="flex:${v} 1 0;background:${bg};color:${fg};padding:5px 8px;font-size:12px;line-height:1.25;overflow:hidden;white-space:nowrap">${v / total > .12 ? `${esc(n)}<br><b>$${(v / 1000).toFixed(1)}bn</b>` : ''}</div>`).join('')}</div>
+  <div class="small" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px">${parts.filter(([, v]) => v / total <= .12).map(([n, v, bg]) => `<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bg};margin-right:5px;vertical-align:-1px"></i>${esc(n)} $${(v / 1000).toFixed(1)}bn</span>`).join('')}</div></div>`;
+}
 function finrep() {
-  const refs = Object.keys(D.finrep.HK).sort(), m = mks();
-  const rows = D.finrep.HK[S.fq].map((r, i) => [r[0], r[1], m.reduce((t, k) => t + D.finrep[k][S.fq][i][2], 0)]);
-  const chk = D.finrepChecks.filter(x => m.includes(x.market) && x.reference_date === S.fq);
+  const refs = Object.keys(D.finrep.HK).sort(), m = mks(), qi = refs.indexOf(S.fq), pref = refs[qi - 1];
+  const v = frv(S.fq), pv = frv(pref), ft = FT.find(x => x[0] === S.ft) || FT[0];
+  const chk = D.finrepChecks.filter(x => m.includes(x.market) && x.reference_date === S.fq), bad = chk.filter(x => x.status !== 'pass');
   const fs = filt(D.findings.finrep.map((x, i) => ({...x, agent: 'finrep', id: 'finrep:' + i})).filter(x => m.includes(x.market)));
-  const bad = chk.filter(x => x.status !== 'pass');
-  const QN = {'2026-03-31': 'Q1', '2026-06-30': 'Q2', '2026-09-30': 'Q3'};
-  return `<div class="vh"><div><h1>FINREP ${QN[S.fq]} 2026 · ${bad.length ? bad.length + ' validation break' + (bad.length > 1 ? 's' : '') : 'all rules pass'}</h1><p>Saracen's FINREP scenario in regulatory presentation. Figures are year to date for the income statement and point in time for the balance sheet.</p></div>
+  const K = frKpis(v), PK = pv && frKpis(pv);
+  const N = '#8c8c88', L = 'light-dark(#d9d9d5,#444)', I = 'var(--ink)', IB = 'var(--bg)';
+  const sec = v['Financial assets at fair value through other comprehensive income'] + v['Financial assets at amortised cost · Debt securities'] + v['Financial assets held for trading'];
+  const assets = [['Loans and advances', v['Financial assets at amortised cost · Loans and advances'], 'var(--red)', '#fff'], ['Securities', sec, I, IB],
+    ['Cash and central banks', v['Cash, cash balances at central banks and other demand deposits'], N, '#fff'], ['Other assets', v['TOTAL ASSETS'] - sec - v['Financial assets at amortised cost · Loans and advances'] - v['Cash, cash balances at central banks and other demand deposits'], L, I]];
+  const dep = v['Financial liabilities at amortised cost · Deposits'], ins = v['Insurance contract liabilities'];
+  const le = [['Customer deposits', dep, 'var(--red)', '#fff'], ['Insurance liabilities', ins, N, '#fff'], ['Other liabilities', v['TOTAL LIABILITIES'] - dep - ins, L, I], ['Equity', v['TOTAL EQUITY'], I, IB]];
+  const rows = m.length ? D.finrep[m[0]][S.fq].map(r => r[1]).filter((l, i) => ft[2].includes(D.finrep[m[0]][S.fq][i][0])) : [];
+  const tOf = l => D.finrep[m[0]][S.fq].find(r => r[1] === l)[0];
+  const isTot = l => l === l.toUpperCase() || l.endsWith('TOTAL') || l.includes('· TOTAL') || l.startsWith('TOTAL');
+  let lastT = '';
+  const body = rows.map(l => { const t = tOf(l); const head = ft[0] === 'F 01' && t !== lastT ? `<tr class="tot"><td colspan="4">${esc(t)} · ${FTN[t]}</td></tr>` : ''; lastT = t;
+    const c = v[l], p = pv ? (t === 'F 02.00' ? null : pv[l]) : null, sub = l.startsWith('of which') || l.includes('· Stage');
+    const brk = bad.some(x => x.template === t && x.rule && ((l === 'Other term loans' && x.rule.startsWith('Loans total = on demand')) || (l.includes('Stage 2') && x.rule.startsWith('Performing'))));
+    return head + `<tr class="${isTot(l) ? 'tot' : ''}${brk ? ' flag' : ''}"><td${sub ? ' style="padding-left:26px"' : ''}>${esc(l)}</td><td>${f1(c)}</td><td>${p == null ? '—' : f1(p)}</td><td class="${p != null && c - p < 0 ? 'neg' : ''}">${p == null ? '—' : sg(c - p)}</td></tr>`; }).join('');
+  const byT = FT.map(([k, n, ts]) => { const c = chk.filter(x => ts.includes(x.template)); const b = c.filter(x => x.status !== 'pass').length; return [k, n, c.length, b]; });
+  return `<div class="vh"><div><h1>FINREP ${QN[S.fq]} 2026 · balance sheet $${(v['TOTAL ASSETS'] / 1000).toFixed(1)}bn, ${bad.length ? `<span class="neg">${bad.length} rule break${bad.length > 1 ? 's' : ''}</span>` : 'all rules pass'}</h1><p>Saracen's FINREP scenario for ${MKN[S.mk]}: balance sheet, loans by product, asset quality by stage and deposits at the quarter end, plus profit or loss year to date. ${chk.length} validation rules run on every return.</p></div>
   <div class="seg" role="group" aria-label="Quarter">${refs.map(r => `<button data-q="${r}" aria-pressed="${r === S.fq}">${QN[r]}</button>`).join('')}</div></div>
-  <div class="grid2"><div class="card"><div class="ch"><div><h2>${MKN[S.mk]} · F 02.00 and F 01</h2><div class="small">$m</div></div>${CHIP.Saracen}</div><div class="scroll"><table class="t"><thead><tr><th>Row</th><th>Template</th><th>Amount</th></tr></thead><tbody>${rows.map(([t, l, v]) => `<tr class="${l === l.toUpperCase() ? 'tot' : ''}"><td>${esc(l)}</td><td>${esc(t)}</td><td>${f1(v)}</td></tr>`).join('')}</tbody></table></div><p class="small" style="margin:10px 0 0">Row references to be confirmed with Regulatory Reporting.</p></div>
-  <div class="card"><div class="ch"><div><h2>Validation rules</h2><div class="small">${chk.length} checks for ${MKN[S.mk]}, ${QN[S.fq]}</div></div></div><div class="scroll"><table class="t"><thead><tr><th>Rule</th><th>Entity</th><th>Diff</th><th>Result</th></tr></thead><tbody>${chk.map(x => `<tr class="${x.status !== 'pass' ? 'flag' : ''}"><td>${esc(x.rule)}</td><td>${esc(x.market)}</td><td>${Math.abs(x.difference_usd_m) < .05 ? '0.0' : sg(x.difference_usd_m)}</td><td>${x.status === 'pass' ? '<span class="pill p-ok">Pass</span>' : '<span class="pill p-red">Break</span>'}</td></tr>`).join('')}</tbody></table></div>
-  <h2 style="font-size:17px;margin:18px 0 0">FINREP agent findings</h2>${findingList(fs, 'No breaks found.')}</div></div>`;
+  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${K.map(([n, x, fmt, hot], i) => `<div class="kpi${hot ? ' hot' : ''}"><div class="l">${n}</div><div class="v">${fmt(x)}</div><div class="d">${PK ? (n === 'Total assets' ? sg(x - PK[i][1]) + 'bn' : (Math.abs(x - PK[i][1]) < .00005 ? 'No change' : ((x - PK[i][1]) >= 0 ? '+' : '−') + Math.abs((x - PK[i][1]) * 100).toFixed(2) + ' pts')) + ' vs ' + QN[pref] : 'First quarter shown'}</div></div>`).join('')}</div>
+  <div class="card"><div class="ch"><div><h2>Balance sheet at ${esc(S.fq)}</h2><div class="small">F 01.01 to F 01.03 · ${MKN[S.mk]}</div></div>${CHIP.Saracen}</div>${bsBar('Assets', assets, v['TOTAL ASSETS'])}${bsBar('Liabilities and equity', le, v['TOTAL EQUITY AND TOTAL LIABILITIES'])}</div>
+  <div class="seg" role="group" aria-label="Template" style="align-self:start;flex-wrap:wrap">${FT.map(([k, n]) => `<button data-ft="${k}" aria-pressed="${k === ft[0]}">${n}</button>`).join('')}</div>
+  <div class="grid2"><div class="card"><div class="ch"><div><h2>${ft[1]}</h2><div class="small">${ft[2].join(', ')} · $m · ${ft[0] === 'F 02.00' ? 'year to date' : 'quarter-end balances'}</div></div></div><div class="scroll"><table class="t"><thead><tr><th>Row</th><th>${QN[S.fq]}</th><th>${pref ? QN[pref] : '—'}</th><th>Change</th></tr></thead><tbody>${body}</tbody></table></div><p class="small" style="margin:10px 0 0">EBA row references to be confirmed with Regulatory Reporting.${ft[0] === 'F 02.00' ? ' Profit or loss is reported year to date, so quarters are not compared here.' : ''}</p></div>
+  <div style="display:flex;flex-direction:column;gap:20px"><div class="card"><div class="ch"><div><h2>Validation rules</h2><div class="small">${chk.length - bad.length} of ${chk.length} pass · ${MKN[S.mk]}, ${QN[S.fq]}</div></div></div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${byT.map(([k, n, c, b]) => `<button class="pill ${b ? 'p-red' : 'p-ok'}" data-ft="${k}" style="border:0;min-height:32px">${n} · ${b ? b + ' break' + (b > 1 ? 's' : '') : c + ' pass'}</button>`).join('')}</div>
+  <div class="scroll"><table class="t"><thead><tr><th>Rule</th><th>Entity</th><th>Diff</th><th>Result</th></tr></thead><tbody>${chk.filter(x => ft[2].includes(x.template) || x.status !== 'pass').map(x => `<tr class="${x.status !== 'pass' ? 'flag' : ''}"><td>${esc(x.rule)} <span class="small">${esc(x.template)}</span></td><td>${esc(x.market)}</td><td>${Math.abs(x.difference_usd_m) < .05 ? '0.0' : sg(x.difference_usd_m)}</td><td>${x.status === 'pass' ? '<span class="pill p-ok">Pass</span>' : '<span class="pill p-red">Break</span>'}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><div class="ch"><div><h2>FINREP agent findings</h2><div class="small">All quarters · breaks go to a person</div></div></div>${findingList(fs, 'No breaks found.')}</div></div></div>`;
 }
 
 function costs() {
@@ -523,7 +564,7 @@ function connections() {
 
 const RUN = {
   reconciliation: ['Read the notable items register', 'Rebuilt IFRS lines from TM1 through the mapping table', 'Compared 9 lines × 3 entities × 10 months with Saracen', 'Classified each difference', 'Sent the unexplained difference to a checker'],
-  finrep: ['Read F 01.01, F 01.02 and F 02.00 for Q1 to Q3', 'Ran component and build-up rules', 'Tied FINREP PBT to IFRS PBT', 'Sent the break to a checker'],
+  finrep: ['Read F 01, F 05.01, F 18.00, F 08.01 and F 02.00 for Q1 to Q3', 'Checked the balance sheet totals and that it balances', 'Cross-checked loans, stages and deposits between templates', 'Tied net loans and PBT to Saracen IFRS', 'Sent each break to a checker'],
   cost_driver: ['Pulled UK Fusion journals for Sep and Oct', 'Applied TM1 Target phasing by MR line', 'Ranked cost centre and account movements beyond plan', 'Named the largest journal behind the top mover'],
   product: ['Pulled HMI (HK) and BFA (SG, UK) product P&L through their APIs', 'Summed products for every market, month and MR line', 'Compared each sum with TM1', 'Sent the gap of $0.5m or more to a checker'],
   cost_anomaly: ['Scanned ' + '5,727 journal lines', 'Checked duplicates, cost-centre coding and accruals', 'Compared each line with its cost centre and account median', 'Checked recharges against their three-month run-rate', 'Dropped decoys the detail shows are legitimate']
@@ -564,6 +605,7 @@ $('#view').addEventListener('click', e => {
   else if (b.dataset.ret) { S.dec[b.dataset.ret] = 'returned'; saveDec(); }
   else if (b.dataset.undo) { delete S.dec[b.dataset.undo]; saveDec(); }
   else if (b.dataset.q) S.fq = b.dataset.q;
+  else if (b.dataset.ft) S.ft = b.dataset.ft;
   else if ('cat' in b.dataset) { S.cat = b.dataset.cat || null; S.cc = null; }
   else if (b.dataset.cc) S.cc = S.cc === b.dataset.cc ? null : b.dataset.cc;
   else if (b.dataset.test) { const c = b.dataset.test; S.tests[c] = 0; const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; const tick = () => { S.tests[c]++; render(); if (S.tests[c] < 5) setTimeout(tick, reduce ? 0 : 500); }; setTimeout(tick, reduce ? 0 : 300); }

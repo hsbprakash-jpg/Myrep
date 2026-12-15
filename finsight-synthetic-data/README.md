@@ -14,9 +14,9 @@ output is the same every time).
 |---|---|---|---|
 | `tm1_reference.csv` | TM1 | 990 | The sample cube by month, market and MR line, for Actual, Target and PY |
 | `saracen_ifrs.csv` | Saracen · IFRS scenario | 450 | IFRS income statement lines by entity and month (periodic and YTD), plus loans and customer accounts |
-| `saracen_finrep.csv` | Saracen · FINREP scenario | 180 | FINREP F 02.00 profit or loss (YTD) and F 01.01 / F 01.02 balance sheet rows, by entity, at Q1–Q3 2026 quarter ends |
+| `saracen_finrep.csv` | Saracen · FINREP scenario | 567 | Mostly balance sheet disclosures, by entity at Q1–Q3 2026 quarter ends: F 01.01–01.03 assets, liabilities and equity; F 05.01 loans by product; F 18.00 performing and non-performing exposures by stage with accumulated impairment; F 08.01 deposits by counterparty and product. Plus F 02.00 profit or loss (YTD) |
 | `fusion_cost_detail.csv` | Fusion | 5,719 | Journal lines: legal entity, cost centre, natural account, cost category, supplier, journal source, local and USD amounts, and the MR, IFRS and FINREP line each maps to |
-| `reconciliation.csv` | All | 99 | The tie-out checks below, all tied |
+| `reconciliation.csv` | All | 108 | The tie-out checks below, all tied |
 | `finsight_synthetic_data.xlsx` | All | | The same five tables as sheets, plus a README sheet |
 
 ## How the sources tie
@@ -27,6 +27,7 @@ output is the same every time).
 | External to ledger | Saracen IFRS Total operating expenses = Fusion operating expenses including notable items |
 | MR to external | TM1 PBT ex notables + notable items = Saracen IFRS Profit before tax |
 | FINREP to IFRS | Saracen FINREP profit before tax (YTD) = Saracen IFRS profit before tax (YTD) |
+| FINREP to IFRS (loans) | FINREP F 01.01 loans and advances (net) = Saracen IFRS loans and advances to customers, at each quarter end |
 
 ### Mapping MR to IFRS (synthetic rules)
 
@@ -66,3 +67,7 @@ These are in Saracen and Fusion but not in TM1, which reports "ex notables":
 `hmi_product_pl.csv` (Hong Kong), `bfa_product_pl.csv` (Singapore and UK) and `product_master.csv`, plus three sheets
 in the workbook. Actual and Target, January to October 2026; products sum to TM1 exactly (660 of 660 checks).
 Which markets each system covers is an assumption: change `SOURCE_FOR_MARKET` if it differs.
+
+The FINREP balance sheet balances (total assets = total equity and liabilities) and its templates agree with each
+other: F 05.01 and F 18.00 gross loans match, F 01.01 net loans = gross less accumulated impairment, and F 08.01
+deposits match F 01.02. Ratios (impairment, non-performing and Stage 2 shares, asset mix) are illustrative, set in `BS_RATIOS`.
