@@ -1,0 +1,991 @@
+cube,version,period,market,entity,mr_line,mr_line_name,amount_usd_m
+Sample TM1 cube,Actual,2026-01,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,10.2648
+Sample TM1 cube,Actual,2026-01,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.1059
+Sample TM1 cube,Actual,2026-01,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.4213
+Sample TM1 cube,Actual,2026-01,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.222
+Sample TM1 cube,Actual,2026-01,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.6456
+Sample TM1 cube,Actual,2026-01,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,8.6856
+Sample TM1 cube,Actual,2026-01,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.3828
+Sample TM1 cube,Actual,2026-01,HK,IWPB_HK,ECL,ECLs,-0.564
+Sample TM1 cube,Actual,2026-01,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.3585
+Sample TM1 cube,Actual,2026-01,HK,IWPB_HK,OPX_VP,Variable pay,-2.3218
+Sample TM1 cube,Actual,2026-01,HK,IWPB_HK,OPX_IC,Indirect costs,-12.5377
+Sample TM1 cube,Target,2026-01,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,10.4481
+Sample TM1 cube,Target,2026-01,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.1792
+Sample TM1 cube,Target,2026-01,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.4467
+Sample TM1 cube,Target,2026-01,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.128
+Sample TM1 cube,Target,2026-01,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.3035
+Sample TM1 cube,Target,2026-01,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,8.1592
+Sample TM1 cube,Target,2026-01,HK,IWPB_HK,WLT_INS,Wealth · Insurance,6.9353
+Sample TM1 cube,Target,2026-01,HK,IWPB_HK,ECL,ECLs,-0.658
+Sample TM1 cube,Target,2026-01,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.2231
+Sample TM1 cube,Target,2026-01,HK,IWPB_HK,OPX_VP,Variable pay,-2.2842
+Sample TM1 cube,Target,2026-01,HK,IWPB_HK,OPX_IC,Indirect costs,-12.3347
+Sample TM1 cube,PY,2026-01,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,10.8147
+Sample TM1 cube,PY,2026-01,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.3259
+Sample TM1 cube,PY,2026-01,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.4974
+Sample TM1 cube,PY,2026-01,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.034
+Sample TM1 cube,PY,2026-01,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,4.7169
+Sample TM1 cube,PY,2026-01,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,7.2568
+Sample TM1 cube,PY,2026-01,HK,IWPB_HK,WLT_INS,Wealth · Insurance,6.1683
+Sample TM1 cube,PY,2026-01,HK,IWPB_HK,ECL,ECLs,-0.658
+Sample TM1 cube,PY,2026-01,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-7.7155
+Sample TM1 cube,PY,2026-01,HK,IWPB_HK,OPX_VP,Variable pay,-2.1432
+Sample TM1 cube,PY,2026-01,HK,IWPB_HK,OPX_IC,Indirect costs,-11.5733
+Sample TM1 cube,Actual,2026-02,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,10.0464
+Sample TM1 cube,Actual,2026-02,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.0186
+Sample TM1 cube,Actual,2026-02,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.391
+Sample TM1 cube,Actual,2026-02,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.196
+Sample TM1 cube,Actual,2026-02,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.5255
+Sample TM1 cube,Actual,2026-02,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,8.5008
+Sample TM1 cube,Actual,2026-02,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.2257
+Sample TM1 cube,Actual,2026-02,HK,IWPB_HK,ECL,ECLs,-0.552
+Sample TM1 cube,Actual,2026-02,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.1806
+Sample TM1 cube,Actual,2026-02,HK,IWPB_HK,OPX_VP,Variable pay,-2.2724
+Sample TM1 cube,Actual,2026-02,HK,IWPB_HK,OPX_IC,Indirect costs,-12.271
+Sample TM1 cube,Target,2026-02,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,10.2258
+Sample TM1 cube,Target,2026-02,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.0903
+Sample TM1 cube,Target,2026-02,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.4159
+Sample TM1 cube,Target,2026-02,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.104
+Sample TM1 cube,Target,2026-02,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.1906
+Sample TM1 cube,Target,2026-02,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,7.9856
+Sample TM1 cube,Target,2026-02,HK,IWPB_HK,WLT_INS,Wealth · Insurance,6.7878
+Sample TM1 cube,Target,2026-02,HK,IWPB_HK,ECL,ECLs,-0.644
+Sample TM1 cube,Target,2026-02,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.0482
+Sample TM1 cube,Target,2026-02,HK,IWPB_HK,OPX_VP,Variable pay,-2.2356
+Sample TM1 cube,Target,2026-02,HK,IWPB_HK,OPX_IC,Indirect costs,-12.0722
+Sample TM1 cube,PY,2026-02,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,10.5846
+Sample TM1 cube,PY,2026-02,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.2338
+Sample TM1 cube,PY,2026-02,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.4656
+Sample TM1 cube,PY,2026-02,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.012
+Sample TM1 cube,PY,2026-02,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,4.6166
+Sample TM1 cube,PY,2026-02,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,7.1024
+Sample TM1 cube,PY,2026-02,HK,IWPB_HK,WLT_INS,Wealth · Insurance,6.037
+Sample TM1 cube,PY,2026-02,HK,IWPB_HK,ECL,ECLs,-0.644
+Sample TM1 cube,PY,2026-02,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-7.5514
+Sample TM1 cube,PY,2026-02,HK,IWPB_HK,OPX_VP,Variable pay,-2.0976
+Sample TM1 cube,PY,2026-02,HK,IWPB_HK,OPX_IC,Indirect costs,-11.327
+Sample TM1 cube,Actual,2026-03,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.0292
+Sample TM1 cube,Actual,2026-03,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.4117
+Sample TM1 cube,Actual,2026-03,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.5271
+Sample TM1 cube,Actual,2026-03,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.313
+Sample TM1 cube,Actual,2026-03,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,6.0661
+Sample TM1 cube,Actual,2026-03,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,9.3324
+Sample TM1 cube,Actual,2026-03,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.9325
+Sample TM1 cube,Actual,2026-03,HK,IWPB_HK,ECL,ECLs,-0.606
+Sample TM1 cube,Actual,2026-03,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.9809
+Sample TM1 cube,Actual,2026-03,HK,IWPB_HK,OPX_VP,Variable pay,-2.4947
+Sample TM1 cube,Actual,2026-03,HK,IWPB_HK,OPX_IC,Indirect costs,-13.4714
+Sample TM1 cube,Target,2026-03,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.2262
+Sample TM1 cube,Target,2026-03,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.4905
+Sample TM1 cube,Target,2026-03,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.5544
+Sample TM1 cube,Target,2026-03,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.212
+Sample TM1 cube,Target,2026-03,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.6984
+Sample TM1 cube,Target,2026-03,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,8.7668
+Sample TM1 cube,Target,2026-03,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.4518
+Sample TM1 cube,Target,2026-03,HK,IWPB_HK,ECL,ECLs,-0.707
+Sample TM1 cube,Target,2026-03,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.8355
+Sample TM1 cube,Target,2026-03,HK,IWPB_HK,OPX_VP,Variable pay,-2.4543
+Sample TM1 cube,Target,2026-03,HK,IWPB_HK,OPX_IC,Indirect costs,-13.2532
+Sample TM1 cube,PY,2026-03,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.6201
+Sample TM1 cube,PY,2026-03,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.648
+Sample TM1 cube,PY,2026-03,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.6089
+Sample TM1 cube,PY,2026-03,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.111
+Sample TM1 cube,PY,2026-03,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.0682
+Sample TM1 cube,PY,2026-03,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,7.7972
+Sample TM1 cube,PY,2026-03,HK,IWPB_HK,WLT_INS,Wealth · Insurance,6.6276
+Sample TM1 cube,PY,2026-03,HK,IWPB_HK,ECL,ECLs,-0.707
+Sample TM1 cube,PY,2026-03,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.2901
+Sample TM1 cube,PY,2026-03,HK,IWPB_HK,OPX_VP,Variable pay,-2.3028
+Sample TM1 cube,PY,2026-03,HK,IWPB_HK,OPX_IC,Indirect costs,-12.4351
+Sample TM1 cube,Actual,2026-04,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,10.5924
+Sample TM1 cube,Actual,2026-04,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.237
+Sample TM1 cube,Actual,2026-04,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.4666
+Sample TM1 cube,Actual,2026-04,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.261
+Sample TM1 cube,Actual,2026-04,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.8258
+Sample TM1 cube,Actual,2026-04,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,8.9628
+Sample TM1 cube,Actual,2026-04,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.6184
+Sample TM1 cube,Actual,2026-04,HK,IWPB_HK,ECL,ECLs,-0.582
+Sample TM1 cube,Actual,2026-04,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.6252
+Sample TM1 cube,Actual,2026-04,HK,IWPB_HK,OPX_VP,Variable pay,-2.3959
+Sample TM1 cube,Actual,2026-04,HK,IWPB_HK,OPX_IC,Indirect costs,-12.9379
+Sample TM1 cube,Target,2026-04,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,10.7816
+Sample TM1 cube,Target,2026-04,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.3126
+Sample TM1 cube,Target,2026-04,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.4928
+Sample TM1 cube,Target,2026-04,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.164
+Sample TM1 cube,Target,2026-04,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.4727
+Sample TM1 cube,Target,2026-04,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,8.4196
+Sample TM1 cube,Target,2026-04,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.1567
+Sample TM1 cube,Target,2026-04,HK,IWPB_HK,ECL,ECLs,-0.679
+Sample TM1 cube,Target,2026-04,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.4856
+Sample TM1 cube,Target,2026-04,HK,IWPB_HK,OPX_VP,Variable pay,-2.3571
+Sample TM1 cube,Target,2026-04,HK,IWPB_HK,OPX_IC,Indirect costs,-12.7283
+Sample TM1 cube,PY,2026-04,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.1599
+Sample TM1 cube,PY,2026-04,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.4639
+Sample TM1 cube,PY,2026-04,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.5452
+Sample TM1 cube,PY,2026-04,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.067
+Sample TM1 cube,PY,2026-04,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,4.8675
+Sample TM1 cube,PY,2026-04,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,7.4884
+Sample TM1 cube,PY,2026-04,HK,IWPB_HK,WLT_INS,Wealth · Insurance,6.3651
+Sample TM1 cube,PY,2026-04,HK,IWPB_HK,ECL,ECLs,-0.679
+Sample TM1 cube,PY,2026-04,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-7.9618
+Sample TM1 cube,PY,2026-04,HK,IWPB_HK,OPX_VP,Variable pay,-2.2116
+Sample TM1 cube,PY,2026-04,HK,IWPB_HK,OPX_IC,Indirect costs,-11.9426
+Sample TM1 cube,Actual,2026-05,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,10.92
+Sample TM1 cube,Actual,2026-05,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.368
+Sample TM1 cube,Actual,2026-05,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.512
+Sample TM1 cube,Actual,2026-05,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.3
+Sample TM1 cube,Actual,2026-05,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,6.006
+Sample TM1 cube,Actual,2026-05,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,9.24
+Sample TM1 cube,Actual,2026-05,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.854
+Sample TM1 cube,Actual,2026-05,HK,IWPB_HK,ECL,ECLs,-0.6
+Sample TM1 cube,Actual,2026-05,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.892
+Sample TM1 cube,Actual,2026-05,HK,IWPB_HK,OPX_VP,Variable pay,-2.47
+Sample TM1 cube,Actual,2026-05,HK,IWPB_HK,OPX_IC,Indirect costs,-13.338
+Sample TM1 cube,Target,2026-05,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.115
+Sample TM1 cube,Target,2026-05,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.446
+Sample TM1 cube,Target,2026-05,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.539
+Sample TM1 cube,Target,2026-05,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.2
+Sample TM1 cube,Target,2026-05,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.642
+Sample TM1 cube,Target,2026-05,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,8.68
+Sample TM1 cube,Target,2026-05,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.378
+Sample TM1 cube,Target,2026-05,HK,IWPB_HK,ECL,ECLs,-0.7
+Sample TM1 cube,Target,2026-05,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.748
+Sample TM1 cube,Target,2026-05,HK,IWPB_HK,OPX_VP,Variable pay,-2.43
+Sample TM1 cube,Target,2026-05,HK,IWPB_HK,OPX_IC,Indirect costs,-13.122
+Sample TM1 cube,PY,2026-05,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.505
+Sample TM1 cube,PY,2026-05,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.602
+Sample TM1 cube,PY,2026-05,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.593
+Sample TM1 cube,PY,2026-05,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.1
+Sample TM1 cube,PY,2026-05,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.018
+Sample TM1 cube,PY,2026-05,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,7.72
+Sample TM1 cube,PY,2026-05,HK,IWPB_HK,WLT_INS,Wealth · Insurance,6.562
+Sample TM1 cube,PY,2026-05,HK,IWPB_HK,ECL,ECLs,-0.7
+Sample TM1 cube,PY,2026-05,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.208
+Sample TM1 cube,PY,2026-05,HK,IWPB_HK,OPX_VP,Variable pay,-2.28
+Sample TM1 cube,PY,2026-05,HK,IWPB_HK,OPX_IC,Indirect costs,-12.312
+Sample TM1 cube,Actual,2026-06,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.1384
+Sample TM1 cube,Actual,2026-06,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.4554
+Sample TM1 cube,Actual,2026-06,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.5422
+Sample TM1 cube,Actual,2026-06,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.326
+Sample TM1 cube,Actual,2026-06,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,6.1261
+Sample TM1 cube,Actual,2026-06,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,9.4248
+Sample TM1 cube,Actual,2026-06,HK,IWPB_HK,WLT_INS,Wealth · Insurance,8.0111
+Sample TM1 cube,Actual,2026-06,HK,IWPB_HK,ECL,ECLs,-0.612
+Sample TM1 cube,Actual,2026-06,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-9.0698
+Sample TM1 cube,Actual,2026-06,HK,IWPB_HK,OPX_VP,Variable pay,-2.5194
+Sample TM1 cube,Actual,2026-06,HK,IWPB_HK,OPX_IC,Indirect costs,-13.6048
+Sample TM1 cube,Target,2026-06,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.3373
+Sample TM1 cube,Target,2026-06,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.5349
+Sample TM1 cube,Target,2026-06,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.5698
+Sample TM1 cube,Target,2026-06,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.224
+Sample TM1 cube,Target,2026-06,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.7548
+Sample TM1 cube,Target,2026-06,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,8.8536
+Sample TM1 cube,Target,2026-06,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.5256
+Sample TM1 cube,Target,2026-06,HK,IWPB_HK,ECL,ECLs,-0.714
+Sample TM1 cube,Target,2026-06,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.923
+Sample TM1 cube,Target,2026-06,HK,IWPB_HK,OPX_VP,Variable pay,-2.4786
+Sample TM1 cube,Target,2026-06,HK,IWPB_HK,OPX_IC,Indirect costs,-13.3844
+Sample TM1 cube,PY,2026-06,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.7351
+Sample TM1 cube,PY,2026-06,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.694
+Sample TM1 cube,PY,2026-06,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.6249
+Sample TM1 cube,PY,2026-06,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.122
+Sample TM1 cube,PY,2026-06,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.1184
+Sample TM1 cube,PY,2026-06,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,7.8744
+Sample TM1 cube,PY,2026-06,HK,IWPB_HK,WLT_INS,Wealth · Insurance,6.6932
+Sample TM1 cube,PY,2026-06,HK,IWPB_HK,ECL,ECLs,-0.714
+Sample TM1 cube,PY,2026-06,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.3722
+Sample TM1 cube,PY,2026-06,HK,IWPB_HK,OPX_VP,Variable pay,-2.3256
+Sample TM1 cube,PY,2026-06,HK,IWPB_HK,OPX_IC,Indirect costs,-12.5582
+Sample TM1 cube,Actual,2026-07,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,10.92
+Sample TM1 cube,Actual,2026-07,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.368
+Sample TM1 cube,Actual,2026-07,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.512
+Sample TM1 cube,Actual,2026-07,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.3
+Sample TM1 cube,Actual,2026-07,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,6.006
+Sample TM1 cube,Actual,2026-07,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,9.24
+Sample TM1 cube,Actual,2026-07,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.854
+Sample TM1 cube,Actual,2026-07,HK,IWPB_HK,ECL,ECLs,-0.6
+Sample TM1 cube,Actual,2026-07,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.892
+Sample TM1 cube,Actual,2026-07,HK,IWPB_HK,OPX_VP,Variable pay,-2.47
+Sample TM1 cube,Actual,2026-07,HK,IWPB_HK,OPX_IC,Indirect costs,-13.338
+Sample TM1 cube,Target,2026-07,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.115
+Sample TM1 cube,Target,2026-07,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.446
+Sample TM1 cube,Target,2026-07,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.539
+Sample TM1 cube,Target,2026-07,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.2
+Sample TM1 cube,Target,2026-07,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.642
+Sample TM1 cube,Target,2026-07,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,8.68
+Sample TM1 cube,Target,2026-07,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.378
+Sample TM1 cube,Target,2026-07,HK,IWPB_HK,ECL,ECLs,-0.7
+Sample TM1 cube,Target,2026-07,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.748
+Sample TM1 cube,Target,2026-07,HK,IWPB_HK,OPX_VP,Variable pay,-2.43
+Sample TM1 cube,Target,2026-07,HK,IWPB_HK,OPX_IC,Indirect costs,-13.122
+Sample TM1 cube,PY,2026-07,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.505
+Sample TM1 cube,PY,2026-07,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.602
+Sample TM1 cube,PY,2026-07,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.593
+Sample TM1 cube,PY,2026-07,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.1
+Sample TM1 cube,PY,2026-07,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.018
+Sample TM1 cube,PY,2026-07,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,7.72
+Sample TM1 cube,PY,2026-07,HK,IWPB_HK,WLT_INS,Wealth · Insurance,6.562
+Sample TM1 cube,PY,2026-07,HK,IWPB_HK,ECL,ECLs,-0.7
+Sample TM1 cube,PY,2026-07,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.208
+Sample TM1 cube,PY,2026-07,HK,IWPB_HK,OPX_VP,Variable pay,-2.28
+Sample TM1 cube,PY,2026-07,HK,IWPB_HK,OPX_IC,Indirect costs,-12.312
+Sample TM1 cube,Actual,2026-08,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.2476
+Sample TM1 cube,Actual,2026-08,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.499
+Sample TM1 cube,Actual,2026-08,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.5574
+Sample TM1 cube,Actual,2026-08,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.339
+Sample TM1 cube,Actual,2026-08,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,6.1862
+Sample TM1 cube,Actual,2026-08,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,9.5172
+Sample TM1 cube,Actual,2026-08,HK,IWPB_HK,WLT_INS,Wealth · Insurance,8.0896
+Sample TM1 cube,Actual,2026-08,HK,IWPB_HK,ECL,ECLs,-0.618
+Sample TM1 cube,Actual,2026-08,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-9.1588
+Sample TM1 cube,Actual,2026-08,HK,IWPB_HK,OPX_VP,Variable pay,-2.5441
+Sample TM1 cube,Actual,2026-08,HK,IWPB_HK,OPX_IC,Indirect costs,-13.7381
+Sample TM1 cube,Target,2026-08,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.4484
+Sample TM1 cube,Target,2026-08,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.5794
+Sample TM1 cube,Target,2026-08,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.5852
+Sample TM1 cube,Target,2026-08,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.236
+Sample TM1 cube,Target,2026-08,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.8113
+Sample TM1 cube,Target,2026-08,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,8.9404
+Sample TM1 cube,Target,2026-08,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.5993
+Sample TM1 cube,Target,2026-08,HK,IWPB_HK,ECL,ECLs,-0.721
+Sample TM1 cube,Target,2026-08,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-9.0104
+Sample TM1 cube,Target,2026-08,HK,IWPB_HK,OPX_VP,Variable pay,-2.5029
+Sample TM1 cube,Target,2026-08,HK,IWPB_HK,OPX_IC,Indirect costs,-13.5157
+Sample TM1 cube,PY,2026-08,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.8501
+Sample TM1 cube,PY,2026-08,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.7401
+Sample TM1 cube,PY,2026-08,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.6408
+Sample TM1 cube,PY,2026-08,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.133
+Sample TM1 cube,PY,2026-08,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.1685
+Sample TM1 cube,PY,2026-08,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,7.9516
+Sample TM1 cube,PY,2026-08,HK,IWPB_HK,WLT_INS,Wealth · Insurance,6.7589
+Sample TM1 cube,PY,2026-08,HK,IWPB_HK,ECL,ECLs,-0.721
+Sample TM1 cube,PY,2026-08,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.4542
+Sample TM1 cube,PY,2026-08,HK,IWPB_HK,OPX_VP,Variable pay,-2.3484
+Sample TM1 cube,PY,2026-08,HK,IWPB_HK,OPX_IC,Indirect costs,-12.6814
+Sample TM1 cube,Actual,2026-09,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,10.92
+Sample TM1 cube,Actual,2026-09,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.368
+Sample TM1 cube,Actual,2026-09,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.512
+Sample TM1 cube,Actual,2026-09,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.3
+Sample TM1 cube,Actual,2026-09,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,6.006
+Sample TM1 cube,Actual,2026-09,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,9.24
+Sample TM1 cube,Actual,2026-09,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.854
+Sample TM1 cube,Actual,2026-09,HK,IWPB_HK,ECL,ECLs,-0.6
+Sample TM1 cube,Actual,2026-09,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.892
+Sample TM1 cube,Actual,2026-09,HK,IWPB_HK,OPX_VP,Variable pay,-2.47
+Sample TM1 cube,Actual,2026-09,HK,IWPB_HK,OPX_IC,Indirect costs,-13.338
+Sample TM1 cube,Target,2026-09,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.115
+Sample TM1 cube,Target,2026-09,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.446
+Sample TM1 cube,Target,2026-09,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.539
+Sample TM1 cube,Target,2026-09,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.2
+Sample TM1 cube,Target,2026-09,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.642
+Sample TM1 cube,Target,2026-09,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,8.68
+Sample TM1 cube,Target,2026-09,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.378
+Sample TM1 cube,Target,2026-09,HK,IWPB_HK,ECL,ECLs,-0.7
+Sample TM1 cube,Target,2026-09,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.748
+Sample TM1 cube,Target,2026-09,HK,IWPB_HK,OPX_VP,Variable pay,-2.43
+Sample TM1 cube,Target,2026-09,HK,IWPB_HK,OPX_IC,Indirect costs,-13.122
+Sample TM1 cube,PY,2026-09,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,11.505
+Sample TM1 cube,PY,2026-09,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.602
+Sample TM1 cube,PY,2026-09,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.593
+Sample TM1 cube,PY,2026-09,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.1
+Sample TM1 cube,PY,2026-09,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.018
+Sample TM1 cube,PY,2026-09,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,7.72
+Sample TM1 cube,PY,2026-09,HK,IWPB_HK,WLT_INS,Wealth · Insurance,6.562
+Sample TM1 cube,PY,2026-09,HK,IWPB_HK,ECL,ECLs,-0.7
+Sample TM1 cube,PY,2026-09,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-8.208
+Sample TM1 cube,PY,2026-09,HK,IWPB_HK,OPX_VP,Variable pay,-2.28
+Sample TM1 cube,PY,2026-09,HK,IWPB_HK,OPX_IC,Indirect costs,-12.312
+Sample TM1 cube,Actual,2026-10,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,12.1212
+Sample TM1 cube,Actual,2026-10,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.8485
+Sample TM1 cube,Actual,2026-10,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.6783
+Sample TM1 cube,Actual,2026-10,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.443
+Sample TM1 cube,Actual,2026-10,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,6.6667
+Sample TM1 cube,Actual,2026-10,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,10.2564
+Sample TM1 cube,Actual,2026-10,HK,IWPB_HK,WLT_INS,Wealth · Insurance,8.7179
+Sample TM1 cube,Actual,2026-10,HK,IWPB_HK,ECL,ECLs,-0.666
+Sample TM1 cube,Actual,2026-10,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-9.8701
+Sample TM1 cube,Actual,2026-10,HK,IWPB_HK,OPX_VP,Variable pay,-2.7417
+Sample TM1 cube,Actual,2026-10,HK,IWPB_HK,OPX_IC,Indirect costs,-14.8052
+Sample TM1 cube,Target,2026-10,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,12.3377
+Sample TM1 cube,Target,2026-10,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,4.9351
+Sample TM1 cube,Target,2026-10,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.7083
+Sample TM1 cube,Target,2026-10,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.332
+Sample TM1 cube,Target,2026-10,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,6.2626
+Sample TM1 cube,Target,2026-10,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,9.6348
+Sample TM1 cube,Target,2026-10,HK,IWPB_HK,WLT_INS,Wealth · Insurance,8.1896
+Sample TM1 cube,Target,2026-10,HK,IWPB_HK,ECL,ECLs,-0.777
+Sample TM1 cube,Target,2026-10,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-9.7103
+Sample TM1 cube,Target,2026-10,HK,IWPB_HK,OPX_VP,Variable pay,-2.6973
+Sample TM1 cube,Target,2026-10,HK,IWPB_HK,OPX_IC,Indirect costs,-14.5654
+Sample TM1 cube,PY,2026-10,HK,IWPB_HK,NII_RETAIL,Banking NII o/w Retail,12.7706
+Sample TM1 cube,PY,2026-10,HK,IWPB_HK,NII_PB,Banking NII o/w Private Bank,5.1082
+Sample TM1 cube,PY,2026-10,HK,IWPB_HK,NII_OTH,Banking NII o/w Others,1.7682
+Sample TM1 cube,PY,2026-10,HK,IWPB_HK,FEE_RETAIL,Retail Banking fees,1.221
+Sample TM1 cube,PY,2026-10,HK,IWPB_HK,WLT_INV,Wealth · Investment Distribution,5.57
+Sample TM1 cube,PY,2026-10,HK,IWPB_HK,WLT_PB,Wealth · Private Bank,8.5692
+Sample TM1 cube,PY,2026-10,HK,IWPB_HK,WLT_INS,Wealth · Insurance,7.2838
+Sample TM1 cube,PY,2026-10,HK,IWPB_HK,ECL,ECLs,-0.777
+Sample TM1 cube,PY,2026-10,HK,IWPB_HK,OPX_DC,"Direct cost ex VP, CC, GT",-9.1109
+Sample TM1 cube,PY,2026-10,HK,IWPB_HK,OPX_VP,Variable pay,-2.5308
+Sample TM1 cube,PY,2026-10,HK,IWPB_HK,OPX_IC,Indirect costs,-13.6663
+Sample TM1 cube,Actual,2026-01,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,8.6762
+Sample TM1 cube,Actual,2026-01,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.4705
+Sample TM1 cube,Actual,2026-01,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.2013
+Sample TM1 cube,Actual,2026-01,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.846
+Sample TM1 cube,Actual,2026-01,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.3014
+Sample TM1 cube,Actual,2026-01,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.6176
+Sample TM1 cube,Actual,2026-01,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.625
+Sample TM1 cube,Actual,2026-01,SG,IWPB_SG,ECL,ECLs,-0.376
+Sample TM1 cube,Actual,2026-01,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.6851
+Sample TM1 cube,Actual,2026-01,SG,IWPB_SG,OPX_VP,Variable pay,-1.5792
+Sample TM1 cube,Actual,2026-01,SG,IWPB_SG,OPX_IC,Indirect costs,-8.5277
+Sample TM1 cube,Target,2026-01,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.165
+Sample TM1 cube,Target,2026-01,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.666
+Sample TM1 cube,Target,2026-01,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.269
+Sample TM1 cube,Target,2026-01,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.846
+Sample TM1 cube,Target,2026-01,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.1059
+Sample TM1 cube,Target,2026-01,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.3168
+Sample TM1 cube,Target,2026-01,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.3693
+Sample TM1 cube,Target,2026-01,SG,IWPB_SG,ECL,ECLs,-0.564
+Sample TM1 cube,Target,2026-01,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.7528
+Sample TM1 cube,Target,2026-01,SG,IWPB_SG,OPX_VP,Variable pay,-1.598
+Sample TM1 cube,Target,2026-01,SG,IWPB_SG,OPX_IC,Indirect costs,-8.6292
+Sample TM1 cube,PY,2026-01,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.1039
+Sample TM1 cube,PY,2026-01,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.6416
+Sample TM1 cube,PY,2026-01,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.2605
+Sample TM1 cube,PY,2026-01,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.752
+Sample TM1 cube,PY,2026-01,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,3.666
+Sample TM1 cube,PY,2026-01,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,5.64
+Sample TM1 cube,PY,2026-01,SG,IWPB_SG,WLT_INS,Wealth · Insurance,4.794
+Sample TM1 cube,PY,2026-01,SG,IWPB_SG,ECL,ECLs,-0.47
+Sample TM1 cube,PY,2026-01,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.4144
+Sample TM1 cube,PY,2026-01,SG,IWPB_SG,OPX_VP,Variable pay,-1.504
+Sample TM1 cube,PY,2026-01,SG,IWPB_SG,OPX_IC,Indirect costs,-8.1216
+Sample TM1 cube,Actual,2026-02,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,8.4916
+Sample TM1 cube,Actual,2026-02,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.3966
+Sample TM1 cube,Actual,2026-02,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.1758
+Sample TM1 cube,Actual,2026-02,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.828
+Sample TM1 cube,Actual,2026-02,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.2099
+Sample TM1 cube,Actual,2026-02,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.4768
+Sample TM1 cube,Actual,2026-02,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.5053
+Sample TM1 cube,Actual,2026-02,SG,IWPB_SG,ECL,ECLs,-0.368
+Sample TM1 cube,Actual,2026-02,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.5642
+Sample TM1 cube,Actual,2026-02,SG,IWPB_SG,OPX_VP,Variable pay,-1.5456
+Sample TM1 cube,Actual,2026-02,SG,IWPB_SG,OPX_IC,Indirect costs,-8.3462
+Sample TM1 cube,Target,2026-02,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,8.97
+Sample TM1 cube,Target,2026-02,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.588
+Sample TM1 cube,Target,2026-02,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.242
+Sample TM1 cube,Target,2026-02,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.828
+Sample TM1 cube,Target,2026-02,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.0186
+Sample TM1 cube,Target,2026-02,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.1824
+Sample TM1 cube,Target,2026-02,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.255
+Sample TM1 cube,Target,2026-02,SG,IWPB_SG,ECL,ECLs,-0.552
+Sample TM1 cube,Target,2026-02,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.6304
+Sample TM1 cube,Target,2026-02,SG,IWPB_SG,OPX_VP,Variable pay,-1.564
+Sample TM1 cube,Target,2026-02,SG,IWPB_SG,OPX_IC,Indirect costs,-8.4456
+Sample TM1 cube,PY,2026-02,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,8.9102
+Sample TM1 cube,PY,2026-02,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.5641
+Sample TM1 cube,PY,2026-02,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.2337
+Sample TM1 cube,PY,2026-02,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.736
+Sample TM1 cube,PY,2026-02,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,3.588
+Sample TM1 cube,PY,2026-02,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,5.52
+Sample TM1 cube,PY,2026-02,SG,IWPB_SG,WLT_INS,Wealth · Insurance,4.692
+Sample TM1 cube,PY,2026-02,SG,IWPB_SG,ECL,ECLs,-0.46
+Sample TM1 cube,PY,2026-02,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.2992
+Sample TM1 cube,PY,2026-02,SG,IWPB_SG,OPX_VP,Variable pay,-1.472
+Sample TM1 cube,PY,2026-02,SG,IWPB_SG,OPX_IC,Indirect costs,-7.9488
+Sample TM1 cube,Actual,2026-03,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.3223
+Sample TM1 cube,Actual,2026-03,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.7289
+Sample TM1 cube,Actual,2026-03,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.2908
+Sample TM1 cube,Actual,2026-03,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.909
+Sample TM1 cube,Actual,2026-03,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.6218
+Sample TM1 cube,Actual,2026-03,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,7.1104
+Sample TM1 cube,Actual,2026-03,SG,IWPB_SG,WLT_INS,Wealth · Insurance,6.0438
+Sample TM1 cube,Actual,2026-03,SG,IWPB_SG,ECL,ECLs,-0.404
+Sample TM1 cube,Actual,2026-03,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.1085
+Sample TM1 cube,Actual,2026-03,SG,IWPB_SG,OPX_VP,Variable pay,-1.6968
+Sample TM1 cube,Actual,2026-03,SG,IWPB_SG,OPX_IC,Indirect costs,-9.1627
+Sample TM1 cube,Target,2026-03,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.8475
+Sample TM1 cube,Target,2026-03,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.939
+Sample TM1 cube,Target,2026-03,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.3635
+Sample TM1 cube,Target,2026-03,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.909
+Sample TM1 cube,Target,2026-03,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.4117
+Sample TM1 cube,Target,2026-03,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.7872
+Sample TM1 cube,Target,2026-03,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.7691
+Sample TM1 cube,Target,2026-03,SG,IWPB_SG,ECL,ECLs,-0.606
+Sample TM1 cube,Target,2026-03,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.1812
+Sample TM1 cube,Target,2026-03,SG,IWPB_SG,OPX_VP,Variable pay,-1.717
+Sample TM1 cube,Target,2026-03,SG,IWPB_SG,OPX_IC,Indirect costs,-9.2718
+Sample TM1 cube,PY,2026-03,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.7819
+Sample TM1 cube,PY,2026-03,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.9127
+Sample TM1 cube,PY,2026-03,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.3544
+Sample TM1 cube,PY,2026-03,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.808
+Sample TM1 cube,PY,2026-03,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,3.939
+Sample TM1 cube,PY,2026-03,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.06
+Sample TM1 cube,PY,2026-03,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.151
+Sample TM1 cube,PY,2026-03,SG,IWPB_SG,ECL,ECLs,-0.505
+Sample TM1 cube,PY,2026-03,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.8176
+Sample TM1 cube,PY,2026-03,SG,IWPB_SG,OPX_VP,Variable pay,-1.616
+Sample TM1 cube,PY,2026-03,SG,IWPB_SG,OPX_IC,Indirect costs,-8.7264
+Sample TM1 cube,Actual,2026-04,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,8.9531
+Sample TM1 cube,Actual,2026-04,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.5812
+Sample TM1 cube,Actual,2026-04,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.2397
+Sample TM1 cube,Actual,2026-04,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.873
+Sample TM1 cube,Actual,2026-04,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.4387
+Sample TM1 cube,Actual,2026-04,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.8288
+Sample TM1 cube,Actual,2026-04,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.8045
+Sample TM1 cube,Actual,2026-04,SG,IWPB_SG,ECL,ECLs,-0.388
+Sample TM1 cube,Actual,2026-04,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.8666
+Sample TM1 cube,Actual,2026-04,SG,IWPB_SG,OPX_VP,Variable pay,-1.6296
+Sample TM1 cube,Actual,2026-04,SG,IWPB_SG,OPX_IC,Indirect costs,-8.7998
+Sample TM1 cube,Target,2026-04,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.4575
+Sample TM1 cube,Target,2026-04,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.783
+Sample TM1 cube,Target,2026-04,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.3095
+Sample TM1 cube,Target,2026-04,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.873
+Sample TM1 cube,Target,2026-04,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.237
+Sample TM1 cube,Target,2026-04,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.5184
+Sample TM1 cube,Target,2026-04,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.5406
+Sample TM1 cube,Target,2026-04,SG,IWPB_SG,ECL,ECLs,-0.582
+Sample TM1 cube,Target,2026-04,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.9364
+Sample TM1 cube,Target,2026-04,SG,IWPB_SG,OPX_VP,Variable pay,-1.649
+Sample TM1 cube,Target,2026-04,SG,IWPB_SG,OPX_IC,Indirect costs,-8.9046
+Sample TM1 cube,PY,2026-04,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.3945
+Sample TM1 cube,PY,2026-04,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.7578
+Sample TM1 cube,PY,2026-04,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.3008
+Sample TM1 cube,PY,2026-04,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.776
+Sample TM1 cube,PY,2026-04,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,3.783
+Sample TM1 cube,PY,2026-04,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,5.82
+Sample TM1 cube,PY,2026-04,SG,IWPB_SG,WLT_INS,Wealth · Insurance,4.947
+Sample TM1 cube,PY,2026-04,SG,IWPB_SG,ECL,ECLs,-0.485
+Sample TM1 cube,PY,2026-04,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.5872
+Sample TM1 cube,PY,2026-04,SG,IWPB_SG,OPX_VP,Variable pay,-1.552
+Sample TM1 cube,PY,2026-04,SG,IWPB_SG,OPX_IC,Indirect costs,-8.3808
+Sample TM1 cube,Actual,2026-05,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.23
+Sample TM1 cube,Actual,2026-05,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.692
+Sample TM1 cube,Actual,2026-05,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.278
+Sample TM1 cube,Actual,2026-05,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.9
+Sample TM1 cube,Actual,2026-05,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.576
+Sample TM1 cube,Actual,2026-05,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,7.04
+Sample TM1 cube,Actual,2026-05,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.984
+Sample TM1 cube,Actual,2026-05,SG,IWPB_SG,ECL,ECLs,-0.4
+Sample TM1 cube,Actual,2026-05,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.048
+Sample TM1 cube,Actual,2026-05,SG,IWPB_SG,OPX_VP,Variable pay,-1.68
+Sample TM1 cube,Actual,2026-05,SG,IWPB_SG,OPX_IC,Indirect costs,-9.072
+Sample TM1 cube,Target,2026-05,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.75
+Sample TM1 cube,Target,2026-05,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.9
+Sample TM1 cube,Target,2026-05,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.35
+Sample TM1 cube,Target,2026-05,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.9
+Sample TM1 cube,Target,2026-05,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.368
+Sample TM1 cube,Target,2026-05,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.72
+Sample TM1 cube,Target,2026-05,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.712
+Sample TM1 cube,Target,2026-05,SG,IWPB_SG,ECL,ECLs,-0.6
+Sample TM1 cube,Target,2026-05,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.12
+Sample TM1 cube,Target,2026-05,SG,IWPB_SG,OPX_VP,Variable pay,-1.7
+Sample TM1 cube,Target,2026-05,SG,IWPB_SG,OPX_IC,Indirect costs,-9.18
+Sample TM1 cube,PY,2026-05,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.685
+Sample TM1 cube,PY,2026-05,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.874
+Sample TM1 cube,PY,2026-05,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.341
+Sample TM1 cube,PY,2026-05,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.8
+Sample TM1 cube,PY,2026-05,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,3.9
+Sample TM1 cube,PY,2026-05,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.0
+Sample TM1 cube,PY,2026-05,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.1
+Sample TM1 cube,PY,2026-05,SG,IWPB_SG,ECL,ECLs,-0.5
+Sample TM1 cube,PY,2026-05,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.76
+Sample TM1 cube,PY,2026-05,SG,IWPB_SG,OPX_VP,Variable pay,-1.6
+Sample TM1 cube,PY,2026-05,SG,IWPB_SG,OPX_IC,Indirect costs,-8.64
+Sample TM1 cube,Actual,2026-06,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.4146
+Sample TM1 cube,Actual,2026-06,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.7658
+Sample TM1 cube,Actual,2026-06,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.3036
+Sample TM1 cube,Actual,2026-06,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.918
+Sample TM1 cube,Actual,2026-06,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.6675
+Sample TM1 cube,Actual,2026-06,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,7.1808
+Sample TM1 cube,Actual,2026-06,SG,IWPB_SG,WLT_INS,Wealth · Insurance,6.1037
+Sample TM1 cube,Actual,2026-06,SG,IWPB_SG,ECL,ECLs,-0.408
+Sample TM1 cube,Actual,2026-06,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.169
+Sample TM1 cube,Actual,2026-06,SG,IWPB_SG,OPX_VP,Variable pay,-1.7136
+Sample TM1 cube,Actual,2026-06,SG,IWPB_SG,OPX_IC,Indirect costs,-9.2534
+Sample TM1 cube,Target,2026-06,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.945
+Sample TM1 cube,Target,2026-06,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.978
+Sample TM1 cube,Target,2026-06,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.377
+Sample TM1 cube,Target,2026-06,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.918
+Sample TM1 cube,Target,2026-06,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.4554
+Sample TM1 cube,Target,2026-06,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.8544
+Sample TM1 cube,Target,2026-06,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.8262
+Sample TM1 cube,Target,2026-06,SG,IWPB_SG,ECL,ECLs,-0.612
+Sample TM1 cube,Target,2026-06,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.2424
+Sample TM1 cube,Target,2026-06,SG,IWPB_SG,OPX_VP,Variable pay,-1.734
+Sample TM1 cube,Target,2026-06,SG,IWPB_SG,OPX_IC,Indirect costs,-9.3636
+Sample TM1 cube,PY,2026-06,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.8787
+Sample TM1 cube,PY,2026-06,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.9515
+Sample TM1 cube,PY,2026-06,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.3678
+Sample TM1 cube,PY,2026-06,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.816
+Sample TM1 cube,PY,2026-06,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,3.978
+Sample TM1 cube,PY,2026-06,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.12
+Sample TM1 cube,PY,2026-06,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.202
+Sample TM1 cube,PY,2026-06,SG,IWPB_SG,ECL,ECLs,-0.51
+Sample TM1 cube,PY,2026-06,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.8752
+Sample TM1 cube,PY,2026-06,SG,IWPB_SG,OPX_VP,Variable pay,-1.632
+Sample TM1 cube,PY,2026-06,SG,IWPB_SG,OPX_IC,Indirect costs,-8.8128
+Sample TM1 cube,Actual,2026-07,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.23
+Sample TM1 cube,Actual,2026-07,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.692
+Sample TM1 cube,Actual,2026-07,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.278
+Sample TM1 cube,Actual,2026-07,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.9
+Sample TM1 cube,Actual,2026-07,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.576
+Sample TM1 cube,Actual,2026-07,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,7.04
+Sample TM1 cube,Actual,2026-07,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.984
+Sample TM1 cube,Actual,2026-07,SG,IWPB_SG,ECL,ECLs,-0.4
+Sample TM1 cube,Actual,2026-07,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.048
+Sample TM1 cube,Actual,2026-07,SG,IWPB_SG,OPX_VP,Variable pay,-1.68
+Sample TM1 cube,Actual,2026-07,SG,IWPB_SG,OPX_IC,Indirect costs,-9.072
+Sample TM1 cube,Target,2026-07,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.75
+Sample TM1 cube,Target,2026-07,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.9
+Sample TM1 cube,Target,2026-07,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.35
+Sample TM1 cube,Target,2026-07,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.9
+Sample TM1 cube,Target,2026-07,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.368
+Sample TM1 cube,Target,2026-07,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.72
+Sample TM1 cube,Target,2026-07,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.712
+Sample TM1 cube,Target,2026-07,SG,IWPB_SG,ECL,ECLs,-0.6
+Sample TM1 cube,Target,2026-07,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.12
+Sample TM1 cube,Target,2026-07,SG,IWPB_SG,OPX_VP,Variable pay,-1.7
+Sample TM1 cube,Target,2026-07,SG,IWPB_SG,OPX_IC,Indirect costs,-9.18
+Sample TM1 cube,PY,2026-07,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.685
+Sample TM1 cube,PY,2026-07,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.874
+Sample TM1 cube,PY,2026-07,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.341
+Sample TM1 cube,PY,2026-07,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.8
+Sample TM1 cube,PY,2026-07,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,3.9
+Sample TM1 cube,PY,2026-07,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.0
+Sample TM1 cube,PY,2026-07,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.1
+Sample TM1 cube,PY,2026-07,SG,IWPB_SG,ECL,ECLs,-0.5
+Sample TM1 cube,PY,2026-07,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.76
+Sample TM1 cube,PY,2026-07,SG,IWPB_SG,OPX_VP,Variable pay,-1.6
+Sample TM1 cube,PY,2026-07,SG,IWPB_SG,OPX_IC,Indirect costs,-8.64
+Sample TM1 cube,Actual,2026-08,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.5069
+Sample TM1 cube,Actual,2026-08,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.8028
+Sample TM1 cube,Actual,2026-08,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.3163
+Sample TM1 cube,Actual,2026-08,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.927
+Sample TM1 cube,Actual,2026-08,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.7133
+Sample TM1 cube,Actual,2026-08,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,7.2512
+Sample TM1 cube,Actual,2026-08,SG,IWPB_SG,WLT_INS,Wealth · Insurance,6.1635
+Sample TM1 cube,Actual,2026-08,SG,IWPB_SG,ECL,ECLs,-0.412
+Sample TM1 cube,Actual,2026-08,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.2294
+Sample TM1 cube,Actual,2026-08,SG,IWPB_SG,OPX_VP,Variable pay,-1.7304
+Sample TM1 cube,Actual,2026-08,SG,IWPB_SG,OPX_IC,Indirect costs,-9.3442
+Sample TM1 cube,Target,2026-08,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,10.0425
+Sample TM1 cube,Target,2026-08,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,4.017
+Sample TM1 cube,Target,2026-08,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.3905
+Sample TM1 cube,Target,2026-08,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.927
+Sample TM1 cube,Target,2026-08,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.499
+Sample TM1 cube,Target,2026-08,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.9216
+Sample TM1 cube,Target,2026-08,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.8834
+Sample TM1 cube,Target,2026-08,SG,IWPB_SG,ECL,ECLs,-0.618
+Sample TM1 cube,Target,2026-08,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.3036
+Sample TM1 cube,Target,2026-08,SG,IWPB_SG,OPX_VP,Variable pay,-1.751
+Sample TM1 cube,Target,2026-08,SG,IWPB_SG,OPX_IC,Indirect costs,-9.4554
+Sample TM1 cube,PY,2026-08,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.9756
+Sample TM1 cube,PY,2026-08,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.9902
+Sample TM1 cube,PY,2026-08,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.3812
+Sample TM1 cube,PY,2026-08,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.824
+Sample TM1 cube,PY,2026-08,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.017
+Sample TM1 cube,PY,2026-08,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.18
+Sample TM1 cube,PY,2026-08,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.253
+Sample TM1 cube,PY,2026-08,SG,IWPB_SG,ECL,ECLs,-0.515
+Sample TM1 cube,PY,2026-08,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.9328
+Sample TM1 cube,PY,2026-08,SG,IWPB_SG,OPX_VP,Variable pay,-1.648
+Sample TM1 cube,PY,2026-08,SG,IWPB_SG,OPX_IC,Indirect costs,-8.8992
+Sample TM1 cube,Actual,2026-09,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.23
+Sample TM1 cube,Actual,2026-09,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.692
+Sample TM1 cube,Actual,2026-09,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.278
+Sample TM1 cube,Actual,2026-09,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.9
+Sample TM1 cube,Actual,2026-09,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.576
+Sample TM1 cube,Actual,2026-09,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,7.04
+Sample TM1 cube,Actual,2026-09,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.984
+Sample TM1 cube,Actual,2026-09,SG,IWPB_SG,ECL,ECLs,-0.4
+Sample TM1 cube,Actual,2026-09,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.048
+Sample TM1 cube,Actual,2026-09,SG,IWPB_SG,OPX_VP,Variable pay,-1.68
+Sample TM1 cube,Actual,2026-09,SG,IWPB_SG,OPX_IC,Indirect costs,-9.072
+Sample TM1 cube,Target,2026-09,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.75
+Sample TM1 cube,Target,2026-09,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.9
+Sample TM1 cube,Target,2026-09,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.35
+Sample TM1 cube,Target,2026-09,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.9
+Sample TM1 cube,Target,2026-09,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.368
+Sample TM1 cube,Target,2026-09,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.72
+Sample TM1 cube,Target,2026-09,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.712
+Sample TM1 cube,Target,2026-09,SG,IWPB_SG,ECL,ECLs,-0.6
+Sample TM1 cube,Target,2026-09,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.12
+Sample TM1 cube,Target,2026-09,SG,IWPB_SG,OPX_VP,Variable pay,-1.7
+Sample TM1 cube,Target,2026-09,SG,IWPB_SG,OPX_IC,Indirect costs,-9.18
+Sample TM1 cube,PY,2026-09,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,9.685
+Sample TM1 cube,PY,2026-09,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,3.874
+Sample TM1 cube,PY,2026-09,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.341
+Sample TM1 cube,PY,2026-09,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.8
+Sample TM1 cube,PY,2026-09,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,3.9
+Sample TM1 cube,PY,2026-09,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.0
+Sample TM1 cube,PY,2026-09,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.1
+Sample TM1 cube,PY,2026-09,SG,IWPB_SG,ECL,ECLs,-0.5
+Sample TM1 cube,PY,2026-09,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-5.76
+Sample TM1 cube,PY,2026-09,SG,IWPB_SG,OPX_VP,Variable pay,-1.6
+Sample TM1 cube,PY,2026-09,SG,IWPB_SG,OPX_IC,Indirect costs,-8.64
+Sample TM1 cube,Actual,2026-10,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,10.2453
+Sample TM1 cube,Actual,2026-10,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,4.0981
+Sample TM1 cube,Actual,2026-10,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.4186
+Sample TM1 cube,Actual,2026-10,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.999
+Sample TM1 cube,Actual,2026-10,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,5.0794
+Sample TM1 cube,Actual,2026-10,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,7.8144
+Sample TM1 cube,Actual,2026-10,SG,IWPB_SG,WLT_INS,Wealth · Insurance,6.6422
+Sample TM1 cube,Actual,2026-10,SG,IWPB_SG,ECL,ECLs,-0.444
+Sample TM1 cube,Actual,2026-10,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.7133
+Sample TM1 cube,Actual,2026-10,SG,IWPB_SG,OPX_VP,Variable pay,-1.8648
+Sample TM1 cube,Actual,2026-10,SG,IWPB_SG,OPX_IC,Indirect costs,-10.0699
+Sample TM1 cube,Target,2026-10,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,10.8225
+Sample TM1 cube,Target,2026-10,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,4.329
+Sample TM1 cube,Target,2026-10,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.4985
+Sample TM1 cube,Target,2026-10,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.999
+Sample TM1 cube,Target,2026-10,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.8485
+Sample TM1 cube,Target,2026-10,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,7.4592
+Sample TM1 cube,Target,2026-10,SG,IWPB_SG,WLT_INS,Wealth · Insurance,6.3403
+Sample TM1 cube,Target,2026-10,SG,IWPB_SG,ECL,ECLs,-0.666
+Sample TM1 cube,Target,2026-10,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.7932
+Sample TM1 cube,Target,2026-10,SG,IWPB_SG,OPX_VP,Variable pay,-1.887
+Sample TM1 cube,Target,2026-10,SG,IWPB_SG,OPX_IC,Indirect costs,-10.1898
+Sample TM1 cube,PY,2026-10,SG,IWPB_SG,NII_RETAIL,Banking NII o/w Retail,10.7504
+Sample TM1 cube,PY,2026-10,SG,IWPB_SG,NII_PB,Banking NII o/w Private Bank,4.3001
+Sample TM1 cube,PY,2026-10,SG,IWPB_SG,NII_OTH,Banking NII o/w Others,1.4885
+Sample TM1 cube,PY,2026-10,SG,IWPB_SG,FEE_RETAIL,Retail Banking fees,0.888
+Sample TM1 cube,PY,2026-10,SG,IWPB_SG,WLT_INV,Wealth · Investment Distribution,4.329
+Sample TM1 cube,PY,2026-10,SG,IWPB_SG,WLT_PB,Wealth · Private Bank,6.66
+Sample TM1 cube,PY,2026-10,SG,IWPB_SG,WLT_INS,Wealth · Insurance,5.661
+Sample TM1 cube,PY,2026-10,SG,IWPB_SG,ECL,ECLs,-0.555
+Sample TM1 cube,PY,2026-10,SG,IWPB_SG,OPX_DC,"Direct cost ex VP, CC, GT",-6.3936
+Sample TM1 cube,PY,2026-10,SG,IWPB_SG,OPX_VP,Variable pay,-1.776
+Sample TM1 cube,PY,2026-10,SG,IWPB_SG,OPX_IC,Indirect costs,-9.5904
+Sample TM1 cube,Actual,2026-01,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,11.3646
+Sample TM1 cube,Actual,2026-01,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.5458
+Sample TM1 cube,Actual,2026-01,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.5736
+Sample TM1 cube,Actual,2026-01,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.94
+Sample TM1 cube,Actual,2026-01,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,5.9878
+Sample TM1 cube,Actual,2026-01,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.212
+Sample TM1 cube,Actual,2026-01,UK,IWPB_UK,WLT_INS,Wealth · Insurance,7.8302
+Sample TM1 cube,Actual,2026-01,UK,IWPB_UK,ECL,ECLs,-0.658
+Sample TM1 cube,Actual,2026-01,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-6.768
+Sample TM1 cube,Actual,2026-01,UK,IWPB_UK,OPX_VP,Variable pay,-1.88
+Sample TM1 cube,Actual,2026-01,UK,IWPB_UK,OPX_IC,Indirect costs,-10.152
+Sample TM1 cube,Target,2026-01,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,11.5479
+Sample TM1 cube,Target,2026-01,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.6192
+Sample TM1 cube,Target,2026-01,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.5989
+Sample TM1 cube,Target,2026-01,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.752
+Sample TM1 cube,Target,2026-01,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,5.9878
+Sample TM1 cube,Target,2026-01,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.212
+Sample TM1 cube,Target,2026-01,UK,IWPB_UK,WLT_INS,Wealth · Insurance,7.8302
+Sample TM1 cube,Target,2026-01,UK,IWPB_UK,ECL,ECLs,-1.222
+Sample TM1 cube,Target,2026-01,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.3771
+Sample TM1 cube,Target,2026-01,UK,IWPB_UK,OPX_VP,Variable pay,-2.0492
+Sample TM1 cube,Target,2026-01,UK,IWPB_UK,OPX_IC,Indirect costs,-11.0657
+Sample TM1 cube,PY,2026-01,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,13.1365
+Sample TM1 cube,PY,2026-01,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,5.2546
+Sample TM1 cube,PY,2026-01,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.8189
+Sample TM1 cube,PY,2026-01,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.564
+Sample TM1 cube,PY,2026-01,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,5.1568
+Sample TM1 cube,PY,2026-01,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,7.9336
+Sample TM1 cube,PY,2026-01,UK,IWPB_UK,WLT_INS,Wealth · Insurance,6.7436
+Sample TM1 cube,PY,2026-01,UK,IWPB_UK,ECL,ECLs,-1.034
+Sample TM1 cube,PY,2026-01,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-6.8018
+Sample TM1 cube,PY,2026-01,UK,IWPB_UK,OPX_VP,Variable pay,-1.8894
+Sample TM1 cube,PY,2026-01,UK,IWPB_UK,OPX_IC,Indirect costs,-10.2028
+Sample TM1 cube,Actual,2026-02,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,11.1228
+Sample TM1 cube,Actual,2026-02,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.4491
+Sample TM1 cube,Actual,2026-02,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.5401
+Sample TM1 cube,Actual,2026-02,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.92
+Sample TM1 cube,Actual,2026-02,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,5.8604
+Sample TM1 cube,Actual,2026-02,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.016
+Sample TM1 cube,Actual,2026-02,UK,IWPB_UK,WLT_INS,Wealth · Insurance,7.6636
+Sample TM1 cube,Actual,2026-02,UK,IWPB_UK,ECL,ECLs,-0.644
+Sample TM1 cube,Actual,2026-02,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-6.624
+Sample TM1 cube,Actual,2026-02,UK,IWPB_UK,OPX_VP,Variable pay,-1.84
+Sample TM1 cube,Actual,2026-02,UK,IWPB_UK,OPX_IC,Indirect costs,-9.936
+Sample TM1 cube,Target,2026-02,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,11.3022
+Sample TM1 cube,Target,2026-02,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.5209
+Sample TM1 cube,Target,2026-02,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.5649
+Sample TM1 cube,Target,2026-02,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.736
+Sample TM1 cube,Target,2026-02,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,5.8604
+Sample TM1 cube,Target,2026-02,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.016
+Sample TM1 cube,Target,2026-02,UK,IWPB_UK,WLT_INS,Wealth · Insurance,7.6636
+Sample TM1 cube,Target,2026-02,UK,IWPB_UK,ECL,ECLs,-1.196
+Sample TM1 cube,Target,2026-02,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.2202
+Sample TM1 cube,Target,2026-02,UK,IWPB_UK,OPX_VP,Variable pay,-2.0056
+Sample TM1 cube,Target,2026-02,UK,IWPB_UK,OPX_IC,Indirect costs,-10.8302
+Sample TM1 cube,PY,2026-02,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,12.857
+Sample TM1 cube,PY,2026-02,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,5.1428
+Sample TM1 cube,PY,2026-02,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.7802
+Sample TM1 cube,PY,2026-02,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.552
+Sample TM1 cube,PY,2026-02,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,5.0471
+Sample TM1 cube,PY,2026-02,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,7.7648
+Sample TM1 cube,PY,2026-02,UK,IWPB_UK,WLT_INS,Wealth · Insurance,6.6001
+Sample TM1 cube,PY,2026-02,UK,IWPB_UK,ECL,ECLs,-1.012
+Sample TM1 cube,PY,2026-02,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-6.6571
+Sample TM1 cube,PY,2026-02,UK,IWPB_UK,OPX_VP,Variable pay,-1.8492
+Sample TM1 cube,PY,2026-02,UK,IWPB_UK,OPX_IC,Indirect costs,-9.9857
+Sample TM1 cube,Actual,2026-03,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,12.2109
+Sample TM1 cube,Actual,2026-03,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.8844
+Sample TM1 cube,Actual,2026-03,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.6907
+Sample TM1 cube,Actual,2026-03,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,1.01
+Sample TM1 cube,Actual,2026-03,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.4337
+Sample TM1 cube,Actual,2026-03,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.898
+Sample TM1 cube,Actual,2026-03,UK,IWPB_UK,WLT_INS,Wealth · Insurance,8.4133
+Sample TM1 cube,Actual,2026-03,UK,IWPB_UK,ECL,ECLs,-0.707
+Sample TM1 cube,Actual,2026-03,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.272
+Sample TM1 cube,Actual,2026-03,UK,IWPB_UK,OPX_VP,Variable pay,-2.02
+Sample TM1 cube,Actual,2026-03,UK,IWPB_UK,OPX_IC,Indirect costs,-10.908
+Sample TM1 cube,Target,2026-03,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,12.4079
+Sample TM1 cube,Target,2026-03,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.9631
+Sample TM1 cube,Target,2026-03,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.718
+Sample TM1 cube,Target,2026-03,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.808
+Sample TM1 cube,Target,2026-03,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.4337
+Sample TM1 cube,Target,2026-03,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.898
+Sample TM1 cube,Target,2026-03,UK,IWPB_UK,WLT_INS,Wealth · Insurance,8.4133
+Sample TM1 cube,Target,2026-03,UK,IWPB_UK,ECL,ECLs,-1.313
+Sample TM1 cube,Target,2026-03,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.9265
+Sample TM1 cube,Target,2026-03,UK,IWPB_UK,OPX_VP,Variable pay,-2.2018
+Sample TM1 cube,Target,2026-03,UK,IWPB_UK,OPX_IC,Indirect costs,-11.8897
+Sample TM1 cube,PY,2026-03,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,14.1148
+Sample TM1 cube,PY,2026-03,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,5.6459
+Sample TM1 cube,PY,2026-03,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.9543
+Sample TM1 cube,PY,2026-03,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.606
+Sample TM1 cube,PY,2026-03,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,5.5409
+Sample TM1 cube,PY,2026-03,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,8.5244
+Sample TM1 cube,PY,2026-03,UK,IWPB_UK,WLT_INS,Wealth · Insurance,7.2457
+Sample TM1 cube,PY,2026-03,UK,IWPB_UK,ECL,ECLs,-1.111
+Sample TM1 cube,PY,2026-03,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.3084
+Sample TM1 cube,PY,2026-03,UK,IWPB_UK,OPX_VP,Variable pay,-2.0301
+Sample TM1 cube,PY,2026-03,UK,IWPB_UK,OPX_IC,Indirect costs,-10.9625
+Sample TM1 cube,Actual,2026-04,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,11.7273
+Sample TM1 cube,Actual,2026-04,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.6909
+Sample TM1 cube,Actual,2026-04,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.6238
+Sample TM1 cube,Actual,2026-04,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.97
+Sample TM1 cube,Actual,2026-04,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.1789
+Sample TM1 cube,Actual,2026-04,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.506
+Sample TM1 cube,Actual,2026-04,UK,IWPB_UK,WLT_INS,Wealth · Insurance,8.0801
+Sample TM1 cube,Actual,2026-04,UK,IWPB_UK,ECL,ECLs,-0.679
+Sample TM1 cube,Actual,2026-04,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-6.984
+Sample TM1 cube,Actual,2026-04,UK,IWPB_UK,OPX_VP,Variable pay,-1.94
+Sample TM1 cube,Actual,2026-04,UK,IWPB_UK,OPX_IC,Indirect costs,-10.476
+Sample TM1 cube,Target,2026-04,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,11.9165
+Sample TM1 cube,Target,2026-04,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.7666
+Sample TM1 cube,Target,2026-04,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.65
+Sample TM1 cube,Target,2026-04,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.776
+Sample TM1 cube,Target,2026-04,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.1789
+Sample TM1 cube,Target,2026-04,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.506
+Sample TM1 cube,Target,2026-04,UK,IWPB_UK,WLT_INS,Wealth · Insurance,8.0801
+Sample TM1 cube,Target,2026-04,UK,IWPB_UK,ECL,ECLs,-1.261
+Sample TM1 cube,Target,2026-04,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.6126
+Sample TM1 cube,Target,2026-04,UK,IWPB_UK,OPX_VP,Variable pay,-2.1146
+Sample TM1 cube,Target,2026-04,UK,IWPB_UK,OPX_IC,Indirect costs,-11.4188
+Sample TM1 cube,PY,2026-04,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,13.5557
+Sample TM1 cube,PY,2026-04,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,5.4223
+Sample TM1 cube,PY,2026-04,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.8769
+Sample TM1 cube,PY,2026-04,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.582
+Sample TM1 cube,PY,2026-04,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,5.3214
+Sample TM1 cube,PY,2026-04,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,8.1868
+Sample TM1 cube,PY,2026-04,UK,IWPB_UK,WLT_INS,Wealth · Insurance,6.9588
+Sample TM1 cube,PY,2026-04,UK,IWPB_UK,ECL,ECLs,-1.067
+Sample TM1 cube,PY,2026-04,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.0189
+Sample TM1 cube,PY,2026-04,UK,IWPB_UK,OPX_VP,Variable pay,-1.9497
+Sample TM1 cube,PY,2026-04,UK,IWPB_UK,OPX_IC,Indirect costs,-10.5284
+Sample TM1 cube,Actual,2026-05,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,12.09
+Sample TM1 cube,Actual,2026-05,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.836
+Sample TM1 cube,Actual,2026-05,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.674
+Sample TM1 cube,Actual,2026-05,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,1.0
+Sample TM1 cube,Actual,2026-05,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.37
+Sample TM1 cube,Actual,2026-05,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.8
+Sample TM1 cube,Actual,2026-05,UK,IWPB_UK,WLT_INS,Wealth · Insurance,8.33
+Sample TM1 cube,Actual,2026-05,UK,IWPB_UK,ECL,ECLs,-0.7
+Sample TM1 cube,Actual,2026-05,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.2
+Sample TM1 cube,Actual,2026-05,UK,IWPB_UK,OPX_VP,Variable pay,-2.0
+Sample TM1 cube,Actual,2026-05,UK,IWPB_UK,OPX_IC,Indirect costs,-10.8
+Sample TM1 cube,Target,2026-05,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,12.285
+Sample TM1 cube,Target,2026-05,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.914
+Sample TM1 cube,Target,2026-05,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.701
+Sample TM1 cube,Target,2026-05,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.8
+Sample TM1 cube,Target,2026-05,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.37
+Sample TM1 cube,Target,2026-05,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.8
+Sample TM1 cube,Target,2026-05,UK,IWPB_UK,WLT_INS,Wealth · Insurance,8.33
+Sample TM1 cube,Target,2026-05,UK,IWPB_UK,ECL,ECLs,-1.3
+Sample TM1 cube,Target,2026-05,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.848
+Sample TM1 cube,Target,2026-05,UK,IWPB_UK,OPX_VP,Variable pay,-2.18
+Sample TM1 cube,Target,2026-05,UK,IWPB_UK,OPX_IC,Indirect costs,-11.772
+Sample TM1 cube,PY,2026-05,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,13.975
+Sample TM1 cube,PY,2026-05,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,5.59
+Sample TM1 cube,PY,2026-05,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.935
+Sample TM1 cube,PY,2026-05,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.6
+Sample TM1 cube,PY,2026-05,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,5.486
+Sample TM1 cube,PY,2026-05,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,8.44
+Sample TM1 cube,PY,2026-05,UK,IWPB_UK,WLT_INS,Wealth · Insurance,7.174
+Sample TM1 cube,PY,2026-05,UK,IWPB_UK,ECL,ECLs,-1.1
+Sample TM1 cube,PY,2026-05,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.236
+Sample TM1 cube,PY,2026-05,UK,IWPB_UK,OPX_VP,Variable pay,-2.01
+Sample TM1 cube,PY,2026-05,UK,IWPB_UK,OPX_IC,Indirect costs,-10.854
+Sample TM1 cube,Actual,2026-06,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,12.3318
+Sample TM1 cube,Actual,2026-06,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.9327
+Sample TM1 cube,Actual,2026-06,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.7075
+Sample TM1 cube,Actual,2026-06,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,1.02
+Sample TM1 cube,Actual,2026-06,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.4974
+Sample TM1 cube,Actual,2026-06,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.996
+Sample TM1 cube,Actual,2026-06,UK,IWPB_UK,WLT_INS,Wealth · Insurance,8.4966
+Sample TM1 cube,Actual,2026-06,UK,IWPB_UK,ECL,ECLs,-0.714
+Sample TM1 cube,Actual,2026-06,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.344
+Sample TM1 cube,Actual,2026-06,UK,IWPB_UK,OPX_VP,Variable pay,-2.04
+Sample TM1 cube,Actual,2026-06,UK,IWPB_UK,OPX_IC,Indirect costs,-11.016
+Sample TM1 cube,Target,2026-06,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,12.5307
+Sample TM1 cube,Target,2026-06,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,5.0123
+Sample TM1 cube,Target,2026-06,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.735
+Sample TM1 cube,Target,2026-06,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.816
+Sample TM1 cube,Target,2026-06,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.4974
+Sample TM1 cube,Target,2026-06,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.996
+Sample TM1 cube,Target,2026-06,UK,IWPB_UK,WLT_INS,Wealth · Insurance,8.4966
+Sample TM1 cube,Target,2026-06,UK,IWPB_UK,ECL,ECLs,-1.326
+Sample TM1 cube,Target,2026-06,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-8.005
+Sample TM1 cube,Target,2026-06,UK,IWPB_UK,OPX_VP,Variable pay,-2.2236
+Sample TM1 cube,Target,2026-06,UK,IWPB_UK,OPX_IC,Indirect costs,-12.0074
+Sample TM1 cube,PY,2026-06,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,14.2545
+Sample TM1 cube,PY,2026-06,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,5.7018
+Sample TM1 cube,PY,2026-06,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.9737
+Sample TM1 cube,PY,2026-06,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.612
+Sample TM1 cube,PY,2026-06,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,5.5957
+Sample TM1 cube,PY,2026-06,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,8.6088
+Sample TM1 cube,PY,2026-06,UK,IWPB_UK,WLT_INS,Wealth · Insurance,7.3175
+Sample TM1 cube,PY,2026-06,UK,IWPB_UK,ECL,ECLs,-1.122
+Sample TM1 cube,PY,2026-06,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.3807
+Sample TM1 cube,PY,2026-06,UK,IWPB_UK,OPX_VP,Variable pay,-2.0502
+Sample TM1 cube,PY,2026-06,UK,IWPB_UK,OPX_IC,Indirect costs,-11.0711
+Sample TM1 cube,Actual,2026-07,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,12.09
+Sample TM1 cube,Actual,2026-07,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.836
+Sample TM1 cube,Actual,2026-07,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.674
+Sample TM1 cube,Actual,2026-07,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,1.0
+Sample TM1 cube,Actual,2026-07,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.37
+Sample TM1 cube,Actual,2026-07,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.8
+Sample TM1 cube,Actual,2026-07,UK,IWPB_UK,WLT_INS,Wealth · Insurance,8.33
+Sample TM1 cube,Actual,2026-07,UK,IWPB_UK,ECL,ECLs,-0.7
+Sample TM1 cube,Actual,2026-07,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.2
+Sample TM1 cube,Actual,2026-07,UK,IWPB_UK,OPX_VP,Variable pay,-2.0
+Sample TM1 cube,Actual,2026-07,UK,IWPB_UK,OPX_IC,Indirect costs,-10.8
+Sample TM1 cube,Target,2026-07,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,12.285
+Sample TM1 cube,Target,2026-07,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.914
+Sample TM1 cube,Target,2026-07,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.701
+Sample TM1 cube,Target,2026-07,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.8
+Sample TM1 cube,Target,2026-07,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.37
+Sample TM1 cube,Target,2026-07,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.8
+Sample TM1 cube,Target,2026-07,UK,IWPB_UK,WLT_INS,Wealth · Insurance,8.33
+Sample TM1 cube,Target,2026-07,UK,IWPB_UK,ECL,ECLs,-1.3
+Sample TM1 cube,Target,2026-07,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.848
+Sample TM1 cube,Target,2026-07,UK,IWPB_UK,OPX_VP,Variable pay,-2.18
+Sample TM1 cube,Target,2026-07,UK,IWPB_UK,OPX_IC,Indirect costs,-11.772
+Sample TM1 cube,PY,2026-07,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,13.975
+Sample TM1 cube,PY,2026-07,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,5.59
+Sample TM1 cube,PY,2026-07,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.935
+Sample TM1 cube,PY,2026-07,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.6
+Sample TM1 cube,PY,2026-07,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,5.486
+Sample TM1 cube,PY,2026-07,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,8.44
+Sample TM1 cube,PY,2026-07,UK,IWPB_UK,WLT_INS,Wealth · Insurance,7.174
+Sample TM1 cube,PY,2026-07,UK,IWPB_UK,ECL,ECLs,-1.1
+Sample TM1 cube,PY,2026-07,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.236
+Sample TM1 cube,PY,2026-07,UK,IWPB_UK,OPX_VP,Variable pay,-2.01
+Sample TM1 cube,PY,2026-07,UK,IWPB_UK,OPX_IC,Indirect costs,-10.854
+Sample TM1 cube,Actual,2026-08,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,12.4527
+Sample TM1 cube,Actual,2026-08,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.9811
+Sample TM1 cube,Actual,2026-08,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.7242
+Sample TM1 cube,Actual,2026-08,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,1.03
+Sample TM1 cube,Actual,2026-08,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.5611
+Sample TM1 cube,Actual,2026-08,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,10.094
+Sample TM1 cube,Actual,2026-08,UK,IWPB_UK,WLT_INS,Wealth · Insurance,8.5799
+Sample TM1 cube,Actual,2026-08,UK,IWPB_UK,ECL,ECLs,-0.721
+Sample TM1 cube,Actual,2026-08,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.416
+Sample TM1 cube,Actual,2026-08,UK,IWPB_UK,OPX_VP,Variable pay,-2.06
+Sample TM1 cube,Actual,2026-08,UK,IWPB_UK,OPX_IC,Indirect costs,-11.124
+Sample TM1 cube,Target,2026-08,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,12.6536
+Sample TM1 cube,Target,2026-08,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,5.0614
+Sample TM1 cube,Target,2026-08,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.752
+Sample TM1 cube,Target,2026-08,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.824
+Sample TM1 cube,Target,2026-08,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.5611
+Sample TM1 cube,Target,2026-08,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,10.094
+Sample TM1 cube,Target,2026-08,UK,IWPB_UK,WLT_INS,Wealth · Insurance,8.5799
+Sample TM1 cube,Target,2026-08,UK,IWPB_UK,ECL,ECLs,-1.339
+Sample TM1 cube,Target,2026-08,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-8.0834
+Sample TM1 cube,Target,2026-08,UK,IWPB_UK,OPX_VP,Variable pay,-2.2454
+Sample TM1 cube,Target,2026-08,UK,IWPB_UK,OPX_IC,Indirect costs,-12.1252
+Sample TM1 cube,PY,2026-08,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,14.3942
+Sample TM1 cube,PY,2026-08,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,5.7577
+Sample TM1 cube,PY,2026-08,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.993
+Sample TM1 cube,PY,2026-08,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.618
+Sample TM1 cube,PY,2026-08,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,5.6506
+Sample TM1 cube,PY,2026-08,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,8.6932
+Sample TM1 cube,PY,2026-08,UK,IWPB_UK,WLT_INS,Wealth · Insurance,7.3892
+Sample TM1 cube,PY,2026-08,UK,IWPB_UK,ECL,ECLs,-1.133
+Sample TM1 cube,PY,2026-08,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.4531
+Sample TM1 cube,PY,2026-08,UK,IWPB_UK,OPX_VP,Variable pay,-2.0703
+Sample TM1 cube,PY,2026-08,UK,IWPB_UK,OPX_IC,Indirect costs,-11.1796
+Sample TM1 cube,Actual,2026-09,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,12.09
+Sample TM1 cube,Actual,2026-09,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.836
+Sample TM1 cube,Actual,2026-09,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.674
+Sample TM1 cube,Actual,2026-09,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,1.0
+Sample TM1 cube,Actual,2026-09,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.37
+Sample TM1 cube,Actual,2026-09,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.8
+Sample TM1 cube,Actual,2026-09,UK,IWPB_UK,WLT_INS,Wealth · Insurance,8.33
+Sample TM1 cube,Actual,2026-09,UK,IWPB_UK,ECL,ECLs,-0.7
+Sample TM1 cube,Actual,2026-09,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.2
+Sample TM1 cube,Actual,2026-09,UK,IWPB_UK,OPX_VP,Variable pay,-2.0
+Sample TM1 cube,Actual,2026-09,UK,IWPB_UK,OPX_IC,Indirect costs,-10.8
+Sample TM1 cube,Target,2026-09,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,12.285
+Sample TM1 cube,Target,2026-09,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,4.914
+Sample TM1 cube,Target,2026-09,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.701
+Sample TM1 cube,Target,2026-09,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.8
+Sample TM1 cube,Target,2026-09,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.37
+Sample TM1 cube,Target,2026-09,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.8
+Sample TM1 cube,Target,2026-09,UK,IWPB_UK,WLT_INS,Wealth · Insurance,8.33
+Sample TM1 cube,Target,2026-09,UK,IWPB_UK,ECL,ECLs,-1.3
+Sample TM1 cube,Target,2026-09,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.848
+Sample TM1 cube,Target,2026-09,UK,IWPB_UK,OPX_VP,Variable pay,-2.18
+Sample TM1 cube,Target,2026-09,UK,IWPB_UK,OPX_IC,Indirect costs,-11.772
+Sample TM1 cube,PY,2026-09,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,13.975
+Sample TM1 cube,PY,2026-09,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,5.59
+Sample TM1 cube,PY,2026-09,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.935
+Sample TM1 cube,PY,2026-09,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.6
+Sample TM1 cube,PY,2026-09,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,5.486
+Sample TM1 cube,PY,2026-09,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,8.44
+Sample TM1 cube,PY,2026-09,UK,IWPB_UK,WLT_INS,Wealth · Insurance,7.174
+Sample TM1 cube,PY,2026-09,UK,IWPB_UK,ECL,ECLs,-1.1
+Sample TM1 cube,PY,2026-09,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.236
+Sample TM1 cube,PY,2026-09,UK,IWPB_UK,OPX_VP,Variable pay,-2.01
+Sample TM1 cube,PY,2026-09,UK,IWPB_UK,OPX_IC,Indirect costs,-10.854
+Sample TM1 cube,Actual,2026-10,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,13.4199
+Sample TM1 cube,Actual,2026-10,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,5.368
+Sample TM1 cube,Actual,2026-10,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.8581
+Sample TM1 cube,Actual,2026-10,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,1.11
+Sample TM1 cube,Actual,2026-10,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,7.0707
+Sample TM1 cube,Actual,2026-10,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,10.878
+Sample TM1 cube,Actual,2026-10,UK,IWPB_UK,WLT_INS,Wealth · Insurance,9.2463
+Sample TM1 cube,Actual,2026-10,UK,IWPB_UK,ECL,ECLs,-0.777
+Sample TM1 cube,Actual,2026-10,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-7.992
+Sample TM1 cube,Actual,2026-10,UK,IWPB_UK,OPX_VP,Variable pay,-2.22
+Sample TM1 cube,Actual,2026-10,UK,IWPB_UK,OPX_IC,Indirect costs,-11.988
+Sample TM1 cube,Target,2026-10,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,13.6364
+Sample TM1 cube,Target,2026-10,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,5.4545
+Sample TM1 cube,Target,2026-10,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,1.8881
+Sample TM1 cube,Target,2026-10,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.888
+Sample TM1 cube,Target,2026-10,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,7.0707
+Sample TM1 cube,Target,2026-10,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,10.878
+Sample TM1 cube,Target,2026-10,UK,IWPB_UK,WLT_INS,Wealth · Insurance,9.2463
+Sample TM1 cube,Target,2026-10,UK,IWPB_UK,ECL,ECLs,-1.443
+Sample TM1 cube,Target,2026-10,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-8.7113
+Sample TM1 cube,Target,2026-10,UK,IWPB_UK,OPX_VP,Variable pay,-2.4198
+Sample TM1 cube,Target,2026-10,UK,IWPB_UK,OPX_IC,Indirect costs,-13.0669
+Sample TM1 cube,PY,2026-10,UK,IWPB_UK,NII_RETAIL,Banking NII o/w Retail,15.5122
+Sample TM1 cube,PY,2026-10,UK,IWPB_UK,NII_PB,Banking NII o/w Private Bank,6.2049
+Sample TM1 cube,PY,2026-10,UK,IWPB_UK,NII_OTH,Banking NII o/w Others,2.1478
+Sample TM1 cube,PY,2026-10,UK,IWPB_UK,FEE_RETAIL,Retail Banking fees,0.666
+Sample TM1 cube,PY,2026-10,UK,IWPB_UK,WLT_INV,Wealth · Investment Distribution,6.0895
+Sample TM1 cube,PY,2026-10,UK,IWPB_UK,WLT_PB,Wealth · Private Bank,9.3684
+Sample TM1 cube,PY,2026-10,UK,IWPB_UK,WLT_INS,Wealth · Insurance,7.9631
+Sample TM1 cube,PY,2026-10,UK,IWPB_UK,ECL,ECLs,-1.221
+Sample TM1 cube,PY,2026-10,UK,IWPB_UK,OPX_DC,"Direct cost ex VP, CC, GT",-8.032
+Sample TM1 cube,PY,2026-10,UK,IWPB_UK,OPX_VP,Variable pay,-2.2311
+Sample TM1 cube,PY,2026-10,UK,IWPB_UK,OPX_IC,Indirect costs,-12.0479

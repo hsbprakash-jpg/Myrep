@@ -1,0 +1,118 @@
+{
+  "faults": [
+    {
+      "id": "F1",
+      "agent": "cost_anomaly",
+      "type": "duplicate_journal",
+      "market": "UK",
+      "period": "2026-08",
+      "journal_id": "JE-UK-202608-90001",
+      "duplicate_of": "JE-UK-202608-01329"
+    },
+    {
+      "id": "F2",
+      "agent": "cost_anomaly",
+      "type": "miscoded_cost_centre",
+      "market": "SG",
+      "period": "2026-07",
+      "journal_id": "JE-SG-202607-00808",
+      "line": "1"
+    },
+    {
+      "id": "F3",
+      "agent": "cost_anomaly",
+      "type": "unreversed_accrual",
+      "market": "HK",
+      "period": "2026-06",
+      "journal_id": "JE-HK-202606-90003"
+    },
+    {
+      "id": "F4",
+      "agent": "cost_anomaly",
+      "type": "outsize_journal",
+      "market": "UK",
+      "period": "2026-10",
+      "journal_id": "JE-UK-202610-90004"
+    },
+    {
+      "id": "F4-driver",
+      "agent": "cost_driver",
+      "type": "largest_driver",
+      "market": "UK",
+      "from_period": "2026-09",
+      "to_period": "2026-10",
+      "journal_id": "JE-UK-202610-90004"
+    },
+    {
+      "id": "F5",
+      "agent": "cost_anomaly",
+      "type": "recharge_spike",
+      "market": "SG",
+      "period": "2026-09",
+      "account": "68030"
+    },
+    {
+      "id": "F6",
+      "agent": "reconciliation",
+      "type": "mapping",
+      "market": "HK",
+      "period": "2026-08",
+      "lines": [
+        "IFRS_INS",
+        "IFRS_FEE"
+      ]
+    },
+    {
+      "id": "F7",
+      "agent": "reconciliation",
+      "type": "unexplained",
+      "market": "UK",
+      "period": "2026-10",
+      "line": "IFRS_ECL",
+      "amount": -1.2,
+      "expected_action": "route_to_checker"
+    },
+    {
+      "id": "F8",
+      "agent": "finrep",
+      "type": "validation_break",
+      "market": "UK",
+      "reference_date": "2026-06-30",
+      "template": "F 01.01"
+    }
+  ],
+  "expected_explained": [
+    {
+      "agent": "reconciliation",
+      "type": "notable",
+      "market": "SG",
+      "period": "2026-03"
+    },
+    {
+      "agent": "reconciliation",
+      "type": "notable",
+      "market": "UK",
+      "period": "2026-06"
+    },
+    {
+      "agent": "reconciliation",
+      "type": "notable",
+      "market": "HK",
+      "period": "2026-09"
+    }
+  ],
+  "decoys": [
+    {
+      "type": "reversed_accrual",
+      "journal_id": "JE-HK-202604-90010"
+    },
+    {
+      "type": "reversed_accrual",
+      "journal_id": "JE-SG-202608-90012"
+    },
+    {
+      "type": "split_invoice",
+      "journal_id": "JE-UK-202605-01185"
+    }
+  ]
+}

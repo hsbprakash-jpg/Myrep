@@ -463,6 +463,10 @@ def main():
               ("Fusion cost detail", fusion), ("Reconciliation", recon)]
     for title, rows in tables:
         write_csv(title.lower().replace(" ", "_") + ".csv", rows)
+    write_csv("notable_items_register.csv", [
+        {"market": mk, "period": f"{YEAR}-{MONTHS.index(mo) + 1:02d}", "item_code": code, "description": name,
+         "amount_usd_m": amt, "ifrs_line": "IFRS_OOI" if kind == "income" else "IFRS_OTHX",
+         "approved_by": "[Notable items committee]"} for mk, mo, code, name, amt, kind in NOTABLES])
     write_xlsx(tables)
     breaks = [r for r in recon if r["status"] != "Tied"]
     for title, rows in tables:

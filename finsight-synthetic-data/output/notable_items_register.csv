@@ -1,0 +1,4 @@
+market,period,item_code,description,amount_usd_m,ifrs_line,approved_by
+SG,2026-03,NOT_DISPOSAL,Gain on disposal of branch property,6.0,IFRS_OOI,[Notable items committee]
+UK,2026-06,NOT_REDRESS,Customer redress provision,-12.0,IFRS_OTHX,[Notable items committee]
+HK,2026-09,NOT_RESTRUCT,Restructuring costs,-8.5,IFRS_OTHX,[Notable items committee]

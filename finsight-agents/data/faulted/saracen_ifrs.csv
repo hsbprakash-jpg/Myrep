@@ -1,0 +1,451 @@
+scenario,version,period,market,legal_entity,line_code,line_name,measure,amount_periodic,amount_ytd,unit
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,15.3182,15.3182,USD m
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,15.5532,15.5532,USD m
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_INS,Insurance service result,Periodic and YTD,7.3828,7.3828,USD m
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.4738,0.4738,USD m
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_TOI,Total operating income,Periodic and YTD,38.728,38.728,USD m
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.564,-0.564,USD m
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-8.7537,-8.7537,USD m
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-12.8664,-12.8664,USD m
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.5979,-1.5979,USD m
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-23.218,-23.218,USD m
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,14.946,14.946,USD m
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.82,7.82,USD bn
+IFRS,Actual,2026-01,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,23.92,23.92,USD bn
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,14.9923,30.3106,USD m
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,15.2223,30.7756,USD m
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_INS,Insurance service result,Periodic and YTD,7.2257,14.6084,USD m
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.4637,0.9374,USD m
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_TOI,Total operating income,Periodic and YTD,37.904,76.632,USD m
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.552,-1.116,USD m
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-8.3678,-17.1216,USD m
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-12.966,-25.8324,USD m
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.3902,-2.9881,USD m
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-22.724,-45.942,USD m
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,14.628,29.574,USD m
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.04,8.04,USD bn
+IFRS,Actual,2026-02,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,23.94,23.94,USD bn
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,16.459,46.7695,USD m
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,16.7115,47.487,USD m
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_INS,Insurance service result,Periodic and YTD,7.9325,22.541,USD m
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.509,1.4465,USD m
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_TOI,Total operating income,Periodic and YTD,41.612,118.244,USD m
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.606,-1.722,USD m
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-9.0813,-26.2029,USD m
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-14.404,-40.2363,USD m
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.4617,-4.4498,USD m
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-24.947,-70.889,USD m
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,16.059,45.633,USD m
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.26,8.26,USD bn
+IFRS,Actual,2026-03,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,23.96,23.96,USD bn
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,15.8071,62.5766,USD m
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,16.0496,63.5366,USD m
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_INS,Insurance service result,Periodic and YTD,7.6184,30.1594,USD m
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.4889,1.9354,USD m
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_TOI,Total operating income,Periodic and YTD,39.964,158.208,USD m
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.582,-2.304,USD m
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-8.7957,-34.9985,USD m
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-13.5862,-53.8225,USD m
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.5772,-6.027,USD m
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-23.959,-94.848,USD m
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,15.423,61.056,USD m
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.48,8.48,USD bn
+IFRS,Actual,2026-04,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,23.98,23.98,USD bn
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,16.296,78.8726,USD m
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,16.546,80.0826,USD m
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_INS,Insurance service result,Periodic and YTD,7.854,38.0134,USD m
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.504,2.4394,USD m
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_TOI,Total operating income,Periodic and YTD,41.2,199.408,USD m
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.6,-2.904,USD m
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-9.1456,-44.1441,USD m
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-13.9404,-67.7629,USD m
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.6141,-7.641,USD m
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-24.7,-119.548,USD m
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,15.9,76.956,USD m
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.7,8.7,USD bn
+IFRS,Actual,2026-05,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,24.0,24.0,USD bn
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,16.6219,95.4946,USD m
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,16.8769,96.9596,USD m
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_INS,Insurance service result,Periodic and YTD,8.0111,46.0244,USD m
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.5141,2.9534,USD m
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_TOI,Total operating income,Periodic and YTD,42.024,241.432,USD m
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.612,-3.516,USD m
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-9.3436,-53.4876,USD m
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-14.2765,-82.0394,USD m
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.5739,-9.215,USD m
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-25.194,-144.742,USD m
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,16.218,93.174,USD m
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.92,8.92,USD bn
+IFRS,Actual,2026-06,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,24.02,24.02,USD bn
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,16.296,111.7906,USD m
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,16.546,113.5056,USD m
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_INS,Insurance service result,Periodic and YTD,7.854,53.8784,USD m
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.504,3.4574,USD m
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_TOI,Total operating income,Periodic and YTD,41.2,282.632,USD m
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.6,-4.116,USD m
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-9.2014,-62.6891,USD m
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-13.9051,-95.9445,USD m
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.5934,-10.8084,USD m
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-24.7,-169.442,USD m
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,15.9,109.074,USD m
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,9.14,9.14,USD bn
+IFRS,Actual,2026-07,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,24.04,24.04,USD bn
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,16.7849,128.5754,USD m
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,19.0424,132.5479,USD m
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_INS,Insurance service result,Periodic and YTD,6.0896,59.9681,USD m
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.5191,3.9766,USD m
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_TOI,Total operating income,Periodic and YTD,42.436,325.068,USD m
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.618,-4.734,USD m
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-9.433,-72.1221,USD m
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-14.4224,-110.3669,USD m
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.5856,-12.394,USD m
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-25.441,-194.883,USD m
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,16.377,125.451,USD m
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,9.36,9.36,USD bn
+IFRS,Actual,2026-08,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,24.06,24.06,USD bn
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,16.296,144.8714,USD m
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,16.546,149.0939,USD m
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_INS,Insurance service result,Periodic and YTD,7.854,67.8221,USD m
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.504,4.4806,USD m
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_TOI,Total operating income,Periodic and YTD,41.2,366.268,USD m
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.6,-5.334,USD m
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-9.19,-81.3121,USD m
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-13.9112,-124.2781,USD m
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.5988,-13.9927,USD m
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-8.5,-8.5,USD m
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-33.2,-228.083,USD m
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,7.4,132.851,USD m
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,9.58,9.58,USD bn
+IFRS,Actual,2026-09,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,24.08,24.08,USD bn
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_NII,Net interest income,Periodic and YTD,18.0886,162.96,USD m
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_FEE,Net fee income,Periodic and YTD,18.3661,167.4600,USD m
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_INS,Insurance service result,Periodic and YTD,8.7179,76.5400,USD m
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.5594,5.04,USD m
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_TOI,Total operating income,Periodic and YTD,45.732,412.0,USD m
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.666,-6.0,USD m
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-9.888,-91.2001,USD m
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-15.7522,-140.0304,USD m
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.7768,-15.7695,USD m
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,-8.5,USD m
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-27.417,-255.5,USD m
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_PBT,Profit before tax,Periodic and YTD,17.649,150.5,USD m
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,9.8,9.8,USD bn
+IFRS,Actual,2026-10,HK,LE_HK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,24.1,24.1,USD bn
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,12.9476,12.9476,USD m
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,11.765,11.765,USD m
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_INS,Insurance service result,Periodic and YTD,5.625,5.625,USD m
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.4004,0.4004,USD m
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_TOI,Total operating income,Periodic and YTD,30.738,30.738,USD m
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.376,-0.376,USD m
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-5.8482,-5.8482,USD m
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_GA,General and administrative expenses,Periodic and YTD,-8.8117,-8.8117,USD m
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.1322,-1.1322,USD m
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-15.792,-15.792,USD m
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,14.57,14.57,USD m
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,6.07,6.07,USD bn
+IFRS,Actual,2026-01,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.53,16.53,USD bn
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,12.6721,25.6196,USD m
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,11.5147,23.2798,USD m
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_INS,Insurance service result,Periodic and YTD,5.5053,11.1302,USD m
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.3919,0.7924,USD m
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_TOI,Total operating income,Periodic and YTD,30.084,60.822,USD m
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.368,-0.744,USD m
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-5.6771,-11.5253,USD m
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_GA,General and administrative expenses,Periodic and YTD,-8.8291,-17.6408,USD m
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-0.9498,-2.082,USD m
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-15.456,-31.248,USD m
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,14.26,28.83,USD m
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,6.24,6.24,USD bn
+IFRS,Actual,2026-02,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.56,16.56,USD bn
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,13.9117,39.5314,USD m
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,12.6412,35.9209,USD m
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_INS,Insurance service result,Periodic and YTD,6.0438,17.1741,USD m
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.4303,1.2226,USD m
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_OOI,Other operating income,Periodic and YTD,6.0,6.0,USD m
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_TOI,Total operating income,Periodic and YTD,39.027,99.849,USD m
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.404,-1.148,USD m
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-6.3053,-17.8306,USD m
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_GA,General and administrative expenses,Periodic and YTD,-9.5284,-27.1691,USD m
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.1343,-3.2163,USD m
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-16.968,-48.216,USD m
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,21.655,50.485,USD m
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,6.41,6.41,USD bn
+IFRS,Actual,2026-03,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.59,16.59,USD bn
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,13.3608,52.8922,USD m
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,12.1405,48.0614,USD m
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_INS,Insurance service result,Periodic and YTD,5.8045,22.9786,USD m
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.4132,1.6358,USD m
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_OOI,Other operating income,Periodic and YTD,0,6.0,USD m
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_TOI,Total operating income,Periodic and YTD,31.719,131.568,USD m
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.388,-1.536,USD m
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-6.008,-23.8386,USD m
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_GA,General and administrative expenses,Periodic and YTD,-9.2096,-36.3787,USD m
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.0784,-4.2947,USD m
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-16.296,-64.512,USD m
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,15.035,65.52,USD m
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,6.58,6.58,USD bn
+IFRS,Actual,2026-04,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.62,16.62,USD bn
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,13.774,66.6662,USD m
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,12.516,60.5774,USD m
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_INS,Insurance service result,Periodic and YTD,5.984,28.9626,USD m
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.426,2.0618,USD m
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_OOI,Other operating income,Periodic and YTD,0,6.0,USD m
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_TOI,Total operating income,Periodic and YTD,32.7,164.268,USD m
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.4,-1.936,USD m
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-6.2248,-30.0634,USD m
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_GA,General and administrative expenses,Periodic and YTD,-9.6153,-45.994,USD m
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-0.9599,-5.2546,USD m
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-16.8,-81.312,USD m
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,15.5,81.02,USD m
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,6.75,6.75,USD bn
+IFRS,Actual,2026-05,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.65,16.65,USD bn
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,14.0495,80.7156,USD m
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,12.7663,73.3438,USD m
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_INS,Insurance service result,Periodic and YTD,6.1037,35.0662,USD m
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.4345,2.4964,USD m
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_OOI,Other operating income,Periodic and YTD,0,6.0,USD m
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_TOI,Total operating income,Periodic and YTD,33.354,197.622,USD m
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.408,-2.344,USD m
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-6.3167,-36.3802,USD m
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_GA,General and administrative expenses,Periodic and YTD,-9.7624,-55.7563,USD m
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.0569,-6.3115,USD m
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-17.136,-98.448,USD m
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,15.81,96.83,USD m
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,6.92,6.92,USD bn
+IFRS,Actual,2026-06,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.68,16.68,USD bn
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,13.774,94.4896,USD m
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,12.516,85.8598,USD m
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_INS,Insurance service result,Periodic and YTD,5.984,41.0502,USD m
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.426,2.9224,USD m
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_OOI,Other operating income,Periodic and YTD,0,6.0,USD m
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_TOI,Total operating income,Periodic and YTD,32.7,230.322,USD m
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.4,-2.744,USD m
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-6.1826,-42.5628,USD m
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_GA,General and administrative expenses,Periodic and YTD,-9.57,-65.3263,USD m
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.0474,-7.3589,USD m
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-16.8,-115.248,USD m
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,15.5,112.33,USD m
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.09,7.09,USD bn
+IFRS,Actual,2026-07,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.71,16.71,USD bn
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,14.1872,108.6769,USD m
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,12.8915,98.7512,USD m
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_INS,Insurance service result,Periodic and YTD,6.1635,47.2138,USD m
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.4388,3.3611,USD m
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_OOI,Other operating income,Periodic and YTD,0,6.0,USD m
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_TOI,Total operating income,Periodic and YTD,33.681,264.003,USD m
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.412,-3.156,USD m
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-6.4559,-49.0187,USD m
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_GA,General and administrative expenses,Periodic and YTD,-9.7626,-75.0889,USD m
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.0855,-8.4444,USD m
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-17.304,-132.552,USD m
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,15.965,128.295,USD m
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.26,7.26,USD bn
+IFRS,Actual,2026-08,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.74,16.74,USD bn
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,13.774,122.4509,USD m
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,12.516,111.2672,USD m
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_INS,Insurance service result,Periodic and YTD,5.984,53.1978,USD m
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.426,3.7871,USD m
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_OOI,Other operating income,Periodic and YTD,0,6.0,USD m
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_TOI,Total operating income,Periodic and YTD,32.7,296.703,USD m
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.4,-3.556,USD m
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-6.2342,-55.2529,USD m
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_GA,General and administrative expenses,Periodic and YTD,-9.5904,-84.6793,USD m
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-0.9754,-9.4198,USD m
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-16.8,-149.352,USD m
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,15.5,143.795,USD m
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.43,7.43,USD bn
+IFRS,Actual,2026-09,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.77,16.77,USD bn
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_NII,Net interest income,Periodic and YTD,15.2891,137.74,USD m
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_FEE,Net fee income,Periodic and YTD,13.8928,125.16,USD m
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_INS,Insurance service result,Periodic and YTD,6.6422,59.84,USD m
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.4729,4.26,USD m
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_OOI,Other operating income,Periodic and YTD,0,6.0,USD m
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_TOI,Total operating income,Periodic and YTD,36.297,333.0,USD m
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.444,-4.0,USD m
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-6.908,-62.1609,USD m
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_GA,General and administrative expenses,Periodic and YTD,-10.622,-95.3012,USD m
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.1181,-10.5379,USD m
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-18.648,-168.0,USD m
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_PBT,Profit before tax,Periodic and YTD,17.205,161.0,USD m
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.6,7.6,USD bn
+IFRS,Actual,2026-10,SG,LE_SG01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,16.8,16.8,USD bn
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,16.9595,16.9595,USD m
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,16.1398,16.1398,USD m
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_INS,Insurance service result,Periodic and YTD,7.8302,7.8302,USD m
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.5245,0.5245,USD m
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_TOI,Total operating income,Periodic and YTD,41.454,41.454,USD m
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.658,-0.658,USD m
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-7.0369,-7.0369,USD m
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-10.5493,-10.5493,USD m
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.2138,-1.2138,USD m
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-18.8,-18.8,USD m
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,21.996,21.996,USD m
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.49,7.49,USD bn
+IFRS,Actual,2026-01,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.41,22.41,USD bn
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,16.5986,33.5581,USD m
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,15.7964,31.9362,USD m
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_INS,Insurance service result,Periodic and YTD,7.6636,15.4938,USD m
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.5134,1.0379,USD m
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_TOI,Total operating income,Periodic and YTD,40.572,82.026,USD m
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.644,-1.302,USD m
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-6.8408,-13.8777,USD m
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-10.4738,-21.0232,USD m
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.0853,-2.2991,USD m
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-18.4,-37.2,USD m
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,21.528,43.524,USD m
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.68,7.68,USD bn
+IFRS,Actual,2026-02,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.42,22.42,USD bn
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,18.2224,51.7805,USD m
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,17.3417,49.2779,USD m
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_INS,Insurance service result,Periodic and YTD,8.4133,23.9071,USD m
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.5636,1.6015,USD m
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_TOI,Total operating income,Periodic and YTD,44.541,126.567,USD m
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.707,-2.009,USD m
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-7.4071,-21.2848,USD m
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-11.4924,-32.5156,USD m
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.3005,-3.5996,USD m
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-20.2,-57.4,USD m
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,23.634,67.158,USD m
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,7.87,7.87,USD bn
+IFRS,Actual,2026-03,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.43,22.43,USD bn
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,17.5007,69.2813,USD m
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,16.6549,65.9328,USD m
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_INS,Insurance service result,Periodic and YTD,8.0801,31.9872,USD m
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.5413,2.1427,USD m
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_TOI,Total operating income,Periodic and YTD,42.777,169.344,USD m
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.679,-2.688,USD m
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-7.1746,-28.4594,USD m
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-10.9843,-43.4999,USD m
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.2411,-4.8407,USD m
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-19.4,-76.8,USD m
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,22.698,89.856,USD m
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.06,8.06,USD bn
+IFRS,Actual,2026-04,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.44,22.44,USD bn
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,18.042,87.3233,USD m
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,17.17,83.1028,USD m
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_INS,Insurance service result,Periodic and YTD,8.33,40.3172,USD m
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.558,2.7007,USD m
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_TOI,Total operating income,Periodic and YTD,44.1,213.444,USD m
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.7,-3.388,USD m
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-7.2728,-35.7322,USD m
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-11.5974,-55.0973,USD m
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.1299,-5.9705,USD m
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,0.0,USD m
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-20.0,-96.8,USD m
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,23.4,113.256,USD m
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.25,8.25,USD bn
+IFRS,Actual,2026-05,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.45,22.45,USD bn
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,18.4028,105.7261,USD m
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,17.5134,100.6162,USD m
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_INS,Insurance service result,Periodic and YTD,8.4966,48.8138,USD m
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.5692,3.2699,USD m
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_TOI,Total operating income,Periodic and YTD,44.982,258.426,USD m
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.714,-4.102,USD m
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-7.3906,-43.1228,USD m
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-11.7386,-66.8359,USD m
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.2708,-7.2414,USD m
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-12.0,-12.0,USD m
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-32.4,-129.2,USD m
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,11.868,125.124,USD m
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.44,8.44,USD bn
+IFRS,Actual,2026-06,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.46,22.46,USD bn
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,18.042,123.7681,USD m
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,17.17,117.7862,USD m
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_INS,Insurance service result,Periodic and YTD,8.33,57.1438,USD m
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.558,3.8279,USD m
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_TOI,Total operating income,Periodic and YTD,44.1,302.526,USD m
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.7,-4.802,USD m
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-7.4675,-50.5903,USD m
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-11.172,-78.0078,USD m
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.3605,-8.6019,USD m
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,-12.0,USD m
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-20.0,-149.2,USD m
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,23.4,148.524,USD m
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.63,8.63,USD bn
+IFRS,Actual,2026-07,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.47,22.47,USD bn
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,18.5833,142.3514,USD m
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,17.6851,135.4713,USD m
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_INS,Insurance service result,Periodic and YTD,8.5799,65.7237,USD m
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.5747,4.4026,USD m
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_TOI,Total operating income,Periodic and YTD,45.423,347.949,USD m
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.721,-5.523,USD m
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-7.6039,-58.1943,USD m
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-11.6414,-89.6493,USD m
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.3546,-9.9565,USD m
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,-12.0,USD m
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-20.6,-169.8,USD m
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,24.102,172.626,USD m
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,8.82,8.82,USD bn
+IFRS,Actual,2026-08,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.48,22.48,USD bn
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,18.042,160.3934,USD m
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,17.17,152.6413,USD m
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_INS,Insurance service result,Periodic and YTD,8.33,74.0537,USD m
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.558,4.9606,USD m
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_TOI,Total operating income,Periodic and YTD,44.1,392.049,USD m
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-0.7,-6.223,USD m
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-7.3307,-65.525,USD m
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-11.3715,-101.0208,USD m
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.2977,-11.2542,USD m
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,-12.0,USD m
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-20.0,-189.8,USD m
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,23.4,196.026,USD m
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,9.01,9.01,USD bn
+IFRS,Actual,2026-09,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.49,22.49,USD bn
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_NII,Net interest income,Periodic and YTD,20.0266,180.42,USD m
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_FEE,Net fee income,Periodic and YTD,19.0587,171.7,USD m
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_INS,Insurance service result,Periodic and YTD,9.2463,83.3,USD m
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_FVTPL,Net income from financial instruments at FVTPL,Periodic and YTD,0.6194,5.58,USD m
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_OOI,Other operating income,Periodic and YTD,0,0.0,USD m
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_TOI,Total operating income,Periodic and YTD,48.951,441.0,USD m
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_ECL,Change in expected credit losses,Periodic and YTD,-1.9770,-8.2000,USD m
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_STAFF,Employee compensation and benefits,Periodic and YTD,-8.195,-73.72,USD m
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_GA,General and administrative expenses,Periodic and YTD,-12.4367,-113.4576,USD m
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_DA,Depreciation and amortisation,Periodic and YTD,-1.5682,-12.8224,USD m
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_OTHX,Other operating expenses (notable),Periodic and YTD,-0.0,-12.0,USD m
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_OPEX,Total operating expenses,Periodic and YTD,-22.2,-212.0,USD m
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_PBT,Profit before tax,Periodic and YTD,24.7740,220.8000,USD m
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_LOANS,Loans and advances to customers ($bn),Month-end balance,9.2,9.2,USD bn
+IFRS,Actual,2026-10,UK,LE_UK01,IFRS_DEPS,Customer accounts ($bn),Month-end balance,22.5,22.5,USD bn
