@@ -1,4 +1,4 @@
-"""Score the four agents against the planted faults (data/answer_key.json).
+"""Score the pilot agents against the planted faults (data/answer_key.json).
 
     python3 evaluate.py            # offline playbook: the agents' checks, no API call
     python3 evaluate.py --llm      # Claude runs each agent (needs credentials; approvals auto-accepted)
@@ -33,6 +33,8 @@ def match_fault(f, x):
         return x["type"] == "validation_break" and f["template"] in x["reference"]
     if f["type"] in ("mapping", "unexplained"):
         return x["type"] == f["type"]
+    if f["type"] == "unallocated":
+        return x["type"] == "unallocated" and f["line"] in x["reference"]
     if x["type"] != f["type"]:
         return False
     return f.get("journal_id", f.get("account")) in (x["reference"], x["reference"].split(" ")[0]) or f["type"] == "recharge_spike"

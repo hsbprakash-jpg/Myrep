@@ -1,6 +1,6 @@
-# FinSight agents for Saracen and Fusion (pilot)
+# FinSight agents for Saracen, Fusion, HMI and BFA (pilot)
 
-Four agents that extend FinSight to Saracen (external reporting) and Fusion (granular cost),
+Five agents that extend FinSight to Saracen (external reporting), Fusion (granular cost) and HMI and BFA (product P&L),
 built and tested on the synthetic data in `../finsight-synthetic-data`.
 
 | Agent | Source | Owner | Release | What it does |
@@ -9,6 +9,10 @@ built and tested on the synthetic data in `../finsight-synthetic-data`.
 | FINREP | Saracen | Regulatory reporting lead | R6 | Runs FINREP validation rules and the FINREP-to-IFRS tie, routes breaks to a person, and drafts quarter-on-quarter commentary. |
 | Cost driver | Fusion | Cost controller | R4 | Explains a cost movement from the TM1 line down to cost centre, account, supplier and journal, separating planned phasing from movement beyond plan. |
 | Cost anomaly | Fusion | Cost controller | R4 | Flags duplicate journals, miscoded cost centres, unreversed accruals, outsize journals and recharge spikes before numbers reach a pack. |
+| Product | HMI, BFA | Product finance lead | R3, R5 | Checks that HMI (Hong Kong) and BFA (Singapore, UK) products sum to every TM1 MR line, routes gaps of $0.5m or more to a person, and names the products furthest behind Target. |
+
+HMI and BFA are read through their APIs by the connectors in `../finsight-connectors`. Pass `product_api=` to `tools.Data`
+to read through the API instead of files; `../finsight-connectors/test_connector.py` checks both give the same answer.
 
 ## How it is built
 
@@ -27,6 +31,7 @@ named owners. The agents use them; they don't change them.
 ## Run it
 
 ```bash
+python3 ../finsight-synthetic-data/generate_products.py   # HMI and BFA product P&L (after generate.py)
 python3 faults.py                       # build data/faulted and data/answer_key.json
 python3 evaluate.py                     # score the agents' checks (no API call)
 
@@ -52,7 +57,8 @@ check, the API's server-side fallback reruns it on another model.
 | F6 | Reconciliation | HK, Aug 2026: $2.0m of insurance service result booked under net fee income |
 | F7 | Reconciliation | UK, Oct 2026: a $1.2m ECL charge in Saracen with no TM1 equivalent |
 | F8 | FINREP | UK, Q2 2026: loans total overstated by $50m against its components |
-| Decoys | Cost anomaly | Two accruals that do reverse; one invoice legitimately split across two cost centres |
+| F9 | Product | UK, Aug 2026: BFA is missing $0.6m of credit card interest income that TM1 has |
+| Decoys | Cost anomaly, Product | Two accruals that do reverse; one invoice legitimately split across two cost centres; a product-to-product transfer in HMI that still ties |
 
 Offline playbook results (`python3 evaluate.py`):
 
@@ -62,6 +68,7 @@ Offline playbook results (`python3 evaluate.py`):
 | FINREP | F8 | none | n/a | 0 / 0 | yes |
 | Cost driver | F4 (largest driver) | none | n/a | 0 / 0 | n/a |
 | Cost anomaly | F1, F2, F3, F4, F5 | none | n/a | 0 / 0 | n/a |
+| Product | F9 | none | n/a | 0 / 0 | yes |
 
 The Claude-run version (`evaluate.py --llm`) has not been scored yet: it needs Anthropic API credentials, which
 this build environment did not have.

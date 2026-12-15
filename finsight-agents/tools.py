@@ -30,15 +30,31 @@ TOLERANCE_M = 0.05          # $m: differences below this are rounding
 CHECKER_THRESHOLD_M = 0.5   # $m: unexplained differences at or above this go to a person [threshold to confirm]
 
 
+PRODUCT_SOURCES = {"hmi": "hmi_product_pl", "bfa": "bfa_product_pl"}
+
+
 class Data:
-    def __init__(self, dataset="clean"):
+    """product_api: base URL of the HMI and BFA APIs (e.g. http://127.0.0.1:8800). When set, product tables
+    are pulled through the connectors in ../finsight-connectors instead of read from files."""
+
+    def __init__(self, dataset="clean", product_api=None):
         self.dir = DATASETS[dataset]
         self.dataset = dataset
+        self.product_api = product_api
 
     @lru_cache(maxsize=None)
     def table(self, name):
+        if self.product_api and name in PRODUCT_SOURCES.values():
+            import sys
+            sys.path.insert(0, str(HERE.parent / "finsight-connectors"))
+            import connector
+            src = next(k for k, v in PRODUCT_SOURCES.items() if v == name)
+            return connector.SOURCES[src](base_url=f"{self.product_api.rstrip('/')}/{src}").pull()
         with (self.dir / f"{name}.csv").open(encoding="utf-8") as f:
             return list(csv.DictReader(f))
+
+    def products(self):
+        return self.table("hmi_product_pl") + self.table("bfa_product_pl")
 
     def tm1(self, market, period, version="Actual"):
         return {r["mr_line"]: float(r["amount_usd_m"]) for r in self.table("tm1_reference")
@@ -307,3 +323,54 @@ def cost_drivers(d, market, from_period, to_period, top=5):
         "by_cost_centre": [{"cost_centre": f"{k[0]} {k[1]}", "movement_usd_m": round(v / 1e6, 3)} for k, v in mv(*cc)[:top]],
         "drivers_beyond_plan": drivers[:top],
     }
+
+
+# ---------------------------------------------------------------------------
+# Product agent: HMI and BFA product P&L tied to TM1, and product performance
+# ---------------------------------------------------------------------------
+REV_MR = ("NII_RETAIL", "NII_PB", "NII_OTH", "FEE_RETAIL", "WLT_INV", "WLT_PB", "WLT_INS")
+OPEX_MR = ("OPX_DC", "OPX_VP", "OPX_IC")
+
+
+def product_tieout(d, markets=("HK", "SG", "UK"), periods=MONTHS):
+    """For every market, month and MR line, the products in HMI or BFA must sum to TM1."""
+    got, src = defaultdict(float), {}
+    for r in d.products():
+        if r["version"] == "Actual":
+            got[(r["market"], r["period"], r["mr_line"])] += float(r["amount_usd_m"])
+            src[r["market"]] = r["source"]
+    out = []
+    for mk in markets:
+        for p in periods:
+            for line, tm in d.tm1(mk, p).items():
+                diff = tm - got.get((mk, p, line), 0.0)
+                if abs(diff) < TOLERANCE_M:
+                    continue
+                gap = "unallocated" if diff > 0 else "over_allocated"
+                out.append({"market": mk, "period": p, "source": src.get(mk, "?"), "mr_line": line,
+                            "tm1_usd_m": round(tm, 3), "products_usd_m": round(got.get((mk, p, line), 0.0), 3),
+                            "difference_usd_m": round(diff, 3), "class": gap,
+                            "explanation": f"{src.get(mk, '?')} products sum to {got.get((mk, p, line), 0.0):.2f}m against TM1 {tm:.2f}m on {line}: "
+                                           f"{abs(diff):.2f}m {'not allocated to any product' if diff > 0 else 'more than TM1'}",
+                            "action": "route_to_checker" if abs(diff) >= CHECKER_THRESHOLD_M else "for_review"})
+    return out
+
+
+def product_pl(d, market, from_period=MONTHS[0], to_period=MONTHS[-1]):
+    """Product P&L for one market over a range of months, against Target."""
+    agg = defaultdict(lambda: defaultdict(float))
+    names = {}
+    for r in d.products():
+        if r["market"] != market or not (from_period <= r["period"] <= to_period):
+            continue
+        k = "revenue" if r["mr_line"] in REV_MR else "ecl" if r["mr_line"] == "ECL" else "opex"
+        agg[r["product_code"]][(r["version"], k)] += float(r["amount_usd_m"])
+        names[r["product_code"]] = r["product_name"]
+    out = []
+    for p, a in agg.items():
+        pbt = {v: a[(v, "revenue")] + a[(v, "ecl")] + a[(v, "opex")] for v in ("Actual", "Target")}
+        out.append({"product": p, "name": names[p], "revenue_usd_m": round(a[("Actual", "revenue")], 2),
+                    "ecl_usd_m": round(a[("Actual", "ecl")], 2), "opex_usd_m": round(a[("Actual", "opex")], 2),
+                    "pbt_usd_m": round(pbt["Actual"], 2), "pbt_vs_target_usd_m": round(pbt["Actual"] - pbt["Target"], 2),
+                    "cost_income_ratio": round(-a[("Actual", "opex")] / a[("Actual", "revenue")], 3) if a[("Actual", "revenue")] else None})
+    return sorted(out, key=lambda x: -x["pbt_usd_m"])

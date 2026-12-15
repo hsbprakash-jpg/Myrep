@@ -1,4 +1,4 @@
-"""The four Saracen and Fusion agents.
+"""The five pilot agents for Saracen, Fusion, HMI and BFA.
 
 Each agent is Claude with a short brief and a narrow set of read-only tools from tools.py.
 It finishes by calling submit_findings, whose input is what gets scored and sent on.
@@ -60,11 +60,16 @@ TOOLS = {
     "cost_drivers": tool("cost_drivers", "Explains a cost movement between two months for one market: by category, by cost centre, and the cost centre and account lines that moved beyond the planned (TM1 Target) phasing, each with its largest journal.",
                          {"market": MKT, "from_period": PERIOD, "to_period": PERIOD}, ["market", "from_period", "to_period"],
                          lambda d, a: T.cost_drivers(d, **a)),
+    "product_tieout": tool("product_tieout", "Ties HMI (Hong Kong) and BFA (Singapore, UK) product P&L to TM1: for every market, month and MR line the products must sum to the TM1 figure. Returns each gap.",
+                           {}, [], lambda d, a: T.product_tieout(d)),
+    "product_pl": tool("product_pl", "Product P&L for one market over a range of months: revenue, ECL, costs, PBT, PBT against Target and cost-income ratio by product.",
+                       {"market": MKT, "from_period": PERIOD, "to_period": PERIOD}, ["market", "from_period", "to_period"],
+                       lambda d, a: T.product_pl(d, **a)),
 }
 
 FINDING = {"type": "object", "additionalProperties": False,
            "properties": {"market": {"type": "string"}, "period": {"type": "string"},
-                          "type": {"type": "string", "description": "notable, mapping, timing, unexplained, validation_break, duplicate_journal, miscoded_cost_centre, unreversed_accrual, outsize_journal, recharge_spike or largest_driver"},
+                          "type": {"type": "string", "description": "notable, mapping, timing, unexplained, validation_break, duplicate_journal, miscoded_cost_centre, unreversed_accrual, outsize_journal, recharge_spike or largest_driver, unallocated or over_allocated"},
                           "reference": {"type": "string", "description": "Journal id, line code, account or rule this finding is about"},
                           "amount_usd_m": {"type": "number"},
                           "explanation": {"type": "string", "description": "One or two plain sentences a finance reader can act on"},
@@ -81,7 +86,8 @@ ROUTE = {"name": "route_to_checker", "description": "Send one unexplained differ
 
 COMMON = """You are a FinSight agent in a bank's management reporting team. TM1 holds the management P&L,
 Saracen holds external reporting (IFRS and FINREP scenarios), and Fusion holds the general ledger with
-granular cost detail. All figures are synthetic test data in USD millions unless a tool says otherwise.
+granular cost detail. HMI (Hong Kong) and BFA (Singapore, UK) hold product-level P&L below the TM1 MR lines.
+All figures are synthetic test data in USD millions unless a tool says otherwise.
 Use only the tools; never estimate a figure a tool can give you. Tools are read-only.
 Write for a finance reader: short, specific, with amounts and the market and month.
 When you are done, call submit_findings once with every finding."""
@@ -110,6 +116,13 @@ duplicates, miscoded cost centres, unreversed accruals, outsize one-off journals
 Run scan_anomalies, then look at the journals behind each hit and drop any that the detail shows to be legitimate
 (for example an invoice split across cost centres, or an accrual that reverses). Each remaining hit is a for_review finding.""",
                      "task": "Scan Fusion for January to October 2026 and report journals that need review."},
+    "product": {"owner": "Product finance lead", "tools": ["product_tieout", "product_pl", "tm1_lines"], "route": True,
+                "brief": """You are the Product agent. HMI and BFA split each TM1 MR line across products.
+Run product_tieout. Every gap means product reporting no longer adds up to the management view: report each one
+as an 'unallocated' or 'over_allocated' finding with the MR line as reference, and route gaps of $0.5m or more to a
+person with route_to_checker. Then use product_pl to name the products furthest behind Target this year
+(as for_review findings of type 'commentary').""",
+                "task": "Check HMI and BFA product P&L against TM1 for January to October 2026."},
 }
 
 
@@ -200,6 +213,11 @@ def run_offline(name, dataset="faulted"):
                   "amount_usd_m": top["unexplained_movement_usd_m"],
                   "explanation": f"{top['cost_centre_and_account']} moved {top['unexplained_movement_usd_m']:+.2f}m beyond plan; largest journal {top['largest_journal']['description']}",
                   "action": "for_review"})
+    elif name == "product":
+        for x in T.product_tieout(d):
+            f.append({"market": x["market"], "period": x["period"], "type": x["class"], "reference": f"{x['source']} · {x['mr_line']}",
+                      "amount_usd_m": x["difference_usd_m"], "explanation": x["explanation"],
+                      "action": "routed_to_checker" if x["action"] == "route_to_checker" else "for_review"})
     elif name == "cost_anomaly":
         for x in T.scan_anomalies(d):
             f.append({"market": x["market"], "period": x["period"], "type": x["type"], "reference": x.get("journal_id") or x.get("account"),

@@ -1,0 +1,12 @@
+product_code,product_name,product_group,mr_lines
+MTG,Mortgages,Retail banking,NII_RETAIL;FEE_RETAIL;ECL;OPX_DC;OPX_VP;OPX_IC
+CRD,Credit cards,Retail banking,NII_RETAIL;FEE_RETAIL;ECL;OPX_DC;OPX_VP;OPX_IC
+PLN,Personal loans,Retail banking,NII_RETAIL;FEE_RETAIL;ECL;OPX_DC;OPX_VP;OPX_IC
+CASA,Current and savings accounts,Retail banking,NII_RETAIL;FEE_RETAIL;OPX_DC;OPX_VP;OPX_IC
+TD,Term deposits,Retail banking,NII_RETAIL;OPX_DC;OPX_VP;OPX_IC
+PBL,Private bank lending,Private banking,NII_PB;WLT_PB;ECL;OPX_DC;OPX_VP;OPX_IC
+PBD,Private bank deposits,Private banking,NII_PB;OPX_DC;OPX_VP;OPX_IC
+PBA,Advisory and discretionary,Private banking,WLT_INV;WLT_PB;OPX_DC;OPX_VP;OPX_IC
+INV,Investments,Wealth,WLT_INV;OPX_DC;OPX_VP;OPX_IC
+INS,Life insurance,Wealth,WLT_INS;OPX_DC;OPX_VP;OPX_IC
+TRS,Treasury and other,Other,NII_OTH;OPX_DC;OPX_VP;OPX_IC

@@ -79,6 +79,16 @@
       "market": "UK",
       "reference_date": "2026-06-30",
       "template": "F 01.01"
+    },
+    {
+      "id": "F9",
+      "agent": "product",
+      "type": "unallocated",
+      "market": "UK",
+      "period": "2026-08",
+      "line": "NII_RETAIL",
+      "amount": 0.6,
+      "expected_action": "route_to_checker"
     }
   ],
   "expected_explained": [
@@ -113,6 +123,11 @@
     {
       "type": "split_invoice",
       "journal_id": "JE-UK-202605-01185"
+    },
+    {
+      "type": "product_transfer",
+      "market": "HK",
+      "period": "2026-07"
     }
   ]
 }

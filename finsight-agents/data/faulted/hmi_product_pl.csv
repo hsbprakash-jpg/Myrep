@@ -1,0 +1,1081 @@
+source,market,entity,period,version,product_code,product_name,product_group,mr_line,mr_line_name,amount_usd_m
+HMI,HK,IWPB_HK,2026-01,Actual,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.7161
+HMI,HK,IWPB_HK,2026-01,Actual,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.0630
+HMI,HK,IWPB_HK,2026-01,Actual,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.1930
+HMI,HK,IWPB_HK,2026-01,Actual,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.0452
+HMI,HK,IWPB_HK,2026-01,Actual,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2475
+HMI,HK,IWPB_HK,2026-01,Actual,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.0039
+HMI,HK,IWPB_HK,2026-01,Actual,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.1020
+HMI,HK,IWPB_HK,2026-01,Actual,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.4213
+HMI,HK,IWPB_HK,2026-01,Actual,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.5797
+HMI,HK,IWPB_HK,2026-01,Actual,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3486
+HMI,HK,IWPB_HK,2026-01,Actual,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1038
+HMI,HK,IWPB_HK,2026-01,Actual,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.1899
+HMI,HK,IWPB_HK,2026-01,Actual,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,4.6815
+HMI,HK,IWPB_HK,2026-01,Actual,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,0.9641
+HMI,HK,IWPB_HK,2026-01,Actual,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,6.9954
+HMI,HK,IWPB_HK,2026-01,Actual,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.6902
+HMI,HK,IWPB_HK,2026-01,Actual,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,7.3828
+HMI,HK,IWPB_HK,2026-01,Actual,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0708
+HMI,HK,IWPB_HK,2026-01,Actual,CRD,Credit cards,Retail banking,ECL,ECLs,-0.2877
+HMI,HK,IWPB_HK,2026-01,Actual,PLN,Personal loans,Retail banking,ECL,ECLs,-0.1802
+HMI,HK,IWPB_HK,2026-01,Actual,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0253
+HMI,HK,IWPB_HK,2026-01,Actual,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9267
+HMI,HK,IWPB_HK,2026-01,Actual,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9005
+HMI,HK,IWPB_HK,2026-01,Actual,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4667
+HMI,HK,IWPB_HK,2026-01,Actual,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.2237
+HMI,HK,IWPB_HK,2026-01,Actual,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3220
+HMI,HK,IWPB_HK,2026-01,Actual,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.7423
+HMI,HK,IWPB_HK,2026-01,Actual,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4097
+HMI,HK,IWPB_HK,2026-01,Actual,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.4703
+HMI,HK,IWPB_HK,2026-01,Actual,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.8925
+HMI,HK,IWPB_HK,2026-01,Actual,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.7868
+HMI,HK,IWPB_HK,2026-01,Actual,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2173
+HMI,HK,IWPB_HK,2026-01,Actual,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2550
+HMI,HK,IWPB_HK,2026-01,Actual,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2688
+HMI,HK,IWPB_HK,2026-01,Actual,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1348
+HMI,HK,IWPB_HK,2026-01,Actual,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3220
+HMI,HK,IWPB_HK,2026-01,Actual,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.0908
+HMI,HK,IWPB_HK,2026-01,Actual,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2083
+HMI,HK,IWPB_HK,2026-01,Actual,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1134
+HMI,HK,IWPB_HK,2026-01,Actual,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4026
+HMI,HK,IWPB_HK,2026-01,Actual,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2523
+HMI,HK,IWPB_HK,2026-01,Actual,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2089
+HMI,HK,IWPB_HK,2026-01,Actual,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0649
+HMI,HK,IWPB_HK,2026-01,Actual,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.3328
+HMI,HK,IWPB_HK,2026-01,Actual,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.4117
+HMI,HK,IWPB_HK,2026-01,Actual,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.6968
+HMI,HK,IWPB_HK,2026-01,Actual,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.7899
+HMI,HK,IWPB_HK,2026-01,Actual,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.4791
+HMI,HK,IWPB_HK,2026-01,Actual,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.1328
+HMI,HK,IWPB_HK,2026-01,Actual,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6108
+HMI,HK,IWPB_HK,2026-01,Actual,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.0714
+HMI,HK,IWPB_HK,2026-01,Actual,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.4712
+HMI,HK,IWPB_HK,2026-01,Actual,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.1842
+HMI,HK,IWPB_HK,2026-01,Actual,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3570
+HMI,HK,IWPB_HK,2026-01,Target,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.8263
+HMI,HK,IWPB_HK,2026-01,Target,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.0354
+HMI,HK,IWPB_HK,2026-01,Target,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.1764
+HMI,HK,IWPB_HK,2026-01,Target,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.1931
+HMI,HK,IWPB_HK,2026-01,Target,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2169
+HMI,HK,IWPB_HK,2026-01,Target,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.0701
+HMI,HK,IWPB_HK,2026-01,Target,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.1091
+HMI,HK,IWPB_HK,2026-01,Target,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.4467
+HMI,HK,IWPB_HK,2026-01,Target,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.5224
+HMI,HK,IWPB_HK,2026-01,Target,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3278
+HMI,HK,IWPB_HK,2026-01,Target,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.0967
+HMI,HK,IWPB_HK,2026-01,Target,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.1811
+HMI,HK,IWPB_HK,2026-01,Target,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,4.3965
+HMI,HK,IWPB_HK,2026-01,Target,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,0.9070
+HMI,HK,IWPB_HK,2026-01,Target,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,6.5516
+HMI,HK,IWPB_HK,2026-01,Target,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.6076
+HMI,HK,IWPB_HK,2026-01,Target,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,6.9353
+HMI,HK,IWPB_HK,2026-01,Target,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0839
+HMI,HK,IWPB_HK,2026-01,Target,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3359
+HMI,HK,IWPB_HK,2026-01,Target,PLN,Personal loans,Retail banking,ECL,ECLs,-0.2097
+HMI,HK,IWPB_HK,2026-01,Target,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0285
+HMI,HK,IWPB_HK,2026-01,Target,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9335
+HMI,HK,IWPB_HK,2026-01,Target,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9338
+HMI,HK,IWPB_HK,2026-01,Target,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4857
+HMI,HK,IWPB_HK,2026-01,Target,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.1426
+HMI,HK,IWPB_HK,2026-01,Target,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3350
+HMI,HK,IWPB_HK,2026-01,Target,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.7135
+HMI,HK,IWPB_HK,2026-01,Target,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3949
+HMI,HK,IWPB_HK,2026-01,Target,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.4002
+HMI,HK,IWPB_HK,2026-01,Target,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.9212
+HMI,HK,IWPB_HK,2026-01,Target,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.7381
+HMI,HK,IWPB_HK,2026-01,Target,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2246
+HMI,HK,IWPB_HK,2026-01,Target,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2593
+HMI,HK,IWPB_HK,2026-01,Target,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2594
+HMI,HK,IWPB_HK,2026-01,Target,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1349
+HMI,HK,IWPB_HK,2026-01,Target,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3174
+HMI,HK,IWPB_HK,2026-01,Target,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.0930
+HMI,HK,IWPB_HK,2026-01,Target,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.1982
+HMI,HK,IWPB_HK,2026-01,Target,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1097
+HMI,HK,IWPB_HK,2026-01,Target,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.3890
+HMI,HK,IWPB_HK,2026-01,Target,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2559
+HMI,HK,IWPB_HK,2026-01,Target,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2050
+HMI,HK,IWPB_HK,2026-01,Target,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0624
+HMI,HK,IWPB_HK,2026-01,Target,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.4003
+HMI,HK,IWPB_HK,2026-01,Target,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.4007
+HMI,HK,IWPB_HK,2026-01,Target,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.7286
+HMI,HK,IWPB_HK,2026-01,Target,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.7138
+HMI,HK,IWPB_HK,2026-01,Target,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5025
+HMI,HK,IWPB_HK,2026-01,Target,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.0703
+HMI,HK,IWPB_HK,2026-01,Target,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.5924
+HMI,HK,IWPB_HK,2026-01,Target,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.1001
+HMI,HK,IWPB_HK,2026-01,Target,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.3819
+HMI,HK,IWPB_HK,2026-01,Target,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.1072
+HMI,HK,IWPB_HK,2026-01,Target,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3369
+HMI,HK,IWPB_HK,2026-02,Actual,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.6576
+HMI,HK,IWPB_HK,2026-02,Actual,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.9354
+HMI,HK,IWPB_HK,2026-02,Actual,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.1329
+HMI,HK,IWPB_HK,2026-02,Actual,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.1475
+HMI,HK,IWPB_HK,2026-02,Actual,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.1730
+HMI,HK,IWPB_HK,2026-02,Actual,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,1.9987
+HMI,HK,IWPB_HK,2026-02,Actual,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.0199
+HMI,HK,IWPB_HK,2026-02,Actual,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.3910
+HMI,HK,IWPB_HK,2026-02,Actual,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.5496
+HMI,HK,IWPB_HK,2026-02,Actual,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3516
+HMI,HK,IWPB_HK,2026-02,Actual,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1056
+HMI,HK,IWPB_HK,2026-02,Actual,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.1892
+HMI,HK,IWPB_HK,2026-02,Actual,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,4.5547
+HMI,HK,IWPB_HK,2026-02,Actual,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,0.9708
+HMI,HK,IWPB_HK,2026-02,Actual,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,6.8703
+HMI,HK,IWPB_HK,2026-02,Actual,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.6305
+HMI,HK,IWPB_HK,2026-02,Actual,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,7.2257
+HMI,HK,IWPB_HK,2026-02,Actual,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0740
+HMI,HK,IWPB_HK,2026-02,Actual,CRD,Credit cards,Retail banking,ECL,ECLs,-0.2822
+HMI,HK,IWPB_HK,2026-02,Actual,PLN,Personal loans,Retail banking,ECL,ECLs,-0.1720
+HMI,HK,IWPB_HK,2026-02,Actual,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0238
+HMI,HK,IWPB_HK,2026-02,Actual,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9172
+HMI,HK,IWPB_HK,2026-02,Actual,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.8778
+HMI,HK,IWPB_HK,2026-02,Actual,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4799
+HMI,HK,IWPB_HK,2026-02,Actual,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.1909
+HMI,HK,IWPB_HK,2026-02,Actual,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3278
+HMI,HK,IWPB_HK,2026-02,Actual,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.7121
+HMI,HK,IWPB_HK,2026-02,Actual,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3805
+HMI,HK,IWPB_HK,2026-02,Actual,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.4498
+HMI,HK,IWPB_HK,2026-02,Actual,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.8590
+HMI,HK,IWPB_HK,2026-02,Actual,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.7668
+HMI,HK,IWPB_HK,2026-02,Actual,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2188
+HMI,HK,IWPB_HK,2026-02,Actual,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2705
+HMI,HK,IWPB_HK,2026-02,Actual,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2611
+HMI,HK,IWPB_HK,2026-02,Actual,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1393
+HMI,HK,IWPB_HK,2026-02,Actual,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.2973
+HMI,HK,IWPB_HK,2026-02,Actual,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.0871
+HMI,HK,IWPB_HK,2026-02,Actual,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2002
+HMI,HK,IWPB_HK,2026-02,Actual,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1046
+HMI,HK,IWPB_HK,2026-02,Actual,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.3760
+HMI,HK,IWPB_HK,2026-02,Actual,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2657
+HMI,HK,IWPB_HK,2026-02,Actual,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2065
+HMI,HK,IWPB_HK,2026-02,Actual,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0641
+HMI,HK,IWPB_HK,2026-02,Actual,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.3533
+HMI,HK,IWPB_HK,2026-02,Actual,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.4684
+HMI,HK,IWPB_HK,2026-02,Actual,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.7574
+HMI,HK,IWPB_HK,2026-02,Actual,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.6833
+HMI,HK,IWPB_HK,2026-02,Actual,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.4992
+HMI,HK,IWPB_HK,2026-02,Actual,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.0598
+HMI,HK,IWPB_HK,2026-02,Actual,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.5893
+HMI,HK,IWPB_HK,2026-02,Actual,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.0997
+HMI,HK,IWPB_HK,2026-02,Actual,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.3158
+HMI,HK,IWPB_HK,2026-02,Actual,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.1025
+HMI,HK,IWPB_HK,2026-02,Actual,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3423
+HMI,HK,IWPB_HK,2026-02,Target,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.7662
+HMI,HK,IWPB_HK,2026-02,Target,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.9921
+HMI,HK,IWPB_HK,2026-02,Target,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.1514
+HMI,HK,IWPB_HK,2026-02,Target,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.1251
+HMI,HK,IWPB_HK,2026-02,Target,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.1910
+HMI,HK,IWPB_HK,2026-02,Target,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.0260
+HMI,HK,IWPB_HK,2026-02,Target,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.0643
+HMI,HK,IWPB_HK,2026-02,Target,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.4159
+HMI,HK,IWPB_HK,2026-02,Target,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.5112
+HMI,HK,IWPB_HK,2026-02,Target,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3208
+HMI,HK,IWPB_HK,2026-02,Target,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.0947
+HMI,HK,IWPB_HK,2026-02,Target,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.1773
+HMI,HK,IWPB_HK,2026-02,Target,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,4.3029
+HMI,HK,IWPB_HK,2026-02,Target,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,0.8877
+HMI,HK,IWPB_HK,2026-02,Target,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,6.4122
+HMI,HK,IWPB_HK,2026-02,Target,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.5734
+HMI,HK,IWPB_HK,2026-02,Target,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,6.7878
+HMI,HK,IWPB_HK,2026-02,Target,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0822
+HMI,HK,IWPB_HK,2026-02,Target,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3287
+HMI,HK,IWPB_HK,2026-02,Target,PLN,Personal loans,Retail banking,ECL,ECLs,-0.2052
+HMI,HK,IWPB_HK,2026-02,Target,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0279
+HMI,HK,IWPB_HK,2026-02,Target,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9137
+HMI,HK,IWPB_HK,2026-02,Target,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9139
+HMI,HK,IWPB_HK,2026-02,Target,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4754
+HMI,HK,IWPB_HK,2026-02,Target,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.1183
+HMI,HK,IWPB_HK,2026-02,Target,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3278
+HMI,HK,IWPB_HK,2026-02,Target,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.6984
+HMI,HK,IWPB_HK,2026-02,Target,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3865
+HMI,HK,IWPB_HK,2026-02,Target,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.3703
+HMI,HK,IWPB_HK,2026-02,Target,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.9017
+HMI,HK,IWPB_HK,2026-02,Target,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.7224
+HMI,HK,IWPB_HK,2026-02,Target,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2198
+HMI,HK,IWPB_HK,2026-02,Target,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2538
+HMI,HK,IWPB_HK,2026-02,Target,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2539
+HMI,HK,IWPB_HK,2026-02,Target,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1320
+HMI,HK,IWPB_HK,2026-02,Target,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3106
+HMI,HK,IWPB_HK,2026-02,Target,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.0911
+HMI,HK,IWPB_HK,2026-02,Target,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.1940
+HMI,HK,IWPB_HK,2026-02,Target,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1074
+HMI,HK,IWPB_HK,2026-02,Target,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.3805
+HMI,HK,IWPB_HK,2026-02,Target,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2505
+HMI,HK,IWPB_HK,2026-02,Target,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2007
+HMI,HK,IWPB_HK,2026-02,Target,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0611
+HMI,HK,IWPB_HK,2026-02,Target,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.3705
+HMI,HK,IWPB_HK,2026-02,Target,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.3708
+HMI,HK,IWPB_HK,2026-02,Target,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.7131
+HMI,HK,IWPB_HK,2026-02,Target,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.6774
+HMI,HK,IWPB_HK,2026-02,Target,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.4918
+HMI,HK,IWPB_HK,2026-02,Target,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.0475
+HMI,HK,IWPB_HK,2026-02,Target,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.5798
+HMI,HK,IWPB_HK,2026-02,Target,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.0555
+HMI,HK,IWPB_HK,2026-02,Target,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.3525
+HMI,HK,IWPB_HK,2026-02,Target,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.0836
+HMI,HK,IWPB_HK,2026-02,Target,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3297
+HMI,HK,IWPB_HK,2026-03,Actual,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.0804
+HMI,HK,IWPB_HK,2026-03,Actual,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.0884
+HMI,HK,IWPB_HK,2026-03,Actual,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.3332
+HMI,HK,IWPB_HK,2026-03,Actual,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.2657
+HMI,HK,IWPB_HK,2026-03,Actual,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2615
+HMI,HK,IWPB_HK,2026-03,Actual,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.2368
+HMI,HK,IWPB_HK,2026-03,Actual,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.1749
+HMI,HK,IWPB_HK,2026-03,Actual,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.5271
+HMI,HK,IWPB_HK,2026-03,Actual,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.5981
+HMI,HK,IWPB_HK,2026-03,Actual,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3988
+HMI,HK,IWPB_HK,2026-03,Actual,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1113
+HMI,HK,IWPB_HK,2026-03,Actual,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.2048
+HMI,HK,IWPB_HK,2026-03,Actual,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,5.0319
+HMI,HK,IWPB_HK,2026-03,Actual,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,1.0342
+HMI,HK,IWPB_HK,2026-03,Actual,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,7.3524
+HMI,HK,IWPB_HK,2026-03,Actual,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.9800
+HMI,HK,IWPB_HK,2026-03,Actual,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,7.9325
+HMI,HK,IWPB_HK,2026-03,Actual,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0824
+HMI,HK,IWPB_HK,2026-03,Actual,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3080
+HMI,HK,IWPB_HK,2026-03,Actual,PLN,Personal loans,Retail banking,ECL,ECLs,-0.1892
+HMI,HK,IWPB_HK,2026-03,Actual,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0264
+HMI,HK,IWPB_HK,2026-03,Actual,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0565
+HMI,HK,IWPB_HK,2026-03,Actual,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9901
+HMI,HK,IWPB_HK,2026-03,Actual,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5512
+HMI,HK,IWPB_HK,2026-03,Actual,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.2285
+HMI,HK,IWPB_HK,2026-03,Actual,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3525
+HMI,HK,IWPB_HK,2026-03,Actual,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.8026
+HMI,HK,IWPB_HK,2026-03,Actual,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4478
+HMI,HK,IWPB_HK,2026-03,Actual,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.5753
+HMI,HK,IWPB_HK,2026-03,Actual,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.9793
+HMI,HK,IWPB_HK,2026-03,Actual,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.7589
+HMI,HK,IWPB_HK,2026-03,Actual,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2382
+HMI,HK,IWPB_HK,2026-03,Actual,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2828
+HMI,HK,IWPB_HK,2026-03,Actual,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2747
+HMI,HK,IWPB_HK,2026-03,Actual,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1435
+HMI,HK,IWPB_HK,2026-03,Actual,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3376
+HMI,HK,IWPB_HK,2026-03,Actual,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.1037
+HMI,HK,IWPB_HK,2026-03,Actual,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2291
+HMI,HK,IWPB_HK,2026-03,Actual,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1173
+HMI,HK,IWPB_HK,2026-03,Actual,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4385
+HMI,HK,IWPB_HK,2026-03,Actual,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2878
+HMI,HK,IWPB_HK,2026-03,Actual,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2119
+HMI,HK,IWPB_HK,2026-03,Actual,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0678
+HMI,HK,IWPB_HK,2026-03,Actual,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.5102
+HMI,HK,IWPB_HK,2026-03,Actual,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.5177
+HMI,HK,IWPB_HK,2026-03,Actual,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.8546
+HMI,HK,IWPB_HK,2026-03,Actual,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.8042
+HMI,HK,IWPB_HK,2026-03,Actual,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5436
+HMI,HK,IWPB_HK,2026-03,Actual,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.2309
+HMI,HK,IWPB_HK,2026-03,Actual,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6402
+HMI,HK,IWPB_HK,2026-03,Actual,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.2532
+HMI,HK,IWPB_HK,2026-03,Actual,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.5318
+HMI,HK,IWPB_HK,2026-03,Actual,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.2212
+HMI,HK,IWPB_HK,2026-03,Actual,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3638
+HMI,HK,IWPB_HK,2026-03,Target,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.0368
+HMI,HK,IWPB_HK,2026-03,Target,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.1870
+HMI,HK,IWPB_HK,2026-03,Target,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2640
+HMI,HK,IWPB_HK,2026-03,Target,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.4308
+HMI,HK,IWPB_HK,2026-03,Target,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.3076
+HMI,HK,IWPB_HK,2026-03,Target,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.2243
+HMI,HK,IWPB_HK,2026-03,Target,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.2662
+HMI,HK,IWPB_HK,2026-03,Target,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.5544
+HMI,HK,IWPB_HK,2026-03,Target,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.5613
+HMI,HK,IWPB_HK,2026-03,Target,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3522
+HMI,HK,IWPB_HK,2026-03,Target,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1039
+HMI,HK,IWPB_HK,2026-03,Target,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.1946
+HMI,HK,IWPB_HK,2026-03,Target,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,4.7238
+HMI,HK,IWPB_HK,2026-03,Target,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,0.9746
+HMI,HK,IWPB_HK,2026-03,Target,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,7.0395
+HMI,HK,IWPB_HK,2026-03,Target,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.7273
+HMI,HK,IWPB_HK,2026-03,Target,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,7.4518
+HMI,HK,IWPB_HK,2026-03,Target,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0902
+HMI,HK,IWPB_HK,2026-03,Target,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3609
+HMI,HK,IWPB_HK,2026-03,Target,PLN,Personal loans,Retail banking,ECL,ECLs,-0.2253
+HMI,HK,IWPB_HK,2026-03,Target,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0306
+HMI,HK,IWPB_HK,2026-03,Target,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0031
+HMI,HK,IWPB_HK,2026-03,Target,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0033
+HMI,HK,IWPB_HK,2026-03,Target,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5219
+HMI,HK,IWPB_HK,2026-03,Target,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.2277
+HMI,HK,IWPB_HK,2026-03,Target,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3599
+HMI,HK,IWPB_HK,2026-03,Target,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.7667
+HMI,HK,IWPB_HK,2026-03,Target,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4243
+HMI,HK,IWPB_HK,2026-03,Target,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.5043
+HMI,HK,IWPB_HK,2026-03,Target,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.9899
+HMI,HK,IWPB_HK,2026-03,Target,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.7931
+HMI,HK,IWPB_HK,2026-03,Target,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2413
+HMI,HK,IWPB_HK,2026-03,Target,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2786
+HMI,HK,IWPB_HK,2026-03,Target,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2787
+HMI,HK,IWPB_HK,2026-03,Target,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1450
+HMI,HK,IWPB_HK,2026-03,Target,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3410
+HMI,HK,IWPB_HK,2026-03,Target,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.1000
+HMI,HK,IWPB_HK,2026-03,Target,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2130
+HMI,HK,IWPB_HK,2026-03,Target,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1179
+HMI,HK,IWPB_HK,2026-03,Target,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4178
+HMI,HK,IWPB_HK,2026-03,Target,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2750
+HMI,HK,IWPB_HK,2026-03,Target,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2203
+HMI,HK,IWPB_HK,2026-03,Target,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0670
+HMI,HK,IWPB_HK,2026-03,Target,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.5046
+HMI,HK,IWPB_HK,2026-03,Target,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.5050
+HMI,HK,IWPB_HK,2026-03,Target,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.7828
+HMI,HK,IWPB_HK,2026-03,Target,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.8415
+HMI,HK,IWPB_HK,2026-03,Target,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5399
+HMI,HK,IWPB_HK,2026-03,Target,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.1500
+HMI,HK,IWPB_HK,2026-03,Target,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6365
+HMI,HK,IWPB_HK,2026-03,Target,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.2565
+HMI,HK,IWPB_HK,2026-03,Target,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.4848
+HMI,HK,IWPB_HK,2026-03,Target,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.1896
+HMI,HK,IWPB_HK,2026-03,Target,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3620
+HMI,HK,IWPB_HK,2026-04,Actual,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.7396
+HMI,HK,IWPB_HK,2026-04,Actual,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.1103
+HMI,HK,IWPB_HK,2026-04,Actual,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.1620
+HMI,HK,IWPB_HK,2026-04,Actual,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.3079
+HMI,HK,IWPB_HK,2026-04,Actual,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2726
+HMI,HK,IWPB_HK,2026-04,Actual,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.0031
+HMI,HK,IWPB_HK,2026-04,Actual,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.2339
+HMI,HK,IWPB_HK,2026-04,Actual,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.4666
+HMI,HK,IWPB_HK,2026-04,Actual,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.6011
+HMI,HK,IWPB_HK,2026-04,Actual,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3504
+HMI,HK,IWPB_HK,2026-04,Actual,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1059
+HMI,HK,IWPB_HK,2026-04,Actual,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.2036
+HMI,HK,IWPB_HK,2026-04,Actual,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,4.8155
+HMI,HK,IWPB_HK,2026-04,Actual,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,1.0103
+HMI,HK,IWPB_HK,2026-04,Actual,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,7.1340
+HMI,HK,IWPB_HK,2026-04,Actual,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.8288
+HMI,HK,IWPB_HK,2026-04,Actual,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,7.6184
+HMI,HK,IWPB_HK,2026-04,Actual,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0785
+HMI,HK,IWPB_HK,2026-04,Actual,CRD,Credit cards,Retail banking,ECL,ECLs,-0.2902
+HMI,HK,IWPB_HK,2026-04,Actual,PLN,Personal loans,Retail banking,ECL,ECLs,-0.1868
+HMI,HK,IWPB_HK,2026-04,Actual,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0265
+HMI,HK,IWPB_HK,2026-04,Actual,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9746
+HMI,HK,IWPB_HK,2026-04,Actual,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9280
+HMI,HK,IWPB_HK,2026-04,Actual,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5243
+HMI,HK,IWPB_HK,2026-04,Actual,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.2377
+HMI,HK,IWPB_HK,2026-04,Actual,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3620
+HMI,HK,IWPB_HK,2026-04,Actual,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.7352
+HMI,HK,IWPB_HK,2026-04,Actual,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4156
+HMI,HK,IWPB_HK,2026-04,Actual,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.4534
+HMI,HK,IWPB_HK,2026-04,Actual,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-1.0085
+HMI,HK,IWPB_HK,2026-04,Actual,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.7414
+HMI,HK,IWPB_HK,2026-04,Actual,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2445
+HMI,HK,IWPB_HK,2026-04,Actual,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2773
+HMI,HK,IWPB_HK,2026-04,Actual,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2575
+HMI,HK,IWPB_HK,2026-04,Actual,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1452
+HMI,HK,IWPB_HK,2026-04,Actual,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3141
+HMI,HK,IWPB_HK,2026-04,Actual,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.0922
+HMI,HK,IWPB_HK,2026-04,Actual,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2096
+HMI,HK,IWPB_HK,2026-04,Actual,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1165
+HMI,HK,IWPB_HK,2026-04,Actual,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4215
+HMI,HK,IWPB_HK,2026-04,Actual,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2788
+HMI,HK,IWPB_HK,2026-04,Actual,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2162
+HMI,HK,IWPB_HK,2026-04,Actual,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0670
+HMI,HK,IWPB_HK,2026-04,Actual,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.5004
+HMI,HK,IWPB_HK,2026-04,Actual,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.5140
+HMI,HK,IWPB_HK,2026-04,Actual,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.7523
+HMI,HK,IWPB_HK,2026-04,Actual,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.7605
+HMI,HK,IWPB_HK,2026-04,Actual,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5255
+HMI,HK,IWPB_HK,2026-04,Actual,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.0516
+HMI,HK,IWPB_HK,2026-04,Actual,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.5856
+HMI,HK,IWPB_HK,2026-04,Actual,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.2700
+HMI,HK,IWPB_HK,2026-04,Actual,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.4748
+HMI,HK,IWPB_HK,2026-04,Actual,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.1446
+HMI,HK,IWPB_HK,2026-04,Actual,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3586
+HMI,HK,IWPB_HK,2026-04,Target,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.9165
+HMI,HK,IWPB_HK,2026-04,Target,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.1004
+HMI,HK,IWPB_HK,2026-04,Target,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2139
+HMI,HK,IWPB_HK,2026-04,Target,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.2950
+HMI,HK,IWPB_HK,2026-04,Target,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2558
+HMI,HK,IWPB_HK,2026-04,Target,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.1361
+HMI,HK,IWPB_HK,2026-04,Target,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.1765
+HMI,HK,IWPB_HK,2026-04,Target,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.4928
+HMI,HK,IWPB_HK,2026-04,Target,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.5391
+HMI,HK,IWPB_HK,2026-04,Target,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3382
+HMI,HK,IWPB_HK,2026-04,Target,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.0998
+HMI,HK,IWPB_HK,2026-04,Target,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.1869
+HMI,HK,IWPB_HK,2026-04,Target,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,4.5367
+HMI,HK,IWPB_HK,2026-04,Target,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,0.9360
+HMI,HK,IWPB_HK,2026-04,Target,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,6.7607
+HMI,HK,IWPB_HK,2026-04,Target,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.6589
+HMI,HK,IWPB_HK,2026-04,Target,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,7.1567
+HMI,HK,IWPB_HK,2026-04,Target,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0866
+HMI,HK,IWPB_HK,2026-04,Target,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3467
+HMI,HK,IWPB_HK,2026-04,Target,PLN,Personal loans,Retail banking,ECL,ECLs,-0.2163
+HMI,HK,IWPB_HK,2026-04,Target,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0294
+HMI,HK,IWPB_HK,2026-04,Target,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9633
+HMI,HK,IWPB_HK,2026-04,Target,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9636
+HMI,HK,IWPB_HK,2026-04,Target,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5012
+HMI,HK,IWPB_HK,2026-04,Target,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.1790
+HMI,HK,IWPB_HK,2026-04,Target,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3457
+HMI,HK,IWPB_HK,2026-04,Target,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.7363
+HMI,HK,IWPB_HK,2026-04,Target,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4075
+HMI,HK,IWPB_HK,2026-04,Target,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.4448
+HMI,HK,IWPB_HK,2026-04,Target,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.9507
+HMI,HK,IWPB_HK,2026-04,Target,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.7617
+HMI,HK,IWPB_HK,2026-04,Target,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2318
+HMI,HK,IWPB_HK,2026-04,Target,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2676
+HMI,HK,IWPB_HK,2026-04,Target,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2677
+HMI,HK,IWPB_HK,2026-04,Target,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1392
+HMI,HK,IWPB_HK,2026-04,Target,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3275
+HMI,HK,IWPB_HK,2026-04,Target,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.0960
+HMI,HK,IWPB_HK,2026-04,Target,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2045
+HMI,HK,IWPB_HK,2026-04,Target,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1132
+HMI,HK,IWPB_HK,2026-04,Target,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4013
+HMI,HK,IWPB_HK,2026-04,Target,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2641
+HMI,HK,IWPB_HK,2026-04,Target,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2116
+HMI,HK,IWPB_HK,2026-04,Target,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0644
+HMI,HK,IWPB_HK,2026-04,Target,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.4450
+HMI,HK,IWPB_HK,2026-04,Target,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.4454
+HMI,HK,IWPB_HK,2026-04,Target,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.7518
+HMI,HK,IWPB_HK,2026-04,Target,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.7685
+HMI,HK,IWPB_HK,2026-04,Target,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5185
+HMI,HK,IWPB_HK,2026-04,Target,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.1045
+HMI,HK,IWPB_HK,2026-04,Target,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6113
+HMI,HK,IWPB_HK,2026-04,Target,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.1672
+HMI,HK,IWPB_HK,2026-04,Target,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.4260
+HMI,HK,IWPB_HK,2026-04,Target,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.1425
+HMI,HK,IWPB_HK,2026-04,Target,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3476
+HMI,HK,IWPB_HK,2026-05,Actual,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.9907
+HMI,HK,IWPB_HK,2026-05,Actual,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.1383
+HMI,HK,IWPB_HK,2026-05,Actual,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.1788
+HMI,HK,IWPB_HK,2026-05,Actual,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.4234
+HMI,HK,IWPB_HK,2026-05,Actual,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.1888
+HMI,HK,IWPB_HK,2026-05,Actual,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.2039
+HMI,HK,IWPB_HK,2026-05,Actual,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.1641
+HMI,HK,IWPB_HK,2026-05,Actual,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.5120
+HMI,HK,IWPB_HK,2026-05,Actual,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.6128
+HMI,HK,IWPB_HK,2026-05,Actual,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3640
+HMI,HK,IWPB_HK,2026-05,Actual,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1172
+HMI,HK,IWPB_HK,2026-05,Actual,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.2060
+HMI,HK,IWPB_HK,2026-05,Actual,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,5.0091
+HMI,HK,IWPB_HK,2026-05,Actual,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,0.9969
+HMI,HK,IWPB_HK,2026-05,Actual,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,7.5297
+HMI,HK,IWPB_HK,2026-05,Actual,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.7103
+HMI,HK,IWPB_HK,2026-05,Actual,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,7.8540
+HMI,HK,IWPB_HK,2026-05,Actual,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0750
+HMI,HK,IWPB_HK,2026-05,Actual,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3075
+HMI,HK,IWPB_HK,2026-05,Actual,PLN,Personal loans,Retail banking,ECL,ECLs,-0.1934
+HMI,HK,IWPB_HK,2026-05,Actual,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0241
+HMI,HK,IWPB_HK,2026-05,Actual,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9902
+HMI,HK,IWPB_HK,2026-05,Actual,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0642
+HMI,HK,IWPB_HK,2026-05,Actual,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5471
+HMI,HK,IWPB_HK,2026-05,Actual,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.2751
+HMI,HK,IWPB_HK,2026-05,Actual,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3842
+HMI,HK,IWPB_HK,2026-05,Actual,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.7652
+HMI,HK,IWPB_HK,2026-05,Actual,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4427
+HMI,HK,IWPB_HK,2026-05,Actual,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.4567
+HMI,HK,IWPB_HK,2026-05,Actual,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.9501
+HMI,HK,IWPB_HK,2026-05,Actual,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.7588
+HMI,HK,IWPB_HK,2026-05,Actual,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2577
+HMI,HK,IWPB_HK,2026-05,Actual,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2700
+HMI,HK,IWPB_HK,2026-05,Actual,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2729
+HMI,HK,IWPB_HK,2026-05,Actual,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1502
+HMI,HK,IWPB_HK,2026-05,Actual,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3363
+HMI,HK,IWPB_HK,2026-05,Actual,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.0989
+HMI,HK,IWPB_HK,2026-05,Actual,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2297
+HMI,HK,IWPB_HK,2026-05,Actual,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1197
+HMI,HK,IWPB_HK,2026-05,Actual,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4209
+HMI,HK,IWPB_HK,2026-05,Actual,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2792
+HMI,HK,IWPB_HK,2026-05,Actual,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2272
+HMI,HK,IWPB_HK,2026-05,Actual,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0650
+HMI,HK,IWPB_HK,2026-05,Actual,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.6042
+HMI,HK,IWPB_HK,2026-05,Actual,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.5488
+HMI,HK,IWPB_HK,2026-05,Actual,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.7983
+HMI,HK,IWPB_HK,2026-05,Actual,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.7748
+HMI,HK,IWPB_HK,2026-05,Actual,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5166
+HMI,HK,IWPB_HK,2026-05,Actual,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.1882
+HMI,HK,IWPB_HK,2026-05,Actual,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6071
+HMI,HK,IWPB_HK,2026-05,Actual,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.1950
+HMI,HK,IWPB_HK,2026-05,Actual,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.5374
+HMI,HK,IWPB_HK,2026-05,Actual,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.2210
+HMI,HK,IWPB_HK,2026-05,Actual,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3466
+HMI,HK,IWPB_HK,2026-05,Target,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.0067
+HMI,HK,IWPB_HK,2026-05,Target,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.1654
+HMI,HK,IWPB_HK,2026-05,Target,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2515
+HMI,HK,IWPB_HK,2026-05,Target,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.3968
+HMI,HK,IWPB_HK,2026-05,Target,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2946
+HMI,HK,IWPB_HK,2026-05,Target,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.2022
+HMI,HK,IWPB_HK,2026-05,Target,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.2438
+HMI,HK,IWPB_HK,2026-05,Target,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.5390
+HMI,HK,IWPB_HK,2026-05,Target,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.5557
+HMI,HK,IWPB_HK,2026-05,Target,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3487
+HMI,HK,IWPB_HK,2026-05,Target,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1029
+HMI,HK,IWPB_HK,2026-05,Target,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.1927
+HMI,HK,IWPB_HK,2026-05,Target,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,4.6771
+HMI,HK,IWPB_HK,2026-05,Target,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,0.9649
+HMI,HK,IWPB_HK,2026-05,Target,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,6.9698
+HMI,HK,IWPB_HK,2026-05,Target,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.7102
+HMI,HK,IWPB_HK,2026-05,Target,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,7.3780
+HMI,HK,IWPB_HK,2026-05,Target,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0893
+HMI,HK,IWPB_HK,2026-05,Target,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3574
+HMI,HK,IWPB_HK,2026-05,Target,PLN,Personal loans,Retail banking,ECL,ECLs,-0.2230
+HMI,HK,IWPB_HK,2026-05,Target,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0303
+HMI,HK,IWPB_HK,2026-05,Target,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9931
+HMI,HK,IWPB_HK,2026-05,Target,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9934
+HMI,HK,IWPB_HK,2026-05,Target,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5167
+HMI,HK,IWPB_HK,2026-05,Target,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.2155
+HMI,HK,IWPB_HK,2026-05,Target,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3563
+HMI,HK,IWPB_HK,2026-05,Target,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.7591
+HMI,HK,IWPB_HK,2026-05,Target,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4201
+HMI,HK,IWPB_HK,2026-05,Target,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.4896
+HMI,HK,IWPB_HK,2026-05,Target,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.9801
+HMI,HK,IWPB_HK,2026-05,Target,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.7852
+HMI,HK,IWPB_HK,2026-05,Target,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2389
+HMI,HK,IWPB_HK,2026-05,Target,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2759
+HMI,HK,IWPB_HK,2026-05,Target,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2759
+HMI,HK,IWPB_HK,2026-05,Target,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1435
+HMI,HK,IWPB_HK,2026-05,Target,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3376
+HMI,HK,IWPB_HK,2026-05,Target,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.0990
+HMI,HK,IWPB_HK,2026-05,Target,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2109
+HMI,HK,IWPB_HK,2026-05,Target,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1167
+HMI,HK,IWPB_HK,2026-05,Target,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4138
+HMI,HK,IWPB_HK,2026-05,Target,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2722
+HMI,HK,IWPB_HK,2026-05,Target,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2181
+HMI,HK,IWPB_HK,2026-05,Target,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0664
+HMI,HK,IWPB_HK,2026-05,Target,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.4897
+HMI,HK,IWPB_HK,2026-05,Target,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.4901
+HMI,HK,IWPB_HK,2026-05,Target,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.7751
+HMI,HK,IWPB_HK,2026-05,Target,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.8232
+HMI,HK,IWPB_HK,2026-05,Target,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5345
+HMI,HK,IWPB_HK,2026-05,Target,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.1386
+HMI,HK,IWPB_HK,2026-05,Target,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6302
+HMI,HK,IWPB_HK,2026-05,Target,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.2343
+HMI,HK,IWPB_HK,2026-05,Target,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.4701
+HMI,HK,IWPB_HK,2026-05,Target,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.1778
+HMI,HK,IWPB_HK,2026-05,Target,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3584
+HMI,HK,IWPB_HK,2026-06,Actual,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.9507
+HMI,HK,IWPB_HK,2026-06,Actual,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.2420
+HMI,HK,IWPB_HK,2026-06,Actual,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.3418
+HMI,HK,IWPB_HK,2026-06,Actual,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.3174
+HMI,HK,IWPB_HK,2026-06,Actual,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2865
+HMI,HK,IWPB_HK,2026-06,Actual,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.1684
+HMI,HK,IWPB_HK,2026-06,Actual,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.2870
+HMI,HK,IWPB_HK,2026-06,Actual,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.5422
+HMI,HK,IWPB_HK,2026-06,Actual,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.6155
+HMI,HK,IWPB_HK,2026-06,Actual,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3977
+HMI,HK,IWPB_HK,2026-06,Actual,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1117
+HMI,HK,IWPB_HK,2026-06,Actual,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.2011
+HMI,HK,IWPB_HK,2026-06,Actual,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,5.1112
+HMI,HK,IWPB_HK,2026-06,Actual,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,1.0149
+HMI,HK,IWPB_HK,2026-06,Actual,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,7.4921
+HMI,HK,IWPB_HK,2026-06,Actual,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.9327
+HMI,HK,IWPB_HK,2026-06,Actual,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,8.0111
+HMI,HK,IWPB_HK,2026-06,Actual,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0739
+HMI,HK,IWPB_HK,2026-06,Actual,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3233
+HMI,HK,IWPB_HK,2026-06,Actual,PLN,Personal loans,Retail banking,ECL,ECLs,-0.1884
+HMI,HK,IWPB_HK,2026-06,Actual,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0264
+HMI,HK,IWPB_HK,2026-06,Actual,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0218
+HMI,HK,IWPB_HK,2026-06,Actual,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0108
+HMI,HK,IWPB_HK,2026-06,Actual,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5181
+HMI,HK,IWPB_HK,2026-06,Actual,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.3328
+HMI,HK,IWPB_HK,2026-06,Actual,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3770
+HMI,HK,IWPB_HK,2026-06,Actual,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.8337
+HMI,HK,IWPB_HK,2026-06,Actual,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4536
+HMI,HK,IWPB_HK,2026-06,Actual,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.4875
+HMI,HK,IWPB_HK,2026-06,Actual,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-1.0235
+HMI,HK,IWPB_HK,2026-06,Actual,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.7694
+HMI,HK,IWPB_HK,2026-06,Actual,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2416
+HMI,HK,IWPB_HK,2026-06,Actual,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2673
+HMI,HK,IWPB_HK,2026-06,Actual,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2976
+HMI,HK,IWPB_HK,2026-06,Actual,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1494
+HMI,HK,IWPB_HK,2026-06,Actual,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3639
+HMI,HK,IWPB_HK,2026-06,Actual,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.0952
+HMI,HK,IWPB_HK,2026-06,Actual,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2279
+HMI,HK,IWPB_HK,2026-06,Actual,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1208
+HMI,HK,IWPB_HK,2026-06,Actual,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4335
+HMI,HK,IWPB_HK,2026-06,Actual,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2700
+HMI,HK,IWPB_HK,2026-06,Actual,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2254
+HMI,HK,IWPB_HK,2026-06,Actual,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0684
+HMI,HK,IWPB_HK,2026-06,Actual,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.5367
+HMI,HK,IWPB_HK,2026-06,Actual,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.4508
+HMI,HK,IWPB_HK,2026-06,Actual,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.7865
+HMI,HK,IWPB_HK,2026-06,Actual,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.9317
+HMI,HK,IWPB_HK,2026-06,Actual,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5376
+HMI,HK,IWPB_HK,2026-06,Actual,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.1976
+HMI,HK,IWPB_HK,2026-06,Actual,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6494
+HMI,HK,IWPB_HK,2026-06,Actual,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.3791
+HMI,HK,IWPB_HK,2026-06,Actual,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.5360
+HMI,HK,IWPB_HK,2026-06,Actual,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.2222
+HMI,HK,IWPB_HK,2026-06,Actual,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3772
+HMI,HK,IWPB_HK,2026-06,Target,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.0669
+HMI,HK,IWPB_HK,2026-06,Target,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.2087
+HMI,HK,IWPB_HK,2026-06,Target,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2765
+HMI,HK,IWPB_HK,2026-06,Target,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.4647
+HMI,HK,IWPB_HK,2026-06,Target,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.3205
+HMI,HK,IWPB_HK,2026-06,Target,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.2462
+HMI,HK,IWPB_HK,2026-06,Target,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.2887
+HMI,HK,IWPB_HK,2026-06,Target,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.5698
+HMI,HK,IWPB_HK,2026-06,Target,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.5668
+HMI,HK,IWPB_HK,2026-06,Target,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3557
+HMI,HK,IWPB_HK,2026-06,Target,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1049
+HMI,HK,IWPB_HK,2026-06,Target,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.1966
+HMI,HK,IWPB_HK,2026-06,Target,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,4.7706
+HMI,HK,IWPB_HK,2026-06,Target,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,0.9842
+HMI,HK,IWPB_HK,2026-06,Target,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,7.1092
+HMI,HK,IWPB_HK,2026-06,Target,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.7444
+HMI,HK,IWPB_HK,2026-06,Target,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,7.5256
+HMI,HK,IWPB_HK,2026-06,Target,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0911
+HMI,HK,IWPB_HK,2026-06,Target,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3645
+HMI,HK,IWPB_HK,2026-06,Target,PLN,Personal loans,Retail banking,ECL,ECLs,-0.2275
+HMI,HK,IWPB_HK,2026-06,Target,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0309
+HMI,HK,IWPB_HK,2026-06,Target,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0130
+HMI,HK,IWPB_HK,2026-06,Target,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0132
+HMI,HK,IWPB_HK,2026-06,Target,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5270
+HMI,HK,IWPB_HK,2026-06,Target,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.2398
+HMI,HK,IWPB_HK,2026-06,Target,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3635
+HMI,HK,IWPB_HK,2026-06,Target,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.7743
+HMI,HK,IWPB_HK,2026-06,Target,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4285
+HMI,HK,IWPB_HK,2026-06,Target,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.5194
+HMI,HK,IWPB_HK,2026-06,Target,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.9997
+HMI,HK,IWPB_HK,2026-06,Target,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.8009
+HMI,HK,IWPB_HK,2026-06,Target,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2437
+HMI,HK,IWPB_HK,2026-06,Target,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2814
+HMI,HK,IWPB_HK,2026-06,Target,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2815
+HMI,HK,IWPB_HK,2026-06,Target,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1464
+HMI,HK,IWPB_HK,2026-06,Target,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3444
+HMI,HK,IWPB_HK,2026-06,Target,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.1010
+HMI,HK,IWPB_HK,2026-06,Target,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2151
+HMI,HK,IWPB_HK,2026-06,Target,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1190
+HMI,HK,IWPB_HK,2026-06,Target,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4219
+HMI,HK,IWPB_HK,2026-06,Target,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2777
+HMI,HK,IWPB_HK,2026-06,Target,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2225
+HMI,HK,IWPB_HK,2026-06,Target,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0677
+HMI,HK,IWPB_HK,2026-06,Target,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.5195
+HMI,HK,IWPB_HK,2026-06,Target,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.5199
+HMI,HK,IWPB_HK,2026-06,Target,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.7906
+HMI,HK,IWPB_HK,2026-06,Target,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.8597
+HMI,HK,IWPB_HK,2026-06,Target,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5452
+HMI,HK,IWPB_HK,2026-06,Target,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.1614
+HMI,HK,IWPB_HK,2026-06,Target,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6428
+HMI,HK,IWPB_HK,2026-06,Target,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.2788
+HMI,HK,IWPB_HK,2026-06,Target,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.4995
+HMI,HK,IWPB_HK,2026-06,Target,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.2014
+HMI,HK,IWPB_HK,2026-06,Target,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3656
+HMI,HK,IWPB_HK,2026-07,Actual,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.5131
+HMI,HK,IWPB_HK,2026-07,Actual,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.1436
+HMI,HK,IWPB_HK,2026-07,Actual,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2386
+HMI,HK,IWPB_HK,2026-07,Actual,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.7220
+HMI,HK,IWPB_HK,2026-07,Actual,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.3027
+HMI,HK,IWPB_HK,2026-07,Actual,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.0970
+HMI,HK,IWPB_HK,2026-07,Actual,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.2710
+HMI,HK,IWPB_HK,2026-07,Actual,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.5120
+HMI,HK,IWPB_HK,2026-07,Actual,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.6113
+HMI,HK,IWPB_HK,2026-07,Actual,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3677
+HMI,HK,IWPB_HK,2026-07,Actual,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1101
+HMI,HK,IWPB_HK,2026-07,Actual,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.2109
+HMI,HK,IWPB_HK,2026-07,Actual,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,4.9601
+HMI,HK,IWPB_HK,2026-07,Actual,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,1.0459
+HMI,HK,IWPB_HK,2026-07,Actual,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,7.4968
+HMI,HK,IWPB_HK,2026-07,Actual,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.7432
+HMI,HK,IWPB_HK,2026-07,Actual,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,7.8540
+HMI,HK,IWPB_HK,2026-07,Actual,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0748
+HMI,HK,IWPB_HK,2026-07,Actual,CRD,Credit cards,Retail banking,ECL,ECLs,-0.2946
+HMI,HK,IWPB_HK,2026-07,Actual,PLN,Personal loans,Retail banking,ECL,ECLs,-0.2040
+HMI,HK,IWPB_HK,2026-07,Actual,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0266
+HMI,HK,IWPB_HK,2026-07,Actual,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0325
+HMI,HK,IWPB_HK,2026-07,Actual,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9988
+HMI,HK,IWPB_HK,2026-07,Actual,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4948
+HMI,HK,IWPB_HK,2026-07,Actual,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.2767
+HMI,HK,IWPB_HK,2026-07,Actual,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3473
+HMI,HK,IWPB_HK,2026-07,Actual,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.7766
+HMI,HK,IWPB_HK,2026-07,Actual,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4362
+HMI,HK,IWPB_HK,2026-07,Actual,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.4925
+HMI,HK,IWPB_HK,2026-07,Actual,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.9978
+HMI,HK,IWPB_HK,2026-07,Actual,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.8081
+HMI,HK,IWPB_HK,2026-07,Actual,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2307
+HMI,HK,IWPB_HK,2026-07,Actual,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2808
+HMI,HK,IWPB_HK,2026-07,Actual,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2771
+HMI,HK,IWPB_HK,2026-07,Actual,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1370
+HMI,HK,IWPB_HK,2026-07,Actual,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3379
+HMI,HK,IWPB_HK,2026-07,Actual,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.1028
+HMI,HK,IWPB_HK,2026-07,Actual,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2206
+HMI,HK,IWPB_HK,2026-07,Actual,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1202
+HMI,HK,IWPB_HK,2026-07,Actual,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4314
+HMI,HK,IWPB_HK,2026-07,Actual,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2856
+HMI,HK,IWPB_HK,2026-07,Actual,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2115
+HMI,HK,IWPB_HK,2026-07,Actual,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0651
+HMI,HK,IWPB_HK,2026-07,Actual,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.4367
+HMI,HK,IWPB_HK,2026-07,Actual,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.4671
+HMI,HK,IWPB_HK,2026-07,Actual,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.8329
+HMI,HK,IWPB_HK,2026-07,Actual,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.7505
+HMI,HK,IWPB_HK,2026-07,Actual,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5452
+HMI,HK,IWPB_HK,2026-07,Actual,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.1519
+HMI,HK,IWPB_HK,2026-07,Actual,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6774
+HMI,HK,IWPB_HK,2026-07,Actual,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.3395
+HMI,HK,IWPB_HK,2026-07,Actual,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.5719
+HMI,HK,IWPB_HK,2026-07,Actual,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.1892
+HMI,HK,IWPB_HK,2026-07,Actual,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3757
+HMI,HK,IWPB_HK,2026-07,Target,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.0067
+HMI,HK,IWPB_HK,2026-07,Target,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.1654
+HMI,HK,IWPB_HK,2026-07,Target,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2515
+HMI,HK,IWPB_HK,2026-07,Target,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.3968
+HMI,HK,IWPB_HK,2026-07,Target,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2946
+HMI,HK,IWPB_HK,2026-07,Target,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.2022
+HMI,HK,IWPB_HK,2026-07,Target,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.2438
+HMI,HK,IWPB_HK,2026-07,Target,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.5390
+HMI,HK,IWPB_HK,2026-07,Target,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.5557
+HMI,HK,IWPB_HK,2026-07,Target,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3487
+HMI,HK,IWPB_HK,2026-07,Target,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1029
+HMI,HK,IWPB_HK,2026-07,Target,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.1927
+HMI,HK,IWPB_HK,2026-07,Target,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,4.6771
+HMI,HK,IWPB_HK,2026-07,Target,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,0.9649
+HMI,HK,IWPB_HK,2026-07,Target,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,6.9698
+HMI,HK,IWPB_HK,2026-07,Target,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.7102
+HMI,HK,IWPB_HK,2026-07,Target,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,7.3780
+HMI,HK,IWPB_HK,2026-07,Target,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0893
+HMI,HK,IWPB_HK,2026-07,Target,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3574
+HMI,HK,IWPB_HK,2026-07,Target,PLN,Personal loans,Retail banking,ECL,ECLs,-0.2230
+HMI,HK,IWPB_HK,2026-07,Target,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0303
+HMI,HK,IWPB_HK,2026-07,Target,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9931
+HMI,HK,IWPB_HK,2026-07,Target,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9934
+HMI,HK,IWPB_HK,2026-07,Target,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5167
+HMI,HK,IWPB_HK,2026-07,Target,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.2155
+HMI,HK,IWPB_HK,2026-07,Target,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3563
+HMI,HK,IWPB_HK,2026-07,Target,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.7591
+HMI,HK,IWPB_HK,2026-07,Target,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4201
+HMI,HK,IWPB_HK,2026-07,Target,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.4896
+HMI,HK,IWPB_HK,2026-07,Target,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.9801
+HMI,HK,IWPB_HK,2026-07,Target,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.7852
+HMI,HK,IWPB_HK,2026-07,Target,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2389
+HMI,HK,IWPB_HK,2026-07,Target,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2759
+HMI,HK,IWPB_HK,2026-07,Target,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2759
+HMI,HK,IWPB_HK,2026-07,Target,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1435
+HMI,HK,IWPB_HK,2026-07,Target,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3376
+HMI,HK,IWPB_HK,2026-07,Target,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.0990
+HMI,HK,IWPB_HK,2026-07,Target,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2109
+HMI,HK,IWPB_HK,2026-07,Target,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1167
+HMI,HK,IWPB_HK,2026-07,Target,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4138
+HMI,HK,IWPB_HK,2026-07,Target,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2722
+HMI,HK,IWPB_HK,2026-07,Target,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2181
+HMI,HK,IWPB_HK,2026-07,Target,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0664
+HMI,HK,IWPB_HK,2026-07,Target,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.4897
+HMI,HK,IWPB_HK,2026-07,Target,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.4901
+HMI,HK,IWPB_HK,2026-07,Target,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.7751
+HMI,HK,IWPB_HK,2026-07,Target,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.8232
+HMI,HK,IWPB_HK,2026-07,Target,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5345
+HMI,HK,IWPB_HK,2026-07,Target,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.1386
+HMI,HK,IWPB_HK,2026-07,Target,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6302
+HMI,HK,IWPB_HK,2026-07,Target,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.2343
+HMI,HK,IWPB_HK,2026-07,Target,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.4701
+HMI,HK,IWPB_HK,2026-07,Target,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.1778
+HMI,HK,IWPB_HK,2026-07,Target,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3584
+HMI,HK,IWPB_HK,2026-08,Actual,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.9858
+HMI,HK,IWPB_HK,2026-08,Actual,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.2464
+HMI,HK,IWPB_HK,2026-08,Actual,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2470
+HMI,HK,IWPB_HK,2026-08,Actual,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.4288
+HMI,HK,IWPB_HK,2026-08,Actual,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.3396
+HMI,HK,IWPB_HK,2026-08,Actual,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.2751
+HMI,HK,IWPB_HK,2026-08,Actual,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.2239
+HMI,HK,IWPB_HK,2026-08,Actual,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.5574
+HMI,HK,IWPB_HK,2026-08,Actual,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.6278
+HMI,HK,IWPB_HK,2026-08,Actual,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3837
+HMI,HK,IWPB_HK,2026-08,Actual,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1081
+HMI,HK,IWPB_HK,2026-08,Actual,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.2194
+HMI,HK,IWPB_HK,2026-08,Actual,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,5.1324
+HMI,HK,IWPB_HK,2026-08,Actual,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,1.0538
+HMI,HK,IWPB_HK,2026-08,Actual,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,7.6062
+HMI,HK,IWPB_HK,2026-08,Actual,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.9110
+HMI,HK,IWPB_HK,2026-08,Actual,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,8.0896
+HMI,HK,IWPB_HK,2026-08,Actual,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0768
+HMI,HK,IWPB_HK,2026-08,Actual,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3223
+HMI,HK,IWPB_HK,2026-08,Actual,PLN,Personal loans,Retail banking,ECL,ECLs,-0.1925
+HMI,HK,IWPB_HK,2026-08,Actual,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0264
+HMI,HK,IWPB_HK,2026-08,Actual,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0323
+HMI,HK,IWPB_HK,2026-08,Actual,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0316
+HMI,HK,IWPB_HK,2026-08,Actual,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5356
+HMI,HK,IWPB_HK,2026-08,Actual,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.1906
+HMI,HK,IWPB_HK,2026-08,Actual,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3844
+HMI,HK,IWPB_HK,2026-08,Actual,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.8122
+HMI,HK,IWPB_HK,2026-08,Actual,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4121
+HMI,HK,IWPB_HK,2026-08,Actual,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.6345
+HMI,HK,IWPB_HK,2026-08,Actual,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-1.0377
+HMI,HK,IWPB_HK,2026-08,Actual,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.8330
+HMI,HK,IWPB_HK,2026-08,Actual,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2548
+HMI,HK,IWPB_HK,2026-08,Actual,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2789
+HMI,HK,IWPB_HK,2026-08,Actual,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.3018
+HMI,HK,IWPB_HK,2026-08,Actual,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1466
+HMI,HK,IWPB_HK,2026-08,Actual,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3366
+HMI,HK,IWPB_HK,2026-08,Actual,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.1025
+HMI,HK,IWPB_HK,2026-08,Actual,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2191
+HMI,HK,IWPB_HK,2026-08,Actual,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1221
+HMI,HK,IWPB_HK,2026-08,Actual,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4156
+HMI,HK,IWPB_HK,2026-08,Actual,INV,Investments,Wealth,OPX_VP,Variable pay,-0.3047
+HMI,HK,IWPB_HK,2026-08,Actual,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2430
+HMI,HK,IWPB_HK,2026-08,Actual,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0732
+HMI,HK,IWPB_HK,2026-08,Actual,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.5685
+HMI,HK,IWPB_HK,2026-08,Actual,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.5220
+HMI,HK,IWPB_HK,2026-08,Actual,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.8195
+HMI,HK,IWPB_HK,2026-08,Actual,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.8748
+HMI,HK,IWPB_HK,2026-08,Actual,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5914
+HMI,HK,IWPB_HK,2026-08,Actual,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.2038
+HMI,HK,IWPB_HK,2026-08,Actual,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6495
+HMI,HK,IWPB_HK,2026-08,Actual,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.3472
+HMI,HK,IWPB_HK,2026-08,Actual,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.4987
+HMI,HK,IWPB_HK,2026-08,Actual,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.2976
+HMI,HK,IWPB_HK,2026-08,Actual,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3651
+HMI,HK,IWPB_HK,2026-08,Target,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.0969
+HMI,HK,IWPB_HK,2026-08,Target,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.2303
+HMI,HK,IWPB_HK,2026-08,Target,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2890
+HMI,HK,IWPB_HK,2026-08,Target,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.4988
+HMI,HK,IWPB_HK,2026-08,Target,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.3334
+HMI,HK,IWPB_HK,2026-08,Target,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.2683
+HMI,HK,IWPB_HK,2026-08,Target,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.3111
+HMI,HK,IWPB_HK,2026-08,Target,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.5852
+HMI,HK,IWPB_HK,2026-08,Target,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.5723
+HMI,HK,IWPB_HK,2026-08,Target,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3592
+HMI,HK,IWPB_HK,2026-08,Target,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1060
+HMI,HK,IWPB_HK,2026-08,Target,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.1985
+HMI,HK,IWPB_HK,2026-08,Target,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,4.8174
+HMI,HK,IWPB_HK,2026-08,Target,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,0.9939
+HMI,HK,IWPB_HK,2026-08,Target,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,7.1789
+HMI,HK,IWPB_HK,2026-08,Target,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.7615
+HMI,HK,IWPB_HK,2026-08,Target,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,7.5993
+HMI,HK,IWPB_HK,2026-08,Target,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0920
+HMI,HK,IWPB_HK,2026-08,Target,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3681
+HMI,HK,IWPB_HK,2026-08,Target,PLN,Personal loans,Retail banking,ECL,ECLs,-0.2297
+HMI,HK,IWPB_HK,2026-08,Target,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0312
+HMI,HK,IWPB_HK,2026-08,Target,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0229
+HMI,HK,IWPB_HK,2026-08,Target,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0232
+HMI,HK,IWPB_HK,2026-08,Target,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5322
+HMI,HK,IWPB_HK,2026-08,Target,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.2520
+HMI,HK,IWPB_HK,2026-08,Target,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3670
+HMI,HK,IWPB_HK,2026-08,Target,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.7819
+HMI,HK,IWPB_HK,2026-08,Target,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4327
+HMI,HK,IWPB_HK,2026-08,Target,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.5341
+HMI,HK,IWPB_HK,2026-08,Target,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-1.0095
+HMI,HK,IWPB_HK,2026-08,Target,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.8088
+HMI,HK,IWPB_HK,2026-08,Target,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2461
+HMI,HK,IWPB_HK,2026-08,Target,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2841
+HMI,HK,IWPB_HK,2026-08,Target,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2842
+HMI,HK,IWPB_HK,2026-08,Target,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1478
+HMI,HK,IWPB_HK,2026-08,Target,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3478
+HMI,HK,IWPB_HK,2026-08,Target,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.1020
+HMI,HK,IWPB_HK,2026-08,Target,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2172
+HMI,HK,IWPB_HK,2026-08,Target,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1202
+HMI,HK,IWPB_HK,2026-08,Target,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4261
+HMI,HK,IWPB_HK,2026-08,Target,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2804
+HMI,HK,IWPB_HK,2026-08,Target,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2247
+HMI,HK,IWPB_HK,2026-08,Target,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0684
+HMI,HK,IWPB_HK,2026-08,Target,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.5344
+HMI,HK,IWPB_HK,2026-08,Target,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.5348
+HMI,HK,IWPB_HK,2026-08,Target,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.7983
+HMI,HK,IWPB_HK,2026-08,Target,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.8779
+HMI,HK,IWPB_HK,2026-08,Target,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5506
+HMI,HK,IWPB_HK,2026-08,Target,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.1728
+HMI,HK,IWPB_HK,2026-08,Target,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6491
+HMI,HK,IWPB_HK,2026-08,Target,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.3012
+HMI,HK,IWPB_HK,2026-08,Target,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.5142
+HMI,HK,IWPB_HK,2026-08,Target,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.2132
+HMI,HK,IWPB_HK,2026-08,Target,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3692
+HMI,HK,IWPB_HK,2026-09,Actual,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.9668
+HMI,HK,IWPB_HK,2026-09,Actual,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.0872
+HMI,HK,IWPB_HK,2026-09,Actual,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2040
+HMI,HK,IWPB_HK,2026-09,Actual,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.3739
+HMI,HK,IWPB_HK,2026-09,Actual,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2881
+HMI,HK,IWPB_HK,2026-09,Actual,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.1796
+HMI,HK,IWPB_HK,2026-09,Actual,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.1884
+HMI,HK,IWPB_HK,2026-09,Actual,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.5120
+HMI,HK,IWPB_HK,2026-09,Actual,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.5783
+HMI,HK,IWPB_HK,2026-09,Actual,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3805
+HMI,HK,IWPB_HK,2026-09,Actual,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1172
+HMI,HK,IWPB_HK,2026-09,Actual,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.2240
+HMI,HK,IWPB_HK,2026-09,Actual,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,5.0073
+HMI,HK,IWPB_HK,2026-09,Actual,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,0.9987
+HMI,HK,IWPB_HK,2026-09,Actual,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,7.4262
+HMI,HK,IWPB_HK,2026-09,Actual,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.8138
+HMI,HK,IWPB_HK,2026-09,Actual,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,7.8540
+HMI,HK,IWPB_HK,2026-09,Actual,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0799
+HMI,HK,IWPB_HK,2026-09,Actual,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3058
+HMI,HK,IWPB_HK,2026-09,Actual,PLN,Personal loans,Retail banking,ECL,ECLs,-0.1896
+HMI,HK,IWPB_HK,2026-09,Actual,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0247
+HMI,HK,IWPB_HK,2026-09,Actual,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0616
+HMI,HK,IWPB_HK,2026-09,Actual,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9908
+HMI,HK,IWPB_HK,2026-09,Actual,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5029
+HMI,HK,IWPB_HK,2026-09,Actual,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.2551
+HMI,HK,IWPB_HK,2026-09,Actual,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3560
+HMI,HK,IWPB_HK,2026-09,Actual,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.7633
+HMI,HK,IWPB_HK,2026-09,Actual,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4149
+HMI,HK,IWPB_HK,2026-09,Actual,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.5486
+HMI,HK,IWPB_HK,2026-09,Actual,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.9571
+HMI,HK,IWPB_HK,2026-09,Actual,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.7892
+HMI,HK,IWPB_HK,2026-09,Actual,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2525
+HMI,HK,IWPB_HK,2026-09,Actual,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2765
+HMI,HK,IWPB_HK,2026-09,Actual,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2897
+HMI,HK,IWPB_HK,2026-09,Actual,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1388
+HMI,HK,IWPB_HK,2026-09,Actual,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3265
+HMI,HK,IWPB_HK,2026-09,Actual,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.1039
+HMI,HK,IWPB_HK,2026-09,Actual,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2075
+HMI,HK,IWPB_HK,2026-09,Actual,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1263
+HMI,HK,IWPB_HK,2026-09,Actual,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4140
+HMI,HK,IWPB_HK,2026-09,Actual,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2939
+HMI,HK,IWPB_HK,2026-09,Actual,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2210
+HMI,HK,IWPB_HK,2026-09,Actual,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0719
+HMI,HK,IWPB_HK,2026-09,Actual,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.4912
+HMI,HK,IWPB_HK,2026-09,Actual,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.5609
+HMI,HK,IWPB_HK,2026-09,Actual,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.7963
+HMI,HK,IWPB_HK,2026-09,Actual,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.9694
+HMI,HK,IWPB_HK,2026-09,Actual,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5493
+HMI,HK,IWPB_HK,2026-09,Actual,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.1351
+HMI,HK,IWPB_HK,2026-09,Actual,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6718
+HMI,HK,IWPB_HK,2026-09,Actual,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.2066
+HMI,HK,IWPB_HK,2026-09,Actual,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.4632
+HMI,HK,IWPB_HK,2026-09,Actual,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.1410
+HMI,HK,IWPB_HK,2026-09,Actual,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3532
+HMI,HK,IWPB_HK,2026-09,Target,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.0067
+HMI,HK,IWPB_HK,2026-09,Target,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.1654
+HMI,HK,IWPB_HK,2026-09,Target,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2515
+HMI,HK,IWPB_HK,2026-09,Target,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.3968
+HMI,HK,IWPB_HK,2026-09,Target,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2946
+HMI,HK,IWPB_HK,2026-09,Target,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.2022
+HMI,HK,IWPB_HK,2026-09,Target,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.2438
+HMI,HK,IWPB_HK,2026-09,Target,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.5390
+HMI,HK,IWPB_HK,2026-09,Target,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.5557
+HMI,HK,IWPB_HK,2026-09,Target,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3487
+HMI,HK,IWPB_HK,2026-09,Target,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1029
+HMI,HK,IWPB_HK,2026-09,Target,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.1927
+HMI,HK,IWPB_HK,2026-09,Target,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,4.6771
+HMI,HK,IWPB_HK,2026-09,Target,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,0.9649
+HMI,HK,IWPB_HK,2026-09,Target,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,6.9698
+HMI,HK,IWPB_HK,2026-09,Target,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.7102
+HMI,HK,IWPB_HK,2026-09,Target,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,7.3780
+HMI,HK,IWPB_HK,2026-09,Target,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0893
+HMI,HK,IWPB_HK,2026-09,Target,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3574
+HMI,HK,IWPB_HK,2026-09,Target,PLN,Personal loans,Retail banking,ECL,ECLs,-0.2230
+HMI,HK,IWPB_HK,2026-09,Target,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0303
+HMI,HK,IWPB_HK,2026-09,Target,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9931
+HMI,HK,IWPB_HK,2026-09,Target,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.9934
+HMI,HK,IWPB_HK,2026-09,Target,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5167
+HMI,HK,IWPB_HK,2026-09,Target,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.2155
+HMI,HK,IWPB_HK,2026-09,Target,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3563
+HMI,HK,IWPB_HK,2026-09,Target,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.7591
+HMI,HK,IWPB_HK,2026-09,Target,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4201
+HMI,HK,IWPB_HK,2026-09,Target,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.4896
+HMI,HK,IWPB_HK,2026-09,Target,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.9801
+HMI,HK,IWPB_HK,2026-09,Target,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.7852
+HMI,HK,IWPB_HK,2026-09,Target,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2389
+HMI,HK,IWPB_HK,2026-09,Target,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2759
+HMI,HK,IWPB_HK,2026-09,Target,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.2759
+HMI,HK,IWPB_HK,2026-09,Target,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1435
+HMI,HK,IWPB_HK,2026-09,Target,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3376
+HMI,HK,IWPB_HK,2026-09,Target,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.0990
+HMI,HK,IWPB_HK,2026-09,Target,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2109
+HMI,HK,IWPB_HK,2026-09,Target,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1167
+HMI,HK,IWPB_HK,2026-09,Target,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4138
+HMI,HK,IWPB_HK,2026-09,Target,INV,Investments,Wealth,OPX_VP,Variable pay,-0.2722
+HMI,HK,IWPB_HK,2026-09,Target,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2181
+HMI,HK,IWPB_HK,2026-09,Target,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0664
+HMI,HK,IWPB_HK,2026-09,Target,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.4897
+HMI,HK,IWPB_HK,2026-09,Target,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.4901
+HMI,HK,IWPB_HK,2026-09,Target,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.7751
+HMI,HK,IWPB_HK,2026-09,Target,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.8232
+HMI,HK,IWPB_HK,2026-09,Target,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5345
+HMI,HK,IWPB_HK,2026-09,Target,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.1386
+HMI,HK,IWPB_HK,2026-09,Target,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6302
+HMI,HK,IWPB_HK,2026-09,Target,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.2343
+HMI,HK,IWPB_HK,2026-09,Target,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.4701
+HMI,HK,IWPB_HK,2026-09,Target,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.1778
+HMI,HK,IWPB_HK,2026-09,Target,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3584
+HMI,HK,IWPB_HK,2026-10,Actual,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.2496
+HMI,HK,IWPB_HK,2026-10,Actual,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.3316
+HMI,HK,IWPB_HK,2026-10,Actual,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.2991
+HMI,HK,IWPB_HK,2026-10,Actual,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.8001
+HMI,HK,IWPB_HK,2026-10,Actual,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.4408
+HMI,HK,IWPB_HK,2026-10,Actual,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.2859
+HMI,HK,IWPB_HK,2026-10,Actual,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.5626
+HMI,HK,IWPB_HK,2026-10,Actual,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.6783
+HMI,HK,IWPB_HK,2026-10,Actual,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.6758
+HMI,HK,IWPB_HK,2026-10,Actual,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.4247
+HMI,HK,IWPB_HK,2026-10,Actual,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1264
+HMI,HK,IWPB_HK,2026-10,Actual,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.2161
+HMI,HK,IWPB_HK,2026-10,Actual,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,5.5201
+HMI,HK,IWPB_HK,2026-10,Actual,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,1.1466
+HMI,HK,IWPB_HK,2026-10,Actual,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,8.2598
+HMI,HK,IWPB_HK,2026-10,Actual,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.9966
+HMI,HK,IWPB_HK,2026-10,Actual,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,8.7179
+HMI,HK,IWPB_HK,2026-10,Actual,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0789
+HMI,HK,IWPB_HK,2026-10,Actual,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3486
+HMI,HK,IWPB_HK,2026-10,Actual,PLN,Personal loans,Retail banking,ECL,ECLs,-0.2107
+HMI,HK,IWPB_HK,2026-10,Actual,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0278
+HMI,HK,IWPB_HK,2026-10,Actual,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.0665
+HMI,HK,IWPB_HK,2026-10,Actual,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.1399
+HMI,HK,IWPB_HK,2026-10,Actual,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5591
+HMI,HK,IWPB_HK,2026-10,Actual,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.4483
+HMI,HK,IWPB_HK,2026-10,Actual,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4104
+HMI,HK,IWPB_HK,2026-10,Actual,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.8258
+HMI,HK,IWPB_HK,2026-10,Actual,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4632
+HMI,HK,IWPB_HK,2026-10,Actual,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.7325
+HMI,HK,IWPB_HK,2026-10,Actual,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-1.0806
+HMI,HK,IWPB_HK,2026-10,Actual,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.8756
+HMI,HK,IWPB_HK,2026-10,Actual,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2682
+HMI,HK,IWPB_HK,2026-10,Actual,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.2974
+HMI,HK,IWPB_HK,2026-10,Actual,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.3177
+HMI,HK,IWPB_HK,2026-10,Actual,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1606
+HMI,HK,IWPB_HK,2026-10,Actual,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3688
+HMI,HK,IWPB_HK,2026-10,Actual,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.1184
+HMI,HK,IWPB_HK,2026-10,Actual,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2301
+HMI,HK,IWPB_HK,2026-10,Actual,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1395
+HMI,HK,IWPB_HK,2026-10,Actual,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4609
+HMI,HK,IWPB_HK,2026-10,Actual,INV,Investments,Wealth,OPX_VP,Variable pay,-0.3136
+HMI,HK,IWPB_HK,2026-10,Actual,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2616
+HMI,HK,IWPB_HK,2026-10,Actual,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0731
+HMI,HK,IWPB_HK,2026-10,Actual,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.7454
+HMI,HK,IWPB_HK,2026-10,Actual,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.6611
+HMI,HK,IWPB_HK,2026-10,Actual,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.8530
+HMI,HK,IWPB_HK,2026-10,Actual,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-1.9601
+HMI,HK,IWPB_HK,2026-10,Actual,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5847
+HMI,HK,IWPB_HK,2026-10,Actual,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.2806
+HMI,HK,IWPB_HK,2026-10,Actual,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6846
+HMI,HK,IWPB_HK,2026-10,Actual,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.6108
+HMI,HK,IWPB_HK,2026-10,Actual,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.6435
+HMI,HK,IWPB_HK,2026-10,Actual,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.3952
+HMI,HK,IWPB_HK,2026-10,Actual,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3862
+HMI,HK,IWPB_HK,2026-10,Target,MTG,Mortgages,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.3375
+HMI,HK,IWPB_HK,2026-10,Target,CRD,Credit cards,Retail banking,NII_RETAIL,Banking NII o/w Retail,2.4036
+HMI,HK,IWPB_HK,2026-10,Target,PLN,Personal loans,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.3891
+HMI,HK,IWPB_HK,2026-10,Target,CASA,Current and savings accounts,Retail banking,NII_RETAIL,Banking NII o/w Retail,3.7705
+HMI,HK,IWPB_HK,2026-10,Target,TD,Term deposits,Retail banking,NII_RETAIL,Banking NII o/w Retail,1.4370
+HMI,HK,IWPB_HK,2026-10,Target,PBL,Private bank lending,Private banking,NII_PB,Banking NII o/w Private Bank,2.4445
+HMI,HK,IWPB_HK,2026-10,Target,PBD,Private bank deposits,Private banking,NII_PB,Banking NII o/w Private Bank,2.4906
+HMI,HK,IWPB_HK,2026-10,Target,TRS,Treasury and other,Other,NII_OTH,Banking NII o/w Others,1.7083
+HMI,HK,IWPB_HK,2026-10,Target,CRD,Credit cards,Retail banking,FEE_RETAIL,Retail Banking fees,0.6168
+HMI,HK,IWPB_HK,2026-10,Target,CASA,Current and savings accounts,Retail banking,FEE_RETAIL,Retail Banking fees,0.3871
+HMI,HK,IWPB_HK,2026-10,Target,MTG,Mortgages,Retail banking,FEE_RETAIL,Retail Banking fees,0.1142
+HMI,HK,IWPB_HK,2026-10,Target,PLN,Personal loans,Retail banking,FEE_RETAIL,Retail Banking fees,0.2139
+HMI,HK,IWPB_HK,2026-10,Target,INV,Investments,Wealth,WLT_INV,Wealth · Investment Distribution,5.1915
+HMI,HK,IWPB_HK,2026-10,Target,PBA,Advisory and discretionary,Private banking,WLT_INV,Wealth · Investment Distribution,1.0711
+HMI,HK,IWPB_HK,2026-10,Target,PBA,Advisory and discretionary,Private banking,WLT_PB,Wealth · Private Bank,7.7365
+HMI,HK,IWPB_HK,2026-10,Target,PBL,Private bank lending,Private banking,WLT_PB,Wealth · Private Bank,1.8983
+HMI,HK,IWPB_HK,2026-10,Target,INS,Life insurance,Wealth,WLT_INS,Wealth · Insurance,8.1896
+HMI,HK,IWPB_HK,2026-10,Target,MTG,Mortgages,Retail banking,ECL,ECLs,-0.0991
+HMI,HK,IWPB_HK,2026-10,Target,CRD,Credit cards,Retail banking,ECL,ECLs,-0.3966
+HMI,HK,IWPB_HK,2026-10,Target,PLN,Personal loans,Retail banking,ECL,ECLs,-0.2476
+HMI,HK,IWPB_HK,2026-10,Target,PBL,Private bank lending,Private banking,ECL,ECLs,-0.0337
+HMI,HK,IWPB_HK,2026-10,Target,MTG,Mortgages,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.1024
+HMI,HK,IWPB_HK,2026-10,Target,CRD,Credit cards,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.1026
+HMI,HK,IWPB_HK,2026-10,Target,PLN,Personal loans,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.5736
+HMI,HK,IWPB_HK,2026-10,Target,CASA,Current and savings accounts,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.3492
+HMI,HK,IWPB_HK,2026-10,Target,TD,Term deposits,Retail banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.3955
+HMI,HK,IWPB_HK,2026-10,Target,PBL,Private bank lending,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.8426
+HMI,HK,IWPB_HK,2026-10,Target,PBD,Private bank deposits,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-0.4663
+HMI,HK,IWPB_HK,2026-10,Target,PBA,Advisory and discretionary,Private banking,OPX_DC,"Direct cost ex VP, CC, GT",-1.6534
+HMI,HK,IWPB_HK,2026-10,Target,INV,Investments,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-1.0879
+HMI,HK,IWPB_HK,2026-10,Target,INS,Life insurance,Wealth,OPX_DC,"Direct cost ex VP, CC, GT",-0.8716
+HMI,HK,IWPB_HK,2026-10,Target,TRS,Treasury and other,Other,OPX_DC,"Direct cost ex VP, CC, GT",-0.2652
+HMI,HK,IWPB_HK,2026-10,Target,MTG,Mortgages,Retail banking,OPX_VP,Variable pay,-0.3062
+HMI,HK,IWPB_HK,2026-10,Target,CRD,Credit cards,Retail banking,OPX_VP,Variable pay,-0.3063
+HMI,HK,IWPB_HK,2026-10,Target,PLN,Personal loans,Retail banking,OPX_VP,Variable pay,-0.1593
+HMI,HK,IWPB_HK,2026-10,Target,CASA,Current and savings accounts,Retail banking,OPX_VP,Variable pay,-0.3748
+HMI,HK,IWPB_HK,2026-10,Target,TD,Term deposits,Retail banking,OPX_VP,Variable pay,-0.1099
+HMI,HK,IWPB_HK,2026-10,Target,PBL,Private bank lending,Private banking,OPX_VP,Variable pay,-0.2341
+HMI,HK,IWPB_HK,2026-10,Target,PBD,Private bank deposits,Private banking,OPX_VP,Variable pay,-0.1295
+HMI,HK,IWPB_HK,2026-10,Target,PBA,Advisory and discretionary,Private banking,OPX_VP,Variable pay,-0.4592
+HMI,HK,IWPB_HK,2026-10,Target,INV,Investments,Wealth,OPX_VP,Variable pay,-0.3022
+HMI,HK,IWPB_HK,2026-10,Target,INS,Life insurance,Wealth,OPX_VP,Variable pay,-0.2421
+HMI,HK,IWPB_HK,2026-10,Target,TRS,Treasury and other,Other,OPX_VP,Variable pay,-0.0737
+HMI,HK,IWPB_HK,2026-10,Target,MTG,Mortgages,Retail banking,OPX_IC,Indirect costs,-1.6536
+HMI,HK,IWPB_HK,2026-10,Target,CRD,Credit cards,Retail banking,OPX_IC,Indirect costs,-1.6540
+HMI,HK,IWPB_HK,2026-10,Target,PLN,Personal loans,Retail banking,OPX_IC,Indirect costs,-0.8603
+HMI,HK,IWPB_HK,2026-10,Target,CASA,Current and savings accounts,Retail banking,OPX_IC,Indirect costs,-2.0238
+HMI,HK,IWPB_HK,2026-10,Target,TD,Term deposits,Retail banking,OPX_IC,Indirect costs,-0.5933
+HMI,HK,IWPB_HK,2026-10,Target,PBL,Private bank lending,Private banking,OPX_IC,Indirect costs,-1.2639
+HMI,HK,IWPB_HK,2026-10,Target,PBD,Private bank deposits,Private banking,OPX_IC,Indirect costs,-0.6995
+HMI,HK,IWPB_HK,2026-10,Target,PBA,Advisory and discretionary,Private banking,OPX_IC,Indirect costs,-2.4800
+HMI,HK,IWPB_HK,2026-10,Target,INV,Investments,Wealth,OPX_IC,Indirect costs,-1.6318
+HMI,HK,IWPB_HK,2026-10,Target,INS,Life insurance,Wealth,OPX_IC,Indirect costs,-1.3074
+HMI,HK,IWPB_HK,2026-10,Target,TRS,Treasury and other,Other,OPX_IC,Indirect costs,-0.3978

@@ -57,6 +57,16 @@ out["findings"] = {n: A.run_offline(n, "faulted")["findings"] for n in A.AGENTS}
 out["drivers"] = {mk: T.cost_drivers(d, mk, "2026-09", "2026-10") for mk in MK}
 import evaluate as E
 out["scores"] = [E.score(n, False) for n in A.AGENTS]
-out["counts"] = {"journals": len(d.table("fusion_cost_detail")), "ifrsLines": len(d.table("saracen_ifrs")), "finrepRows": len(d.table("saracen_finrep"))}
+# HMI and BFA product P&L: {mk: {product: {mr_line: {Actual: [10], Target: [10]}}}}
+prod, pnames = {}, {}
+for r in d.products():
+    x = prod.setdefault(r["market"], {}).setdefault(r["product_code"], {}).setdefault(r["mr_line"], {"Actual": [0.0] * 10, "Target": [0.0] * 10})
+    x[r["version"]][M.index(r["period"])] = round(float(r["amount_usd_m"]), 4)
+    pnames[r["product_code"]] = [r["product_name"], r["product_group"]]
+out["products"] = prod
+out["productNames"] = pnames
+out["productSource"] = {"HK": "HMI", "SG": "BFA", "UK": "BFA"}
+out["productTie"] = T.product_tieout(d)
+out["counts"] = {"journals": len(d.table("fusion_cost_detail")), "ifrsLines": len(d.table("saracen_ifrs")), "finrepRows": len(d.table("saracen_finrep")), "hmiRows": len(d.table("hmi_product_pl")), "bfaRows": len(d.table("bfa_product_pl"))}
 (HERE / "data.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
 print("data.json", (HERE / "data.json").stat().st_size, "bytes;", len(J), "journals;", len(cells), "cells")

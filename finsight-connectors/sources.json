@@ -1,0 +1,26 @@
+{
+  "hmi": {
+    "label": "HMI",
+    "holds": "Product-level P&L, Hong Kong",
+    "base_url": "http://127.0.0.1:8800/hmi",
+    "token_path": "/oauth/token",
+    "data_path": "/api/v1/product-pl",
+    "health_path": "/api/v1/health",
+    "client_id_env": "FINSIGHT_HMI_CLIENT_ID",
+    "client_secret_env": "FINSIGHT_HMI_CLIENT_SECRET",
+    "markets": ["HK"],
+    "entities": {"HK": "IWPB_HK"}
+  },
+  "bfa": {
+    "label": "BFA",
+    "holds": "Product-level P&L, Singapore and UK",
+    "base_url": "http://127.0.0.1:8800/bfa",
+    "token_path": "/oauth2/token",
+    "data_path": "/v2/pnl/products",
+    "health_path": "/v2/health",
+    "client_id_env": "FINSIGHT_BFA_CLIENT_ID",
+    "client_secret_env": "FINSIGHT_BFA_CLIENT_SECRET",
+    "markets": ["SG", "UK"],
+    "entities": {"SG": "IWPB_SG", "UK": "IWPB_UK"}
+  }
+}

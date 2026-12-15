@@ -11,6 +11,9 @@ F5 recharge spike          SG  2026-09  group functions recharge about 40% above
 F6 Saracen mapping error   HK  2026-08  part of insurance service result booked under net fee income
 F7 unexplained difference  UK  2026-10  $1.2m ECL adjustment in Saracen, not in TM1
 F8 FINREP validation break UK  Q2 2026  loans total is not the sum of its components (+$50m)
+F9 product feed gap        UK  2026-08  BFA is missing $0.6m of credit card interest income that TM1 has
+
+Decoy (product): HMI HK Jul 2026 moves $0.3m of retail NII from mortgages to current accounts; the line still ties.
 
 Decoys: correctly reversed accruals (HK, SG), and an invoice legitimately split across two cost centres (UK).
 """
@@ -155,18 +158,39 @@ def plant_saracen(ifrs, finrep):
     return ifrs, finrep, key, expl
 
 
+def plant_products(bfa, hmi):
+    # F9: BFA UK Aug credit card interest income $0.6m short of TM1 (a feed gap: products no longer sum to the MR line)
+    for r in bfa:
+        if (r["market"], r["period"], r["version"], r["product_code"], r["mr_line"]) == ("UK", "2026-08", "Actual", "CRD", "NII_RETAIL"):
+            r["amount_usd_m"] = f"{float(r['amount_usd_m']) - 0.6:.4f}"
+    key = [{"id": "F9", "agent": "product", "type": "unallocated", "market": "UK", "period": "2026-08",
+            "line": "NII_RETAIL", "amount": 0.6, "expected_action": "route_to_checker"}]
+    # Decoy: a product-to-product transfer inside one MR line in HMI; TM1 still ties
+    for r in hmi:
+        if (r["market"], r["period"], r["version"], r["mr_line"]) == ("HK", "2026-07", "Actual", "NII_RETAIL"):
+            if r["product_code"] == "MTG":
+                r["amount_usd_m"] = f"{float(r['amount_usd_m']) - 0.3:.4f}"
+            elif r["product_code"] == "CASA":
+                r["amount_usd_m"] = f"{float(r['amount_usd_m']) + 0.3:.4f}"
+    return bfa, hmi, key, [{"type": "product_transfer", "market": "HK", "period": "2026-07"}]
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for f in CLEAN.glob("*.csv"):
         shutil.copy(f, OUT / f.name)
     fusion, k1, decoys = plant_fusion(read("fusion_cost_detail.csv"))
     ifrs, finrep, k2, expl = plant_saracen(read("saracen_ifrs.csv"), read("saracen_finrep.csv"))
+    bfa, hmi, k3, d3 = plant_products(read("bfa_product_pl.csv"), read("hmi_product_pl.csv"))
+    decoys += d3
+    write("bfa_product_pl.csv", bfa)
+    write("hmi_product_pl.csv", hmi)
     write("fusion_cost_detail.csv", fusion)
     write("saracen_ifrs.csv", ifrs)
     write("saracen_finrep.csv", finrep)
     (OUT / "reconciliation.csv").unlink()  # the clean tie-out no longer describes this data
-    KEY.write_text(json.dumps({"faults": k1 + k2, "expected_explained": expl, "decoys": decoys}, indent=2))
-    print(f"Planted {len(k1) + len(k2)} faults and {len(decoys)} decoys into {OUT}")
+    KEY.write_text(json.dumps({"faults": k1 + k2 + k3, "expected_explained": expl, "decoys": decoys}, indent=2))
+    print(f"Planted {len(k1) + len(k2) + len(k3)} faults and {len(decoys)} decoys into {OUT}")
 
 
 if __name__ == "__main__":

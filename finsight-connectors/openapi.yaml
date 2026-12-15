@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: HMI and BFA product P&L APIs, as FinSight assumes them
+  version: 0.1.0-pilot
+  description: |
+    The interface the FinSight connectors are built against, and that mock_server.py implements.
+    Every path, field and auth flow here is an assumption to confirm with the HMI and BFA system owners.
+    When the real APIs differ, only the adapter in connector.py (and sources.json) changes: the
+    canonical rows that FinSight's tools and agents read stay the same.
+    FinSight only reads: it needs GET on the data endpoints and a client-credentials login, nothing else.
+servers:
+  - url: http://127.0.0.1:8800
+    description: Mock server (synthetic pilot data)
+tags:
+  - name: HMI
+    description: Product-level P&L for Hong Kong
+  - name: BFA
+    description: Product-level P&L for Singapore and the UK
+paths:
+  /hmi/oauth/token:
+    post:
+      tags: [HMI]
+      summary: Client-credentials login
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [grant_type, client_id, client_secret]
+              properties:
+                grant_type: {type: string, enum: [client_credentials]}
+                client_id: {type: string}
+                client_secret: {type: string}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token: {type: string}
+                  token_type: {type: string, example: Bearer}
+                  expires_in: {type: integer, example: 3600}
+        "401": {description: Unknown client or wrong secret}
+  /hmi/api/v1/product-pl:
+    get:
+      tags: [HMI]
+      summary: Product P&L for one entity and month
+      security: [{hmiBearer: []}]
+      parameters:
+        - {name: entity, in: query, required: true, schema: {type: string, example: IWPB_HK}}
+        - {name: period, in: query, required: true, schema: {type: string, pattern: '^\d{6}$', example: "202610"}}
+        - {name: version, in: query, schema: {type: string, enum: [ACT, TGT], default: ACT}}
+        - {name: page, in: query, schema: {type: integer, default: 1}}
+        - {name: page_size, in: query, schema: {type: integer, maximum: 500, default: 500}}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: {type: integer}
+                  total_pages: {type: integer}
+                  total_records: {type: integer}
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        ENTITY: {type: string}
+                        PERIOD: {type: string, example: "202610"}
+                        VERSION: {type: string, enum: [ACT, TGT]}
+                        PROD_CD: {type: string, example: CRD}
+                        PROD_DESC: {type: string, example: Credit cards}
+                        MR_LINE: {type: string, example: FEE_RETAIL}
+                        AMT_USD: {type: number, description: US dollars (units, not millions)}
+        "401": {description: Missing or expired token}
+        "429": {description: Rate limited; honour Retry-After}
+  /hmi/api/v1/health:
+    get:
+      tags: [HMI]
+      summary: Liveness and data-as-of date
+      responses:
+        "200": {description: "{status: ok, dataAsOf: YYYY-MM-DD}"}
+  /bfa/oauth2/token:
+    post:
+      tags: [BFA]
+      summary: Client-credentials login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [clientId, clientSecret]
+              properties:
+                clientId: {type: string}
+                clientSecret: {type: string}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken: {type: string}
+                  expiresIn: {type: integer}
+        "401": {description: Unknown client or wrong secret}
+  /bfa/v2/pnl/products:
+    get:
+      tags: [BFA]
+      summary: Product P&L for one market over a month range
+      security: [{bfaBearer: []}]
+      parameters:
+        - {name: market, in: query, required: true, schema: {type: string, enum: [SG, UK]}}
+        - {name: from, in: query, required: true, schema: {type: string, example: 2026-01}}
+        - {name: to, in: query, required: true, schema: {type: string, example: 2026-10}}
+        - {name: scenario, in: query, schema: {type: string, enum: [Actual, Target], default: Actual}}
+        - {name: cursor, in: query, schema: {type: string}}
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nextCursor: {type: string, nullable: true}
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        marketCode: {type: string}
+                        month: {type: string, example: 2026-10}
+                        scenario: {type: string}
+                        productId: {type: string}
+                        productName: {type: string}
+                        lineCode: {type: string}
+                        valueUsdM: {type: number, description: US dollars in millions}
+        "401": {description: Missing or expired token}
+        "429": {description: Rate limited; honour Retry-After}
+  /bfa/v2/health:
+    get:
+      tags: [BFA]
+      summary: Liveness and data-as-of date
+      responses:
+        "200": {description: "{status: ok, dataAsOf: YYYY-MM-DD}"}
+components:
+  securitySchemes:
+    hmiBearer: {type: http, scheme: bearer}
+    bfaBearer: {type: http, scheme: bearer}

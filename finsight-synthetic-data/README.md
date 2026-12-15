@@ -58,3 +58,11 @@ These are in Saracen and Fusion but not in TM1, which reports "ex notables":
 - FINREP row references are left as `[EBA row reference to confirm]`. FINREP is produced for all three
   entities here for illustration; in practice its scope follows the regulator's reporting perimeter.
 - No real customer, employee or supplier data is used.
+
+
+## HMI and BFA product P&L
+
+`python3 generate_products.py` (after `generate.py`) splits every TM1 MR line across 11 products and writes
+`hmi_product_pl.csv` (Hong Kong), `bfa_product_pl.csv` (Singapore and UK) and `product_master.csv`, plus three sheets
+in the workbook. Actual and Target, January to October 2026; products sum to TM1 exactly (660 of 660 checks).
+Which markets each system covers is an assumption: change `SOURCE_FOR_MARKET` if it differs.
