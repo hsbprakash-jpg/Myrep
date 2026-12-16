@@ -114,7 +114,7 @@ body.in-app #landing{display:none}body.in-app #app{display:block}
 .side a:hover{background:var(--soft);color:var(--ink)}
 .side a.on{background:var(--redsoft);color:var(--redink);font-weight:600}
 .side a .ct{margin-left:auto;background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:10px;padding:0 7px}
-.side .sl{font-size:12.5px;color:var(--sub);padding:14px 12px 6px}
+.side .sl{font-size:11.5px;color:var(--sub);padding:14px 12px 4px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}.side .sl:first-child{padding-top:2px}
 .side .srcst{display:flex;flex-direction:column;gap:8px;padding:4px 12px;font-size:13px}
 .side .srcst div{display:flex;justify-content:space-between;gap:6px;align-items:center}
 main.view{padding:22px clamp(16px,2.4vw,32px) 48px;display:flex;flex-direction:column;gap:20px;max-width:1320px}
@@ -159,6 +159,7 @@ table.t td.l{text-align:left}
 .here{display:flex;align-items:center;gap:0;color:#cfcfcf;text-decoration:none;font-size:13px;min-height:44px}.here .av{margin-left:-6px;border:2px solid var(--char)}.here .av:first-child{margin-left:0}.here span{margin-left:8px}
 .av{border-radius:50%;object-fit:cover;flex:none;background:var(--soft)}
 .dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+@media (min-width:1250px){.dash{grid-template-columns:repeat(4,minmax(0,1fr))}.dash>.tile:nth-child(7):last-child{grid-column:span 2}}
 .tile{display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--ink);min-height:150px;position:relative}
 .tile:hover{border-color:var(--sub)}.tile .th{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--sub);flex-wrap:wrap}
 .tile .tv{font:700 30px/1.15 "Inter Tight",Inter,sans-serif;margin-top:6px}.tile .td{font-size:13.5px;color:var(--sub)}
@@ -329,25 +330,26 @@ svg text{font-family:Inter,system-ui,sans-serif}
   </header>
   <div class="shell">
     <nav class="side" aria-label="Workspace">
+      <div class="sl">Insights</div>
       <a href="#ask-finsight" data-v="ask-finsight">Ask FinSight</a>
       <a href="#dashboard" data-v="dashboard">Dashboard</a>
+      <a href="#studio" data-v="studio">Dashboard studio</a>
+      <a href="#stress" data-v="stress">Stress scenarios</a>
+      <div class="sl">Reporting</div>
       <a href="#overview" data-v="overview">Overview<span class="ct" id="ctAll"></span></a>
       <a href="#reconciliation" data-v="reconciliation">Reconciliation</a>
       <a href="#ifrs" data-v="ifrs">IFRS statements</a>
       <a href="#finrep" data-v="finrep">FINREP</a>
       <a href="#costs" data-v="costs">Cost detail</a>
       <a href="#products" data-v="products">Products</a>
-      <a href="#stress" data-v="stress">Stress scenarios</a>
-      <a href="#connections" data-v="connections">Connections</a>
-      <div class="sl">Agentic workspace</div>
-      <a href="#studio" data-v="studio">Dashboard studio</a>
+      <div class="sl">Packs</div>
       <a href="#packs" data-v="packs">Request a pack</a>
       <a href="#review" data-v="review">Pack review<span class="ct" id="ctRev"></span></a>
       <a href="#library" data-v="library">Template library</a>
+      <div class="sl">Admin</div>
+      <a href="#connections" data-v="connections">Connections</a>
       <a href="#workspace-agents" data-v="workspace-agents">Agent register</a>
-      <div class="sl">Sources</div>
-      <div class="srcst"><div><span class="chip c-tm1">TM1</span><span>Live</span></div><div><span class="chip c-sar">Saracen</span><span>Pilot data</span></div><div><span class="chip c-fus">Fusion</span><span>Pilot data</span></div><div><span class="chip c-hmi">HMI</span><span>Pilot API</span></div><div><span class="chip c-bfa">BFA</span><span>Pilot API</span></div></div>
-      <div class="sl">Synthetic pilot data with eleven planted faults.</div>
+      <div class="sl" style="margin-top:auto">Synthetic pilot data</div>
     </nav>
     <main class="view" id="view"></main>
   </div>
@@ -824,15 +826,10 @@ const askToolOn = t => t.src === 'HMI+BFA' ? ASK.on.HMI || ASK.on.BFA : t.src ==
 const ASK_EX = [
   ['Saracen', 'Give me the IFRS P&L for March 2026'],
   ['Saracen', 'Show the UK balance sheet at September 2026'],
-  ['Saracen', 'FINREP non-performing exposures for Singapore, Q3'],
   ['Fusion', 'Why did UK operating expenses rise from September to October? Name the journals'],
   ['TM1', 'How is Hong Kong PBT tracking against Target this year?'],
   ['HMI', 'Which Hong Kong products are furthest behind Target, January to October?'],
-  ['BFA', 'Compare credit cards in Singapore and the UK this year'],
-  ['Fusion', 'Fusion costs by cost centre for UK, October'],
-  ['Saracen', 'Run the FINREP agent and explain each break'],
-  ['TM1', 'Run the Bank of England 2025 stress for the UK'],
-  ['TM1', 'What if rates fall 150bp and unemployment rises 3 in the UK?']
+  ['TM1', 'Run the Bank of England 2025 stress for the UK']
 ];
 function askRules() {
   const on = ASRCS.filter(s => ASK.on[s]);
@@ -890,7 +887,7 @@ function paintAsk() {
   const go = document.getElementById('askGo'); if (go) { go.disabled = ASK.busy; go.textContent = ASK.busy ? 'Working…' : 'Ask'; }
 }
 function askView() {
-  return `<div class="vh"><div><h1>Ask FinSight</h1><p>Ask for what you need in your own words. A request for figures, like "IFRS P&amp;L for March 2026", is sent straight to the right source (here Saracen) and comes back as the statement at once. Questions that need reasoning, like "why did UK costs rise?", go to Claude, which picks the tools it needs from the sources you allow. It can also run any of the five pilot agents.</p></div></div>
+  return `<div class="vh"><div><h1>Ask FinSight</h1><p>Ask in your own words. FinSight picks the right source: TM1, Saracen, Fusion, HMI or BFA.</p></div></div>
   <div class="card"><form id="askForm" class="askf"><label for="askBox" class="small" style="font-weight:600">What do you want to know?</label>
   <textarea id="askBox" rows="3" placeholder="For example: why did UK costs rise in October?">${esc(ASK.draft)}</textarea>
   <div class="askbar"><div class="asrc" role="group" aria-label="Sources Claude may use"><span class="small">Sources</span>${ASRCS.map(s => `<button type="button" class="asb" data-asrc="${s}" aria-pressed="${ASK.on[s]}">${CHIP[s]}</button>`).join('')}</div>
@@ -899,7 +896,7 @@ function askView() {
   <div id="askLog" class="askl" aria-live="polite"></div>
   ${ASK.ex.length ? '<div><button type="button" class="btn line" data-askclear="1">Clear answer</button></div>' : ''}
   <div class="card"><div class="small" style="margin:0 0 6px;font-weight:600">Try</div><div class="asex">${ASK_EX.map(([s, q]) => `<button type="button" data-ex="${esc(q)}">${CHIP[s]} ${esc(q)}</button>`).join('')}</div></div>
-  <p class="small">Requests for figures are answered in the page. Questions sent to Claude use your own Claude account, which asks your permission the first time. The same agent runs from the command line: <code>python3 ask.py "your question" --sources saracen,tm1</code> in finsight-agents.</p>`;
+  `;
 }
 
 // ---------- Ask FinSight: understand a request and pull it from the right source, no model needed ----------
@@ -1161,19 +1158,18 @@ function dashboard() {
     tile(CHIP.Saracen, `FINREP ${ref ? QN[ref] : ''} asset quality`, npl == null ? '—' : (npl * 100).toFixed(2) + '%', npl == null ? 'First quarter end is March' : `Non-performing loan ratio · Stage 2 ${(s2 * 100).toFixed(1)}% of loans`, '', 'finrep'),
     tile(CHIP.Fusion, `Operating costs, ${MON[u]}`, '$' + f1(opx[u]) + 'm', u ? `${sg(opx[u] - opx[u - 1])}m on ${MON[u - 1]}${mover ? ' · biggest mover ' + esc(mover[0]) + ' ' + sg(mover[1]) + 'm' : ''}` : 'First month', spark(opx, u, 'var(--redink)'), 'costs'),
     tile(CHIP.HMI + ' ' + CHIP.BFA, 'Products tie to TM1', tie.length ? tie.length + ' gap' + (tie.length > 1 ? 's' : '') : 'All tie', tie.length ? tie.map(x => `${esc(x.market)} ${esc(x.period)} ${esc(x.mr_line)} ${sg(x.difference_usd_m)}m`).join(' · ') : 'Every MR line splits fully to products', '', 'products'),
-    tile('<span class="chip p-dark">Agents</span>', 'Waiting for a person', String(open.length), `${fs.length} findings in scope · ${chk.length - bad.length} of ${chk.length} checks pass`, '', 'overview'),
-    tile('<span class="chip p-grey">Team</span>', TEAM.db ? 'Assigned to you' : 'Team working', TEAM.db ? String(mine) : 'Off', TEAM.db ? `${others().length} colleague${others().length === 1 ? '' : 's'} here now · ${TEAM.comments.length} comments` : 'Shared sign-offs need FinSight opened in Claude', '', 'team')
+    tile('<span class="chip p-dark">Agents</span>', 'Waiting for a person', String(open.length), `${fs.length} findings in scope · ${chk.length - bad.length} of ${chk.length} checks pass`, '', 'overview')
   ];
   const pins = TEAM.db ? TEAM.pins : TEAM.localPins;
   const pinHtml = pins.map(p => { const r = askParse(p.q), x = {q: p.q, steps: []}; if (r.intent) askLocal(x, r, true); else { x.state = 'err'; x.err = 'FinSight could not tell which source this tile needs.'; }
     return `<div class="card ptile"><div class="ch"><div><h2>${esc(p.q)}</h2><div class="small">${x.route ? esc(x.route) : ''}${TEAM.db && p.by ? ` · pinned by ${who(p.by)} ${ago(p.at)}` : ''}</div></div><button type="button" class="pin-x" data-unpin="${esc(p.id)}" aria-label="Remove tile">✕</button></div>
     ${x.err ? `<p class="small neg">${esc(x.err)}</p>` : `<div class="aa" style="margin-top:0;padding-top:0;border:0">${askMd(x.text || '')}</div><div class="pbody">${(x.html || '').replace(/<button[^>]*data-goto[^>]*>.*?<\/button>/, '')}</div>`}</div>`; }).join('');
-  return `<div class="vh"><div><h1>Dashboard · ${MKN[S.mk]}, ${MON[u]} 2026</h1><p>One view across TM1, Saracen, Fusion, HMI and BFA, and the agents' checks. Every tile follows the market and month above and opens its screen. Pin any Ask FinSight request below to keep it on the ${TEAM.db ? 'team board, shared with everyone on this workspace' : 'board on this device'}.</p></div></div>
+  return `<div class="vh"><div><h1>Dashboard · ${MKN[S.mk]}, ${MON[u]} 2026</h1><p>TM1, Saracen, Fusion, HMI and BFA in one view. Tiles follow the market and month above.</p></div></div>
   ${TEAM.err ? `<div class="card" style="border-color:var(--warn)"><span class="small">${esc(TEAM.err)}</span></div>` : ''}
   <div class="dash">${tiles.join('')}</div>
   ${stDash(S.mk)}
   <div class="card"><div class="ch"><div><h2>Profit before tax by month: management against statutory</h2><div class="small">$m · ${MKN[S.mk]} · TM1 Actual and Target, Saracen IFRS</div></div><span class="small"><b style="color:var(--ink)">■</b> TM1 Actual &nbsp;<b style="color:var(--red)">—</b> TM1 Target &nbsp;<b style="color:#8c8c88">●</b> Saracen IFRS</span></div><svg id="dch" width="100%" height="230" role="img" aria-label="Monthly profit before tax, TM1 against Saracen IFRS"></svg></div>
-  <div class="vh" style="margin-top:6px"><div><h2 style="font-size:22px;margin:0">${TEAM.db ? 'Team board' : 'My board'}</h2><p class="small" style="margin:4px 0 0">${TEAM.db ? 'Tiles pinned by anyone on the workspace. They refresh with the data and follow the selectors unless the request names a market or month.' : 'Saved on this device. Open FinSight in Claude to share a board with your team.'}</p></div></div>
+  <div class="vh" style="margin-top:6px"><div><h2 style="font-size:22px;margin:0">${TEAM.db ? 'Team board' : 'My board'}</h2><p class="small" style="margin:4px 0 0">${TEAM.db ? 'Pinned by anyone on the workspace.' : 'Saved on this device.'}</p></div></div>
   <form id="pinF" class="pinf"><label for="pinQ" class="small" style="font-weight:600">Pin a tile</label><input id="pinQ" placeholder='For example: "FINREP stage 2 for UK" or "Fusion costs by cost centre"' autocomplete="off"><button class="btn red" type="submit">Pin</button></form>
   <div class="pins">${pinHtml || '<p class="small">No tiles pinned yet. Pin a request above, or use "Pin to dashboard" on an Ask FinSight answer.</p>'}</div>`;
 }
@@ -1366,7 +1362,7 @@ function stProv() {
 }
 function stressView() {
   const P = ST_P[ST.p], ed = ST.ed, sv = k => ed === 'ALL' ? ST.v.HK[k] : ST.v[ed][k], varies = k => ed === 'ALL' && ST_MK.some(m => ST.v[m][k] !== ST.v.HK[k]);
-  return `<div class="vh"><div><h1>Stress scenarios</h1><p>Run published supervisory scenarios (Bank of England, US Federal Reserve, EBA, IMF, Basel rate shocks) on the next 12 months. Everything runs inside FinSight, with no Claude and no internet: the benchmark figures are stored in the app, and you can load newer ones from a file. The starting point is the August to October 2026 TM1 run-rate, FINREP loans and asset quality at 30 September, and the HMI and BFA product split.</p></div></div>
+  return `<div class="vh"><div><h1>Stress scenarios</h1><p>Run published supervisory scenarios on the next 12 months, or describe your own. Runs inside FinSight with stored benchmark figures.</p></div></div>
   ${ST.msg ? `<div class="card" style="border-color:var(--warn)"><span class="small">${esc(ST.msg)}</span></div>` : ''}
   <div class="card"><form id="stF" class="askf"><label for="stQ" class="small" style="font-weight:600">Describe a scenario in words</label><div class="askbar"><input id="stQ" class="pkq" value="${esc(ST.q || '')}" placeholder="For example: Bank of England 2025, but Hong Kong house prices fall 30%" autocomplete="off"><button class="btn red" type="submit">Run</button></div></form>
   <div class="asex" style="margin-top:10px">${['Fed severely adverse for Hong Kong', 'UK unemployment up 3, Hong Kong house prices fall 30%, equities down 25%', 'Compare Bank of England, Fed and EBA', 'Basel rates up and down for Singapore', 'Bank of England 2025 but rates cut 100bp'].map(q => `<button type="button" data-stq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
@@ -1378,7 +1374,7 @@ function stressView() {
   <h3 style="font-size:16px;margin:18px 0 8px">Shocks by market</h3><div id="stProv">${stProv()}</div>
   <div class="small" style="margin:16px 0 6px;font-weight:600">Adjust shocks for</div><div class="seg" role="group" aria-label="Market to adjust">${['ALL', ...ST_MK].map(m => `<button type="button" data-sted="${m}" aria-pressed="${ed === m}">${m === 'ALL' ? 'All markets' : MKN[m]}</button>`).join('')}</div>
   <div class="stf">${ST_F.map(f => `<label class="sl1"><span class="slh"><b>${f.n}</b><output id="sto-${f.k}">${varies(f.k) ? 'varies by market' : f.fmt(sv(f.k))}</output></span><input type="range" id="st-${f.k}" data-stk="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${sv(f.k)}"><span class="small">${f.hint}</span></label>`).join('')}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn red" data-stpack="1">Produce a stress pack for a checker</button><button type="button" class="btn line" data-stpin="1">Pin to dashboard</button><a class="btn line" href="#ask-finsight">Ask in words instead</a></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn red" data-stpack="1">Produce a stress pack for a checker</button><button type="button" class="btn line" data-stpin="1">Pin to dashboard</button></div></div>
   <div id="stOut"></div>`;
 }
 function stPaint() {
@@ -1390,10 +1386,10 @@ function stPaint() {
   <div class="kpi"><div class="l">Non-performing loan ratio</div><div class="v">${pc(R.nplS, 2)}</div><div class="d">from ${pc(R.npl, 2)} at Q3</div></div>
   <div class="kpi"><div class="l">Stage 2 share of loans</div><div class="v">${pc(R.s2S)}</div><div class="d">from ${pc(R.s2)} at Q3</div></div></div>
   <div class="card"><p style="margin:0"><b>Stress agent:</b> ${esc(stText(R, S.mk, n))}</p></div>
-  <div class="card"><div class="ch"><div><h2>Against the benchmark</h2><div class="small">How severe this run is next to the published result</div></div></div>
+  <details class="card"><summary style="cursor:pointer;min-height:32px;font-weight:600">Against the published benchmark result</summary>
   <p style="margin:0">FinSight: profit after tax over 12 months uses about <b>${bpx >= 0 ? bpx : 0}bp</b> of estimated risk-weighted assets (${Math.round(ST_SENS.rwaDensity * 100)}% of IFRS total assets), against zero for the baseline.</p>
   <p style="margin:8px 0 0">${ST_BENCH[ST.p] ? esc(ST_BENCH[ST.p]) : 'No published capital result for this scenario.'}</p>
-  <p class="small" style="margin:8px 0 0">Benchmark results cover whole banking systems over three to five years and include risk-weighted asset growth; FinSight shows one year for the pilot markets, so read this as a sense check of severity, not a like-for-like comparison.</p></div>
+  <p class="small" style="margin:8px 0 0">Benchmark results cover whole banking systems over three to five years and include risk-weighted asset growth; FinSight shows one year for the pilot markets, so read this as a sense check of severity, not a like-for-like comparison.</p></details>
   <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>What drives the change</h2><div class="small">PBT impact by shock, $m · ${MKN[S.mk]}</div></div></div>${T.drv}</div>
   <div class="card"><div class="ch"><div><h2>Management P&L</h2><div class="small">${CHIP.TM1} run-rate, $m</div></div></div><div class="scroll">${T.lines}</div></div></div>
   <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>By market</h2><div class="small">${CHIP.Saracen} equity and FINREP asset quality</div></div></div><div class="scroll">${T.mkt}</div></div>
@@ -1405,7 +1401,7 @@ function stPaint() {
   <li>NPL ratio rises ${ST_SENS.nplUnemp}pp per point of unemployment and ${ST_SENS.nplHpi}pp per 1% house price fall; Stage 2 share ${ST_SENS.s2Unemp}pp and ${ST_SENS.s2Hpi}pp.</li>
   <li>Retail fees move with activity, costs with cost inflation, and SGD and GBP results translate at the stronger dollar.</li>
   <li>Equity impact is the after-tax change in profit at each market's IFRS effective tax rate. There is no capital or risk-weighted asset model.</li></ul></details>
-  <p class="small">Synthetic pilot data. The scenario values come from public supervisory publications; the sensitivities above are FinSight assumptions to be calibrated against your own models before any use beyond exploring what-ifs.</p>`;
+  <p class="small">Synthetic pilot data. Sensitivities are FinSight assumptions, not a regulatory stress test.</p>`;
 }
 function stMark() {
   const hit = Object.entries(ST_P).find(([, p]) => ST_MK.every(m => ST_K.every(q => (p.v[m] || {})[q] === ST.v[m][q]))); ST.p = hit ? hit[0] : 'custom'; if (hit) ST.from = hit[0];
@@ -1707,15 +1703,10 @@ function stDash(mk) {
   const go = (p, v) => `data-goto="stress" data-gmk="${mk}" data-gmo="${S.mo}" data-gst="${esc(JSON.stringify({p, from: ST_P[p] ? p : ST.from, v}))}"`;
   const row = (label, R, attrs, mine) => { const d = R.str - R.base; return `<button type="button" class="dsr${mine ? ' on' : ''}" ${attrs}><span class="dsn">${esc(label)}${mine ? ' <span class="pill p-red" style="font-size:11px;padding:1px 6px">On the stress page</span>' : ''}</span><span class="sbar"><i style="width:${Math.abs(d) / mx * 100}%;background:${d < 0 ? 'var(--red)' : 'var(--ink)'}"></i></span><b class="${d < -.05 ? 'neg' : ''}">${sg(d)}m</b><span class="dse ${R.deq < -.05 ? 'neg' : ''}">${pcs(R.deq / R.eqty)}</span><span class="dse">${pc(R.nplS, 2)}</span></button>`; };
   const onPage = ST_BM.includes(ST.p);
-  return `<div class="card"><div class="ch"><div><h2>Stress results · next 12 months</h2><div class="small">${MKN[mk]} · baseline profit before tax $${f1(cur.base)}m · published benchmarks stored in FinSight, no Claude needed</div></div><a class="btn line" href="#stress">Stress scenarios</a></div>
-  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
-  <div class="kpi hot"><div class="l">${esc(cn)}: PBT</div><div class="v">$${f1(cur.str)}m</div><div class="d">${d0 >= 0 ? '▲' : '▼'} ${sg(d0)}m vs baseline</div></div>
-  <div class="kpi"><div class="l">Equity after tax</div><div class="v ${cur.deq < -.05 ? 'neg' : ''}">${pcs(cur.deq / cur.eqty)}</div><div class="d">${sg(cur.deq)}m</div></div>
-  <div class="kpi"><div class="l">Non-performing loan ratio</div><div class="v">${pc(cur.nplS, 2)}</div><div class="d">from ${pc(cur.npl, 2)} at Q3</div></div>
-  <div class="kpi"><div class="l">Stage 2 share</div><div class="v">${pc(cur.s2S)}</div><div class="d">from ${pc(cur.s2)} at Q3</div></div></div>
+  return `<div class="card"><div class="ch"><div><h2>Stress results · next 12 months</h2><div class="small">${MKN[mk]} · baseline PBT $${f1(cur.base)}m · select a scenario to open it</div></div><a class="btn line" href="#stress">Stress scenarios</a></div>
   <div class="dsh" aria-hidden="true"><span>Scenario, most severe first</span><span></span><span>PBT impact</span><span>Equity</span><span>NPL</span></div>
   <div class="dsl">${onPage ? '' : row(cn, cur, go(ST.p, ST.v), true)}${rows.map(r => row(ST_P[r.k].n, r.R, go(r.k, ST_P[r.k].v), r.k === ST.p)).join('')}</div>
-  <p class="small" style="margin:10px 0 0">Select a scenario to open it. The top figures show the scenario set on the Stress scenarios page. Benchmark values with proxies and gaps are tagged there, with sources.</p></div>`;
+  </div>`;
 }
 // A prompt that rebuilds the scenario on the stress page, so it can be pinned and re-run offline.
 function stPinPrompt() {
@@ -1946,7 +1937,7 @@ function studioView() {
     <div class="small">Built from certified FinSight metrics only; you see a preview before anything is saved. Enter to send · Shift+Enter for a new line.</div></div>`;
   const tpls = `<div class="card"><div class="small" style="font-weight:700;color:var(--red);letter-spacing:.06em">GET STARTED</div><h2>Start from a template</h2><div class="dst">${DT.map(d => `<button type="button" class="dstc" data-dst="${d.id}">${dsThumb(d.id)}<b>${esc(d.n)}</b><span class="small">${esc(d.d)}</span><span class="pill ${d.tag === 'Pack' ? 'p-red' : 'p-grey'}">${d.tag}</span></button>`).join('')}</div>
     ${DS.saved.length ? `<h2 style="margin-top:18px">My dashboards</h2><div class="dsv">${DS.saved.slice().reverse().map(d => `<div><button type="button" class="btn line" data-dsopen="${esc(d.id)}">${esc(d.title)}</button><span class="small">${MKN[d.mk]} · ${MON[d.mo]} 2026 · ${d.w.length} widgets</span><button type="button" class="pin-x" data-dsdel="${esc(d.id)}" aria-label="Delete ${esc(d.title)}">✕</button></div>`).join('')}</div>` : ''}</div>`;
-  return `<div class="vh"><div><div class="small" style="font-weight:700;color:var(--red);letter-spacing:.06em">DASHBOARD STUDIO</div><h1>My workspace</h1><p>Describe a dashboard and FinSight agents build it from certified metrics in TM1, Saracen, Fusion, HMI and BFA. Refine it in conversation or by dragging, then save or export it. Runs fully inside FinSight, with no Claude needed.</p></div>${design ? '<button type="button" class="btn line" data-dsreset="1">Back to templates</button>' : ''}</div>
+  return `<div class="vh"><div><div class="small" style="font-weight:700;color:var(--red);letter-spacing:.06em">DASHBOARD STUDIO</div><h1>My workspace</h1><p>Describe a dashboard and the designer agent builds it from certified metrics. Refine it in words or by dragging, then save or export.</p></div>${design ? '<button type="button" class="btn line" data-dsreset="1">Back to templates</button>' : ''}</div>
   ${design ? `<div class="dsd">${chat}<div id="dsPrev"></div></div>` : `<div class="dsd start">${tpls}${chat}</div>`}`;
 }
 
