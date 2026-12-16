@@ -221,6 +221,7 @@ table.t td.l{text-align:left}
 .dsf{display:flex;gap:8px;align-items:flex-end}.dsf textarea{flex:1;min-width:0;min-height:52px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--ink)}.dsf textarea:focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}.dsf .btn{padding:0 16px;font-size:18px}
 .dsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.dsw{min-width:0}.dsw.wide{grid-column:1/-1}.dsw[draggable=true]{cursor:grab}.dsw.drag{opacity:.4}.dsw.over{outline:2px dashed var(--red);outline-offset:2px}
 .gbars{display:flex;flex-direction:column;gap:7px}.gbar{display:grid;grid-template-columns:minmax(110px,42%) minmax(40px,1fr) auto;gap:10px;align-items:center;font-size:14px}.gbar .gl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gbar .gt{background:var(--soft);border-radius:4px;height:14px;overflow:hidden}.gbar .gt i{display:block;height:100%;border-radius:4px}.gbar .gv{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.gwf .gt{position:relative;height:18px;overflow:visible}.gwf .gt i{position:absolute;top:0;bottom:0}.gwf.tot .gl{font-weight:700}.gz{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--sub)}
 .gdon{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.gleg{display:flex;flex-direction:column;gap:5px;font-size:14px;flex:1;min-width:160px}.gleg div{display:flex;gap:8px;align-items:center}.gleg i{width:10px;height:10px;border-radius:2px;flex:none}.gleg span{flex:1;min-width:0}
 .dsbld{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.dsbld label{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 140px}.dsbld select,.dsb select{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;padding:0 8px;max-width:100%}.dsb select{min-height:32px;font-size:13px;max-width:130px}
 .dsph{min-height:90px;border-style:dashed;background:var(--soft)}.dsb{display:flex;gap:4px;align-items:center}.dsb button{width:32px;height:32px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;font:inherit}.dsb button:disabled{opacity:.35}.dsg{color:var(--sub);padding:0 4px;letter-spacing:-2px}
@@ -2016,25 +2017,30 @@ const G_DIM = {
   stage: {n: 'IFRS 9 stage', kw: /by (ifrs ?9 )?stage|\bstages\b|stage split/},
   product: {n: 'product', kw: /by product|per product|each product|top \d* ?products|products? (split|breakdown|mix)/},
   family: {n: 'product family', kw: /by (product )?famil|product famil/},
-  line: {n: 'line', kw: /by (management |mr )?line|line by line|by component/},
+  comp: {n: 'component', kw: /by component|by driver|\bdrivers\b|by line item/},
+  line: {n: 'line', kw: /by (management |mr )?line|line by line/},
   supplier: {n: 'supplier', kw: /supplier|vendor/},
   cc: {n: 'cost centre', kw: /by cost cent|top \d* ?cost cent|cost centres\b/},
   acct: {n: 'account', kw: /by (gl )?account|\baccounts\b/},
   type: {n: 'cost type', kw: /by cost type|by (cost )?categor|cost types|by type/},
   source: {n: 'journal source', kw: /by (journal )?source|journal (type|source)/}
 };
-const G_CHART = {bar: 'Bars', column: 'Columns', line: 'Line', donut: 'Donut', table: 'Table', kpi: 'Single figure'};
+const G_CHART = {bar: 'Bars', column: 'Columns', line: 'Line', donut: 'Donut', waterfall: 'Waterfall', table: 'Table', kpi: 'Single figure'};
+const G_GRP = {pbt: ['nii', 'fee', 'wealth', 'ecl', 'opex'], rev: ['nii', 'fee', 'wealth']};
+const IFRS_COMP = {IS_PBT: ['IS_NII', 'IS_FEE', 'IS_FVTPL', 'IS_INS', 'IS_OOI', 'IS_ECL', 'IS_OPEX', 'IS_ASSOC'], IS_PAT: ['IS_NII', 'IS_FEE', 'IS_FVTPL', 'IS_INS', 'IS_OOI', 'IS_ECL', 'IS_OPEX', 'IS_ASSOC', 'IS_TAX'],
+  IS_TOI: ['IS_NII', 'IS_FEE', 'IS_FVTPL', 'IS_INS', 'IS_OOI'], IS_NOI: ['IS_NII', 'IS_FEE', 'IS_FVTPL', 'IS_INS', 'IS_OOI', 'IS_ECL'], IS_OPEX: ['IS_STAFF', 'IS_GA', 'IS_DEP', 'IS_AMORT', 'IS_OTHX'], IS_NII: ['IS_INT_INC', 'IS_INT_EXP'], IS_FEE: ['IS_FEE_INC', 'IS_FEE_EXP']};
+const G_SHORT = {IS_NII: 'Net interest income', IS_FEE: 'Net fees', IS_FVTPL: 'Trading and fair value', IS_INS: 'Insurance result', IS_OOI: 'Other income', IS_ECL: 'Credit losses', IS_OPEX: 'Operating expenses', IS_ASSOC: 'Associates', IS_TAX: 'Tax', IS_STAFF: 'Staff', IS_GA: 'General and admin', IS_DEP: 'Depreciation', IS_AMORT: 'Amortisation', IS_OTHX: 'Other expenses', IS_INT_INC: 'Interest income', IS_INT_EXP: 'Interest expense', IS_FEE_INC: 'Fee income', IS_FEE_EXP: 'Fee expense'};
 const gSum = (a, c, per) => per === 'month' ? a[c.u] || 0 : a.slice(0, c.u + 1).reduce((x, y) => x + y, 0);
 const gSer = n => Array(10).fill(0);
 const gGroup = (items, key, ser) => { const o = new Map(); items.forEach(x => { const k = key(x); if (k == null) return; const s = o.get(k) || o.set(k, gSer()).get(k); ser(x).forEach((v, i) => { s[i] += v || 0; }); }); return o; };
 const gRefs = u => Object.keys(D.finrep.HK).sort().filter(q => +q.slice(5, 7) - 1 <= u);
 const GS = {
-  tm1: {n: 'TM1', chip: ['TM1'], kw: /\btm1\b|management (view|basis|p ?& ?l|accounts?)/, dims: ['none', 'month', 'market', 'line'], def: 'month',
+  tm1: {n: 'TM1', chip: ['TM1'], kw: /\btm1\b|management (view|basis|p ?& ?l|accounts?)/, dims: ['none', 'month', 'market', 'comp', 'line'], def: 'month',
     ms: () => ({pbt: {n: 'Profit before tax', kw: /profit before tax|\bpbt\b|\bprofit\b/}, rev: {n: 'Revenue', kw: /revenue|total income|operating income/}, nii: {n: 'Banking NII', kw: /\bnii\b|net interest/},
       fee: {n: 'Retail fees', kw: /retail fees|\bfees?\b/}, wealth: {n: 'Wealth fees', kw: /wealth/}, ecl: {n: 'ECL', kw: /\becls?\b|credit loss|impairment/}, opex: {n: 'Operating expenses', kw: /operating expenses|\bopex\b|\bcosts?\b|expenses/},
       ...Object.fromEntries(Object.entries(D.tm1Names).map(([k, n]) => [k, {n, kw: new RegExp('\\b' + k.toLowerCase() + '\\b')}]))}), dm: 'pbt',
     q: (s, c) => { const L = MR_GROUP[s.ms] || [s.ms], ser = (mks, ls, ver) => MON.map((_, i) => mks.reduce((t, k) => t + ls.reduce((a, l) => a + ((D.tm1[k][ver][l] || [])[i] || 0), 0), 0));
-      const G = s.dim === 'market' ? c.m.map(k => [MKN[k], [k], L]) : s.dim === 'line' ? L.map(l => [D.tm1Names[l], c.m, [l]]) : [['Total', c.m, L]];
+      const G = s.dim === 'market' ? c.m.map(k => [MKN[k], [k], L]) : s.dim === 'line' ? L.map(l => [D.tm1Names[l], c.m, [l]]) : s.dim === 'comp' ? (G_GRP[s.ms] ? G_GRP[s.ms].map(g => [GN[g], c.m, MR_GROUP[g]]) : L.map(l => [D.tm1Names[l], c.m, [l]])) : [['Total', c.m, L]];
       if (s.dim === 'month') { const A = ser(c.m, L, 'Actual'), B = ser(c.m, L, c.basis); return {time: 1, cmp: dsCw(c.basis), rows: MON.slice(0, c.u + 1).map((n, i) => ({l: n, v: A[i], b: B[i]}))}; }
       return {cmp: dsCw(c.basis), rows: G.map(([l, mks, ls]) => ({l, v: gSum(ser(mks, ls, 'Actual'), c, s.per), b: gSum(ser(mks, ls, c.basis), c, s.per)}))}; }},
   fusion: {n: 'Fusion', chip: ['Fusion'], kw: /\bfusion\b|general ledger|\bledger\b|journals?\b/, dims: ['none', 'month', 'market', 'type', 'cc', 'acct', 'supplier', 'source'], def: 'type',
@@ -2050,18 +2056,18 @@ const GS = {
       if (s.dim === 'month') { const a = gSer(); cells.forEach(x => x.m.forEach((v, i) => { a[i] += v; })); return {time: 1, rows: MON.slice(0, c.u + 1).map((n, i) => ({l: n, v: a[i]}))}; }
       const key = {market: x => MKN[x.mk], type: x => x.cat, cc: x => x.cc + ' · ' + x.ccn, acct: x => x.acct + ' · ' + x.an, none: () => 'Total'}[s.dim];
       return {rows: [...gGroup(cells, key, x => x.m)].map(([l, a]) => ({l, v: gSum(a, c, s.per)}))}; }},
-  prod: {n: 'HMI and BFA', chip: ['HMI', 'BFA'], kw: /\bhmi\b|\bbfa\b/, dims: ['none', 'month', 'product', 'family', 'market', 'line'], def: 'product',
+  prod: {n: 'HMI and BFA', chip: ['HMI', 'BFA'], kw: /\bhmi\b|\bbfa\b/, dims: ['none', 'month', 'product', 'family', 'market', 'comp', 'line'], def: 'product',
     ms: () => ({pbt: {n: 'Product profit before tax', kw: /profit before tax|\bpbt\b|\bprofit\b/}, rev: {n: 'Product revenue', kw: /revenue|income/}, nii: {n: 'Product NII', kw: /\bnii\b|net interest/},
       fee: {n: 'Product fees', kw: /\bfees?\b/}, ecl: {n: 'Product ECL', kw: /\becls?\b|credit loss/}, opex: {n: 'Product costs', kw: /\bcosts?\b|\bopex\b|expenses/}}), dm: 'pbt',
     q: (s, c) => { const L = MR_GROUP[s.ms] || [s.ms], it = [];
       c.m.forEach(mk => Object.entries(D.products[mk] || {}).forEach(([code, lines]) => L.forEach(l => { if (lines[l]) it.push({mk, code, l, a: lines[l].Actual, t: lines[l].Target}); })));
-      const key = {product: x => (D.productNames[x.code] || [x.code])[0] + (c.m.length > 1 ? ' (' + x.mk + ')' : ''), family: x => (D.productNames[x.code] || [, 'Other'])[1], market: x => MKN[x.mk], line: x => D.tm1Names[x.l], none: () => 'Total'}[s.dim];
+      const key = {product: x => (D.productNames[x.code] || [x.code])[0] + (c.m.length > 1 ? ' (' + x.mk + ')' : ''), family: x => (D.productNames[x.code] || [, 'Other'])[1], market: x => MKN[x.mk], line: x => D.tm1Names[x.l], comp: x => GN[(G_GRP[s.ms] || []).find(g => MR_GROUP[g].includes(x.l))] || D.tm1Names[x.l], none: () => 'Total'}[s.dim];
       const cmp = c.basis === 'Target' ? 'Target' : null, note = cmp ? '' : 'HMI and BFA hold Target only, so there is no comparison with last year.';
       if (s.dim === 'month') { const A = gSer(), T = gSer(); it.forEach(x => x.a.forEach((v, i) => { A[i] += v; T[i] += x.t[i]; })); return {time: 1, cmp, note, rows: MON.slice(0, c.u + 1).map((n, i) => ({l: n, v: A[i], b: cmp ? T[i] : undefined}))}; }
       const A = gGroup(it, key, x => x.a), T = gGroup(it, key, x => x.t);
       return {cmp, note, rows: [...A].map(([l, a]) => ({l, v: gSum(a, c, s.per), b: cmp ? gSum(T.get(l), c, s.per) : undefined}))}; }},
-  ifrs: {n: 'Saracen IFRS', chip: ['Saracen'], kw: /\bifrs\b|\bsaracen\b|statutory|balance sheet|income statement/, dims: ['none', 'month', 'entity', 'business'], def: 'entity',
-    ms: () => { const al = {IS_PBT: /profit before tax|\bpbt\b/, IS_PAT: /profit for the period|net profit|profit after tax/, IS_TOI: /total operating income|revenue|total income/, IS_OPEX: /operating expenses|\bcosts?\b|\bopex\b/,
+  ifrs: {n: 'Saracen IFRS', chip: ['Saracen'], kw: /\bifrs\b|\bsaracen\b|statutory|balance sheet|income statement/, dims: ['none', 'month', 'entity', 'business', 'comp'], def: 'entity',
+    ms: () => { const al = {IS_PBT: /profit before tax|\bpbt\b|\bprofit\b/, IS_PAT: /profit for the period|net profit|profit after tax/, IS_TOI: /total operating income|revenue|total income/, IS_OPEX: /operating expenses|\bcosts?\b|\bopex\b/,
       IS_NII: /net interest income|\bnii\b/, IS_FEE: /net fee|\bfees?\b/, IS_TAX: /\btax\b/, IS_ECL: /credit loss|\becl\b|impairment/, BS_TA: /total assets|balance sheet size/, BS_LOANC: /loans (and advances )?to customers|customer loans|\bloans\b|lending/,
       BS_CUSTAC: /customer accounts|customer deposits|\bdeposits\b/, BS_TE: /\bequity\b/, BS_TL: /total liabilities/};
       const o = {}; D.ifrsPrimaryMeta.is.forEach(([k, n]) => { o[k] = {n, kw: al[k] || new RegExp(n.toLowerCase().replace(/[^a-z ]/g, '').trim())}; });
@@ -2074,6 +2080,8 @@ const GS = {
       if (s.dim === 'business') { const cb = c.scope === 'ent' ? c.eo.filter(k => D.cib[k]) : [], cv = cb.reduce((t, k) => t + (bal ? ((D.cib[k].bs[s.ms] || [])[c.u] || 0) : ((D.cib[k].is[s.ms] || [[], []])[s.per === 'month' ? 0 : 1][c.u] || 0)), 0), tot = val(c.em);
         const ic = c.scope === 'ent' && c.ent !== 'GROUP';
         return {rows: [{l: ic ? 'IWPB and intragroup' : 'IWPB', v: tot - cv}, {l: 'CIB', v: cv}], note: bal && !D.cib[cb[0] || 'HKB'].bs[s.ms] ? 'CIB balances are held for loans, customer accounts and total assets only.' : c.scope === 'ent' ? '' : 'A market view holds IWPB only; choose a legal entity to include CIB.'}; }
+      if (s.dim === 'comp' && IFRS_COMP[s.ms]) { const one = (k, cd) => ((P[k].is[cd] || [[], []])[s.per === 'month' ? 0 : 1][c.u] || 0);
+        return {rows: IFRS_COMP[s.ms].map(cd => ({l: G_SHORT[cd], v: c.em.reduce((t, k) => t + one(k, cd), 0)})).filter(x => Math.abs(x.v) >= .05), keep: 1}; }
       return {rows: [{l: 'Total', v: val(c.em)}]}; }},
   finrep: {n: 'Saracen FINREP', chip: ['Saracen'], kw: /\bfinrep\b|regulatory return|\bf ?\d{2}\.\d{2}/, dims: ['none', 'quarter', 'entity', 'sector', 'stage', 'product'], def: 'sector',
     ms: () => ({loans: {n: 'Loans and advances, gross', kw: /\bloans?\b|lending|advances/, d: ['sector', 'stage', 'product']}, npe: {n: 'Non-performing loans', kw: /non.?perform|\bnpe\b|\bnpls?\b/, d: ['sector']},
@@ -2091,25 +2099,27 @@ const GS = {
       if (s.dim === 'product') return {note, rows: s.ms === 'deps' ? G_DEPP.map(p => ({l: p, v: G_SEC.reduce((t, x) => t + g('F 08.01', `Deposits · ${x} · ${p}`), 0)})) : LP.map(p => ({l: p, v: G_SEC.reduce((t, x) => t + g('F 05.01', p, x), 0)}))};
       return {note, rows: [{l: 'Total', v: tot(g)}]}; }}
 };
-const gDims = (src, ms) => { const S2 = GS[src]; if (src !== 'finrep') return S2.dims; const d = S2.ms()[ms].d || []; return ['none', 'quarter', 'entity', ...d]; };
+const gDims = (src, ms) => { const S2 = GS[src]; if (src === 'ifrs') return S2.dims.filter(d => d !== 'comp' || IFRS_COMP[ms]); if (src !== 'finrep') return S2.dims; const d = S2.ms()[ms].d || []; return ['none', 'quarter', 'entity', ...d]; };
 const gTitle = s => { const m = GS[s.src].ms()[s.ms]; return (m ? m.n : s.ms) + (s.dim === 'none' ? '' : ' by ' + G_DIM[s.dim].n) + (s.per === 'month' && !G_DIM[s.dim].time ? ', month only' : ''); };
-const gDefChart = d => d === 'none' ? 'kpi' : G_DIM[d].time ? 'column' : 'bar';
+const gDefChart = d => d === 'none' ? 'kpi' : d === 'comp' ? 'waterfall' : G_DIM[d].time ? 'column' : 'bar';
 function dsGen(cl) {
   const t = ' ' + cl + ' ';
   const srcEx = ['fusion', 'prod', 'finrep', 'ifrs', 'tm1'].find(k => GS[k].kw.test(t)) || null;
   let dim = null; for (const [k, d] of Object.entries(G_DIM)) if (d.kw && d.kw.test(t)) { dim = k; break; }
   if (/\btop \d+ products?/.test(t)) dim = 'product';
-  const chartEx = /donut|\bpie\b|\bshare\b|\bmix\b/.test(t) ? 'donut' : /line (chart|graph)|as a line\b|(?<!(business|management|by|mr|segment) )\bline\b(?! by| item|s\b)/.test(t) ? 'line' : /column/.test(t) ? 'column' : /bar (chart|graph)|\bbars\b/.test(t) ? 'bar' : /\btable\b/.test(t) ? 'table' : /single (number|figure)|\btile\b|headline (number|figure)/.test(t) ? 'kpi' : null;
+  const wf = /waterfall|\bbridge\b|\bwalk\b/.test(t);
+  const chartEx = wf ? 'waterfall' : /donut|\bpie\b|\bshare\b|\bmix\b/.test(t) ? 'donut' : /line (chart|graph)|as a line\b|(?<!(business|management|by|mr|segment) )\bline\b(?! by| item|s\b)/.test(t) ? 'line' : /column/.test(t) ? 'column' : /bar (chart|graph)|\bbars\b/.test(t) ? 'bar' : /\btable\b/.test(t) ? 'table' : /single (number|figure)|\btile\b|headline (number|figure)/.test(t) ? 'kpi' : null;
   const hint = {fusion: /\bsuppliers?\b|\bvendors?\b|cost cent|\baccounts?\b|cost type|categor|\bspend\b|journal|\bstaff\b|premises|technology|marketing|travel|professional fees|recharges|depreciation/, prod: /\bproducts?\b|famil/, finrep: /sector|\bstages?\b|non.?perform|\bnpe\b|\bnpls?\b|allowance|\bdeposits?\b/, ifrs: /legal entit|\bentit(y|ies)\b|\bcib\b|business line|segment|balance sheet|total assets|\bequity\b|customer accounts|profit for the period|\btax (expense|charge)\b|effective tax/};
   const order = srcEx ? [srcEx] : ['finrep', 'fusion', 'prod', 'ifrs', 'tm1'].filter(k => k === 'tm1' || hint[k].test(t) || (dim && GS[k].dims.includes(dim) && !GS.tm1.dims.includes(dim)));
   const cands = [];
   order.forEach(src => { let best = null; Object.entries(GS[src].ms()).forEach(([id, m]) => { const x = t.match(m.kw); if (x && (!best || x[0].length >= best.len)) best = {id, len: x[0].length}; }); cands.push({src, ms: best ? best.id : null}); });
   let pick = cands.find(x => x.ms && (!dim || gDims(x.src, x.ms).includes(dim))) || cands.find(x => !x.ms && dim && gDims(x.src, GS[x.src].dm).includes(dim)) || cands.find(x => x.ms);
+  if (!pick && srcEx && chartEx) pick = {src: srcEx, ms: null};
   if (!pick || (!pick.ms && !dim && !srcEx)) return null;
   const src = pick.src, ms = pick.ms || GS[src].dm, dims = gDims(src, ms);
   let warn = '';
   if (dim && !dims.includes(dim)) { warn = `${GS[src].n} has no ${G_DIM[dim].n} breakdown for ${GS[src].ms()[ms].n.toLowerCase()}, so it is shown by ${G_DIM[GS[src].def === dim ? 'none' : dims.includes(GS[src].def) ? GS[src].def : 'none'].n}.`; dim = dims.includes(GS[src].def) ? GS[src].def : 'none'; }
-  const d = dim || (chartEx === 'kpi' ? 'none' : dims.includes(GS[src].def) ? GS[src].def : 'none'), top = t.match(/\btop (\d{1,2})\b/);
+  const d = dim || (chartEx === 'kpi' ? 'none' : wf && dims.includes('comp') ? 'comp' : dims.includes(GS[src].def) ? GS[src].def : 'none'), top = t.match(/\btop (\d{1,2})\b/);
   const s = {src, ms, dim: d, chart: chartEx || gDefChart(d), per: /for the month|in the month|month only|this month only|monthly value/.test(t) ? 'month' : 'ytd', top: top ? +top[1] : null};
   return {...s, t: gTitle(s), srcEx: !!srcEx, msEx: !!pick.ms, dimEx: !!dim && !warn, chartEx: !!chartEx, warn};
 }
@@ -2121,11 +2131,21 @@ function gRender(s, c) {
   let rows = (r.rows || []).filter(x => x.v != null && !isNaN(x.v));
   if (!rows.length) return `<p class="small">No figures for this selection.</p>${foot}`;
   const cmp = r.cmp && rows.some(x => x.b != null), fmtV = v => Math.abs(v) >= 10000 ? '$' + (v / 1000).toFixed(1) + 'bn' : '$' + f1(v) + 'm';
-  const ch = s.chart === 'kpi' || (s.dim === 'none' && s.chart !== 'table') ? 'kpi' : r.time && !['column', 'line', 'table'].includes(s.chart) ? 'column' : !r.time && ['column', 'line'].includes(s.chart) ? 'bar' : s.chart;
+  const ch = s.chart === 'waterfall' && rows.length ? 'waterfall' : s.chart === 'kpi' || (s.dim === 'none' && s.chart !== 'table') ? 'kpi' : r.time && !['column', 'line', 'table'].includes(s.chart) ? 'column' : !r.time && ['column', 'line'].includes(s.chart) ? 'bar' : s.chart;
   if (ch === 'kpi') { const v = r.time ? rows[rows.length - 1].v : rows.reduce((t, x) => t + x.v, 0), b = r.time ? rows[rows.length - 1].b : rows.reduce((t, x) => t + (x.b || 0), 0);
     return `<div class="kpis" style="grid-template-columns:1fr"><div class="kpi"><div class="l">${esc(gTitle({...s, dim: 'none'}))}${r.time ? ', ' + rows[rows.length - 1].l : s.per === 'month' ? ', ' + MON[c.u] : GS[s.src].ms()[s.ms].bal || s.src === 'finrep' ? '' : ', YTD'}</div><div class="v">${fmtV(v)}</div><div class="d">${cmp ? dsVar(v, b) + ' vs ' + esc(r.cmp) : esc(GS[s.src].n)}</div></div></div>${foot}`; }
-  if (!r.time) { rows.sort((a, b) => Math.abs(b.v) - Math.abs(a.v)); const n = s.top || (ch === 'donut' ? 6 : 10); if (rows.length > n + 1) { const rest = rows.slice(n); rows = rows.slice(0, n).concat({l: `Other (${rest.length})`, v: rest.reduce((t, x) => t + x.v, 0), b: cmp ? rest.reduce((t, x) => t + (x.b || 0), 0) : undefined}); } }
+  if (!r.time && !r.keep && !(ch === 'waterfall' && s.dim === 'comp')) { rows.sort((a, b) => Math.abs(b.v) - Math.abs(a.v)); const n = s.top || (ch === 'donut' ? 6 : 10); if (rows.length > n + 1) { const rest = rows.slice(n); rows = rows.slice(0, n).concat({l: `Other (${rest.length})`, v: rest.reduce((t, x) => t + x.v, 0), b: cmp ? rest.reduce((t, x) => t + (x.b || 0), 0) : undefined}); } }
   const label = `${esc(s.t || gTitle(s))}`;
+  if (ch === 'waterfall') {
+    const br = cmp && !r.time, bars = []; let run = br ? rows.reduce((t, x) => t + (x.b || 0), 0) : 0;
+    if (br) bars.push({l: r.cmp[0].toUpperCase() + r.cmp.slice(1), a: 0, z: run, tot: 1});
+    rows.forEach(x => { const d = br ? x.v - (x.b || 0) : x.v; bars.push({l: x.l, a: run, z: run + d, d}); run += d; });
+    bars.push({l: br ? 'Actual' : 'Total', a: 0, z: run, tot: 1});
+    const run2 = bars.flatMap(b => b.tot ? [b.z] : [b.a, b.z]), mn = Math.min(...run2), mx = Math.max(...run2), zoom = br && mn > 0 && (mx - mn) < mx * .5, lo = zoom ? Math.max(0, mn - (mx - mn) * .25) : Math.min(0, mn), hi = Math.max(zoom ? mx : 0, mx), X = v => (Math.max(v, lo) - lo) / (hi - lo || 1) * 100;
+    return `<div class="gbars" role="list" aria-label="${label}, waterfall">${bars.map(b => { const a = Math.min(b.a, b.z), z = Math.max(b.a, b.z);
+      return `<div class="gbar gwf${b.tot ? ' tot' : ''}" role="listitem"><span class="gl">${esc(b.l)}</span><span class="gt">${lo < 0 && !zoom ? `<span class="gz" style="left:${X(0).toFixed(1)}%"></span>` : ''}<i style="left:${X(a).toFixed(1)}%;width:${Math.max(.8, X(z) - X(a)).toFixed(1)}%;background:${b.tot ? 'var(--ink)' : b.d < 0 ? 'var(--red)' : '#8c8c88'}"></i></span><span class="gv">${b.tot ? f1(b.z) : `<span class="${b.d < -.05 ? 'neg' : ''}">${sg(b.d)}</span>`}</span></div>`; }).join('')}</div>
+    <div class="small" style="margin-top:6px">$m · ${br ? `from ${esc(r.cmp)} to Actual, variance by ${esc(G_DIM[s.dim].n)}${zoom ? ` · axis starts at ${f1(lo)} to show the variances` : ''}` : `built up by ${esc(G_DIM[s.dim] ? G_DIM[s.dim].n : 'item')}`} · grey adds, red takes away</div>${foot}`;
+  }
   if (ch === 'table') return `<div class="scroll"><table class="t"><thead><tr><th class="l">${esc(r.time ? 'Period' : G_DIM[s.dim].n[0].toUpperCase() + G_DIM[s.dim].n.slice(1))}</th><th>$m</th>${cmp ? `<th>${esc(r.cmp)}</th><th>Variance</th>` : ''}</tr></thead><tbody>${rows.map(x => `<tr><td class="l" style="white-space:normal">${esc(x.l)}</td><td>${f1(x.v)}</td>${cmp ? `<td>${f1(x.b)}</td><td>${dsVar(x.v, x.b)}</td>` : ''}</tr>`).join('')}${!r.time && rows.length > 1 ? `<tr class="tot"><td class="l">Total</td><td>${f1(rows.reduce((t, x) => t + x.v, 0))}</td>${cmp ? `<td>${f1(rows.reduce((t, x) => t + (x.b || 0), 0))}</td><td>${dsVar(rows.reduce((t, x) => t + x.v, 0), rows.reduce((t, x) => t + (x.b || 0), 0))}</td>` : ''}</tr>` : ''}</tbody></table></div>${foot}`;
   if (ch === 'bar') { const mx = Math.max(...rows.map(x => Math.abs(x.v))) || 1;
     return `<div class="gbars" role="list" aria-label="${label}">${rows.map(x => `<div class="gbar" role="listitem"><span class="gl">${esc(x.l)}</span><span class="gt"><i style="width:${Math.max(1, Math.abs(x.v) / mx * 100).toFixed(1)}%;background:${x.v < 0 ? 'var(--red)' : 'var(--ink)'}"></i></span><span class="gv">${f1(x.v)}${cmp ? ` <span class="small">${dsVar(x.v, x.b)}</span>` : ''}</span></div>`).join('')}</div><div class="small" style="margin-top:6px">$m${cmp ? ' · variance vs ' + esc(r.cmp) : ''}${rows.some(x => x.v < 0) ? ' · red bars are negative' : ''}</div>${foot}`; }
