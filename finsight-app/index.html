@@ -825,7 +825,7 @@ Answer for a finance reader in plain text: lead with the answer, then the key fi
 }
 async function askGo(q) {
   q = (q || ASK.draft).trim(); if (!q || ASK.busy) return;
-  const x = {q, steps: [], text: '', state: 'think', src: ASRCS.filter(s => ASK.on[s])}; ASK.ex.push(x); ASK.draft = ''; ASK.busy = true;
+  const x = {q, steps: [], text: '', state: 'think', src: ASRCS.filter(s => ASK.on[s])}; if (ASK.ctl) ASK.ctl.abort(); ASK.ex = [x]; ASK.draft = ''; ASK.busy = true;
   render();
   const r = askParse(q);
   if (r.intent && (!r.why || !ASK.avail)) { askLocal(x, r); ASK.busy = false; render(); return; }
@@ -876,9 +876,10 @@ function askView() {
   <textarea id="askBox" rows="3" placeholder="For example: why did UK costs rise in October?">${esc(ASK.draft)}</textarea>
   <div class="askbar"><div class="asrc" role="group" aria-label="Sources Claude may use"><span class="small">Sources</span>${ASRCS.map(s => `<button type="button" class="asb" data-asrc="${s}" aria-pressed="${ASK.on[s]}">${CHIP[s]}</button>`).join('')}</div>
   <div style="display:flex;gap:8px;margin-left:auto"><button type="button" id="askStop" class="btn line" hidden>Stop</button><button type="submit" id="askGo" class="btn red">Ask</button></div></div></form>
-  <div class="small" style="margin:14px 0 6px;font-weight:600">Try</div><div class="asex">${ASK_EX.map(([s, q]) => `<button type="button" data-ex="${esc(q)}">${CHIP[s]} ${esc(q)}</button>`).join('')}</div></div>
+  </div>
   <div id="askLog" class="askl" aria-live="polite"></div>
-  ${ASK.ex.length ? '<div><button type="button" class="btn line" data-askclear="1">New conversation</button></div>' : ''}
+  ${ASK.ex.length ? '<div><button type="button" class="btn line" data-askclear="1">Clear answer</button></div>' : ''}
+  <div class="card"><div class="small" style="margin:0 0 6px;font-weight:600">Try</div><div class="asex">${ASK_EX.map(([s, q]) => `<button type="button" data-ex="${esc(q)}">${CHIP[s]} ${esc(q)}</button>`).join('')}</div></div>
   <p class="small">Requests for figures are answered in the page. Questions sent to Claude use your own Claude account, which asks your permission the first time. The same agent runs from the command line: <code>python3 ask.py "your question" --sources saracen,tm1</code> in finsight-agents.</p>`;
 }
 
