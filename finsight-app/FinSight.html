@@ -197,6 +197,7 @@ table.t td.l{text-align:left}
 .ax .aa{white-space:pre-wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.6}
 @media (min-width:1000px){.g-pk{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.g-lib{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
 @media (max-width:999px){.g-pk,.g-lib{grid-template-columns:minmax(0,1fr)}}
+.sup-ties{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:13.5px}.sup-t{display:flex;gap:8px;align-items:baseline}.sup-t .pill{flex:none}.sup-tabs button{min-height:40px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .dsd{display:grid;gap:18px;align-items:start;grid-template-columns:minmax(0,1fr)}
 @media (min-width:1100px){.dsd{grid-template-columns:minmax(340px,1fr) minmax(0,2.1fr)}.dsd.start{grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr)}.dsd .dsc{position:sticky;top:76px}}
@@ -372,7 +373,7 @@ const MKN = {ALL: 'IWPB total', HK: 'Hong Kong', SG: 'Singapore', UK: 'UK'};
 const CHIP = {TM1: '<span class="chip c-tm1">TM1</span>', Saracen: '<span class="chip c-sar">Saracen</span>', Fusion: '<span class="chip c-fus">Fusion</span>', HMI: '<span class="chip c-hmi">HMI</span>', BFA: '<span class="chip c-bfa">BFA</span>'};
 CHIP['HMI+BFA'] = CHIP.HMI + ' ' + CHIP.BFA;
 let D;
-const S = {mk: 'ALL', mo: 9, fq: '2026-09-30', ft: 'F 01', cat: null, cc: null, prod: null, q: '', dec: {}, runs: {}, tests: {}};
+const S = {mk: 'ALL', mo: 9, fq: '2026-09-30', ft: 'F 01', isup: 'seg', fsup: 'F 20.04', cat: null, cc: null, prod: null, q: '', dec: {}, runs: {}, tests: {}};
 try { Object.assign(S.dec, JSON.parse(localStorage.getItem('fs-dec') || '{}')); } catch (e) {}
 const saveDec = () => { try { localStorage.setItem('fs-dec', JSON.stringify(S.dec)); } catch (e) {} };
 
@@ -503,6 +504,132 @@ function reconciliation() {
   <div class="card"><div class="ch"><div><h2>Reconciliation agent findings</h2><div class="small">Unexplained differences of $0.5m or more go to a person</div></div></div>${findingList(fs, 'No differences in scope.')}</div>`;
 }
 
+// ---------- Supplementary schedules: IFRS notes and FINREP supporting templates, built from Saracen, TM1, Fusion, HMI and BFA and tied back to the primary statements ----------
+const SUP_TIE = (n, a, b, why) => ({n, a, b, why});
+const supRefFor = u => Object.keys(D.finrep.HK).sort().filter(q => +q.slice(5, 7) - 1 <= u).pop();
+const supTbl = (head, rows) => `<div class="scroll"><table class="t"><thead><tr>${head.map((h, i) => `<th${i ? '' : ' class="l"'}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+const supRow = (lbl, vals, o = {}) => `<tr${o.tot ? ' class="tot"' : ''}><td class="l" style="white-space:normal;min-width:min(200px,40vw);${o.ind ? 'padding-left:26px' : ''}${o.h ? 'font-weight:700;padding-top:14px' : ''}">${esc(lbl)}</td>${vals.map(v => typeof v === 'string' ? `<td>${v}</td>` : `<td class="${v != null && v < -.05 ? 'neg' : ''}">${v == null ? '' : f1(v)}</td>`).join('')}</tr>`;
+const supPct = (v, d = 1) => v == null || !isFinite(v) ? '—' : (v * 100).toFixed(d) + '%';
+const supIfrs = m => { const P = D.ifrsPrimary; return {is: (c, k, i) => i < 0 ? 0 : m.reduce((t, x) => t + (P[x].is[c][k][i] || 0), 0), bs: (c, i) => i < 0 ? 0 : m.reduce((t, x) => t + (P[x].bs[c][i] || 0), 0)}; };
+const SUP_TAX = {HK: .165, SG: .17, UK: .25};
+const SUP_FEE = {FEE_RETAIL: 'Cards, accounts and payments', WLT_INV: 'Investment distribution', WLT_PB: 'Private banking and portfolio management'};
+
+const IS_SUP = [
+  {id: 'seg', n: 'Segment analysis', std: 'IFRS 8', f: (m, u) => {
+    const I = supIfrs(m), cols = m.length > 1 ? [...m, 'ALL'] : m, at = k => supIfrs(k === 'ALL' ? m : [k]);
+    const L = [['Net interest income', k => at(k).is('IS_NII', 1, u)], ['Net fee income', k => at(k).is('IS_FEE', 1, u)], ['Other income', k => { const a = at(k); return a.is('IS_TOI', 1, u) - a.is('IS_NII', 1, u) - a.is('IS_FEE', 1, u); }],
+      ['Total operating income', k => at(k).is('IS_TOI', 1, u), 1], ['Expected credit losses', k => at(k).is('IS_ECL', 1, u)], ['Operating expenses', k => at(k).is('IS_OPEX', 1, u)], ['Share of associates and joint ventures', k => at(k).is('IS_ASSOC', 1, u)], ['Profit before tax', k => at(k).is('IS_PBT', 1, u), 1]];
+    const B = [['Loans and advances to customers', k => at(k).bs('BS_LOANC', u)], ['Customer accounts', k => at(k).bs('BS_CUSTAC', u)], ['Total assets', k => at(k).bs('BS_TA', u), 1]];
+    const segPbt = m.reduce((t, k) => t + at(k).is('IS_PBT', 1, u), 0);
+    return {note: `Year to date ${MON[u]} 2026 by market, as reviewed by management. Balances at ${MON[u]} month end.`,
+      html: supTbl(['$m', ...cols.map(k => k === 'ALL' ? 'Total' : MKN[k])], [...L.map(([n, f, t]) => supRow(n, cols.map(f), {tot: t})), supRow('At month end', cols.map(() => ''), {h: 1}), ...B.map(([n, f, t]) => supRow(n, cols.map(f), {tot: t}))]),
+      ties: [SUP_TIE('Segment profit before tax = income statement', segPbt, I.is('IS_PBT', 1, u)), SUP_TIE('Segment total assets = balance sheet', m.reduce((t, k) => t + at(k).bs('BS_TA', u), 0), I.bs('BS_TA', u))]}; }},
+  {id: 'nii', n: 'Net interest income and margin', std: 'IFRS 7', f: (m, u) => {
+    const I = supIfrs(m), ms = MON.map((_, i) => i).filter(i => i <= u && i > u - 6), iea = i => I.bs('BS_CASH', i) + I.bs('BS_LOANB', i) + I.bs('BS_LOANC', i) + I.bs('BS_FININV', i);
+    const avg = i => i ? (iea(i) + iea(i - 1)) / 2 : iea(i), nim = i => I.is('IS_NII', 0, i) * 12 / avg(i);
+    const ytdAvg = MON.slice(0, u + 1).reduce((t, _, i) => t + avg(i), 0) / (u + 1);
+    return {note: 'Interest-earning assets are cash, loans to banks and customers, and financial investments. Margin is annualised.',
+      html: supTbl(['$m', ...ms.map(i => MON[i]), 'YTD'], [supRow('Interest income', [...ms.map(i => I.is('IS_INT_INC', 0, i)), I.is('IS_INT_INC', 1, u)]), supRow('Interest expense', [...ms.map(i => I.is('IS_INT_EXP', 0, i)), I.is('IS_INT_EXP', 1, u)]), supRow('Net interest income', [...ms.map(i => I.is('IS_NII', 0, i)), I.is('IS_NII', 1, u)], {tot: 1}),
+        supRow('Average interest-earning assets, $bn', [...ms.map(i => (avg(i) / 1000).toFixed(1)), (ytdAvg / 1000).toFixed(1)]), supRow('Net interest margin', [...ms.map(i => supPct(nim(i), 2)), supPct(I.is('IS_NII', 1, u) * 12 / (u + 1) / ytdAvg, 2)])]),
+      ties: [SUP_TIE('Net interest income = interest income + interest expense', I.is('IS_INT_INC', 1, u) + I.is('IS_INT_EXP', 1, u), I.is('IS_NII', 1, u))]}; }},
+  {id: 'fee', n: 'Fee income by product', std: 'IFRS 15', f: (m, u) => {
+    const I = supIfrs(m), P = {};
+    m.forEach(k => Object.entries(D.products[k] || {}).forEach(([c, lines]) => Object.keys(SUP_FEE).forEach(l => { if (lines[l]) { const o = P[c] = P[c] || {c, by: {}, t: 0}; const v = sumM(lines[l].Actual, u); o.by[l] = (o.by[l] || 0) + v; o.t += v; } })));
+    const rows = Object.values(P).filter(x => Math.abs(x.t) >= .05).sort((a, b) => b.t - a.t), tot = rows.reduce((t, x) => t + x.t, 0), net = I.is('IS_FEE', 1, u);
+    return {note: 'Fee lines by product from HMI (Hong Kong) and BFA (Singapore, UK), year to date, reconciled to IFRS net fee income.',
+      html: supTbl(['$m, YTD', ...Object.values(SUP_FEE), 'Total'], [...rows.map(x => supRow(D.productNames[x.c] ? D.productNames[x.c][0] : x.c, [...Object.keys(SUP_FEE).map(l => x.by[l] || null), x.t])),
+        supRow('Product fees, management basis', [...Object.keys(SUP_FEE).map(l => rows.reduce((t, x) => t + (x.by[l] || 0), 0)), tot], {tot: 1}),
+        supRow('Presentation differences to IFRS', ['', '', '', net - tot]), supRow('IFRS net fee income', ['', '', '', net], {tot: 1}), supRow('of which fee income', ['', '', '', I.is('IS_FEE_INC', 1, u)], {ind: 1}), supRow('of which fee expense', ['', '', '', I.is('IS_FEE_EXP', 1, u)], {ind: 1})]),
+      ties: [SUP_TIE('Net fee income = fee income + fee expense', I.is('IS_FEE_INC', 1, u) + I.is('IS_FEE_EXP', 1, u), net)]}; }},
+  {id: 'opex', n: 'Operating expenses', std: 'IAS 1', f: (m, u) => {
+    const I = supIfrs(m), cat = {}; D.cells.filter(x => m.includes(x.mk)).forEach(x => { cat[x.cat] = (cat[x.cat] || 0) + sumM(x.m, u); });
+    const fu = Object.entries(cat).sort((a, b) => b[1] - a[1]), ft = fu.reduce((t, [, v]) => t + v, 0), it = -I.is('IS_OPEX', 1, u);
+    const L = [['IS_STAFF', 'Employee compensation and benefits'], ['IS_GA', 'General and administrative expenses'], ['IS_DEP', 'Depreciation of property, plant and equipment'], ['IS_AMORT', 'Amortisation of intangible assets'], ['IS_OTHX', 'Other operating expenses']];
+    return {note: 'By nature as reported in Saracen IFRS, then by cost type from the Fusion general ledger, year to date.',
+      html: supTbl(['$m, YTD', 'Amount'], [supRow('By nature · Saracen IFRS', [''], {h: 1}), ...L.map(([c, n]) => supRow(n, [I.is(c, 1, u)], {ind: 1})), supRow('Total operating expenses', [I.is('IS_OPEX', 1, u)], {tot: 1}),
+        supRow('By cost type · Fusion', [''], {h: 1}), ...fu.map(([k, v]) => supRow(k, [v], {ind: 1})), supRow('Total Fusion cost detail', [ft], {tot: 1}), supRow('Difference to IFRS (mapping and presentation)', [it - ft])]),
+      ties: [SUP_TIE('Fusion cost detail = IFRS operating expenses', ft, it, 'Fusion holds the general ledger behind the management cost lines; the gap is IFRS presentation, mainly items classified outside operating expenses.')]}; }},
+  {id: 'credit', n: 'Loans and allowances by stage', std: 'IFRS 9', f: (m, u) => {
+    const ref = supRefFor(u); if (!ref) return {note: 'The first quarter end is March 2026; choose March or later.', html: '', ties: []};
+    const g = frv(ref, m), I = supIfrs(m), qm = +ref.slice(5, 7) - 1, st = [1, 2, 3];
+    const G = s => g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · Stage ' + s), A = s => g('F 04.04.1', 'Loans and advances', 'Accumulated impairment · Stage ' + s);
+    const gt = st.reduce((t, s) => t + G(s), 0), at = st.reduce((t, s) => t + A(s), 0);
+    const SEC = [['Households', 'Loans and advances · Households'], ['Non-financial corporations', 'Loans and advances · Non-financial corporations']];
+    const other = s => G(s) - SEC.reduce((t, [, r]) => t + g('F 04.04.1', r, 'Gross carrying amount · Stage ' + s), 0);
+    const mv = ['Opening balance', 'Increases due to origination and acquisition', 'Decreases due to derecognition', 'Changes due to change in credit risk (net)', 'Decrease in allowance account due to write-offs', 'Closing balance'];
+    return {note: `Loans and advances at amortised cost at ${ref} (${QN[ref]}), from FINREP F 04.04.1 and F 12.01. The ECL charge is from the IFRS income statement.`,
+      html: supTbl(['$m', 'Stage 1', 'Stage 2', 'Stage 3', 'Total'], [supRow('Gross carrying amount', [...st.map(G), gt], {tot: 1}), ...SEC.map(([n, r]) => supRow(n, [...st.map(s => g('F 04.04.1', r, 'Gross carrying amount · Stage ' + s)), st.reduce((t, s) => t + g('F 04.04.1', r, 'Gross carrying amount · Stage ' + s), 0)], {ind: 1})), supRow('Other counterparties', [...st.map(other), st.reduce((t, s) => t + other(s), 0)], {ind: 1}),
+        supRow('Loss allowance', [...st.map(s => -A(s)), -at], {tot: 1}), supRow('Coverage', [...st.map(s => supPct(A(s) / G(s), 2)), supPct(at / gt, 2)]), supRow('Share of gross loans', [...st.map(s => supPct(G(s) / gt)), '100.0%']),
+        supRow('Movement in loss allowance, year to date', ['', '', '', ''], {h: 1}), ...mv.map((r, i) => supRow(r, [...st.map(s => g('F 12.01', r, 'Stage ' + s)), st.reduce((t, s) => t + g('F 12.01', r, 'Stage ' + s), 0)], {tot: i === 0 || i === 5, ind: i > 0 && i < 5})),
+        supRow(`ECL charge in the income statement, YTD ${MON[qm]}`, ['', '', '', I.is('IS_ECL', 1, qm)])]),
+      ties: [SUP_TIE('Net loans = FINREP F 01.01 loans at amortised cost', gt - at, g('F 01.01', 'Financial assets at amortised cost · Loans and advances')), SUP_TIE('Allowance movement closing balance = F 04.04.1 allowance', st.reduce((t, s) => t + g('F 12.01', 'Closing balance', 'Stage ' + s), 0), at, 'F 12.01 and F 04.04.1 should agree at the quarter end; a gap goes to the FINREP agent.')]}; }},
+  {id: 'tax', n: 'Tax reconciliation', std: 'IAS 12', f: (m, u) => {
+    const at = k => supIfrs([k]), rows = m.map(k => { const pbt = at(k).is('IS_PBT', 1, u), tax = at(k).is('IS_TAX', 1, u), exp = -pbt * SUP_TAX[k]; return {k, pbt, exp, tax, oth: tax - exp}; });
+    const T = rows.reduce((t, r) => ({pbt: t.pbt + r.pbt, exp: t.exp + r.exp, tax: t.tax + r.tax, oth: t.oth + r.oth}), {pbt: 0, exp: 0, tax: 0, oth: 0});
+    const body = [...rows, ...(m.length > 1 ? [{k: 'ALL', ...T}] : [])].map(r => supRow(MKN[r.k], [r.pbt, r.k === 'ALL' ? '' : supPct(SUP_TAX[r.k]), r.exp, r.oth, r.tax, supPct(-r.tax / r.pbt)], {tot: r.k === 'ALL'}));
+    return {note: `Year to date ${MON[u]} 2026. Statutory rates: Hong Kong 16.5%, Singapore 17%, UK 25%.`,
+      html: supTbl(['$m, YTD', 'Profit before tax', 'Statutory rate', 'Tax at statutory rate', 'Other items', 'Tax expense', 'Effective rate'], body),
+      ties: [SUP_TIE('Tax expense = income statement', T.tax, supIfrs(m).is('IS_TAX', 1, u))]}; }},
+  {id: 'dep', n: 'Deposits by type', std: 'IFRS 7', f: (m, u) => {
+    const ref = supRefFor(u); if (!ref) return {note: 'The first quarter end is March 2026; choose March or later.', html: '', ties: []};
+    const g = frv(ref, m), I = supIfrs(m), qm = +ref.slice(5, 7) - 1, P = ['Current accounts / overnight deposits', 'Deposits with agreed maturity', 'Deposits redeemable at notice', 'Repurchase agreements'];
+    const SEC = ['Households', 'Non-financial corporations', 'Other financial corporations', 'Credit institutions', 'General governments', 'Central banks'];
+    const v = (s, p) => g('F 08.01', `Deposits · ${s} · ${p}`), tot = g('F 08.01', 'DEPOSITS');
+    return {note: `At ${ref} (${QN[ref]}), from FINREP F 08.01, reconciled to IFRS customer accounts and deposits by banks.`,
+      html: supTbl(['$m', 'Current', 'Term', 'Notice', 'Repo', 'Total'], [...SEC.map(s => supRow(s, [...P.map(p => v(s, p)), g('F 08.01', 'Deposits · ' + s)])).filter((_, i) => i < 4 || g('F 08.01', 'Deposits · ' + SEC[i])), supRow('Total deposits', [...P.map(p => SEC.reduce((t, s) => t + v(s, p), 0)), tot], {tot: 1}),
+        supRow('IFRS customer accounts', ['', '', '', '', I.bs('BS_CUSTAC', qm)], {ind: 1}), supRow('IFRS deposits by banks', ['', '', '', '', I.bs('BS_DEPB', qm)], {ind: 1})]),
+      ties: [SUP_TIE('FINREP deposits = IFRS customer accounts + deposits by banks', tot, I.bs('BS_CUSTAC', qm) + I.bs('BS_DEPB', qm))]}; }}
+];
+
+const FR_SUP = [
+  {id: 'F 20.04', n: 'Geographical breakdown of assets', f: (m, ref) => {
+    const cols = m.length > 1 ? [...m, 'ALL'] : m, G = k => frv(ref, k === 'ALL' ? m : [k]);
+    const L = [['Held for trading and mandatorily at FVTPL', g => g('F 01.01', 'Financial assets held for trading') + g('F 01.01', 'Non-trading financial assets mandatorily at fair value through profit or loss')], ['Equity instruments', g => g('F 01.01', 'Financial assets at fair value through other comprehensive income · Equity instruments')],
+      ['Debt securities', g => g('F 01.01', 'Financial assets at fair value through other comprehensive income · Debt securities') + g('F 01.01', 'Financial assets at amortised cost · Debt securities')], ['Loans and advances', g => g('F 01.01', 'Financial assets at amortised cost · Loans and advances'), 1],
+      ['of which households', g => g('F 18.00', 'Loans and advances · Households', 'Gross carrying amount'), 0, 1], ['of which non-financial corporations', g => g('F 18.00', 'Loans and advances · Non-financial corporations', 'Gross carrying amount'), 0, 1]];
+    const fa = g => L.slice(0, 4).reduce((t, [, f]) => t + f(g), 0);
+    return {note: 'Financial assets by residence of the counterparty. In the pilot, residence is the booking market; loans by sector are gross.',
+      html: supTbl(['$m', ...cols.map(k => k === 'ALL' ? 'Total' : MKN[k])], [...L.map(([n, f, t, i]) => supRow(n, cols.map(k => f(G(k))), {tot: t, ind: i})), supRow('Total financial assets', cols.map(k => fa(G(k))), {tot: 1})]),
+      ties: [SUP_TIE('Countries add up to F 01.01', m.reduce((t, k) => t + fa(G(k)), 0), fa(frv(ref, m)))]}; }},
+  {id: 'F 20.06', n: 'Geographical breakdown of liabilities', f: (m, ref) => {
+    const cols = m.length > 1 ? [...m, 'ALL'] : m, G = k => frv(ref, k === 'ALL' ? m : [k]);
+    const L = [['Held for trading and designated at FVTPL', g => g('F 01.02', 'Financial liabilities held for trading') + g('F 01.02', 'Financial liabilities designated at fair value through profit or loss')], ['Deposits', g => g('F 08.01', 'DEPOSITS'), 1], ['of which households', g => g('F 08.01', 'Deposits · Households'), 0, 1], ['of which non-financial corporations', g => g('F 08.01', 'Deposits · Non-financial corporations'), 0, 1],
+      ['Debt securities issued', g => g('F 08.01', 'Debt securities issued')], ['Other financial liabilities', g => g('F 08.01', 'Other financial liabilities')]];
+    const tl = g => L[0][1](g) + g('F 08.01', 'FINANCIAL LIABILITIES AT AMORTISED COST');
+    return {note: 'Financial liabilities by residence of the counterparty. In the pilot, residence is the booking market.',
+      html: supTbl(['$m', ...cols.map(k => k === 'ALL' ? 'Total' : MKN[k])], [...L.map(([n, f, t, i]) => supRow(n, cols.map(k => f(G(k))), {tot: t, ind: i})), supRow('Total financial liabilities', cols.map(k => tl(G(k))), {tot: 1})]),
+      ties: [SUP_TIE('Amortised cost liabilities = F 01.02', frv(ref, m)('F 08.01', 'FINANCIAL LIABILITIES AT AMORTISED COST'), frv(ref, m)('F 01.02', 'Financial liabilities measured at amortised cost'))]}; }},
+  {id: 'F 16.01', n: 'Interest income and expenses by instrument and sector', f: (m, ref) => {
+    const g = frv(ref, m), ii = g('F 02.00', 'Interest income'), ie = g('F 02.00', '(Interest expenses)');
+    const lr = s => g('F 18.00', 'Loans and advances · ' + s, 'Gross carrying amount');
+    const A = [['Loans and advances · Households', lr('Households'), 1], ['Loans and advances · Non-financial corporations', lr('Non-financial corporations'), 1.15], ['Loans and advances · Other sectors', g('F 18.00', 'Loans and advances', 'Gross carrying amount') - lr('Households') - lr('Non-financial corporations'), .8],
+      ['Debt securities', g('F 01.01', 'Financial assets at fair value through other comprehensive income · Debt securities') + g('F 01.01', 'Financial assets at amortised cost · Debt securities'), .7], ['Cash balances at central banks and demand deposits', g('F 01.01', 'Cash, cash balances at central banks and other demand deposits'), .5]];
+    const Lb = [['Deposits · Households', g('F 08.01', 'Deposits · Households'), 1], ['Deposits · Non-financial corporations', g('F 08.01', 'Deposits · Non-financial corporations'), 1], ['Deposits · Other sectors', g('F 08.01', 'DEPOSITS') - g('F 08.01', 'Deposits · Households') - g('F 08.01', 'Deposits · Non-financial corporations'), 1.2],
+      ['Debt securities issued', g('F 08.01', 'Debt securities issued'), 1.8], ['Other financial liabilities', g('F 08.01', 'Other financial liabilities'), .5]];
+    const split = (L, t) => { const w = L.reduce((s, [, b, y]) => s + Math.max(b, 0) * y, 0) || 1; return L.map(([n, b, y]) => [n, t * Math.max(b, 0) * y / w]); };
+    const a = split(A, ii), b = split(Lb, ie);
+    return {note: `Year to date at ${ref}. Totals are from F 02.00; the pilot splits them by quarter-end balance and an assumed relative yield. Saracen's instrument-level interest replaces this once that feed is connected.`, alloc: 1,
+      html: supTbl(['$m, YTD', 'Amount'], [supRow('Interest income', [''], {h: 1}), ...a.map(([n, v]) => supRow(n, [v], {ind: 1})), supRow('Total interest income', [ii], {tot: 1}), supRow('Interest expenses', [''], {h: 1}), ...b.map(([n, v]) => supRow(n, [v], {ind: 1})), supRow('Total interest expenses', [ie], {tot: 1})]),
+      ties: [SUP_TIE('Interest income = F 02.00', a.reduce((t, [, v]) => t + v, 0), ii), SUP_TIE('Interest expenses = F 02.00', b.reduce((t, [, v]) => t + v, 0), ie)]}; }},
+  {id: 'F 22.01', n: 'Fee and commission income and expenses by activity', f: (m, ref) => {
+    const g = frv(ref, m), fi = g('F 02.00', 'Fee and commission income'), fe = g('F 02.00', '(Fee and commission expenses)'), qm = +ref.slice(5, 7) - 1;
+    const mix = Object.keys(SUP_FEE).map(l => [l, m.reduce((t, k) => t + sumM(D.tm1[k].Actual[l], qm), 0)]), mt = mix.reduce((t, [, v]) => t + v, 0) || 1;
+    const ACT = {FEE_RETAIL: 'Payment services', WLT_INV: 'Distribution of products · collective investments and insurance', WLT_PB: 'Asset management and portfolio management'};
+    const inc = mix.map(([l, v]) => [ACT[l], fi * v / mt]);
+    return {note: `Year to date at ${ref}. Totals are from F 02.00; activities are split by the TM1 fee mix (cards and accounts, investment distribution, private banking).`, alloc: 1,
+      html: supTbl(['$m, YTD', 'Amount'], [supRow('Fee and commission income', [''], {h: 1}), ...inc.map(([n, v]) => supRow(n, [v], {ind: 1})), supRow('Total fee and commission income', [fi], {tot: 1}), supRow('Fee and commission expenses', [''], {h: 1}), supRow('Clearing, settlement and other', [fe], {ind: 1}), supRow('Total fee and commission expenses', [fe], {tot: 1}), supRow('Net fee and commission income', [fi + fe], {tot: 1})]),
+      ties: [SUP_TIE('Fee income = F 02.00', inc.reduce((t, [, v]) => t + v, 0), fi), SUP_TIE('Fee income = IFRS income statement, YTD', fi, supIfrs(m).is('IS_FEE_INC', 1, qm), 'FINREP is on the prudential scope, so a small gap to IFRS is expected where the insurance subsidiary earns fees.')]}; }}
+];
+
+function supCard(kind, list, sel, build, sub) {
+  const s = list.find(x => x.id === sel) || list[0]; let o; try { o = build(s); } catch (e) { o = {note: 'This schedule could not be built for this selection.', html: '', ties: []}; }
+  const tie = t => { const ok = Math.abs(t.a - t.b) < .05; return `<div class="sup-t"><span class="pill ${ok ? 'p-ok' : 'p-grey'}">${ok ? 'Ties' : 'Explain'}</span><span>${esc(t.n)}${ok ? '' : ` · difference ${sg(t.a - t.b)}m${t.why ? '. ' + esc(t.why) : ''}`}</span></div>`; };
+  return `<div class="card"><div class="ch"><div><h2>Supplementary schedules</h2><div class="small">${sub}</div></div>${CHIP.Saracen}</div>
+  <div class="seg sup-tabs" role="group" style="flex-wrap:wrap" aria-label="${kind === 'is' ? 'IFRS' : 'FINREP'} supplementary schedules">${list.map(x => `<button type="button" aria-pressed="${x.id === s.id}" data-sup="${kind}" data-supid="${esc(x.id)}">${esc(kind === 'fr' ? x.id : x.n)}</button>`).join('')}</div>
+  <h3 style="margin:14px 0 2px;font-size:17px">${esc(kind === 'fr' ? s.id + ' · ' + s.n : s.n)} <span class="small" style="font-weight:500">${s.std ? '· ' + s.std : ''}</span>${o.alloc ? ' <span class="pill p-warn" style="font-size:11.5px">Pilot allocation</span>' : ''}</h3>
+  <p class="small" style="margin:0 0 10px">${esc(o.note)}</p>${o.html}${o.ties && o.ties.length ? `<div class="sup-ties">${o.ties.map(tie).join('')}</div>` : ''}</div>`;
+}
+
 const QE = {2: '2026-03-31', 5: '2026-06-30', 8: '2026-09-30'};
 function ifrsView() {
   const u = S.mo, m = mks(), P = D.ifrsPrimary, MT = D.ifrsPrimaryMeta;
@@ -547,6 +674,7 @@ function ifrsView() {
   <div class="scroll"><table class="t"><thead><tr><th>$m</th><th>${MON[u]}</th><th>${u ? MON[u - 1] : '—'}</th><th>Change</th><th>YTD</th></tr></thead><tbody>${isRows}</tbody></table></div></div>
   <div class="card"><div class="ch"><div><h2>Consolidated balance sheet</h2><div class="small">$m · ${MKN[S.mk]} · at month end</div></div>${CHIP.Saracen}</div>
   <div class="scroll"><table class="t"><thead><tr><th>$m</th><th>${MON[u]}</th><th>${u ? MON[u - 1] : '—'}</th><th>Change</th></tr></thead><tbody>${bsRows}</tbody></table></div></div></div>
+  ${supCard('is', IS_SUP, S.isup, x => x.f(m, u), `Notes to the primary statements · ${MKN[S.mk]} · ${MON[u]} 2026 · each schedule ties back to the statements`)}
   <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>IFRS to FINREP${qref ? ' · ' + QN[qref] : ''}</h2><div class="small">Latest quarter end up to the selected month · ${MKN[S.mk]}</div></div></div>${bridge}</div>
   <div class="card"><div class="ch"><div><h2>Statement checks</h2><div class="small">${chk.length - bad.length} of ${chk.length} pass · ${MKN[S.mk]}, ${MON[u]}</div></div></div>
   <div class="scroll"><table class="t"><thead><tr><th>Check</th><th>Entity</th><th>Diff</th><th>Result</th></tr></thead><tbody>${shown.map(x => `<tr class="${x.status !== 'pass' ? 'flag' : ''}"><td class="l" style="white-space:normal">${esc(x.rule)} <span class="small">${esc(x.statement)}</span></td><td>${esc(x.market)}</td><td>${Math.abs(x.difference_usd_m) < .05 ? '0.0' : sg(x.difference_usd_m)}</td><td>${x.status === 'pass' ? '<span class="pill p-ok">Pass</span>' : '<span class="pill p-red">Break</span>'}</td></tr>`).join('')}</tbody></table></div>
@@ -623,6 +751,7 @@ function finrep() {
   <div class="card"><div class="ch"><div><h2>${ft[2].map(t => esc(t) + ' ' + esc(D.finrepMeta[t].name)).join(' · ')}</h2><div class="small">$m · ${MKN[S.mk]} · ${ft[0] === 'F 02.00' ? 'year to date' : ft[0] === 'F 12.01' ? 'quarter to date' : 'at ' + esc(S.fq)}</div></div>${CHIP.Saracen}</div>
   <div class="scroll">${ft[2].map(t => frTable(t, g, pg, single)).join('<div style="height:14px"></div>')}</div>
   <p class="small" style="margin:10px 0 0">Codes in bold are confirmed from public EBA sources; codes marked ? are to confirm against the current EBA taxonomy with Regulatory Reporting.${ft[0] === 'F 02.00' ? ' Profit or loss is year to date, so quarters are not compared.' : ''}</p></div>
+  ${supCard('fr', FR_SUP, S.fsup, x => x.f(m, S.fq), `Supporting FINREP templates · ${MKN[S.mk]} · ${QN[S.fq]} 2026 · each ties back to the core templates`)}
   <div class="grid2"><div class="card"><div class="ch"><div><h2>Validation rules</h2><div class="small">${chk.length - bad.length} of ${chk.length} pass · ${MKN[S.mk]}, ${QN[S.fq]}</div></div></div>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${byT.map(([k, n, c, b]) => `<button class="pill ${b ? 'p-red' : 'p-ok'}" data-ft="${k}" style="border:0;min-height:32px">${n} · ${b ? b + ' break' + (b > 1 ? 's' : '') : c + ' pass'}</button>`).join('')}</div>
   <div class="scroll"><table class="t"><thead><tr><th>Rule</th><th>Entity</th><th>Diff</th><th>Result</th></tr></thead><tbody>${chk.filter(x => ft[2].includes(x.template) || x.status !== 'pass').map(x => `<tr class="${x.status !== 'pass' ? 'flag' : ''}"><td>${esc(x.rule)} <span class="small">${esc(x.template)}</span></td><td>${esc(x.market)}</td><td>${Math.abs(x.difference_usd_m) < .05 ? '0.0' : sg(x.difference_usd_m)}</td><td>${x.status === 'pass' ? '<span class="pill p-ok">Pass</span>' : '<span class="pill p-red">Break</span>'}</td></tr>`).join('')}</tbody></table></div></div>
@@ -921,6 +1050,12 @@ function askParse(q) {
   const tm = t.match(/\bf ?(\d{2})\.(\d{2})(\.1)?\b/);
   if (stq) { intent = 'stress'; extra.st = stq; }
   else if (agent) { intent = 'agent'; extra.agent = agent; }
+  else if (tm && FR_SUP.some(x => x.id === `F ${tm[1]}.${tm[2]}`)) { intent = 'fr_sup'; extra.sup = `F ${tm[1]}.${tm[2]}`; }
+  else if (has(/geographical|by country|by residence|interest (income|expenses?) by (instrument|sector)|fees? .*by activity/) && !has(/ifrs/)) { intent = 'fr_sup'; extra.sup = has(/geographical|by country|by residence/) ? (has(/liabilit|deposit/) ? 'F 20.06' : 'F 20.04') : has(/interest/) ? 'F 16.01' : 'F 22.01'; }
+  else if (has(/segment|tax reconciliation|effective tax|net interest margin|\bnim\b|fees? (income )?by product|operating expenses by (nature|cost type)|loss allowance|ifrs ?9 stag|deposits by type|customer accounts by type|supplementary|notes? to the/) && !(has(/finrep/) && !has(/supplementary/))) {
+    if (has(/finrep/)) { intent = 'fr_sup'; extra.sup = 'F 20.04'; }
+    else { intent = 'ifrs_sup'; extra.sup = has(/segment/) ? 'seg' : has(/tax/) ? 'tax' : has(/margin|\bnim\b/) ? 'nii' : has(/fee/) ? 'fee' : has(/operating expenses/) ? 'opex' : has(/allowance|stag/) ? 'credit' : has(/deposit|customer accounts/) ? 'dep' : 'seg'; }
+  }
   else if (has(/finrep|\bcorep\b|regulatory return/) || tm) {
     intent = 'finrep';
     extra.tmpl = tm ? (`F ${tm[1]}.${tm[2]}${tm[3] || ''}` === 'F 04.04' ? 'F 04.04.1' : `F ${tm[1]}.${tm[2]}${tm[3] || ''}`)
@@ -936,7 +1071,7 @@ function askParse(q) {
   return {intent, mo, moErr, mk, why, ...extra};
 }
 const ASK_INTENT = {
-  ifrs_is: ['IFRS income statement', 'Saracen'], ifrs_bs: ['IFRS balance sheet', 'Saracen'], finrep: ['FINREP', 'Saracen'],
+  ifrs_is: ['IFRS income statement', 'Saracen'], ifrs_sup: ['IFRS supplementary schedule', 'Saracen'], fr_sup: ['FINREP supplementary template', 'Saracen'], ifrs_bs: ['IFRS balance sheet', 'Saracen'], finrep: ['FINREP', 'Saracen'],
   tm1: ['Management P&L', 'TM1'], costs: ['Operating costs', 'Fusion'], journals: ['Journal lines', 'Fusion'], products: ['Product P&L', 'HMI+BFA'], agent: ['Pilot agent', 'Agents'], stress: ['Stress scenario', 'TM1']
 };
 function askLocal(x, r, free) {
@@ -978,6 +1113,16 @@ function askLocal(x, r, free) {
     x.text = `FINREP ${t} ${M.name} at ${ref} (${MKN[mkSel]}).${r.mo != null && ref.slice(0, 7) !== D.months[u] ? ` FINREP is quarterly, so this is the latest quarter end on or before ${MONF[u]}.` : ''}${bad.length ? ` ${bad.length} rule${bad.length > 1 ? 's' : ''} break this quarter: ${bad.map(k => `${k.template} ${k.rule}`).join('; ')}.` : ' All rules pass.'}`;
     const single = M.cols.length === 1;
     x.html = `<div class="scroll">${single ? `<table class="t"><thead><tr><th>$m · Saracen FINREP</th><th>${QN[ref]} 2026</th></tr></thead><tbody>${M.rows.map(([, l]) => { const p = l.split(' · '); return `<tr${tot(l === l.toUpperCase())}><td class="l" style="padding-left:${10 + (p.length - 1) * 16}px;white-space:normal;min-width:min(240px,50vw)">${esc(p[p.length - 1])}</td><td>${f1(g(t, l))}</td></tr>`; }).join('')}</tbody></table>` : frTable(t, g, null, false)}</div><button type="button" class="btn line" data-goto="finrep" data-gmk="${mkSel}" data-gmo="${u}" data-gfq="${ref}" style="margin-top:12px">Open in FINREP</button>`;
+  } else if (r.intent === 'ifrs_sup' || r.intent === 'fr_sup') {
+    const fr = r.intent === 'fr_sup', sc = (fr ? FR_SUP : IS_SUP).find(z => z.id === r.sup), ref = supRefFor(u);
+    if (fr && !ref) { x.state = 'err'; x.err = 'The first FINREP quarter end is 31 March 2026. Ask for March 2026 or later.'; return; }
+    const o = sc.f(m, fr ? ref : u), ok = o.ties.filter(t => Math.abs(t.a - t.b) < .05).length;
+    step('Saracen', `Built ${fr ? sc.id + ' ' : ''}${sc.n} · ${m.join(', ')} · ${fr ? ref : D.months[u]}`);
+    step('Agents', `Tied it back: ${ok} of ${o.ties.length} check${o.ties.length === 1 ? '' : 's'} agree`);
+    x.route = `${fr ? 'FINREP ' + sc.id : 'IFRS note'} ${sc.n} → Saracen · ${MKN[mkSel]} · ${fr ? QN[ref] + ' (' + ref + ')' : MON[u] + ' 2026'}`;
+    x.text = `${fr ? sc.id + ' ' : ''}${sc.n} for ${MKN[mkSel]}, ${fr ? 'at ' + ref : MONF[u] + ' 2026'}. ${o.note}${o.ties.length ? ` ${ok} of ${o.ties.length} tie-back check${o.ties.length === 1 ? '' : 's'} agree${ok < o.ties.length ? '; the difference is shown below' : ''}.` : ''}`;
+    x.html = o.html + goto(fr ? 'finrep' : 'ifrs', fr ? 'Open in FINREP' : 'Open in IFRS statements');
+    if (fr) S.fsup = sc.id; else S.isup = sc.id;
   } else if (r.intent === 'tm1') {
     step('TM1', `Read TM1 Actual, Target and PY · ${m.join(', ')} · ${D.months[u]}`);
     const v = (l, ver, ytd) => m.reduce((s, k) => s + (ytd ? sumM(D.tm1[k][ver][l], u) : D.tm1[k][ver][l][u]), 0), L = Object.keys(D.tm1Names);
@@ -1989,6 +2134,7 @@ $('#view').addEventListener('input', e => { if (e.target.id === 'stQ') ST.q = e.
 $('#view').addEventListener('click', e => {
   if (pickProd(e) || pickLib(e)) return;
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.sup) { if (b.dataset.sup === 'is') S.isup = b.dataset.supid; else S.fsup = b.dataset.supid; render(); const n = document.querySelector(`[data-sup="${b.dataset.sup}"][data-supid="${CSS.escape(b.dataset.supid)}"]`); if (n) n.focus(); return; }
   if (b.dataset.dst) { const d = DT.find(x => x.id === b.dataset.dst); dsReset(); dsSend(d.n); return; }
   if (b.dataset.dsa) { dsSend(b.dataset.dsa); return; }
   if (b.dataset.dsreset) { dsReset(); return; }
