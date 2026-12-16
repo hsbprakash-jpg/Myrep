@@ -220,6 +220,9 @@ table.t td.l{text-align:left}
 .dsch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dsch button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;min-height:36px;padding:4px 12px;font:inherit;font-size:13.5px}.dsch button:hover{border-color:var(--red)}
 .dsf{display:flex;gap:8px;align-items:flex-end}.dsf textarea{flex:1;min-width:0;min-height:52px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--ink)}.dsf textarea:focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}.dsf .btn{padding:0 16px;font-size:18px}
 .dsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.dsw{min-width:0}.dsw.wide{grid-column:1/-1}.dsw[draggable=true]{cursor:grab}.dsw.drag{opacity:.4}.dsw.over{outline:2px dashed var(--red);outline-offset:2px}
+.gbars{display:flex;flex-direction:column;gap:7px}.gbar{display:grid;grid-template-columns:minmax(110px,42%) minmax(40px,1fr) auto;gap:10px;align-items:center;font-size:14px}.gbar .gl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gbar .gt{background:var(--soft);border-radius:4px;height:14px;overflow:hidden}.gbar .gt i{display:block;height:100%;border-radius:4px}.gbar .gv{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.gdon{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.gleg{display:flex;flex-direction:column;gap:5px;font-size:14px;flex:1;min-width:160px}.gleg div{display:flex;gap:8px;align-items:center}.gleg i{width:10px;height:10px;border-radius:2px;flex:none}.gleg span{flex:1;min-width:0}
+.dsbld{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.dsbld label{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 140px}.dsbld select,.dsb select{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;padding:0 8px;max-width:100%}.dsb select{min-height:32px;font-size:13px;max-width:130px}
 .dsph{min-height:90px;border-style:dashed;background:var(--soft)}.dsb{display:flex;gap:4px;align-items:center}.dsb button{width:32px;height:32px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;font:inherit}.dsb button:disabled{opacity:.35}.dsg{color:var(--sub);padding:0 4px;letter-spacing:-2px}
 
 .stf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 24px;margin-top:16px}
@@ -552,7 +555,7 @@ const IS_SUP = [
     const iwpb = (g, c) => ents.filter(k => ENT_GEO(k) === g).reduce((t, k) => t + P[k].is[c][1][u] - cibv(k, c) - icl(k, c), 0);
     const intra = c => ents.reduce((t, k) => t + icl(k, c), 0) + el.reduce((t, k) => t + P[k].is[c][1][u], 0);
     const L = [['Net interest income', 'IS_NII'], ['Net fee income', 'IS_FEE'], ['Trading and fair value income', 'IS_FVTPL'], ['Total operating income', 'IS_TOI', 1], ['Expected credit losses', 'IS_ECL'], ['Operating expenses', 'IS_OPEX'], ['Profit before tax', 'IS_PBT', 1]];
-    const cols = [...entMk().map(g => ['IWPB · ' + MKN[g], c => iwpb(g, c)]), ...ents.filter(k => D.cib[k]).map(k => ['CIB · ' + MKN[D.cib[k].mk], c => cibv(k, c)])];
+    const cols = [...[...new Set(ents.map(ENT_GEO))].map(g => ['IWPB · ' + MKN[g], c => iwpb(g, c)]), ...ents.filter(k => D.cib[k]).map(k => ['CIB · ' + MKN[D.cib[k].mk], c => cibv(k, c)])];
     if (L.some(([, c]) => Math.abs(intra(c)) >= .05)) cols.push(['Intragroup', intra]);
     const tot = c => cols.reduce((t, [, f]) => t + f(c), 0), all = cols.length > 1 ? [...cols, ['Total', tot]] : cols, part = ents.includes('UKRB') !== ents.includes('UKNB');
     return {note: `Segments follow how management runs the business: business line by market, year to date ${MON[u]} 2026. IWPB is the pilot data${part ? ' booked in this entity (the UK market is split between the ring-fenced and non-ring-fenced banks)' : ''}; CIB is the CIB contribution to each entity's Saracen return, as CIB's TM1 management data joins in Release 2. Intragroup income not eliminated at this level is shown on its own.`,
@@ -1933,7 +1936,7 @@ const WG = {
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Profit before tax by month, actual bars against ${dsCw(c.basis)} line">${s}</svg><div class="small"><b style="color:var(--ink)">■</b> Actual &nbsp;<b style="color:var(--red)">—</b> ${dsCw(c.basis)} · $m</div>`; }},
   pl: {n: 'Management P&L', src: ['TM1'], kw: /p ?& ?l|\bpnl\b|profit and loss|management account|income statement/, r: c => { const {g} = DS_C(c);
     return `<div class="scroll"><table class="t"><thead><tr><th>$m, YTD</th><th>Actual</th><th>${c.basis === 'PY' ? 'Last year' : 'Target'}</th><th>Variance</th></tr></thead><tbody>${['nii', 'fee', 'wealth', 'rev', 'ecl', 'opex', 'pbt'].map(k => { const x = g(k); return `<tr${k === 'rev' || k === 'pbt' ? ' class="tot"' : ''}><td class="l">${GN[k]}</td><td>${f1(x.a)}</td><td>${f1(x.c)}</td><td>${dsVar(x.a, x.c)}</td></tr>`; }).join('')}</tbody></table></div>`; }},
-  market: {n: 'Results by market', src: ['TM1'], kw: /by market|by country|by region|market (split|table|breakdown|view)|countries|entities/, r: c => {
+  market: {n: 'Results by market', src: ['TM1'], kw: /by market|by country|by region|market (split|table|breakdown|view)|countries/, r: c => {
     const rows = D.markets.filter(k => c.m.includes(k)).map(k => { const T = pkTm([k], c.u), v = (l, ver) => T.y(MR_GROUP[l], ver); return {k, rev: v('rev', 'Actual'), opex: v('opex', 'Actual'), pbt: v('pbt', 'Actual'), b: v('pbt', c.basis)}; });
     return `<div class="scroll"><table class="t"><thead><tr><th>$m, YTD</th><th>Revenue</th><th>Costs</th><th>PBT</th><th>${c.basis === 'PY' ? 'vs PY' : 'vs Target'}</th></tr></thead><tbody>${rows.map(r => `<tr><td class="l">${MKN[r.k]}</td><td>${f1(r.rev)}</td><td>${f1(r.opex)}</td><td>${f1(r.pbt)}</td><td>${dsVar(r.pbt, r.b)}</td></tr>`).join('')}</tbody></table></div>`; }},
   heat: {n: 'Year-to-date heatmap', src: ['TM1'], wide: 1, kw: /heat ?map/, r: c => {
@@ -1952,23 +1955,29 @@ const WG = {
     const P = prodAgg(c.u, c.m).map(x => ({...x, d: x.pbt - x.tgt})).sort((a, b) => b.d - a.d), pick = P.slice(0, 3).concat(P.length > 3 ? P.slice(-3) : []);
     return `<div class="scroll"><table class="t"><thead><tr><th>Product, YTD $m</th><th>PBT</th><th>vs Target</th></tr></thead><tbody>${pick.map((x, i) => `<tr${i === 3 ? ' style="border-top:2px solid var(--line)"' : ''}><td class="l">${esc(D.productNames[x.code] || x.code)}</td><td>${f1(x.pbt)}</td><td>${dsVar(x.pbt, x.tgt)}</td></tr>`).join('')}</tbody></table></div><div class="small">Three furthest ahead of Target, then three furthest behind. Product splits from HMI (Hong Kong) and BFA (Singapore, UK).</div>`; }},
   ifrs: {n: 'IFRS headline', src: ['Saracen'], kw: /ifrs|statutory|saracen|balance sheet|total assets/, r: c => {
-    const P = D.ifrsPrimary, is = (k2, i) => c.m.reduce((s, k) => s + P[k].is[k2][0][i], 0), bs = (k2, i) => c.m.reduce((s, k) => s + P[k].bs[k2][i], 0), pat = MON.map((_, i) => is('IS_PAT', i));
+    const P = D.ifrsPrimary, is = (k2, i) => c.em.reduce((s, k) => s + P[k].is[k2][0][i], 0), bs = (k2, i) => c.em.reduce((s, k) => s + P[k].bs[k2][i], 0), pat = MON.map((_, i) => is('IS_PAT', i));
     return `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div class="kpi"><div class="l">Profit for the period, YTD</div><div class="v">$${f1(sumM(pat, c.u))}m</div><div class="d">${MON[c.u]} ${f1(pat[c.u])}m</div></div><div class="kpi"><div class="l">Total assets</div><div class="v">$${(bs('BS_TA', c.u) / 1000).toFixed(1)}bn</div><div class="d">${MON[c.u]} month end</div></div><div class="kpi"><div class="l">Equity to assets</div><div class="v">${(bs('BS_TE', c.u) / bs('BS_TA', c.u) * 100).toFixed(1)}%</div><div class="d">Saracen balance sheet</div></div></div>`; }},
   aq: {n: 'Asset quality', src: ['Saracen'], kw: /asset quality|\bnpls?\b|non.?perform|stage ?2|finrep|credit quality|impair/, r: c => {
-    const all = dsAQ(c.m, c.u); if (!all) return '<p class="small">The first FINREP quarter end is March 2026; pick a later month.</p>';
-    const rows = D.markets.filter(k => c.m.includes(k)).map(k => ({k, ...dsAQ([k], c.u)}));
-    return `<div class="small" style="margin-bottom:6px">FINREP at ${QN[all.ref]} · loans and advances</div><div class="scroll"><table class="t"><thead><tr><th>Market</th><th>Non-performing ratio</th><th>Stage 2 share</th></tr></thead><tbody>${rows.map(r => `<tr><td class="l">${MKN[r.k]}</td><td>${(r.npl * 100).toFixed(2)}%</td><td>${(r.s2 * 100).toFixed(1)}%</td></tr>`).join('')}${rows.length > 1 ? `<tr class="tot"><td class="l">${MKN[c.mk]}</td><td>${(all.npl * 100).toFixed(2)}%</td><td>${(all.s2 * 100).toFixed(1)}%</td></tr>` : ''}</tbody></table></div>`; }},
+    const all = dsAQ(c.em, c.u); if (!all) return '<p class="small">The first FINREP quarter end is March 2026; pick a later month.</p>';
+    const rows = c.eo.map(k => ({k, ...dsAQ([k], c.u)})), lb = k => c.scope === 'ent' ? entName(k) : MKN[k];
+    return `<div class="small" style="margin-bottom:6px">FINREP at ${QN[all.ref]} · loans and advances</div><div class="scroll"><table class="t"><thead><tr><th>${c.scope === 'ent' ? 'Entity' : 'Market'}</th><th>Non-performing ratio</th><th>Stage 2 share</th></tr></thead><tbody>${rows.map(r => `<tr><td class="l">${esc(lb(r.k))}</td><td>${(r.npl * 100).toFixed(2)}%</td><td>${(r.s2 * 100).toFixed(1)}%</td></tr>`).join('')}${rows.length > 1 ? `<tr class="tot"><td class="l">${esc(c.nm)}</td><td>${(all.npl * 100).toFixed(2)}%</td><td>${(all.s2 * 100).toFixed(1)}%</td></tr>` : ''}</tbody></table></div>`; }},
   stress: {n: 'Stress results', src: ['TM1', 'Saracen'], kw: /stress|scenario|benchmark|severe/, r: c => {
     const rows = ST_BM.map(k => ({k, R: stCalc(c.mk, ST_P[k].v)})).sort((a, b) => (a.R.str - a.R.base) - (b.R.str - b.R.base)).slice(0, 4);
     return `<div class="small" style="margin-bottom:6px">Next 12 months · baseline PBT $${f1(rows[0].R.base)}m · published benchmarks stored in FinSight</div><div class="scroll"><table class="t"><thead><tr><th>Scenario</th><th>PBT</th><th>Impact</th><th>Equity</th></tr></thead><tbody>${rows.map(r => `<tr><td class="l" style="white-space:normal">${esc(ST_P[r.k].n)}</td><td>${f1(r.R.str)}</td><td class="${r.R.str - r.R.base < -.05 ? 'neg' : ''}">${sg(r.R.str - r.R.base)}</td><td class="${r.R.deq < -.05 ? 'neg' : ''}">${pcs(r.R.deq / r.R.eqty)}</td></tr>`).join('')}</tbody></table></div>`; }},
   checks: {n: 'Controls and findings', src: ['Agents'], kw: /check|control|finding|reconcil|exception|issue/, r: c => {
     const p = period(c.u), fs = allFindings().filter(x => c.m.includes(x.market) && String(x.period || '').slice(0, 7) <= p), open = fs.filter(needsAction);
-    const chk = D.ifrsChecks.filter(x => c.m.includes(x.market) && x.period === p), bad = chk.filter(x => x.status !== 'pass');
+    const chk = D.ifrsChecks.filter(x => c.eo.includes(x.market) && x.period === p), bad = chk.filter(x => x.status !== 'pass');
     return `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div class="kpi${open.length ? ' hot' : ''}"><div class="l">Waiting for a person</div><div class="v">${open.length}</div><div class="d">of ${fs.length} agent findings</div></div><div class="kpi"><div class="l">IFRS checks, ${MON[c.u]}</div><div class="v">${chk.length - bad.length} of ${chk.length}</div><div class="d">pass</div></div></div>${open.slice(0, 3).map(x => `<div class="small" style="margin-top:8px">• ${esc(x.market)} ${esc(String(x.period).slice(0, 7))} · ${esc(AGN[x.agent] || x.agent)}: ${esc(String(x.explanation || x.type || '').slice(0, 110))}</div>`).join('')}`; }},
+  ent: {n: 'Results by legal entity', src: ['Saracen'], wide: 1, kw: /by (legal )?entit(y|ies)|legal entit(y|ies) (table|split|breakdown|view|results)|entity (table|results)/, r: c => {
+    const ks = c.scope === 'ent' ? c.eo : entOnly('GROUP'), lv = c.scope === 'ent' ? c.ent : 'GROUP', I = k => supIfrs(entM(k)), cb = k => D.cib[k] ? D.cib[k].is.IS_PBT[1][c.u] : 0;
+    const row = (k, n, t) => `<tr${t ? ' class="tot"' : ''}><td class="l">${esc(n)}</td><td>${f1(I(k).is('IS_PBT', 1, c.u))}</td><td>${f1(entOnly(k).reduce((a, x) => a + cb(x), 0))}</td><td>${(I(k).bs('BS_TA', c.u) / 1000).toFixed(1)}</td><td>${(I(k).bs('BS_TE', c.u) / I(k).bs('BS_TA', c.u) * 100).toFixed(1)}%</td></tr>`;
+    return `<div class="scroll"><table class="t"><thead><tr><th class="l">YTD ${MON[c.u]}</th><th>PBT $m</th><th>of which CIB</th><th>Assets $bn</th><th>Equity / assets</th></tr></thead><tbody>${ks.map(k => row(k, entName(k))).join('')}${ks.length > 1 ? row(lv, entName(lv), 1) : ''}</tbody></table></div><div class="small" style="margin-top:6px">Saracen IFRS by legal entity${ks.length > 1 ? '; the total is after intragroup eliminations' : ''}.</div>`; }},
+  seg: {n: 'Segments · IWPB and CIB', src: ['Saracen'], wide: 1, kw: /\bcib\b|corporate and institutional|segment|business lines?/, r: c => IS_SUP.find(x => x.id === 'seg').f(c.scope === 'ent' ? c.em : entM('GROUP'), c.u).html + `<div class="small" style="margin-top:6px">IFRS 8 segments, year to date${c.scope === 'ent' ? '' : ' · Group consolidated (choose a legal entity to narrow it)'}.</div>`},
   comm: {n: 'Commentary', src: ['Agents'], wide: 1, kw: /comment|narrative|insight|story|explain/, r: c => { const {g} = DS_C(c), cw = dsCw(c.basis);
     const d = ['nii', 'fee', 'wealth', 'ecl', 'opex'].map(k => { const x = g(k); return {k, v: x.a - x.c}; }).sort((a, b) => b.v - a.v), pb = g('pbt'), aq = dsAQ(c.m, c.u);
     const cat = {}; D.cells.filter(x => c.m.includes(x.mk)).forEach(x => { cat[x.cat] = (cat[x.cat] || 0) + x.m[c.u] - (c.u ? x.m[c.u - 1] : 0); }); const mv = Object.entries(cat).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
-    return `<p style="margin:0;line-height:1.6">${MKN[c.mk]} profit before tax is <b>$${f1(pb.a)}m</b> for the year to ${MONF[c.u]}, ${sg(pb.a - pb.c)}m ${pb.a >= pb.c ? 'ahead of' : 'behind'} ${cw}. ${d[0].v > 0 ? `${GN[d[0].k]} ${/s$/.test(GN[d[0].k]) ? 'lead' : 'leads'} (${sg(d[0].v)}m)` : 'No line is ahead'}${d[4].v < 0 ? `, while ${GN[d[4].k].toLowerCase()} ${/s$/.test(GN[d[4].k]) ? 'are' : 'is'} the biggest drag (${sg(d[4].v)}m)` : ''}. ${c.u && mv ? `In ${MONF[c.u]}, the biggest cost mover is ${esc(mv[0]).toLowerCase()} (${sg(mv[1])}m on ${MONF[c.u - 1]}). ` : ''}${aq ? `Non-performing loans are ${(aq.npl * 100).toFixed(2)}% of loans at ${QN[aq.ref]}.` : ''}</p><div class="small" style="margin-top:6px">Written by the Commentary agent from the figures above.</div>`; }}
+    const lead = c.scope === 'ent' ? `On the management view, ${dsList(c.m.map(k => MKN[k]))} IWPB` : MKN[c.mk], ip = c.scope === 'ent' ? c.em.reduce((t, k) => t + D.ifrsPrimary[k].is.IS_PBT[1][c.u], 0) : null;
+    return `<p style="margin:0;line-height:1.6">${ip != null ? `${esc(c.nm)} IFRS profit before tax is <b>$${f1(ip)}m</b> for the year to ${MONF[c.u]} (Saracen, IWPB and CIB). ` : ''}${lead} profit before tax is <b>$${f1(pb.a)}m</b> for the year to ${MONF[c.u]}, ${sg(pb.a - pb.c)}m ${pb.a >= pb.c ? 'ahead of' : 'behind'} ${cw}. ${d[0].v > 0 ? `${GN[d[0].k]} ${/s$/.test(GN[d[0].k]) ? 'lead' : 'leads'} (${sg(d[0].v)}m)` : 'No line is ahead'}${d[4].v < 0 ? `, while ${GN[d[4].k].toLowerCase()} ${/s$/.test(GN[d[4].k]) ? 'are' : 'is'} the biggest drag (${sg(d[4].v)}m)` : ''}. ${c.u && mv ? `In ${MONF[c.u]}, the biggest cost mover is ${esc(mv[0]).toLowerCase()} (${sg(mv[1])}m on ${MONF[c.u - 1]}). ` : ''}${aq ? `Non-performing loans are ${(aq.npl * 100).toFixed(2)}% of loans at ${QN[aq.ref]}.` : ''}</p><div class="small" style="margin-top:6px">Written by the Commentary agent from the figures above.</div>`; }}
 };
 const DT = [
   {id: 'results', n: 'Results pack', tag: 'Pack', kw: /results|month.?end|monthly pack/, d: 'Monthly results for the market you choose: headline KPIs, results by market, the year-to-date heatmap, the profit trend and commentary.', w: ['kpi', 'market', 'heat', 'trend', 'comm']},
@@ -1978,23 +1987,179 @@ const DT = [
   {id: 'prod', n: 'Product performance', tag: 'Template', kw: /product (performance|dashboard|review|pack)/, d: 'Products furthest ahead of and behind Target from HMI and BFA, with the P&L and markets.', w: ['prod', 'pl', 'market', 'comm']},
   {id: 'risk', n: 'Risk and stress', tag: 'Template', kw: /\brisk\b|stress (dashboard|overview|review|pack)/, d: 'Asset quality from FINREP, published stress benchmarks and the control findings.', w: ['aq', 'stress', 'checks', 'comm']}
 ];
-const DT_PRI = ['cost', 'prod', 'risk', 'kpi', 'exec', 'results'];
+DT.push({id: 'entity', n: 'Legal entity review', tag: 'Template', kw: /legal entit(y|ies) (review|dashboard|pack|overview)|entity (review|dashboard)|statutory (review|dashboard)/, d: 'Statutory view by legal entity from Saracen: IFRS headline, results by entity, IWPB and CIB segments, asset quality and checks.', w: ['ifrs', 'ent', 'seg', 'aq', 'checks']});
+const DT_PRI = ['entity', 'cost', 'prod', 'risk', 'kpi', 'exec', 'results'];
+const DS_COVER = {cost: g => g.src === 'fusion' && g.ms === 'cost' && g.dim === 'type', cc: g => g.src === 'fusion' && g.ms === 'cost' && g.dim === 'cc', trend: g => g.src === 'tm1' && g.ms === 'pbt' && g.dim === 'month', market: g => g.src === 'tm1' && g.dim === 'market',
+  prod: g => g.src === 'prod' && g.ms === 'pbt' && g.dim === 'product', ent: g => g.src === 'ifrs' && g.dim === 'entity' && ['IS_PBT', 'BS_TA'].includes(g.ms), seg: g => g.src === 'ifrs' && g.dim === 'business' && g.ms === 'IS_PBT'};
+const dsNm = () => DS.ent ? entName(DS.ent) : MKN[DS.mk];
 const dsThumb = id => { const b = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${f}"/>`, R = 'var(--red)', G = 'var(--line)', K = 'var(--ink)';
   const L = {results: b(0, 0, 120, 6, R) + [0, 1, 2, 3].map(i => b(i * 31, 10, 27, 14, G)).join('') + [0, 1, 2, 3, 4, 5].map(i => b(8 + i * 18, 52 - (i % 3 + 1) * 7, 8, (i % 3 + 1) * 7, i % 2 ? R : K)).join(''),
     exec: b(0, 0, 120, 6, R) + [0, 1, 2, 3, 4, 5].map(i => b(0, 12 + i * 7, 120, 4, i % 2 ? G : 'var(--soft)')).join(''),
     cost: [0, 1, 2].map(i => b(0, 4 + i * 9, 30 + i * 12, 5, i === 1 ? R : K)).join('') + [0, 1, 2, 3].map(i => b(60, 4 + i * 9, 60, 5, G)).join('') + b(0, 44, 120, 8, G),
     kpi: [0, 1, 2, 3, 4, 5, 6, 7].map(i => b((i % 4) * 31, Math.floor(i / 4) * 26, 27, 22, i === 1 || i === 6 ? R : G)).join(''),
     prod: [0, 1, 2, 3, 4].map(i => b(0, i * 11, 110 - i * 18, 7, i > 2 ? R : K)).join(''),
+    entity: b(0, 0, 36, 10, K) + [0, 1, 2].map(i => b(i * 42, 22, 36, 10, i === 1 ? R : G)).join('') + `<path d="M18 10v6h84v6M60 16v6" stroke="${G}" stroke-width="2" fill="none"/>` + b(0, 40, 120, 8, G),
     risk: b(0, 0, 54, 50, G) + `<polyline points="62,44 76,30 90,36 104,12 120,20" fill="none" stroke="${R}" stroke-width="3"/>`};
   return `<svg viewBox="0 0 120 52" width="120" height="52" aria-hidden="true">${L[id] || L.results}</svg>`; };
 
-const DS = {w: [], mk: null, mo: null, basis: null, title: '', tpl: null, msgs: [], ask: null, draft: '', busy: false, timers: [], saved: [], drag: null, note: ''};
+// ---- General widget: any measure from any connected source, broken down by any dimension that source holds
+const G_SEC = ['Households', 'Non-financial corporations', 'Other financial corporations', 'Credit institutions', 'General governments', 'Central banks'];
+const G_DEPP = ['Current accounts / overnight deposits', 'Deposits with agreed maturity', 'Deposits redeemable at notice', 'Repurchase agreements'];
+const G_DIM = {
+  none: {n: 'Total', kw: null},
+  month: {n: 'month', kw: /\bby month|\bmonthly\b|over time|\btrend|month by month|each month|by period/, time: 1},
+  quarter: {n: 'quarter', kw: /by quarter|quarterly|each quarter/, time: 1},
+  market: {n: 'market', kw: /by (market|country|countries|region)|per market|each market/},
+  entity: {n: 'legal entity', kw: /by (legal )?entit(y|ies)|per (legal )?entity|each (legal )?entity|by bank\b|entity (split|breakdown)/},
+  business: {n: 'business line', kw: /by business|by segment|\biwpb (vs|and|v|versus) cib|\bcib (vs|and|v|versus) iwpb|business split/},
+  sector: {n: 'counterparty sector', kw: /by (counterparty )?sector|by counterparty|sectors?\b/},
+  stage: {n: 'IFRS 9 stage', kw: /by (ifrs ?9 )?stage|\bstages\b|stage split/},
+  product: {n: 'product', kw: /by product|per product|each product|top \d* ?products|products? (split|breakdown|mix)/},
+  family: {n: 'product family', kw: /by (product )?famil|product famil/},
+  line: {n: 'line', kw: /by (management |mr )?line|line by line|by component/},
+  supplier: {n: 'supplier', kw: /supplier|vendor/},
+  cc: {n: 'cost centre', kw: /by cost cent|top \d* ?cost cent|cost centres\b/},
+  acct: {n: 'account', kw: /by (gl )?account|\baccounts\b/},
+  type: {n: 'cost type', kw: /by cost type|by (cost )?categor|cost types|by type/},
+  source: {n: 'journal source', kw: /by (journal )?source|journal (type|source)/}
+};
+const G_CHART = {bar: 'Bars', column: 'Columns', line: 'Line', donut: 'Donut', table: 'Table', kpi: 'Single figure'};
+const gSum = (a, c, per) => per === 'month' ? a[c.u] || 0 : a.slice(0, c.u + 1).reduce((x, y) => x + y, 0);
+const gSer = n => Array(10).fill(0);
+const gGroup = (items, key, ser) => { const o = new Map(); items.forEach(x => { const k = key(x); if (k == null) return; const s = o.get(k) || o.set(k, gSer()).get(k); ser(x).forEach((v, i) => { s[i] += v || 0; }); }); return o; };
+const gRefs = u => Object.keys(D.finrep.HK).sort().filter(q => +q.slice(5, 7) - 1 <= u);
+const GS = {
+  tm1: {n: 'TM1', chip: ['TM1'], kw: /\btm1\b|management (view|basis|p ?& ?l|accounts?)/, dims: ['none', 'month', 'market', 'line'], def: 'month',
+    ms: () => ({pbt: {n: 'Profit before tax', kw: /profit before tax|\bpbt\b|\bprofit\b/}, rev: {n: 'Revenue', kw: /revenue|total income|operating income/}, nii: {n: 'Banking NII', kw: /\bnii\b|net interest/},
+      fee: {n: 'Retail fees', kw: /retail fees|\bfees?\b/}, wealth: {n: 'Wealth fees', kw: /wealth/}, ecl: {n: 'ECL', kw: /\becls?\b|credit loss|impairment/}, opex: {n: 'Operating expenses', kw: /operating expenses|\bopex\b|\bcosts?\b|expenses/},
+      ...Object.fromEntries(Object.entries(D.tm1Names).map(([k, n]) => [k, {n, kw: new RegExp('\\b' + k.toLowerCase() + '\\b')}]))}), dm: 'pbt',
+    q: (s, c) => { const L = MR_GROUP[s.ms] || [s.ms], ser = (mks, ls, ver) => MON.map((_, i) => mks.reduce((t, k) => t + ls.reduce((a, l) => a + ((D.tm1[k][ver][l] || [])[i] || 0), 0), 0));
+      const G = s.dim === 'market' ? c.m.map(k => [MKN[k], [k], L]) : s.dim === 'line' ? L.map(l => [D.tm1Names[l], c.m, [l]]) : [['Total', c.m, L]];
+      if (s.dim === 'month') { const A = ser(c.m, L, 'Actual'), B = ser(c.m, L, c.basis); return {time: 1, cmp: dsCw(c.basis), rows: MON.slice(0, c.u + 1).map((n, i) => ({l: n, v: A[i], b: B[i]}))}; }
+      return {cmp: dsCw(c.basis), rows: G.map(([l, mks, ls]) => ({l, v: gSum(ser(mks, ls, 'Actual'), c, s.per), b: gSum(ser(mks, ls, c.basis), c, s.per)}))}; }},
+  fusion: {n: 'Fusion', chip: ['Fusion'], kw: /\bfusion\b|general ledger|\bledger\b|journals?\b/, dims: ['none', 'month', 'market', 'type', 'cc', 'acct', 'supplier', 'source'], def: 'type',
+    ms: () => ({cost: {n: 'Operating costs', kw: /\bcosts?\b|\bspend\b|\bopex\b|expenses/}, ...Object.fromEntries([...new Set(D.cells.map(x => x.cat))].map(k => ['cat:' + k, {n: k + ' costs', kw: k === 'Other' ? /other costs/ : new RegExp('\\b' + k.toLowerCase().replace(/ and .*/, '').replace(/s$/, '') + 's?\\b(?! cent)')}]))}), dm: 'cost',
+    q: (s, c) => {
+      if (s.dim === 'supplier' || s.dim === 'source') {
+        const J = D.journals.filter(j => c.m.includes(j[0])).map(j => ({k: s.dim === 'supplier' ? j[5] || null : j[6], i: +j[1].slice(5, 7) - 1, v: j[8]})).filter(x => x.k && (s.per === 'month' ? x.i === c.u : x.i <= c.u));
+        const o = new Map(); J.forEach(x => o.set(x.k, (o.get(x.k) || 0) + x.v));
+        return {rows: [...o].map(([l, v]) => ({l: s.dim === 'supplier' ? l.replace(/^[A-Z]{2}-SUP-\d+ · /, '') + ' (' + l.slice(0, 2) + ')' : l, v})),
+          note: (s.dim === 'supplier' ? 'Journals with a supplier; payroll and accruals have none. ' : '') + (s.ms !== 'cost' ? 'Journals are not tagged by cost type, so this covers all costs.' : '')};
+      }
+      const cells = D.cells.filter(x => c.m.includes(x.mk) && (s.ms === 'cost' || 'cat:' + x.cat === s.ms));
+      if (s.dim === 'month') { const a = gSer(); cells.forEach(x => x.m.forEach((v, i) => { a[i] += v; })); return {time: 1, rows: MON.slice(0, c.u + 1).map((n, i) => ({l: n, v: a[i]}))}; }
+      const key = {market: x => MKN[x.mk], type: x => x.cat, cc: x => x.cc + ' · ' + x.ccn, acct: x => x.acct + ' · ' + x.an, none: () => 'Total'}[s.dim];
+      return {rows: [...gGroup(cells, key, x => x.m)].map(([l, a]) => ({l, v: gSum(a, c, s.per)}))}; }},
+  prod: {n: 'HMI and BFA', chip: ['HMI', 'BFA'], kw: /\bhmi\b|\bbfa\b/, dims: ['none', 'month', 'product', 'family', 'market', 'line'], def: 'product',
+    ms: () => ({pbt: {n: 'Product profit before tax', kw: /profit before tax|\bpbt\b|\bprofit\b/}, rev: {n: 'Product revenue', kw: /revenue|income/}, nii: {n: 'Product NII', kw: /\bnii\b|net interest/},
+      fee: {n: 'Product fees', kw: /\bfees?\b/}, ecl: {n: 'Product ECL', kw: /\becls?\b|credit loss/}, opex: {n: 'Product costs', kw: /\bcosts?\b|\bopex\b|expenses/}}), dm: 'pbt',
+    q: (s, c) => { const L = MR_GROUP[s.ms] || [s.ms], it = [];
+      c.m.forEach(mk => Object.entries(D.products[mk] || {}).forEach(([code, lines]) => L.forEach(l => { if (lines[l]) it.push({mk, code, l, a: lines[l].Actual, t: lines[l].Target}); })));
+      const key = {product: x => (D.productNames[x.code] || [x.code])[0] + (c.m.length > 1 ? ' (' + x.mk + ')' : ''), family: x => (D.productNames[x.code] || [, 'Other'])[1], market: x => MKN[x.mk], line: x => D.tm1Names[x.l], none: () => 'Total'}[s.dim];
+      const cmp = c.basis === 'Target' ? 'Target' : null, note = cmp ? '' : 'HMI and BFA hold Target only, so there is no comparison with last year.';
+      if (s.dim === 'month') { const A = gSer(), T = gSer(); it.forEach(x => x.a.forEach((v, i) => { A[i] += v; T[i] += x.t[i]; })); return {time: 1, cmp, note, rows: MON.slice(0, c.u + 1).map((n, i) => ({l: n, v: A[i], b: cmp ? T[i] : undefined}))}; }
+      const A = gGroup(it, key, x => x.a), T = gGroup(it, key, x => x.t);
+      return {cmp, note, rows: [...A].map(([l, a]) => ({l, v: gSum(a, c, s.per), b: cmp ? gSum(T.get(l), c, s.per) : undefined}))}; }},
+  ifrs: {n: 'Saracen IFRS', chip: ['Saracen'], kw: /\bifrs\b|\bsaracen\b|statutory|balance sheet|income statement/, dims: ['none', 'month', 'entity', 'business'], def: 'entity',
+    ms: () => { const al = {IS_PBT: /profit before tax|\bpbt\b/, IS_PAT: /profit for the period|net profit|profit after tax/, IS_TOI: /total operating income|revenue|total income/, IS_OPEX: /operating expenses|\bcosts?\b|\bopex\b/,
+      IS_NII: /net interest income|\bnii\b/, IS_FEE: /net fee|\bfees?\b/, IS_TAX: /\btax\b/, IS_ECL: /credit loss|\becl\b|impairment/, BS_TA: /total assets|balance sheet size/, BS_LOANC: /loans (and advances )?to customers|customer loans|\bloans\b|lending/,
+      BS_CUSTAC: /customer accounts|customer deposits|\bdeposits\b/, BS_TE: /\bequity\b/, BS_TL: /total liabilities/};
+      const o = {}; D.ifrsPrimaryMeta.is.forEach(([k, n]) => { o[k] = {n, kw: al[k] || new RegExp(n.toLowerCase().replace(/[^a-z ]/g, '').trim())}; });
+      D.ifrsPrimaryMeta.bs.forEach(([k, n]) => { o[k] = {n: n + (k === 'BS_DERA' ? ' (assets)' : k === 'BS_DERL' ? ' (liabilities)' : ''), kw: al[k] || new RegExp(n.toLowerCase().replace(/[^a-z ]/g, '').trim()), bal: 1}; }); return o; }, dm: 'IS_PBT',
+    q: (s, c) => { const P = D.ifrsPrimary, bal = s.ms.startsWith('BS_'), at = (k, i) => bal ? (P[k].bs[s.ms] || [])[i] || 0 : ((P[k].is[s.ms] || [[], []])[s.per === 'month' ? 0 : 1][i] || 0);
+      const val = (ks, i = c.u) => ks.reduce((t, k) => t + at(k, i), 0);
+      if (s.dim === 'month') return {time: 1, rows: MON.slice(0, c.u + 1).map((n, i) => ({l: n, v: bal ? val(c.em, i) : c.em.reduce((t, k) => t + ((P[k].is[s.ms] || [[]])[0][i] || 0), 0)}))};
+      if (s.dim === 'entity') { const el = c.em.filter(k => k.startsWith('E_'));
+        return {rows: [...c.eo.map(k => ({l: c.scope === 'ent' ? entName(k) : MKN[k] + ' (IWPB)', v: val([k])})), ...(el.length ? [{l: 'Eliminations', v: val(el)}] : [])], note: c.scope === 'ent' ? '' : 'A market view holds IWPB only; choose a legal entity to see entity statements with CIB.'}; }
+      if (s.dim === 'business') { const cb = c.scope === 'ent' ? c.eo.filter(k => D.cib[k]) : [], cv = cb.reduce((t, k) => t + (bal ? ((D.cib[k].bs[s.ms] || [])[c.u] || 0) : ((D.cib[k].is[s.ms] || [[], []])[s.per === 'month' ? 0 : 1][c.u] || 0)), 0), tot = val(c.em);
+        const ic = c.scope === 'ent' && c.ent !== 'GROUP';
+        return {rows: [{l: ic ? 'IWPB and intragroup' : 'IWPB', v: tot - cv}, {l: 'CIB', v: cv}], note: bal && !D.cib[cb[0] || 'HKB'].bs[s.ms] ? 'CIB balances are held for loans, customer accounts and total assets only.' : c.scope === 'ent' ? '' : 'A market view holds IWPB only; choose a legal entity to include CIB.'}; }
+      return {rows: [{l: 'Total', v: val(c.em)}]}; }},
+  finrep: {n: 'Saracen FINREP', chip: ['Saracen'], kw: /\bfinrep\b|regulatory return|\bf ?\d{2}\.\d{2}/, dims: ['none', 'quarter', 'entity', 'sector', 'stage', 'product'], def: 'sector',
+    ms: () => ({loans: {n: 'Loans and advances, gross', kw: /\bloans?\b|lending|advances/, d: ['sector', 'stage', 'product']}, npe: {n: 'Non-performing loans', kw: /non.?perform|\bnpe\b|\bnpls?\b/, d: ['sector']},
+      s2: {n: 'Stage 2 loans', kw: /stage ?2/, d: []}, deps: {n: 'Deposits', kw: /deposits?/, d: ['sector', 'product']}, allow: {n: 'Loss allowance', kw: /allowance|provisions? for credit|\becls?\b|expected credit loss/, d: ['stage']},
+      ta: {n: 'Total assets (prudential scope)', kw: /prudential (scope )?total assets|total assets,? (on the )?prudential/, d: []}}), dm: 'loans',
+    q: (s, c) => { const refs = gRefs(c.u); if (!refs.length) return {rows: [], note: 'The first FINREP quarter end is March 2026; choose March or later.'};
+      const ref = refs[refs.length - 1], ST = ['Stage 1', 'Stage 2', 'Stage 3'], LP = D.finrepMeta['F 05.01'].rows.map(r => r[1]).filter(l => !/^of which|LOANS AND/.test(l));
+      const tot = g => ({loans: g('F 18.00', 'Loans and advances', 'Gross carrying amount'), npe: g('F 18.00', 'Loans and advances', 'Non-performing'), s2: g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · Stage 2'),
+        deps: g('F 08.01', 'DEPOSITS'), allow: ST.reduce((t, x) => t + g('F 04.04.1', 'Loans and advances', 'Accumulated impairment · ' + x), 0), ta: g('F 01.01', 'TOTAL ASSETS')})[s.ms];
+      const g = frv(ref, c.em), note = `At ${ref} (${QN[ref]}).`;
+      if (s.dim === 'quarter') return {time: 1, rows: refs.map(r => ({l: QN[r], v: tot(frv(r, c.em))}))};
+      if (s.dim === 'entity') { const el = c.em.filter(k => k.startsWith('E_')); return {note, rows: [...c.eo.map(k => ({l: c.scope === 'ent' ? entName(k) : MKN[k] + ' (IWPB)', v: tot(frv(ref, [k]))})), ...(el.length ? [{l: 'Eliminations', v: tot(frv(ref, el))}] : [])]}; }
+      if (s.dim === 'sector') return {note, rows: G_SEC.map(x => ({l: x, v: s.ms === 'deps' ? g('F 08.01', 'Deposits · ' + x) : g('F 18.00', 'Loans and advances · ' + x, s.ms === 'npe' ? 'Non-performing' : 'Gross carrying amount')}))};
+      if (s.dim === 'stage') return {note, rows: ST.map(x => ({l: x, v: g('F 04.04.1', 'Loans and advances', (s.ms === 'allow' ? 'Accumulated impairment · ' : 'Gross carrying amount · ') + x)}))};
+      if (s.dim === 'product') return {note, rows: s.ms === 'deps' ? G_DEPP.map(p => ({l: p, v: G_SEC.reduce((t, x) => t + g('F 08.01', `Deposits · ${x} · ${p}`), 0)})) : LP.map(p => ({l: p, v: G_SEC.reduce((t, x) => t + g('F 05.01', p, x), 0)}))};
+      return {note, rows: [{l: 'Total', v: tot(g)}]}; }}
+};
+const gDims = (src, ms) => { const S2 = GS[src]; if (src !== 'finrep') return S2.dims; const d = S2.ms()[ms].d || []; return ['none', 'quarter', 'entity', ...d]; };
+const gTitle = s => { const m = GS[s.src].ms()[s.ms]; return (m ? m.n : s.ms) + (s.dim === 'none' ? '' : ' by ' + G_DIM[s.dim].n) + (s.per === 'month' && !G_DIM[s.dim].time ? ', month only' : ''); };
+const gDefChart = d => d === 'none' ? 'kpi' : G_DIM[d].time ? 'column' : 'bar';
+function dsGen(cl) {
+  const t = ' ' + cl + ' ';
+  const srcEx = ['fusion', 'prod', 'finrep', 'ifrs', 'tm1'].find(k => GS[k].kw.test(t)) || null;
+  let dim = null; for (const [k, d] of Object.entries(G_DIM)) if (d.kw && d.kw.test(t)) { dim = k; break; }
+  if (/\btop \d+ products?/.test(t)) dim = 'product';
+  const chartEx = /donut|\bpie\b|\bshare\b|\bmix\b/.test(t) ? 'donut' : /line (chart|graph)|as a line\b|(?<!(business|management|by|mr|segment) )\bline\b(?! by| item|s\b)/.test(t) ? 'line' : /column/.test(t) ? 'column' : /bar (chart|graph)|\bbars\b/.test(t) ? 'bar' : /\btable\b/.test(t) ? 'table' : /single (number|figure)|\btile\b|headline (number|figure)/.test(t) ? 'kpi' : null;
+  const hint = {fusion: /\bsuppliers?\b|\bvendors?\b|cost cent|\baccounts?\b|cost type|categor|\bspend\b|journal|\bstaff\b|premises|technology|marketing|travel|professional fees|recharges|depreciation/, prod: /\bproducts?\b|famil/, finrep: /sector|\bstages?\b|non.?perform|\bnpe\b|\bnpls?\b|allowance|\bdeposits?\b/, ifrs: /legal entit|\bentit(y|ies)\b|\bcib\b|business line|segment|balance sheet|total assets|\bequity\b|customer accounts|profit for the period|\btax (expense|charge)\b|effective tax/};
+  const order = srcEx ? [srcEx] : ['finrep', 'fusion', 'prod', 'ifrs', 'tm1'].filter(k => k === 'tm1' || hint[k].test(t) || (dim && GS[k].dims.includes(dim) && !GS.tm1.dims.includes(dim)));
+  const cands = [];
+  order.forEach(src => { let best = null; Object.entries(GS[src].ms()).forEach(([id, m]) => { const x = t.match(m.kw); if (x && (!best || x[0].length >= best.len)) best = {id, len: x[0].length}; }); cands.push({src, ms: best ? best.id : null}); });
+  let pick = cands.find(x => x.ms && (!dim || gDims(x.src, x.ms).includes(dim))) || cands.find(x => !x.ms && dim && gDims(x.src, GS[x.src].dm).includes(dim)) || cands.find(x => x.ms);
+  if (!pick || (!pick.ms && !dim && !srcEx)) return null;
+  const src = pick.src, ms = pick.ms || GS[src].dm, dims = gDims(src, ms);
+  let warn = '';
+  if (dim && !dims.includes(dim)) { warn = `${GS[src].n} has no ${G_DIM[dim].n} breakdown for ${GS[src].ms()[ms].n.toLowerCase()}, so it is shown by ${G_DIM[GS[src].def === dim ? 'none' : dims.includes(GS[src].def) ? GS[src].def : 'none'].n}.`; dim = dims.includes(GS[src].def) ? GS[src].def : 'none'; }
+  const d = dim || (chartEx === 'kpi' ? 'none' : dims.includes(GS[src].def) ? GS[src].def : 'none'), top = t.match(/\btop (\d{1,2})\b/);
+  const s = {src, ms, dim: d, chart: chartEx || gDefChart(d), per: /for the month|in the month|month only|this month only|monthly value/.test(t) ? 'month' : 'ytd', top: top ? +top[1] : null};
+  return {...s, t: gTitle(s), srcEx: !!srcEx, msEx: !!pick.ms, dimEx: !!dim && !warn, chartEx: !!chartEx, warn};
+}
+const G_PAL = ['var(--ink)', 'var(--red)', '#8c8c88', '#c4c4bf', '#5c5c59', '#e8959b', '#a9a9a4'];
+function gRender(s, c) {
+  let r; try { r = GS[s.src].q(s, c); } catch (e) { return '<p class="small neg">This widget could not be built for this selection.</p>'; }
+  const note = [r.note, c.scope === 'ent' && ['tm1', 'fusion', 'prod'].includes(s.src) ? `Business reporting is by market: this shows ${dsList(c.m.map(k => MKN[k]))}.` : ''].filter(Boolean).join(' ');
+  const foot = note ? `<div class="small" style="margin-top:8px">${esc(note)}</div>` : '';
+  let rows = (r.rows || []).filter(x => x.v != null && !isNaN(x.v));
+  if (!rows.length) return `<p class="small">No figures for this selection.</p>${foot}`;
+  const cmp = r.cmp && rows.some(x => x.b != null), fmtV = v => Math.abs(v) >= 10000 ? '$' + (v / 1000).toFixed(1) + 'bn' : '$' + f1(v) + 'm';
+  const ch = s.chart === 'kpi' || (s.dim === 'none' && s.chart !== 'table') ? 'kpi' : r.time && !['column', 'line', 'table'].includes(s.chart) ? 'column' : !r.time && ['column', 'line'].includes(s.chart) ? 'bar' : s.chart;
+  if (ch === 'kpi') { const v = r.time ? rows[rows.length - 1].v : rows.reduce((t, x) => t + x.v, 0), b = r.time ? rows[rows.length - 1].b : rows.reduce((t, x) => t + (x.b || 0), 0);
+    return `<div class="kpis" style="grid-template-columns:1fr"><div class="kpi"><div class="l">${esc(gTitle({...s, dim: 'none'}))}${r.time ? ', ' + rows[rows.length - 1].l : s.per === 'month' ? ', ' + MON[c.u] : GS[s.src].ms()[s.ms].bal || s.src === 'finrep' ? '' : ', YTD'}</div><div class="v">${fmtV(v)}</div><div class="d">${cmp ? dsVar(v, b) + ' vs ' + esc(r.cmp) : esc(GS[s.src].n)}</div></div></div>${foot}`; }
+  if (!r.time) { rows.sort((a, b) => Math.abs(b.v) - Math.abs(a.v)); const n = s.top || (ch === 'donut' ? 6 : 10); if (rows.length > n + 1) { const rest = rows.slice(n); rows = rows.slice(0, n).concat({l: `Other (${rest.length})`, v: rest.reduce((t, x) => t + x.v, 0), b: cmp ? rest.reduce((t, x) => t + (x.b || 0), 0) : undefined}); } }
+  const label = `${esc(s.t || gTitle(s))}`;
+  if (ch === 'table') return `<div class="scroll"><table class="t"><thead><tr><th class="l">${esc(r.time ? 'Period' : G_DIM[s.dim].n[0].toUpperCase() + G_DIM[s.dim].n.slice(1))}</th><th>$m</th>${cmp ? `<th>${esc(r.cmp)}</th><th>Variance</th>` : ''}</tr></thead><tbody>${rows.map(x => `<tr><td class="l" style="white-space:normal">${esc(x.l)}</td><td>${f1(x.v)}</td>${cmp ? `<td>${f1(x.b)}</td><td>${dsVar(x.v, x.b)}</td>` : ''}</tr>`).join('')}${!r.time && rows.length > 1 ? `<tr class="tot"><td class="l">Total</td><td>${f1(rows.reduce((t, x) => t + x.v, 0))}</td>${cmp ? `<td>${f1(rows.reduce((t, x) => t + (x.b || 0), 0))}</td><td>${dsVar(rows.reduce((t, x) => t + x.v, 0), rows.reduce((t, x) => t + (x.b || 0), 0))}</td>` : ''}</tr>` : ''}</tbody></table></div>${foot}`;
+  if (ch === 'bar') { const mx = Math.max(...rows.map(x => Math.abs(x.v))) || 1;
+    return `<div class="gbars" role="list" aria-label="${label}">${rows.map(x => `<div class="gbar" role="listitem"><span class="gl">${esc(x.l)}</span><span class="gt"><i style="width:${Math.max(1, Math.abs(x.v) / mx * 100).toFixed(1)}%;background:${x.v < 0 ? 'var(--red)' : 'var(--ink)'}"></i></span><span class="gv">${f1(x.v)}${cmp ? ` <span class="small">${dsVar(x.v, x.b)}</span>` : ''}</span></div>`).join('')}</div><div class="small" style="margin-top:6px">$m${cmp ? ' · variance vs ' + esc(r.cmp) : ''}${rows.some(x => x.v < 0) ? ' · red bars are negative' : ''}</div>${foot}`; }
+  if (ch === 'donut') { const pos = rows.filter(x => x.v > 0), tot = pos.reduce((t, x) => t + x.v, 0) || 1; let a = -Math.PI / 2, svg = '';
+    pos.forEach((x, i) => { const f = x.v / tot, a2 = a + f * Math.PI * 2, R = 60, r0 = 36, P = (an, rr) => `${70 + rr * Math.cos(an)},${70 + rr * Math.sin(an)}`, big = f > .5 ? 1 : 0;
+      svg += f >= .9999 ? `<circle cx="70" cy="70" r="48" fill="none" stroke="${G_PAL[i % 7]}" stroke-width="24"/>` : `<path d="M${P(a, R)} A${R},${R} 0 ${big} 1 ${P(a2, R)} L${P(a2, r0)} A${r0},${r0} 0 ${big} 0 ${P(a, r0)} Z" fill="${G_PAL[i % 7]}" stroke="var(--panel)" stroke-width="1.5"><title>${esc(x.l)} ${f1(x.v)} (${(f * 100).toFixed(1)}%)</title></path>`; a = a2; });
+    return `<div class="gdon"><svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="${label}: share of total">${svg}<text x="70" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${fmtV(tot)}</text></svg><div class="gleg">${pos.map((x, i) => `<div><i style="background:${G_PAL[i % 7]}"></i><span>${esc(x.l)}</span><b>${(x.v / tot * 100).toFixed(1)}%</b></div>`).join('')}</div></div>${rows.length > pos.length ? '<div class="small">Negative and zero values are left out of the shares.</div>' : ''}${foot}`; }
+  const W = 560, H = 200, pl = 44, pb = 22, vals = rows.flatMap(x => cmp ? [x.v, x.b] : [x.v]), mx = Math.max(0, ...vals) * 1.1 || 1, mn = Math.min(0, ...vals) * 1.1, bw = (W - pl) / rows.length, y = v => 8 + (H - 8 - pb) * (mx - v) / (mx - mn || 1);
+  let g = ''; for (let q = 0; q <= 2; q++) { const v = mn + (mx - mn) / 2 * q; g += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl - 5}" y="${y(v) + 4}" text-anchor="end" font-size="13" fill="var(--sub)">${Math.round(v)}</text>`; }
+  rows.forEach((x, i) => { const cx = pl + i * bw + bw / 2; g += `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="13" fill="var(--sub)">${esc(x.l)}</text>`;
+    if (ch === 'column') g += `<rect x="${cx - bw * .3}" y="${Math.min(y(x.v), y(0))}" width="${bw * .6}" height="${Math.max(1, Math.abs(y(0) - y(x.v)))}" rx="3" fill="var(--ink)"><title>${esc(x.l)} ${f1(x.v)}${cmp ? ', ' + esc(r.cmp) + ' ' + f1(x.b) : ''}</title></rect>`; });
+  const pts = k => rows.map((x, i) => `${pl + i * bw + bw / 2},${y(x[k])}`).join(' ');
+  if (ch === 'line') g += `<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" points="${pts('v')}"/>` + rows.map((x, i) => `<circle cx="${pl + i * bw + bw / 2}" cy="${y(x.v)}" r="4" fill="var(--ink)"><title>${esc(x.l)} ${f1(x.v)}</title></circle>`).join('');
+  if (cmp) g += `<polyline fill="none" stroke="var(--red)" stroke-width="2.5" ${ch === 'line' ? 'stroke-dasharray="5 4"' : ''} points="${pts('b')}"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${label}">${g}</svg><div class="small"><b style="color:var(--ink)">${ch === 'line' ? '—' : '■'}</b> Actual · $m${cmp ? ` &nbsp;<b style="color:var(--red)">${ch === 'line' ? '- -' : '—'}</b> ${esc(r.cmp)}` : ''}</div>${foot}`;
+}
+const dsW = k => { if (WG[k]) return WG[k]; const s = DS.gw[k]; return s ? {n: s.t, src: GS[s.src].chip, gen: 1, r: c => gRender(s, c)} : {n: 'Removed widget', src: [], r: () => ''}; };
+const dsAddGen = s => { const k = 'g' + (++DS.gn); DS.gw[k] = {src: s.src, ms: s.ms, dim: s.dim, chart: s.chart, per: s.per, top: s.top, t: s.t}; DS.w.push(k); return k; };
+const dsSame = (a, b) => a.src === b.src && a.ms === b.ms && a.dim === b.dim;
+function dsBuilder() {
+  const b = DS.bf, src = GS[b.src] ? b.src : 'tm1', M = GS[src].ms(), ms = M[b.ms] ? b.ms : GS[src].dm, dims = gDims(src, ms), dim = dims.includes(b.dim) ? b.dim : GS[src].def, chart = b.chart || gDefChart(dim);
+  Object.assign(DS.bf, {src, ms, dim, chart});
+  const sel = (id, lbl, opts, v) => `<label><span class="small">${lbl}</span><select data-dsb="${id}">${opts.map(([k, n]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+  return `<div class="dsbld"><div class="small" style="font-weight:600;flex-basis:100%">Build your own from any source</div>${sel('src', 'Source', Object.entries(GS).map(([k, x]) => [k, x.n]), src)}${sel('ms', 'Measure', Object.entries(M).map(([k, x]) => [k, x.n]), ms)}${sel('dim', 'By', dims.map(d => [d, d === 'none' ? 'Total only' : G_DIM[d].n[0].toUpperCase() + G_DIM[d].n.slice(1)]), dim)}${sel('chart', 'Show as', Object.entries(G_CHART), chart)}<button type="button" class="btn line" data-dsbadd="1">Add</button></div>`;
+}
+const DS = {gw: {}, gn: 0, ent: null, bf: {}, w: [], mk: null, mo: null, basis: null, title: '', tpl: null, msgs: [], ask: null, draft: '', busy: false, timers: [], saved: [], drag: null, note: ''};
 try { DS.saved = JSON.parse(localStorage.getItem('fs-studio') || '[]'); } catch (e) {}
 const DS_HELLO = {who: 'ai', text: 'Pick a template, or describe the dashboard you need, for example "Cost review for the UK, September, vs last year". I build it only from certified FinSight metrics and show you a preview before anything is saved.'};
 if (!DS.msgs.length) DS.msgs.push(DS_HELLO);
 function dsParse(q) {
   const t = ' ' + q.toLowerCase().replace(/[’']/g, '').replace(/bank of england/g, 'boe').replace(/\s+/g, ' ') + ' ', o = {add: [], rm: [], mv: []};
-  o.mk = /hong ?kong|\bhk\b/.test(t) ? 'HK' : /singapore|\bsg\b/.test(t) ? 'SG' : /\buk\b|united kingdom|britain/.test(t) ? 'UK' : /all markets|\btotal\b|\bgroup\b|\biwpb\b|consolidated|every market/.test(t) ? 'ALL' : null;
+  o.ent = /non.?ring.?fenced/.test(t) ? 'UKNB' : /ring.?fenced/.test(t) ? 'UKRB' : /asia(n)? (sub.?group|holding)/.test(t) ? 'ASIA' : /uk (holding|sub.?group)/.test(t) ? 'UKH' : /hong ?kong bank|\bhkb\b/.test(t) ? 'HKB' : /singapore bank|\bsgb\b/.test(t) ? 'SGB' : /consolidated|legal entity (view|basis|level)|group (statutory|entity)/.test(t) ? 'GROUP' : null;
+  o.mk = o.ent ? null : /hong ?kong|\bhk\b/.test(t) ? 'HK' : /singapore|\bsg\b/.test(t) ? 'SG' : /\buk\b|united kingdom|britain/.test(t) ? 'UK' : /all markets|\biwpb total\b|\bgroup\b|(?<!(vs|and|v|versus) )\biwpb\b(?! (vs|and|v|versus) cib)|every market/.test(t) ? 'ALL' : null;
+  o.gen = []; o.rmg = []; o.warn = [];
   const nm = t.match(/\b(january|february|march|april|may|june|july|august|september|sept|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)\b/);
   if (nm) { const i = MONW.indexOf(nm[1].slice(0, 3)); if (i > 9) o.moErr = `The pilot data runs to October 2026, so ${MONF[i]} is not available yet.`; else o.mo = i; }
   if (/latest|this month|current month/.test(t) && o.mo == null) o.mo = 9;
@@ -2003,21 +2168,23 @@ function dsParse(q) {
   o.reset = /start (over|again)|\breset\b|new dashboard|back to templates/.test(t);
   o.save = /\bsave\b/.test(t); o.exp = /export|download/.test(t);
   if (!ti) t.split(/,|;|\band then\b|\bthen\b|\balso\b|\band\b(?= (?:add|remove|drop|delete|hide|move|put|show|include))/).forEach(cl => {
-    const ids = Object.keys(WG).filter(k => WG[k].kw.test(cl) && !(k === 'cost' && WG.cc.kw.test(cl) && !/cost type/.test(cl)));
+    const ids = Object.keys(WG).filter(k => WG[k].kw.test(cl) && !(k === 'cost' && WG.cc.kw.test(cl) && !/cost type/.test(cl))), g = dsGen(cl), rmw = /\b(remove|drop|delete|hide|take out|get rid|without|no more|lose)\b/.test(cl);
+    if (g && (g.chartEx || g.dimEx || (g.srcEx && g.msEx) || !ids.length) && !(ids.some(id => DS_COVER[id] && DS_COVER[id](g)) && !g.chartEx) && !(ids.length && !g.msEx && !g.dimEx && !g.chartEx)) {
+      if (rmw) o.rmg.push(g); else if (!/\b(move|put|place|bring|push)\b/.test(cl)) { o.gen.push(g); if (g.warn) o.warn.push(g.warn); } return; }
     if (!ids.length) return;
-    if (/\b(remove|drop|delete|hide|take out|get rid|without|no more|lose)\b/.test(cl)) o.rm.push(...ids);
+    if (rmw) o.rm.push(...ids);
     else if (/\b(move|put|place|bring|push)\b/.test(cl)) { const dir = /top|first|start|up\b|higher/.test(cl) ? (/top|first|start/.test(cl) ? 'top' : 'up') : /bottom|last|end|down\b|lower/.test(cl) ? (/bottom|last|end/.test(cl) ? 'bottom' : 'down') : null; if (dir) ids.forEach(id => o.mv.push({id, dir})); }
     else o.add.push(...ids);
   });
   o.tpl = DT_PRI.map(id => DT.find(d => d.id === id)).find(d => d.kw.test(t)) || null;
   return o;
 }
-const dsSrc = () => [...new Set(DS.w.flatMap(k => WG[k].src))];
+const dsSrc = () => [...new Set(DS.w.flatMap(k => dsW(k).src))];
 const dsList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 function dsAskNext() {
-  if (!DS.mk) return {ask: 'mk', text: 'Which market should it cover?', chips: ['IWPB total', 'Hong Kong', 'Singapore', 'UK']};
+  if (!DS.mk && !DS.ent) return {ask: 'mk', text: 'Which market or legal entity should it cover? Business reporting (TM1, Fusion, HMI, BFA) is by market; Saracen IFRS and FINREP are by legal entity.', chips: ['IWPB total', 'Hong Kong', 'Singapore', 'UK', 'Group consolidated', 'UK ring-fenced bank']};
   if (DS.mo == null) return {ask: 'mo', text: 'Which month? The pilot data runs from January to October 2026.', chips: ['October 2026', 'September 2026', 'June 2026', 'March 2026']};
-  if (!DS.basis) return {ask: 'basis', text: `Compare ${MKN[DS.mk]} against Target or against last year?`, chips: ['Target', 'Last year']};
+  if (!DS.basis) return {ask: 'basis', text: `Compare ${dsNm()} against Target or against last year?`, chips: ['Target', 'Last year']};
   return null;
 }
 function dsReply(q) {
@@ -2026,49 +2193,56 @@ function dsReply(q) {
   steps.push(['Read your request', 'Planner']);
   if (p.moErr) return {steps, text: p.moErr + ' Pick a month from January to October 2026.', chips: ['October 2026', 'September 2026']};
   const changed = [];
-  if (p.mk && p.mk !== DS.mk) { if (had) changed.push(`switched to ${MKN[p.mk]}`); DS.mk = p.mk; }
+  if (p.ent && p.ent !== DS.ent) { if (had) changed.push(`switched to ${entName(p.ent)}`); DS.ent = p.ent; DS.mk = null; }
+  if (p.mk && (p.mk !== DS.mk || DS.ent)) { if (had) changed.push(`switched to ${MKN[p.mk]}`); DS.mk = p.mk; DS.ent = null; }
+  if (!DS.mk && !DS.ent && (p.gen.some(g => ['entity', 'business'].includes(g.dim) || g.src === 'ifrs') || (p.tpl && p.tpl.id === 'entity'))) DS.ent = 'GROUP';
   if (p.mo != null && p.mo !== DS.mo) { if (had) changed.push(`moved to ${MONF[p.mo]} 2026`); DS.mo = p.mo; }
   if (p.basis && p.basis !== DS.basis) { if (had) changed.push(`now compared with ${dsCw(p.basis)}`); DS.basis = p.basis; }
   if (!had && !DS.tpl) {
-    const ex = [...new Set(p.add)];
-    DS.tpl = p.tpl ? p.tpl.id : ex.length ? 'custom' : DS.ask ? null : 'results';
+    const ex = [...new Set(p.add)], cust = ex.length > 1 || p.gen.length > 0;
+    DS.tpl = p.tpl ? p.tpl.id : ex.length || p.gen.length ? 'custom' : DS.ask ? null : 'results';
     if (DS.tpl) {
-      const base = p.tpl ? p.tpl.w.slice() : ex.length > 1 ? [] : DT[0].w.slice();
-      DS.w = [...new Set(base.concat(ex))]; if (!DS.w.includes('kpi') && DS.tpl === 'custom') DS.w.unshift('kpi');
-      DS.title = p.title || (p.tpl ? p.tpl.n : ex.length > 1 ? 'Custom dashboard' : DT[0].n);
-      steps.push([`Checked ${DT.length} certified templates: ${p.tpl ? 'best match ' + p.tpl.n : ex.length > 1 ? 'none fits, so a custom layout' : 'closest is Results pack'}`, 'Planner']);
-      steps.push([`Matched ${DS.w.length} metrics in the catalogue: ${DS.w.map(k => WG[k].n).join(', ')}`, 'Context']);
+      const base = p.tpl ? p.tpl.w.slice() : cust ? [] : DT[0].w.slice();
+      DS.w = [...new Set(base.concat(ex))]; if (!DS.w.includes('kpi') && DS.tpl === 'custom' && !(p.gen.length && !ex.length && DS.ent)) DS.w.unshift(DS.ent ? 'ifrs' : 'kpi');
+      p.gen.forEach(g => { if (!Object.values(DS.gw).some(x => dsSame(x, g))) dsAddGen(g); });
+      DS.title = p.title || (p.tpl ? p.tpl.n : cust ? 'Custom dashboard' : DT[0].n);
+      steps.push([`Checked ${DT.length} certified templates: ${p.tpl ? 'best match ' + p.tpl.n : cust ? 'none fits, so a custom layout' : 'closest is Results pack'}`, 'Planner']);
+      if (p.gen.length) steps.push([`Built ${p.gen.length} widget${p.gen.length > 1 ? 's' : ''} from the source catalogue: ${p.gen.map(g => `${g.t} (${GS[g.src].n})`).join(', ')}`, 'Context']);
+      steps.push([`Matched ${DS.w.length} metrics in the catalogue: ${DS.w.map(k => dsW(k).n).join(', ')}`, 'Context']);
     }
   } else if (had) {
     p.add.filter(k => !DS.w.includes(k)).forEach(k => { DS.w.push(k); changed.push('added ' + WG[k].n); });
+    p.gen.forEach(g => { const ex2 = DS.w.find(k => DS.gw[k] && dsSame(DS.gw[k], g)); if (ex2) { if (g.chartEx && DS.gw[ex2].chart !== g.chart) { DS.gw[ex2].chart = g.chart; changed.push(`showed ${g.t} as ${G_CHART[g.chart].toLowerCase()}`); } else changed.push(g.t + ' is already on it'); } else { dsAddGen(g); changed.push(`added ${g.t} from ${GS[g.src].n}`); } });
     p.rm.filter(k => DS.w.includes(k)).forEach(k => { DS.w = DS.w.filter(x => x !== k); changed.push('removed ' + WG[k].n); });
+    p.rmg.forEach(g => { const k = DS.w.find(x => DS.gw[x] && dsSame(DS.gw[x], g)); if (k) { DS.w = DS.w.filter(x => x !== k); changed.push('removed ' + DS.gw[k].t); } });
     p.mv.filter(m => DS.w.includes(m.id)).forEach(m => { dsMove(m.id, m.dir); changed.push(`moved ${WG[m.id].n} ${m.dir === 'top' ? 'to the top' : m.dir === 'bottom' ? 'to the bottom' : m.dir}`); });
     p.add.filter(k => DS.w.includes(k) && !changed.some(c => c.includes(WG[k].n))).forEach(k => changed.push(WG[k].n + ' is already on it'));
     if (p.title) { DS.title = p.title; changed.push(`renamed it "${p.title}"`); }
   }
   const nx = DS.tpl ? dsAskNext() : null;
   if (!DS.tpl) { DS.ask = null; return {steps, text: 'I could not tell what the dashboard should show. Pick a template on the left, or name what you want on it, for example "costs by cost type, top cost centres and asset quality for Singapore".', chips: ['Results pack for the IWPB total, October', 'Cost review for the UK', 'Risk and stress for Hong Kong']}; }
-  if (nx) { DS.ask = nx.ask; steps.push(['Resolved what it can; one detail is missing', 'Context']); return {steps, text: (had ? '' : `I will build "${DS.title}" with ${dsList(DS.w.map(k => WG[k].n))}. `) + nx.text, chips: nx.chips}; }
+  if (nx) { DS.ask = nx.ask; steps.push(['Resolved what it can; one detail is missing', 'Context']); return {steps, text: (had ? '' : `I will build "${DS.title}" with ${dsList(DS.w.map(k => dsW(k).n))}. `) + nx.text, chips: nx.chips}; }
   const first = DS.ask !== undefined && DS.built !== true; DS.ask = null;
   if (!DS.built) {
     DS.built = true;
-    steps.push([`Resolved ${MKN[DS.mk]}, year to ${MONF[DS.mo]} 2026, against ${dsCw(DS.basis)}`, 'Context']);
+    steps.push([`Resolved ${dsNm()}${DS.ent ? ' (legal entity)' : ''}, year to ${MONF[DS.mo]} 2026, against ${dsCw(DS.basis)}`, 'Context']);
     steps.push([`Built the preview from ${dsList(dsSrc().filter(s => s !== 'Agents'))}`, 'Execution']);
-    steps.push(['Ran control checks: subtotals tie, data fresh, entitlements allow ' + MKN[DS.mk], 'Control']);
-    text = `Here is "${DS.title}" for ${MKN[DS.mk]}, ${MONF[DS.mo]} 2026, against ${dsCw(DS.basis)}: ${DS.w.length} widgets. Refine it in your own words, like "add top cost centres", "remove the heatmap", "move commentary to the top" or "switch to Singapore", or drag the widgets. Nothing is saved until you choose Save.`;
-    chips = ['Add top cost centres', 'Move commentary to the top', 'Compare with last year'];
+    steps.push(['Ran control checks: subtotals tie, data fresh, entitlements allow ' + dsNm(), 'Control']);
+    text = `Here is "${DS.title}" for ${dsNm()}, ${MONF[DS.mo]} 2026, against ${dsCw(DS.basis)}: ${DS.w.length} widgets. Refine it in your own words, like "add top cost centres", "remove the heatmap", "move commentary to the top" or "switch to Singapore", or drag the widgets. You can also ask for any measure from any source, like "Fusion costs by supplier" or "loans by sector as a donut". Nothing is saved until you choose Save.`;
+    chips = DS.ent ? ['Add profit before tax by business line', 'Add loans by sector as a donut', 'Switch to the UK ring-fenced bank'] : ['Add top cost centres', 'Add Fusion costs by supplier', 'Compare with last year'];
   } else if (changed.length) {
     steps.push(['Updated the layout and re-ran the metrics', 'Execution']);
     text = 'Done: ' + changed.join('; ') + '.';
   } else if (p.save || p.exp) { text = ''; }
-  else { text = `I did not find a change in that. I can add or remove any of these: ${Object.values(WG).map(w => w.n).join(', ')}. I can also move a widget, switch market, month or comparison, or rename the dashboard.`; }
+  else { text = `I did not find a change in that. I can add or remove any of these: ${Object.values(WG).map(w => w.n).join(', ')}. I can also build a widget from any source, for example "PBT by product", "Fusion costs by supplier", "deposits by sector from FINREP" or "total assets by legal entity as a donut", move a widget, switch market, legal entity, month or comparison, or rename the dashboard.`; }
+  if (p.warn.length) text += (text ? ' ' : '') + p.warn.join(' ');
   if (p.save) { dsSave(); text += (text ? ' ' : '') + 'Saved to My dashboards on this device.'; }
   if (p.exp) { dsExport(); text += (text ? ' ' : '') + 'Exported as an HTML file.'; }
   void first;
   return {steps, text, chips};
 }
 function dsMove(id, dir) { const i = DS.w.indexOf(id); if (i < 0) return; DS.w.splice(i, 1); const j = dir === 'top' ? 0 : dir === 'bottom' ? DS.w.length : dir === 'up' ? Math.max(0, i - 1) : Math.min(DS.w.length, i + 1); DS.w.splice(j, 0, id); }
-function dsReset() { DS.timers.forEach(clearTimeout); Object.assign(DS, {w: [], mk: null, mo: null, basis: null, title: '', tpl: null, msgs: [DS_HELLO], ask: null, busy: false, built: false, timers: [], note: ''}); render(); }
+function dsReset() { DS.timers.forEach(clearTimeout); Object.assign(DS, {gw: {}, gn: 0, ent: null, bf: {}, w: [], mk: null, mo: null, basis: null, title: '', tpl: null, msgs: [DS_HELLO], ask: null, busy: false, built: false, timers: [], note: ''}); render(); }
 function dsSend(q) {
   q = (q || DS.draft || '').trim(); if (!q || DS.busy) return;
   DS.msgs.push({who: 'me', text: q}); DS.draft = ''; { const bx = $('#dsBox'); if (bx) bx.value = ''; }
@@ -2081,20 +2255,24 @@ function dsSend(q) {
   m.steps.forEach((_, i) => DS.timers.push(setTimeout(() => { m.shown = i + 1; dsPaint(); }, 280 * (i + 1))));
   DS.timers.push(setTimeout(fin, 280 * (m.steps.length + 1)));
 }
-function dsCtx() { return {mk: DS.mk, m: DS.mk === 'ALL' ? D.markets : [DS.mk], u: DS.mo, basis: DS.basis}; }
+function dsCtx() { const u = DS.mo, basis = DS.basis;
+  if (DS.ent) { const em = entM(DS.ent), eo = em.filter(k => !k.startsWith('E_')), m = [...new Set(eo.map(ENT_GEO))].filter(k => D.markets.includes(k)); return {scope: 'ent', ent: DS.ent, em, eo, m, mk: m.length > 1 ? 'ALL' : m[0], u, basis, nm: entName(DS.ent)}; }
+  const m = DS.mk === 'ALL' ? D.markets : [DS.mk]; return {scope: 'mk', mk: DS.mk, m, em: m, eo: m, u, basis, nm: MKN[DS.mk]}; }
 function dsWidget(k, i, n, ctx, ro) {
-  const w = WG[k]; let body; try { body = w.r(ctx); } catch (e) { body = '<p class="small neg">This widget could not be built for this selection.</p>'; }
-  return `<div class="card dsw${w.wide ? ' wide' : ''}" ${ro ? '' : `draggable="true" data-dsw="${k}"`}><div class="ch"><div><h2>${esc(w.n)}</h2><div class="small">${w.src.map(s => CHIP[s] || `<span class="chip p-dark">${s === 'Agents' ? 'Agent' : esc(s)}</span>`).join(' ')}</div></div>${ro ? '' : `<div class="dsb"><span class="dsg" aria-hidden="true" title="Drag to move">⋮⋮</span><button type="button" data-dsmv="${k}" data-dir="up" aria-label="Move ${esc(w.n)} up" ${i ? '' : 'disabled'}>↑</button><button type="button" data-dsmv="${k}" data-dir="down" aria-label="Move ${esc(w.n)} down" ${i < n - 1 ? '' : 'disabled'}>↓</button><button type="button" data-dsrm="${k}" aria-label="Remove ${esc(w.n)}">✕</button></div>`}</div>${body}</div>`;
+  const w = dsW(k); let body; try { body = w.r(ctx); } catch (e) { body = '<p class="small neg">This widget could not be built for this selection.</p>'; }
+  if (!w.gen && ctx.scope === 'ent' && w.src.length && w.src.every(x => ['TM1', 'Fusion', 'HMI', 'BFA'].includes(x))) body = `<div class="small" style="margin:-4px 0 8px">Business reporting is by market: ${esc(dsList(ctx.m.map(x => MKN[x])))}.</div>` + body;
+  const chs = w.gen && !ro ? `<select data-dsch="${k}" aria-label="Show ${esc(w.n)} as">${Object.entries(G_CHART).map(([c, n]) => `<option value="${c}"${DS.gw[k].chart === c ? ' selected' : ''}>${n}</option>`).join('')}</select>` : '';
+  return `<div class="card dsw${w.wide ? ' wide' : ''}" ${ro ? '' : `draggable="true" data-dsw="${k}"`}><div class="ch"><div><h2>${esc(w.n)}</h2><div class="small">${w.src.map(s => CHIP[s] || `<span class="chip p-dark">${s === 'Agents' ? 'Agent' : esc(s)}</span>`).join(' ')}</div></div>${ro ? '' : `<div class="dsb">${chs}<span class="dsg" aria-hidden="true" title="Drag to move">⋮⋮</span><button type="button" data-dsmv="${k}" data-dir="up" aria-label="Move ${esc(w.n)} up" ${i ? '' : 'disabled'}>↑</button><button type="button" data-dsmv="${k}" data-dir="down" aria-label="Move ${esc(w.n)} down" ${i < n - 1 ? '' : 'disabled'}>↓</button><button type="button" data-dsrm="${k}" aria-label="Remove ${esc(w.n)}">✕</button></div>`}</div>${body}</div>`;
 }
 function dsPrevHtml() {
   if (!DS.w.length) return '';
   const ready = DS.built && !DS.ask, ctx = ready ? dsCtx() : null;
-  const head = `<div class="ch"><div><h2 style="font-size:22px">${esc(DS.title)}</h2><div class="small">${ready ? `${MKN[DS.mk]} · year to ${MONF[DS.mo]} 2026 · vs ${dsCw(DS.basis)} · ${dsList(dsSrc().map(s => s === 'Agents' ? 'agents' : s))}` : 'Waiting for your answer before building'}</div></div>${ready ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn red" data-dssave="1">${DS.note === 'saved' ? 'Saved ✓' : 'Save'}</button><button type="button" class="btn line" data-dsexp="1">Export HTML</button></div>` : ''}</div>`;
-  if (!ready) return `<div class="card">${head}<div class="dsgrid">${DS.w.map(k => `<div class="card dsw dsph${WG[k].wide ? ' wide' : ''}"><h2>${esc(WG[k].n)}</h2><div class="small">${WG[k].src.join(', ')}</div></div>`).join('')}</div></div>`;
+  const head = `<div class="ch"><div><h2 style="font-size:22px">${esc(DS.title)}</h2><div class="small">${ready ? `${esc(dsNm())}${DS.ent ? ' (legal entity)' : ''} · year to ${MONF[DS.mo]} 2026 · vs ${dsCw(DS.basis)} · ${dsList(dsSrc().map(s => s === 'Agents' ? 'agents' : s))}` : 'Waiting for your answer before building'}</div></div>${ready ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn red" data-dssave="1">${DS.note === 'saved' ? 'Saved ✓' : 'Save'}</button><button type="button" class="btn line" data-dsexp="1">Export HTML</button></div>` : ''}</div>`;
+  if (!ready) return `<div class="card">${head}<div class="dsgrid">${DS.w.map(k => `<div class="card dsw dsph${dsW(k).wide ? ' wide' : ''}"><h2>${esc(dsW(k).n)}</h2><div class="small">${dsW(k).src.join(', ')}</div></div>`).join('')}</div></div>`;
   const spare = Object.keys(WG).filter(k => !DS.w.includes(k));
   return `<div class="card">${head}<div class="small" style="margin:-4px 0 10px">Preview · drag a widget, or use its arrows, to reorder. ${DS.note && DS.note !== 'saved' ? `<b>${esc(DS.note)}</b>` : ''}</div>
   <div class="dsgrid" id="dsGrid">${DS.w.map((k, i) => dsWidget(k, i, DS.w.length, ctx)).join('')}</div>
-  ${spare.length ? `<div class="small" style="margin:14px 0 6px;font-weight:600">Add a widget</div><div class="asex">${spare.map(k => `<button type="button" data-dsadd="${k}">+ ${esc(WG[k].n)}</button>`).join('')}</div>` : ''}</div>`;
+  ${spare.length ? `<div class="small" style="margin:14px 0 6px;font-weight:600">Add a widget</div><div class="asex">${spare.map(k => `<button type="button" data-dsadd="${k}">+ ${esc(WG[k].n)}</button>`).join('')}</div>` : ''}${dsBuilder()}</div>`;
 }
 function dsChatHtml() {
   return DS.msgs.map((m, i) => m.who === 'me' ? `<div class="dsm me"><div>${esc(m.text)}</div></div>` : `<div class="dsm ai"><div class="dsav" aria-hidden="true">◆</div><div><div class="dsn">Dashboard designer <span class="chip p-red">Agent</span></div>
@@ -2109,15 +2287,15 @@ function dsPaint() {
 }
 function dsSave() {
   if (!DS.built || DS.ask) return;
-  const doc = {id: 'd' + Date.now(), title: DS.title, w: DS.w.slice(), mk: DS.mk, mo: DS.mo, basis: DS.basis, at: Date.now()};
+  const doc = {id: 'd' + Date.now(), title: DS.title, w: DS.w.slice(), mk: DS.mk, ent: DS.ent, gw: JSON.parse(JSON.stringify(DS.gw)), gn: DS.gn, mo: DS.mo, basis: DS.basis, at: Date.now()};
   DS.saved = DS.saved.filter(x => x.title !== doc.title).concat(doc); try { localStorage.setItem('fs-studio', JSON.stringify(DS.saved)); } catch (e) {}
   DS.note = 'saved';
 }
-function dsOpen(id) { const d = DS.saved.find(x => x.id === id); if (!d) return; dsReset(); Object.assign(DS, {w: d.w.slice(), mk: d.mk, mo: d.mo, basis: d.basis, title: d.title, tpl: 'saved', built: true}); DS.msgs.push({who: 'ai', text: `Opened "${d.title}". Ask for any change, or drag the widgets.`, chips: ['Switch to the latest month', 'Add commentary']}); render(); }
+function dsOpen(id) { const d = DS.saved.find(x => x.id === id); if (!d) return; dsReset(); Object.assign(DS, {w: d.w.slice(), mk: d.mk, ent: d.ent || null, gw: JSON.parse(JSON.stringify(d.gw || {})), gn: d.gn || 0, mo: d.mo, basis: d.basis, title: d.title, tpl: 'saved', built: true}); DS.msgs.push({who: 'ai', text: `Opened "${d.title}". Ask for any change, or drag the widgets.`, chips: ['Switch to the latest month', 'Add commentary']}); render(); }
 function dsExport() {
   if (!DS.built || DS.ask) return;
   const ctx = dsCtx(), css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
-  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(DS.title)}</title><style>${css}\nbody{padding:24px;background:var(--bg)}.dsb{display:none}</style></head><body><h1 style="font-size:28px;margin:0 0 4px">${esc(DS.title)}</h1><p class="small" style="margin:0 0 16px">${MKN[DS.mk]} · year to ${MONF[DS.mo]} 2026 · vs ${dsCw(DS.basis)} · FinSight synthetic pilot data · exported ${new Date().toLocaleDateString('en-GB')}</p><div class="dsgrid">${DS.w.map((k, i) => dsWidget(k, i, DS.w.length, ctx, true)).join('')}</div></body></html>`;
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(DS.title)}</title><style>${css}\nbody{padding:24px;background:var(--bg)}.dsb{display:none}</style></head><body><h1 style="font-size:28px;margin:0 0 4px">${esc(DS.title)}</h1><p class="small" style="margin:0 0 16px">${esc(dsNm())} · year to ${MONF[DS.mo]} 2026 · vs ${dsCw(DS.basis)} · FinSight synthetic pilot data · exported ${new Date().toLocaleDateString('en-GB')}</p><div class="dsgrid">${DS.w.map((k, i) => dsWidget(k, i, DS.w.length, ctx, true)).join('')}</div></body></html>`;
   const filename = 'finsight-' + DS.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.html';
   const plain = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], {type: 'text/html'})); a.download = filename; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0); };
   if (window.FS_OFFLINE || !window.claude) { plain(); return; }
@@ -2130,7 +2308,7 @@ function studioView() {
     <form id="dsF" class="dsf"><label for="dsBox" class="sr">Message the dashboard designer</label><textarea id="dsBox" rows="2" placeholder="${design ? 'Ask for a change, e.g. add top cost centres' : 'Describe a dashboard, e.g. Cost review for the UK, September, vs last year'}">${esc(DS.draft)}</textarea><button type="submit" id="dsGo" class="btn red" aria-label="Send">↑</button></form>
     <div class="small">Built from certified FinSight metrics only; you see a preview before anything is saved. Enter to send · Shift+Enter for a new line.</div></div>`;
   const tpls = `<div class="card"><div class="small" style="font-weight:700;color:var(--red);letter-spacing:.06em">GET STARTED</div><h2>Start from a template</h2><div class="dst">${DT.map(d => `<button type="button" class="dstc" data-dst="${d.id}">${dsThumb(d.id)}<b>${esc(d.n)}</b><span class="small">${esc(d.d)}</span><span class="pill ${d.tag === 'Pack' ? 'p-red' : 'p-grey'}">${d.tag}</span></button>`).join('')}</div>
-    ${DS.saved.length ? `<h2 style="margin-top:18px">My dashboards</h2><div class="dsv">${DS.saved.slice().reverse().map(d => `<div><button type="button" class="btn line" data-dsopen="${esc(d.id)}">${esc(d.title)}</button><span class="small">${MKN[d.mk]} · ${MON[d.mo]} 2026 · ${d.w.length} widgets</span><button type="button" class="pin-x" data-dsdel="${esc(d.id)}" aria-label="Delete ${esc(d.title)}">✕</button></div>`).join('')}</div>` : ''}</div>`;
+    ${DS.saved.length ? `<h2 style="margin-top:18px">My dashboards</h2><div class="dsv">${DS.saved.slice().reverse().map(d => `<div><button type="button" class="btn line" data-dsopen="${esc(d.id)}">${esc(d.title)}</button><span class="small">${esc(d.ent ? entName(d.ent) : MKN[d.mk])} · ${MON[d.mo]} 2026 · ${d.w.length} widgets</span><button type="button" class="pin-x" data-dsdel="${esc(d.id)}" aria-label="Delete ${esc(d.title)}">✕</button></div>`).join('')}</div>` : ''}</div>`;
   return `<div class="vh"><div><div class="small" style="font-weight:700;color:var(--red);letter-spacing:.06em">DASHBOARD STUDIO</div><h1>My workspace</h1><p>Describe a dashboard and the designer agent builds it from certified metrics. Refine it in words or by dragging, then save or export.</p></div>${design ? '<button type="button" class="btn line" data-dsreset="1">Back to templates</button>' : ''}</div>
   ${design ? `<div class="dsd">${chat}<div id="dsPrev"></div></div>` : `<div class="dsd start">${tpls}${chat}</div>`}`;
 }
@@ -2202,6 +2380,9 @@ $('#view').addEventListener('keydown', e => { if (e.target.id === 'askBox' && e.
 $('#view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-prod]')) { e.preventDefault(); pickProd(e); } });
 const pickLib = e => { const r = e.target.closest('tr[data-lib]'); if (!r) return false; PK.libSel = r.dataset.lib; render(); const n = document.querySelector(`tr[data-lib="${r.dataset.lib}"]`); if (n && e.type === 'keydown') n.focus(); return true; };
 $('#view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-lib]')) { e.preventDefault(); pickLib(e); } });
+$('#view').addEventListener('change', e => { const t = e.target;
+  if (t.dataset.dsb) { const f = t.dataset.dsb; DS.bf[f] = t.value; if (f === 'src') DS.bf.ms = DS.bf.dim = DS.bf.chart = null; if (f === 'ms') DS.bf.dim = DS.bf.chart = null; if (f === 'dim') DS.bf.chart = null; dsPaint(); const n = document.querySelector(`[data-dsb="${f}"]`); if (n) n.focus(); }
+  if (t.dataset.dsch && DS.gw[t.dataset.dsch]) { DS.gw[t.dataset.dsch].chart = t.value; dsPaint(); const n = document.querySelector(`[data-dsch="${t.dataset.dsch}"]`); if (n) n.focus(); } });
 $('#view').addEventListener('change', e => { if (e.target.id !== 'stFile' || !e.target.files[0]) return; const f = e.target.files[0]; if (f.size > 200000) { ST.msg = 'That file is too large for a scenario (over 200 KB).'; render(); return; } f.text().then(t => { try { stLoad(f.name, t); } catch (er) { ST.msg = 'Could not read ' + f.name + ': ' + er.message + '. Use JSON {"name", "markets": {"UK": {"unemp": 4}}} or CSV rows market,shock,value.'; } render(); }); });
 $('#view').addEventListener('input', e => { if (e.target.id === 'stQ') ST.q = e.target.value; if (e.target.id === 'pkQ') PK.q = e.target.value; if (e.target.dataset.stk) stSet(e.target.dataset.stk, +e.target.value); });
 $('#view').addEventListener('click', e => {
@@ -2214,6 +2395,7 @@ $('#view').addEventListener('click', e => {
   if (b.dataset.dsmv) { dsMove(b.dataset.dsmv, b.dataset.dir); DS.note = ''; dsPaint(); const n = document.querySelector(`[data-dsmv="${b.dataset.dsmv}"][data-dir="${b.dataset.dir}"]`); if (n && !n.disabled) n.focus(); return; }
   if (b.dataset.dsrm) { DS.w = DS.w.filter(k => k !== b.dataset.dsrm); DS.note = ''; if (!DS.w.length) { dsReset(); return; } dsPaint(); return; }
   if (b.dataset.dsadd) { DS.w.push(b.dataset.dsadd); DS.note = ''; dsPaint(); return; }
+  if (b.dataset.dsbadd) { const g = {...DS.bf, per: 'ytd', top: null}; g.t = gTitle(g); if (!DS.w.some(k => DS.gw[k] && dsSame(DS.gw[k], g) && DS.gw[k].chart === g.chart)) dsAddGen(g); DS.note = ''; dsPaint(); const n = document.querySelector('[data-dsbadd]'); if (n) n.focus(); return; }
   if (b.dataset.dssave) { dsSave(); dsPaint(); return; }
   if (b.dataset.dsexp) { dsExport(); return; }
   if (b.dataset.dsopen) { dsOpen(b.dataset.dsopen); return; }
