@@ -55,6 +55,22 @@ for m in meta.values():
 out["finrep"] = {mk: {ref: dict(t) for ref, t in v.items()} for mk, v in fr.items()}
 out["finrepMeta"] = meta
 out["finrepChecks"] = T.finrep_validate(d)
+# Legal entities: rebuild the IFRS primary statements and FINREP cells from the clean dataset, then split, book intragroup and eliminate
+import entities as EN
+dc = T.Data("clean")
+cip = {mk: {"is": defaultdict(lambda: [[0.0] * 10, [0.0] * 10]), "bs": defaultdict(lambda: [0.0] * 10)} for mk in MK}
+for r in dc.table("saracen_ifrs_primary"):
+    i, mk = M.index(r["period"]), r["market"]
+    if r["statement"] == "Income statement":
+        cip[mk]["is"][r["line_code"]][0][i] = float(r["amount_periodic"]); cip[mk]["is"][r["line_code"]][1][i] = float(r["amount_ytd"])
+    else:
+        cip[mk]["bs"][r["line_code"]][i] = float(r["amount_ytd"])
+cfr = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+for r in dc.table("saracen_finrep"):
+    t = meta[r["template"]]
+    ri = next(j for j, x in enumerate(t["rows"]) if x[1] == r["row_label"]); ci = next(j for j, x in enumerate(t["cols"]) if x[1] == r["column_label"])
+    cfr[r["market"]][r["reference_date"]][r["template"]].append([ri, ci, float(r["amount"])])
+EN.build(out, cip, cfr)
 out["notables"] = T.notable_register(d)
 # Fusion: cost centre x account cells by month, plus journals
 cells = {}

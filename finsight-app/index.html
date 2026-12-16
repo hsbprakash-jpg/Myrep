@@ -114,7 +114,7 @@ body.in-app #landing{display:none}body.in-app #app{display:block}
 .side a:hover{background:var(--soft);color:var(--ink)}
 .side a.on{background:var(--redsoft);color:var(--redink);font-weight:600}
 .side a .ct{margin-left:auto;background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:10px;padding:0 7px}
-.side .sl{font-size:11.5px;color:var(--sub);padding:14px 12px 4px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}.side .sl:first-child{padding-top:2px}
+.side .sl{font-size:11.5px;color:var(--sub);padding:18px 12px 4px;border-top:1px solid var(--line);margin-top:6px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}.side .sl:first-child{padding-top:2px;border-top:0;margin-top:0}.side .sl[style*='margin-top:auto']{border-top:0}.side .sl span{display:block;text-transform:none;letter-spacing:0;font-weight:500;font-size:11.5px;opacity:.8;margin-top:1px}
 .side .srcst{display:flex;flex-direction:column;gap:8px;padding:4px 12px;font-size:13px}
 .side .srcst div{display:flex;justify-content:space-between;gap:6px;align-items:center}
 main.view{padding:22px clamp(16px,2.4vw,32px) 48px;display:flex;flex-direction:column;gap:20px;max-width:1320px}
@@ -197,6 +197,7 @@ table.t td.l{text-align:left}
 .ax .aa{white-space:pre-wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.6}
 @media (min-width:1000px){.g-pk{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.g-lib{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
 @media (max-width:999px){.g-pk,.g-lib{grid-template-columns:minmax(0,1fr)}}
+.tree,.tree ul{list-style:none;margin:0;padding:0}.tree ul{margin-left:14px;padding-left:14px;border-left:1px solid var(--line)}.tree li{margin:6px 0}.tree .tn{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
 .sup-ties{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:13.5px}.sup-t{display:flex;gap:8px;align-items:baseline}.sup-t .pill{flex:none}.sup-tabs button{min-height:40px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .dsd{display:grid;gap:18px;align-items:start;grid-template-columns:minmax(0,1fr)}
@@ -325,7 +326,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
   <header class="abar">
     <a class="logo" href="#"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>FinSight</a>
     <form id="askF" role="search"><label for="ask" style="position:absolute;left:-9999px">Search findings</label><input id="ask" type="search" placeholder="Search findings, journals, cost centres"></form>
-    <label for="mk">Market <select id="mk"><option value="ALL">IWPB total</option><option value="HK">Hong Kong</option><option value="SG">Singapore</option><option value="UK">UK</option></select></label>
+    <label for="mk"><span id="mkL">Market</span> <select id="mk"><option value="ALL">IWPB total</option><option value="HK">Hong Kong</option><option value="SG">Singapore</option><option value="UK">UK</option></select></label>
     <label for="mo">YTD to <select id="mo"></select></label>
     <a id="here" class="here" href="#team" hidden></a>
   </header>
@@ -336,13 +337,16 @@ svg text{font-family:Inter,system-ui,sans-serif}
       <a href="#dashboard" data-v="dashboard">Dashboard</a>
       <a href="#studio" data-v="studio">Dashboard studio</a>
       <a href="#stress" data-v="stress">Stress scenarios</a>
-      <div class="sl">Reporting</div>
-      <a href="#overview" data-v="overview">Overview<span class="ct" id="ctAll"></span></a>
-      <a href="#reconciliation" data-v="reconciliation">Reconciliation</a>
+      <div class="sl">Business reporting<span>TM1 · HMI · BFA · by business line and market</span></div>
+      <a href="#overview" data-v="overview">TM1 reporting<span class="ct" id="ctAll"></span></a>
+      <a href="#products" data-v="products">Product reporting</a>
+      <div class="sl">Cost reporting<span>Fusion</span></div>
+      <a href="#costs" data-v="costs">Cost detail</a>
+      <div class="sl">External reporting<span>Saracen · by legal entity</span></div>
       <a href="#ifrs" data-v="ifrs">IFRS statements</a>
       <a href="#finrep" data-v="finrep">FINREP</a>
-      <a href="#costs" data-v="costs">Cost detail</a>
-      <a href="#products" data-v="products">Products</a>
+      <a href="#structure" data-v="structure">Legal entities</a>
+      <a href="#reconciliation" data-v="reconciliation">TM1 to IFRS reconciliation</a>
       <div class="sl">Packs</div>
       <a href="#packs" data-v="packs">Request a pack</a>
       <a href="#review" data-v="review">Pack review<span class="ct" id="ctRev"></span></a>
@@ -371,12 +375,22 @@ const MKN = {ALL: 'IWPB total', HK: 'Hong Kong', SG: 'Singapore', UK: 'UK'};
 const CHIP = {TM1: '<span class="chip c-tm1">TM1</span>', Saracen: '<span class="chip c-sar">Saracen</span>', Fusion: '<span class="chip c-fus">Fusion</span>', HMI: '<span class="chip c-hmi">HMI</span>', BFA: '<span class="chip c-bfa">BFA</span>'};
 CHIP['HMI+BFA'] = CHIP.HMI + ' ' + CHIP.BFA;
 let D;
-const S = {mk: 'ALL', mo: 9, fq: '2026-09-30', ft: 'F 01', isup: 'seg', fsup: 'F 20.04', cat: null, cc: null, prod: null, q: '', dec: {}, runs: {}, tests: {}};
+const S = {mk: 'ALL', ent: 'GROUP', mo: 9, fq: '2026-09-30', ft: 'F 01', isup: 'cons', fsup: 'F 20.04', cat: null, cc: null, prod: null, q: '', dec: {}, runs: {}, tests: {}};
 try { Object.assign(S.dec, JSON.parse(localStorage.getItem('fs-dec') || '{}')); } catch (e) {}
 const saveDec = () => { try { localStorage.setItem('fs-dec', JSON.stringify(S.dec)); } catch (e) {} };
 
 // ---------- data helpers ----------
 const mks = () => S.mk === 'ALL' ? D.markets : [S.mk];
+// Legal entities: IFRS and FINREP are reported by legal entity and consolidation level; management reporting by business line and market.
+const EXT_V = ['ifrs', 'finrep', 'structure'];
+const ENT_LEV = () => D.org.levels.map(l => [l.id, l.n]), ENT_ONE = () => D.org.entities.filter(e => e.live).map(e => [e.id, e.n]);
+const entName = (id = S.ent) => ([...ENT_LEV(), ...ENT_ONE()].find(x => x[0] === id) || [id, id])[1];
+const entM = (id = S.ent) => { const l = D.org.levels.find(x => x.id === id); return l ? [...l.of, l.elim] : [id]; };
+const entOnly = (id = S.ent) => entM(id).filter(k => !k.startsWith('E_'));
+const ENT_GEO = k => (D.org.entities.find(e => e.id === k) || {}).geo || k;
+const entMk = (id = S.ent) => [...new Set(entOnly(id).map(ENT_GEO))];
+const isEntKey = k => k.startsWith('E_') || D.org.entities.some(e => e.id === k);
+const entFw = (id = S.ent) => { const e = D.org.entities.find(x => x.id === id); return e ? `Regulator ${e.reg}; ${e.fw}.` : 'Consolidated on the prudential scope; the pilot returns carry no intragroup balances, so FINREP consolidates by adding the entities.'; };
 const sumM = (arr, upto) => arr.slice(0, upto + 1).reduce((a, b) => a + b, 0);
 const tm1 = (line, ver = 'Actual', upto = S.mo, m = mks()) => m.reduce((t, k) => t + sumM(D.tm1[k][ver][line] || Array(10).fill(0), upto), 0);
 const GROUP = {rev: ['NII_RETAIL','NII_PB','NII_OTH','FEE_RETAIL','WLT_INV','WLT_PB','WLT_INS'], ecl: ['ECL'], opex: ['OPX_DC','OPX_VP','OPX_IC']};
@@ -510,18 +524,35 @@ const supRow = (lbl, vals, o = {}) => `<tr${o.tot ? ' class="tot"' : ''}><td cla
 const supPct = (v, d = 1) => v == null || !isFinite(v) ? '—' : (v * 100).toFixed(d) + '%';
 const supIfrs = m => { const P = D.ifrsPrimary; return {is: (c, k, i) => i < 0 ? 0 : m.reduce((t, x) => t + (P[x].is[c][k][i] || 0), 0), bs: (c, i) => i < 0 ? 0 : m.reduce((t, x) => t + (P[x].bs[c][i] || 0), 0)}; };
 const SUP_TAX = {HK: .165, SG: .17, UK: .25};
+const supBook = (k, pb) => k === 'UKNB' ? pb : k === 'UKRB' ? !pb : true;
 const SUP_FEE = {FEE_RETAIL: 'Cards, accounts and payments', WLT_INV: 'Investment distribution', WLT_PB: 'Private banking and portfolio management'};
 
 const IS_SUP = [
+  {id: 'cons', n: 'Consolidation by entity', std: 'IFRS 10', f: (m, u) => {
+    const ents = m.filter(k => !k.startsWith('E_')), el = m.find(k => k.startsWith('E_')), cols = [...ents, ...(el ? [el] : []), ...(ents.length > 1 ? ['ALL'] : [])], at = k => supIfrs(k === 'ALL' ? m : [k]);
+    const lab = k => k === 'ALL' ? 'Consolidated' : k.startsWith('E_') ? 'Eliminations' : entName(k);
+    const L = [['Net interest income', 'IS_NII'], ['Net fee income', 'IS_FEE'], ['Total operating income', 'IS_TOI', 1], ['Expected credit losses', 'IS_ECL'], ['Operating expenses', 'IS_OPEX'], ['Profit before tax', 'IS_PBT', 1], ['Profit for the period', 'IS_PAT', 1]];
+    const B = [['Loans and advances to banks', 'BS_LOANB'], ['Loans and advances to customers', 'BS_LOANC'], ['Deposits by banks', 'BS_DEPB'], ['Customer accounts', 'BS_CUSTAC'], ['Total assets', 'BS_TA', 1], ['Total equity', 'BS_TE', 1]];
+    const sumE = c => ents.reduce((t, k) => t + at(k).bs(c, u), 0) + (el ? at(el).bs(c, u) : 0);
+    return {note: ents.length > 1 ? `Each legal entity's IFRS statements, the eliminations that remove intragroup balances and income at this level, and the consolidated result. Year to date ${MON[u]} 2026; balances at month end.` : `${entName(ents[0])} on its own (solo). Choose a consolidation level above to see eliminations.`,
+      html: supTbl(['$m', ...cols.map(lab)], [...L.map(([n, c, t]) => supRow(n, cols.map(k => at(k).is(c, 1, u)), {tot: t})), supRow('At month end', cols.map(() => ''), {h: 1}), ...B.map(([n, c, t]) => supRow(n, cols.map(k => at(k).bs(c, u)), {tot: t}))]),
+      ties: ents.length > 1 ? [SUP_TIE('Entities + eliminations = consolidated total assets', sumE('BS_TA'), supIfrs(m).bs('BS_TA', u)), SUP_TIE('Eliminations have no effect on profit', el ? at(el).is('IS_PBT', 1, u) : 0, 0)] : []}; }},
   {id: 'seg', n: 'Segment analysis', std: 'IFRS 8', f: (m, u) => {
-    const I = supIfrs(m), cols = m.length > 1 ? [...m, 'ALL'] : m, at = k => supIfrs(k === 'ALL' ? m : [k]);
-    const L = [['Net interest income', k => at(k).is('IS_NII', 1, u)], ['Net fee income', k => at(k).is('IS_FEE', 1, u)], ['Other income', k => { const a = at(k); return a.is('IS_TOI', 1, u) - a.is('IS_NII', 1, u) - a.is('IS_FEE', 1, u); }],
-      ['Total operating income', k => at(k).is('IS_TOI', 1, u), 1], ['Expected credit losses', k => at(k).is('IS_ECL', 1, u)], ['Operating expenses', k => at(k).is('IS_OPEX', 1, u)], ['Share of associates and joint ventures', k => at(k).is('IS_ASSOC', 1, u)], ['Profit before tax', k => at(k).is('IS_PBT', 1, u), 1]];
-    const B = [['Loans and advances to customers', k => at(k).bs('BS_LOANC', u)], ['Customer accounts', k => at(k).bs('BS_CUSTAC', u)], ['Total assets', k => at(k).bs('BS_TA', u), 1]];
-    const segPbt = m.reduce((t, k) => t + at(k).is('IS_PBT', 1, u), 0);
-    return {note: `Year to date ${MON[u]} 2026 by market, as reviewed by management. Balances at ${MON[u]} month end.`,
-      html: supTbl(['$m', ...cols.map(k => k === 'ALL' ? 'Total' : MKN[k])], [...L.map(([n, f, t]) => supRow(n, cols.map(f), {tot: t})), supRow('At month end', cols.map(() => ''), {h: 1}), ...B.map(([n, f, t]) => supRow(n, cols.map(f), {tot: t}))]),
-      ties: [SUP_TIE('Segment profit before tax = income statement', segPbt, I.is('IS_PBT', 1, u)), SUP_TIE('Segment total assets = balance sheet', m.reduce((t, k) => t + at(k).bs('BS_TA', u), 0), I.bs('BS_TA', u))]}; }},
+    const mk = entMk(), at = k => supIfrs([k]), cols = mk.length > 1 ? [...mk, 'ALL'] : mk, v = (k, c) => k === 'ALL' ? mk.reduce((t, x) => t + at(x).is(c, 1, u), 0) : at(k).is(c, 1, u);
+    const L = [['Net interest income', 'IS_NII'], ['Net fee income', 'IS_FEE'], ['Total operating income', 'IS_TOI', 1], ['Expected credit losses', 'IS_ECL'], ['Operating expenses', 'IS_OPEX'], ['Profit before tax', 'IS_PBT', 1]];
+    const grp = S.ent === 'GROUP';
+    return {note: `Segments follow how management runs the business: business line by market. In the pilot only IWPB is loaded (CIB joins in Release 2), so this is IWPB by market, year to date ${MON[u]} 2026, for the markets this ${grp ? 'group' : 'entity'} operates in.`,
+      html: supTbl(['$m · IWPB', ...cols.map(k => k === 'ALL' ? 'Total IWPB' : MKN[k])], L.map(([n, c, t]) => supRow(n, cols.map(k => v(k, c)), {tot: t}))),
+      ties: grp ? [SUP_TIE('IWPB segments = Group profit before tax', v('ALL', 'IS_PBT'), supIfrs(m).is('IS_PBT', 1, u))] : [SUP_TIE(`Segments vs ${entName()} profit before tax`, v('ALL', 'IS_PBT'), supIfrs(m).is('IS_PBT', 1, u), 'Segments are by market and include all of IWPB there; legal entities split the UK market and include intragroup income. They agree at Group level.')]}; }},
+  {id: 'ic', n: 'Intragroup and eliminations', std: 'IFRS 10', f: (m, u) => {
+    const ents = m.filter(k => !k.startsWith('E_')), el = m.find(k => k.startsWith('E_')), lv = D.org.levels.find(l => l.elim === el);
+    const rel = D.org.ic.filter(t => ents.includes(t.from) || ents.includes(t.to));
+    const rows = rel.map(t => { const inside = ents.includes(t.from) && ents.includes(t.to), ytd = t.income.slice(0, u + 1).reduce((a, b) => a + b, 0);
+      return supRow(t.n, [`${entName(t.from)} → ${entName(t.to)}`, t.kind === 'loan' ? f1(t.bal) : '—', ytd, inside ? 'Here' : t.lv.map(x => entName(D.org.levels.find(l => l.elim === x).id)).join(', ')]); });
+    const e = el ? supIfrs([el]) : null;
+    return {note: ents.length > 1 ? `Intragroup transactions touching ${entName()}. Those between two of its entities are eliminated here; the rest are eliminated at a higher level.` : `Intragroup transactions of ${entName(ents[0])}. In its own accounts they are real income and balances; they are eliminated on consolidation.`,
+      html: supTbl(['Transaction', 'From → to', 'Balance, $m', `Income YTD ${MON[u]}, $m`, 'Eliminated at'], rows.length ? rows : [supRow('No intragroup transactions', ['', '', '', ''])]) + (e ? supTbl(['Eliminations at this level, $m', 'Amount'], [supRow('Interest income', [e.is('IS_INT_INC', 1, u)]), supRow('Interest expense', [e.is('IS_INT_EXP', 1, u)]), supRow('Other operating income', [e.is('IS_OOI', 1, u)]), supRow('General and administrative expenses', [e.is('IS_GA', 1, u)]), supRow('Profit before tax', [e.is('IS_PBT', 1, u)], {tot: 1}), supRow('Loans and advances to banks', [e.bs('BS_LOANB', u)]), supRow('Deposits by banks', [e.bs('BS_DEPB', u)])]) : ''),
+      ties: e ? [SUP_TIE('Intragroup income and expense cancel', e.is('IS_PBT', 1, u), 0), SUP_TIE('Intragroup assets and liabilities cancel', e.bs('BS_TA', u), e.bs('BS_TLE', u))] : []}; }},
   {id: 'nii', n: 'Net interest income and margin', std: 'IFRS 7', f: (m, u) => {
     const I = supIfrs(m), ms = MON.map((_, i) => i).filter(i => i <= u && i > u - 6), iea = i => I.bs('BS_CASH', i) + I.bs('BS_LOANB', i) + I.bs('BS_LOANC', i) + I.bs('BS_FININV', i);
     const avg = i => i ? (iea(i) + iea(i - 1)) / 2 : iea(i), nim = i => I.is('IS_NII', 0, i) * 12 / avg(i);
@@ -532,7 +563,7 @@ const IS_SUP = [
       ties: [SUP_TIE('Net interest income = interest income + interest expense', I.is('IS_INT_INC', 1, u) + I.is('IS_INT_EXP', 1, u), I.is('IS_NII', 1, u))]}; }},
   {id: 'fee', n: 'Fee income by product', std: 'IFRS 15', f: (m, u) => {
     const I = supIfrs(m), P = {};
-    m.forEach(k => Object.entries(D.products[k] || {}).forEach(([c, lines]) => Object.keys(SUP_FEE).forEach(l => { if (lines[l]) { const o = P[c] = P[c] || {c, by: {}, t: 0}; const v = sumM(lines[l].Actual, u); o.by[l] = (o.by[l] || 0) + v; o.t += v; } })));
+    m.filter(k => !k.startsWith('E_')).forEach(k => Object.entries(D.products[ENT_GEO(k)] || {}).filter(([c]) => supBook(k, (D.productNames[c] || [])[1] === 'Private banking')).forEach(([c, lines]) => Object.keys(SUP_FEE).forEach(l => { if (lines[l]) { const o = P[c] = P[c] || {c, by: {}, t: 0}; const v = sumM(lines[l].Actual, u); o.by[l] = (o.by[l] || 0) + v; o.t += v; } })));
     const rows = Object.values(P).filter(x => Math.abs(x.t) >= .05).sort((a, b) => b.t - a.t), tot = rows.reduce((t, x) => t + x.t, 0), net = I.is('IS_FEE', 1, u);
     return {note: 'Fee lines by product from HMI (Hong Kong) and BFA (Singapore, UK), year to date, reconciled to IFRS net fee income.',
       html: supTbl(['$m, YTD', ...Object.values(SUP_FEE), 'Total'], [...rows.map(x => supRow(D.productNames[x.c] ? D.productNames[x.c][0] : x.c, [...Object.keys(SUP_FEE).map(l => x.by[l] || null), x.t])),
@@ -540,7 +571,7 @@ const IS_SUP = [
         supRow('Presentation differences to IFRS', ['', '', '', net - tot]), supRow('IFRS net fee income', ['', '', '', net], {tot: 1}), supRow('of which fee income', ['', '', '', I.is('IS_FEE_INC', 1, u)], {ind: 1}), supRow('of which fee expense', ['', '', '', I.is('IS_FEE_EXP', 1, u)], {ind: 1})]),
       ties: [SUP_TIE('Net fee income = fee income + fee expense', I.is('IS_FEE_INC', 1, u) + I.is('IS_FEE_EXP', 1, u), net)]}; }},
   {id: 'opex', n: 'Operating expenses', std: 'IAS 1', f: (m, u) => {
-    const I = supIfrs(m), cat = {}; D.cells.filter(x => m.includes(x.mk)).forEach(x => { cat[x.cat] = (cat[x.cat] || 0) + sumM(x.m, u); });
+    const I = supIfrs(m), cat = {}; D.cells.filter(x => m.some(k => !k.startsWith('E_') && ENT_GEO(k) === x.mk && supBook(k, /-PB-/.test(x.cc)))).forEach(x => { cat[x.cat] = (cat[x.cat] || 0) + sumM(x.m, u); });
     const fu = Object.entries(cat).sort((a, b) => b[1] - a[1]), ft = fu.reduce((t, [, v]) => t + v, 0), it = -I.is('IS_OPEX', 1, u);
     const L = [['IS_STAFF', 'Employee compensation and benefits'], ['IS_GA', 'General and administrative expenses'], ['IS_DEP', 'Depreciation of property, plant and equipment'], ['IS_AMORT', 'Amortisation of intangible assets'], ['IS_OTHX', 'Other operating expenses']];
     return {note: 'By nature as reported in Saracen IFRS, then by cost type from the Fusion general ledger, year to date.',
@@ -562,9 +593,9 @@ const IS_SUP = [
         supRow(`ECL charge in the income statement, YTD ${MON[qm]}`, ['', '', '', I.is('IS_ECL', 1, qm)])]),
       ties: [SUP_TIE('Net loans = FINREP F 01.01 loans at amortised cost', gt - at, g('F 01.01', 'Financial assets at amortised cost · Loans and advances')), SUP_TIE('Allowance movement closing balance = F 04.04.1 allowance', st.reduce((t, s) => t + g('F 12.01', 'Closing balance', 'Stage ' + s), 0), at, 'F 12.01 and F 04.04.1 should agree at the quarter end; a gap goes to the FINREP agent.')]}; }},
   {id: 'tax', n: 'Tax reconciliation', std: 'IAS 12', f: (m, u) => {
-    const at = k => supIfrs([k]), rows = m.map(k => { const pbt = at(k).is('IS_PBT', 1, u), tax = at(k).is('IS_TAX', 1, u), exp = -pbt * SUP_TAX[k]; return {k, pbt, exp, tax, oth: tax - exp}; });
+    const at = k => supIfrs([k]), rows = m.filter(k => !k.startsWith('E_')).map(k => { const pbt = at(k).is('IS_PBT', 1, u), tax = at(k).is('IS_TAX', 1, u), exp = -pbt * SUP_TAX[ENT_GEO(k)]; return {k, pbt, exp, tax, oth: tax - exp}; });
     const T = rows.reduce((t, r) => ({pbt: t.pbt + r.pbt, exp: t.exp + r.exp, tax: t.tax + r.tax, oth: t.oth + r.oth}), {pbt: 0, exp: 0, tax: 0, oth: 0});
-    const body = [...rows, ...(m.length > 1 ? [{k: 'ALL', ...T}] : [])].map(r => supRow(MKN[r.k], [r.pbt, r.k === 'ALL' ? '' : supPct(SUP_TAX[r.k]), r.exp, r.oth, r.tax, supPct(-r.tax / r.pbt)], {tot: r.k === 'ALL'}));
+    const body = [...rows, ...(rows.length > 1 ? [{k: 'ALL', ...T}] : [])].map(r => supRow(r.k === 'ALL' ? 'Total' : entName(r.k), [r.pbt, r.k === 'ALL' ? '' : supPct(SUP_TAX[ENT_GEO(r.k)]), r.exp, r.oth, r.tax, supPct(-r.tax / r.pbt)], {tot: r.k === 'ALL'}));
     return {note: `Year to date ${MON[u]} 2026. Statutory rates: Hong Kong 16.5%, Singapore 17%, UK 25%.`,
       html: supTbl(['$m, YTD', 'Profit before tax', 'Statutory rate', 'Tax at statutory rate', 'Other items', 'Tax expense', 'Effective rate'], body),
       ties: [SUP_TIE('Tax expense = income statement', T.tax, supIfrs(m).is('IS_TAX', 1, u))]}; }},
@@ -576,21 +607,21 @@ const IS_SUP = [
     return {note: `At ${ref} (${QN[ref]}), from FINREP F 08.01, reconciled to IFRS customer accounts and deposits by banks.`,
       html: supTbl(['$m', 'Current', 'Term', 'Notice', 'Repo', 'Total'], [...SEC.map(s => supRow(s, [...P.map(p => v(s, p)), g('F 08.01', 'Deposits · ' + s)])).filter((_, i) => i < 4 || g('F 08.01', 'Deposits · ' + SEC[i])), supRow('Total deposits', [...P.map(p => SEC.reduce((t, s) => t + v(s, p), 0)), tot], {tot: 1}),
         supRow('IFRS customer accounts', ['', '', '', '', I.bs('BS_CUSTAC', qm)], {ind: 1}), supRow('IFRS deposits by banks', ['', '', '', '', I.bs('BS_DEPB', qm)], {ind: 1})]),
-      ties: [SUP_TIE('FINREP deposits = IFRS customer accounts + deposits by banks', tot, I.bs('BS_CUSTAC', qm) + I.bs('BS_DEPB', qm))]}; }}
+      ties: [SUP_TIE('FINREP deposits = IFRS customer accounts + deposits by banks', tot, I.bs('BS_CUSTAC', qm) + I.bs('BS_DEPB', qm), 'The IFRS entity accounts include intragroup deposits; the pilot FINREP returns exclude them. They agree once intragroup is eliminated.')]}; }}
 ];
 
 const FR_SUP = [
   {id: 'F 20.04', n: 'Geographical breakdown of assets', f: (m, ref) => {
-    const cols = m.length > 1 ? [...m, 'ALL'] : m, G = k => frv(ref, k === 'ALL' ? m : [k]);
+    const geo = [...new Set(m.map(ENT_GEO))], cols = geo.length > 1 ? [...geo, 'ALL'] : geo, G = k => frv(ref, k === 'ALL' ? m : m.filter(x => ENT_GEO(x) === k));
     const L = [['Held for trading and mandatorily at FVTPL', g => g('F 01.01', 'Financial assets held for trading') + g('F 01.01', 'Non-trading financial assets mandatorily at fair value through profit or loss')], ['Equity instruments', g => g('F 01.01', 'Financial assets at fair value through other comprehensive income · Equity instruments')],
       ['Debt securities', g => g('F 01.01', 'Financial assets at fair value through other comprehensive income · Debt securities') + g('F 01.01', 'Financial assets at amortised cost · Debt securities')], ['Loans and advances', g => g('F 01.01', 'Financial assets at amortised cost · Loans and advances'), 1],
       ['of which households', g => g('F 18.00', 'Loans and advances · Households', 'Gross carrying amount'), 0, 1], ['of which non-financial corporations', g => g('F 18.00', 'Loans and advances · Non-financial corporations', 'Gross carrying amount'), 0, 1]];
     const fa = g => L.slice(0, 4).reduce((t, [, f]) => t + f(g), 0);
     return {note: 'Financial assets by residence of the counterparty. In the pilot, residence is the booking market; loans by sector are gross.',
       html: supTbl(['$m', ...cols.map(k => k === 'ALL' ? 'Total' : MKN[k])], [...L.map(([n, f, t, i]) => supRow(n, cols.map(k => f(G(k))), {tot: t, ind: i})), supRow('Total financial assets', cols.map(k => fa(G(k))), {tot: 1})]),
-      ties: [SUP_TIE('Countries add up to F 01.01', m.reduce((t, k) => t + fa(G(k)), 0), fa(frv(ref, m)))]}; }},
+      ties: [SUP_TIE('Countries add up to F 01.01', geo.reduce((t, k) => t + fa(G(k)), 0), fa(frv(ref, m)))]}; }},
   {id: 'F 20.06', n: 'Geographical breakdown of liabilities', f: (m, ref) => {
-    const cols = m.length > 1 ? [...m, 'ALL'] : m, G = k => frv(ref, k === 'ALL' ? m : [k]);
+    const geo = [...new Set(m.map(ENT_GEO))], cols = geo.length > 1 ? [...geo, 'ALL'] : geo, G = k => frv(ref, k === 'ALL' ? m : m.filter(x => ENT_GEO(x) === k));
     const L = [['Held for trading and designated at FVTPL', g => g('F 01.02', 'Financial liabilities held for trading') + g('F 01.02', 'Financial liabilities designated at fair value through profit or loss')], ['Deposits', g => g('F 08.01', 'DEPOSITS'), 1], ['of which households', g => g('F 08.01', 'Deposits · Households'), 0, 1], ['of which non-financial corporations', g => g('F 08.01', 'Deposits · Non-financial corporations'), 0, 1],
       ['Debt securities issued', g => g('F 08.01', 'Debt securities issued')], ['Other financial liabilities', g => g('F 08.01', 'Other financial liabilities')]];
     const tl = g => L[0][1](g) + g('F 08.01', 'FINANCIAL LIABILITIES AT AMORTISED COST');
@@ -611,12 +642,12 @@ const FR_SUP = [
       ties: [SUP_TIE('Interest income = F 02.00', a.reduce((t, [, v]) => t + v, 0), ii), SUP_TIE('Interest expenses = F 02.00', b.reduce((t, [, v]) => t + v, 0), ie)]}; }},
   {id: 'F 22.01', n: 'Fee and commission income and expenses by activity', f: (m, ref) => {
     const g = frv(ref, m), fi = g('F 02.00', 'Fee and commission income'), fe = g('F 02.00', '(Fee and commission expenses)'), qm = +ref.slice(5, 7) - 1;
-    const mix = Object.keys(SUP_FEE).map(l => [l, m.reduce((t, k) => t + sumM(D.tm1[k].Actual[l], qm), 0)]), mt = mix.reduce((t, [, v]) => t + v, 0) || 1;
+    const mix = Object.keys(SUP_FEE).map(l => [l, [...new Set(m.map(ENT_GEO))].reduce((t, k) => t + sumM(D.tm1[k].Actual[l], qm), 0)]), mt = mix.reduce((t, [, v]) => t + v, 0) || 1;
     const ACT = {FEE_RETAIL: 'Payment services', WLT_INV: 'Distribution of products · collective investments and insurance', WLT_PB: 'Asset management and portfolio management'};
     const inc = mix.map(([l, v]) => [ACT[l], fi * v / mt]);
     return {note: `Year to date at ${ref}. Totals are from F 02.00; activities are split by the TM1 fee mix (cards and accounts, investment distribution, private banking).`, alloc: 1,
       html: supTbl(['$m, YTD', 'Amount'], [supRow('Fee and commission income', [''], {h: 1}), ...inc.map(([n, v]) => supRow(n, [v], {ind: 1})), supRow('Total fee and commission income', [fi], {tot: 1}), supRow('Fee and commission expenses', [''], {h: 1}), supRow('Clearing, settlement and other', [fe], {ind: 1}), supRow('Total fee and commission expenses', [fe], {tot: 1}), supRow('Net fee and commission income', [fi + fe], {tot: 1})]),
-      ties: [SUP_TIE('Fee income = F 02.00', inc.reduce((t, [, v]) => t + v, 0), fi), SUP_TIE('Fee income = IFRS income statement, YTD', fi, supIfrs(m).is('IS_FEE_INC', 1, qm), 'FINREP is on the prudential scope, so a small gap to IFRS is expected where the insurance subsidiary earns fees.')]}; }}
+      ties: [SUP_TIE('Fee income = F 02.00', inc.reduce((t, [, v]) => t + v, 0), fi), SUP_TIE('Fee income = IFRS income statement, YTD', fi, supIfrs(m).is('IS_FEE_INC', 1, qm), 'FINREP is on the prudential scope, so a small gap to IFRS is expected where the insurance subsidiary earns fees; IFRS entity figures also include intragroup recharges.')]}; }}
 ];
 
 function supCard(kind, list, sel, build, sub) {
@@ -630,11 +661,11 @@ function supCard(kind, list, sel, build, sub) {
 
 const QE = {2: '2026-03-31', 5: '2026-06-30', 8: '2026-09-30'};
 function ifrsView() {
-  const u = S.mo, m = mks(), P = D.ifrsPrimary, MT = D.ifrsPrimaryMeta;
+  const u = S.mo, m = entM(), mm = entMk(), P = D.ifrsPrimary, MT = D.ifrsPrimaryMeta;
   const isv = (c, k, i) => i < 0 ? null : m.reduce((t, x) => t + ((P[x].is[c] || [[], []])[k][i] || 0), 0);
   const bsv = (c, i) => i < 0 ? null : m.reduce((t, x) => t + ((P[x].bs[c] || [])[i] || 0), 0);
   const chk = D.ifrsChecks.filter(x => m.includes(x.market) && x.period === period(u)), bad = chk.filter(x => x.status !== 'pass');
-  const fs = filt(D.findings.reconciliation.map((x, i) => ({...x, agent: 'reconciliation', id: 'reconciliation:' + i})).filter(x => x.type === 'statement_break' && m.includes(x.market)));
+  const fs = filt(D.findings.reconciliation.map((x, i) => ({...x, agent: 'reconciliation', id: 'reconciliation:' + i})).filter(x => x.type === 'statement_break' && mm.includes(x.market)));
   const cell = v => `<td class="${v != null && v < -.05 ? 'neg' : ''}">${v == null ? '—' : f1(v)}</td>`;
   const lbl = (n, lv) => `<td class="l" style="padding-left:${lv === 1 ? 28 : 10}px;min-width:min(220px,42vw);white-space:normal">${esc(n)}</td>`;
   const isRows = MT.is.map(([c, n, lv]) => { const a = isv(c, 0, u), b = isv(c, 0, u - 1); return `<tr class="${lv === 2 ? 'tot' : ''}">${lbl(n, lv)}${cell(a)}${cell(b)}${cell(b == null ? null : a - b)}${cell(isv(c, 1, u))}</tr>`; }).join('');
@@ -655,7 +686,7 @@ function ifrsView() {
   const qs = Object.keys(QE).map(Number).filter(i => i <= u), qi = qs.length ? Math.max(...qs) : -1, qref = QE[qi];
   let bridge = '<p class="small" style="margin:0">The first quarter end is March 2026. Choose March or a later month to compare with FINREP.</p>';
   if (qref) {
-    const g = frv(qref), fa = g('F 01.01', 'TOTAL ASSETS'), feq = g('F 01.03', 'TOTAL EQUITY'), ia = bsv('BS_TA', qi), ie = bsv('BS_TE', qi);
+    const g = frv(qref, m), fa = g('F 01.01', 'TOTAL ASSETS'), feq = g('F 01.03', 'TOTAL EQUITY'), ia = bsv('BS_TA', qi), ie = bsv('BS_TE', qi);
     const fpl = g('F 01.03', 'Profit or loss attributable to owners of the parent'), ipl = isv('IS_PAT_OWN', 1, qi);
     const tie = (a, b) => Math.abs(a - b) < .05 ? '<span class="pill p-ok">Ties</span>' : '<span class="pill p-red">Should tie</span>';
     const row = (n, a, b, st) => `<tr><td class="l" style="white-space:normal">${n}</td><td>${f1(a)}</td><td>${f1(b)}</td><td>${Math.abs(a - b) < .05 ? '0.0' : sg(a - b)}</td><td>${st}</td></tr>`;
@@ -665,18 +696,18 @@ function ifrsView() {
     ${row('Profit attributable to owners, YTD', ipl, fpl, tie(ipl, fpl))}</tbody></table></div>
     <p class="small" style="margin:10px 0 0">Total assets differ by design: IFRS consolidates the insurance subsidiary line by line (its assets, and insurance contract liabilities of $${f1(bsv('BS_INSL', qi))}m), while FINREP uses the prudential scope and holds the subsidiary as an investment. Equity and profit must agree.</p>`;
   }
-  const shown = bad.concat(chk.filter(x => x.status === 'pass' && x.market === m[0]));
-  return `<div class="vh"><div><h1>IFRS statements · ${MKN[S.mk]}, ${MON[u]} 2026 · ${bad.length ? `<span class="neg">${bad.length} check${bad.length > 1 ? 's' : ''} break${bad.length > 1 ? '' : 's'}</span>` : 'all checks pass'}</h1><p>The primary income statement and balance sheet from Saracen IFRS, laid out as in an annual report: the income statement for the month and year to date, the balance sheet at month end. ${chk.length} checks run every month: subtotals, the balance sheet balances, agreement with the Saracen IFRS lines and, at quarter ends, with FINREP.</p></div>${CHIP.Saracen}</div>
+  const shown = bad.concat(chk.filter(x => x.status === 'pass' && x.market === entOnly()[0]));
+  return `<div class="vh"><div><h1>IFRS statements · ${entName()}, ${MON[u]} 2026 · ${bad.length ? `<span class="neg">${bad.length} check${bad.length > 1 ? 's' : ''} break${bad.length > 1 ? '' : 's'}</span>` : 'all checks pass'}</h1><p>The primary income statement and balance sheet from Saracen IFRS, laid out as in an annual report: the income statement for the month and year to date, the balance sheet at month end. ${chk.length} checks run every month: subtotals, the balance sheet balances, agreement with the Saracen IFRS lines and, at quarter ends, with FINREP.</p></div>${CHIP.Saracen}</div>
   <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${K.map(([n, v, d], i) => `<div class="kpi${i === 0 ? ' hot' : ''}"><div class="l">${n}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('')}</div>
-  <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>Consolidated income statement</h2><div class="small">$m · ${MKN[S.mk]} · costs and charges negative</div></div>${CHIP.Saracen}</div>
+  <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>Consolidated income statement</h2><div class="small">$m · ${entName()} · costs and charges negative</div></div>${CHIP.Saracen}</div>
   <div class="scroll"><table class="t"><thead><tr><th>$m</th><th>${MON[u]}</th><th>${u ? MON[u - 1] : '—'}</th><th>Change</th><th>YTD</th></tr></thead><tbody>${isRows}</tbody></table></div></div>
-  <div class="card"><div class="ch"><div><h2>Consolidated balance sheet</h2><div class="small">$m · ${MKN[S.mk]} · at month end</div></div>${CHIP.Saracen}</div>
+  <div class="card"><div class="ch"><div><h2>Consolidated balance sheet</h2><div class="small">$m · ${entName()} · at month end</div></div>${CHIP.Saracen}</div>
   <div class="scroll"><table class="t"><thead><tr><th>$m</th><th>${MON[u]}</th><th>${u ? MON[u - 1] : '—'}</th><th>Change</th></tr></thead><tbody>${bsRows}</tbody></table></div></div></div>
-  ${supCard('is', IS_SUP, S.isup, x => x.f(m, u), `Notes to the primary statements · ${MKN[S.mk]} · ${MON[u]} 2026 · each schedule ties back to the statements`)}
-  <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>IFRS to FINREP${qref ? ' · ' + QN[qref] : ''}</h2><div class="small">Latest quarter end up to the selected month · ${MKN[S.mk]}</div></div></div>${bridge}</div>
-  <div class="card"><div class="ch"><div><h2>Statement checks</h2><div class="small">${chk.length - bad.length} of ${chk.length} pass · ${MKN[S.mk]}, ${MON[u]}</div></div></div>
+  ${supCard('is', IS_SUP, S.isup, x => x.f(m, u), `Notes to the primary statements · ${entName()} · ${MON[u]} 2026 · each schedule ties back to the statements`)}
+  <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>IFRS to FINREP${qref ? ' · ' + QN[qref] : ''}</h2><div class="small">Latest quarter end up to the selected month · ${entName()}</div></div></div>${bridge}</div>
+  <div class="card"><div class="ch"><div><h2>Statement checks</h2><div class="small">${chk.length - bad.length} of ${chk.length} pass · ${entName()}, ${MON[u]}</div></div></div>
   <div class="scroll"><table class="t"><thead><tr><th>Check</th><th>Entity</th><th>Diff</th><th>Result</th></tr></thead><tbody>${shown.map(x => `<tr class="${x.status !== 'pass' ? 'flag' : ''}"><td class="l" style="white-space:normal">${esc(x.rule)} <span class="small">${esc(x.statement)}</span></td><td>${esc(x.market)}</td><td>${Math.abs(x.difference_usd_m) < .05 ? '0.0' : sg(x.difference_usd_m)}</td><td>${x.status === 'pass' ? '<span class="pill p-ok">Pass</span>' : '<span class="pill p-red">Break</span>'}</td></tr>`).join('')}</tbody></table></div>
-  ${m.length > 1 ? `<p class="small" style="margin:10px 0 0">Passing checks shown for ${esc(m[0])}; breaks shown for every entity.</p>` : ''}</div></div>
+  ${entOnly().length > 1 ? `<p class="small" style="margin:10px 0 0">Passing checks shown for ${esc(entName(entOnly()[0]))}; breaks shown for every entity.</p>` : ''}</div></div>
   <div class="card"><div class="ch"><div><h2>Statement breaks found by the Reconciliation agent</h2><div class="small">All months · each break goes to a person</div></div></div>${findingList(fs, 'No statement breaks found.')}</div>`;
 }
 
@@ -688,7 +719,7 @@ const SECT = ['Central banks', 'General governments', 'Credit institutions', 'Ot
 function frv(ref, m = mks()) {
   if (!ref) return null;
   const v = new Map();
-  m.forEach(k => Object.entries(D.finrep[k][ref]).forEach(([t, cells]) => { const M = D.finrepMeta[t]; cells.forEach(([ri, ci, a]) => { const key = t + '|' + M.rows[ri][1] + '|' + M.cols[ci][1]; v.set(key, (v.get(key) || 0) + a); }); }));
+  m.forEach(k => Object.entries((D.finrep[k] || {})[ref] || {}).forEach(([t, cells]) => { const M = D.finrepMeta[t]; cells.forEach(([ri, ci, a]) => { const key = t + '|' + M.rows[ri][1] + '|' + M.cols[ci][1]; v.set(key, (v.get(key) || 0) + a); }); }));
   const g = (t, r, c) => v.get(t + '|' + r + '|' + (c || D.finrepMeta[t].cols[0][1])) || 0;
   return g;
 }
@@ -723,10 +754,10 @@ function frTable(t, g, pg, single) {
   return `<table class="t"><thead><tr><th>Row</th>${M.cols.map(([cr, cl]) => `<th style="white-space:normal;min-width:92px;vertical-align:bottom">${esc(cl)}<br>${refTag(cr)}</th>`).join('')}</tr></thead><tbody>${M.rows.map(([rr, l]) => `<tr class="${tot(l) ? 'tot' : ''}">${rowLbl(l)}${M.cols.map(([, cl]) => `<td>${f1(g(t, l, cl))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function finrep() {
-  const refs = Object.keys(D.finrep.HK).sort(), m = mks(), qi = refs.indexOf(S.fq), pref = refs[qi - 1];
-  const g = frv(S.fq), pg = frv(pref), ft = FT.find(x => x[0] === S.ft) || FT[0];
+  const refs = Object.keys(D.finrep.HK).sort(), m = entOnly(), mm = entMk(), qi = refs.indexOf(S.fq), pref = refs[qi - 1];
+  const g = frv(S.fq, m), pg = frv(pref, m), ft = FT.find(x => x[0] === S.ft) || FT[0];
   const chk = D.finrepChecks.filter(x => m.includes(x.market) && x.reference_date === S.fq), bad = chk.filter(x => x.status !== 'pass');
-  const fs = filt(D.findings.finrep.map((x, i) => ({...x, agent: 'finrep', id: 'finrep:' + i})).filter(x => m.includes(x.market)));
+  const fs = filt(D.findings.finrep.map((x, i) => ({...x, agent: 'finrep', id: 'finrep:' + i})).filter(x => mm.includes(x.market)));
   const K = frKpis(g), PK = pg && frKpis(pg);
   const N = '#8c8c88', L = 'light-dark(#d9d9d5,#444)', I = 'var(--ink)', IB = 'var(--bg)';
   const A = r => g('F 01.01', r), TA = A('TOTAL ASSETS');
@@ -739,18 +770,18 @@ function finrep() {
   const sTot = st.reduce((a, x) => a + x[1], 0);
   const single = ['F 01', 'F 02.00'].includes(ft[0]);
   const byT = FT.map(([k, n, ts]) => { const c = chk.filter(x => ts.includes(x.template)); return [k, n, c.length, c.filter(x => x.status !== 'pass').length]; }).filter(x => x[2]);
-  return `<div class="vh"><div><h1>FINREP ${QN[S.fq]} 2026 · balance sheet $${(TA / 1000).toFixed(1)}bn, ${bad.length ? `<span class="neg">${bad.length} rule break${bad.length > 1 ? 's' : ''}</span>` : 'all rules pass'}</h1><p>The main EBA FINREP disclosures for ${MKN[S.mk]}, from Saracen: balance sheet, amortised cost by IFRS 9 stage, loans by product, deposits, performing and non-performing exposures, forbearance and allowance movements. Indicators follow the EBA risk dashboard. ${chk.length} validation rules run on every return.</p></div>
+  return `<div class="vh"><div><h1>FINREP ${QN[S.fq]} 2026 · balance sheet $${(TA / 1000).toFixed(1)}bn, ${bad.length ? `<span class="neg">${bad.length} rule break${bad.length > 1 ? 's' : ''}</span>` : 'all rules pass'}</h1><p>The main EBA FINREP disclosures for ${entName()}, from Saracen: balance sheet, amortised cost by IFRS 9 stage, loans by product, deposits, performing and non-performing exposures, forbearance and allowance movements. Indicators follow the EBA risk dashboard. ${chk.length} validation rules run on every return. ${esc(entFw())}</p></div>
   <div class="seg" role="group" aria-label="Quarter">${refs.map(r => `<button data-q="${r}" aria-pressed="${r === S.fq}">${QN[r]}</button>`).join('')}</div></div>
   <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${K.map(([n, x, fmt, hot, src], i) => `<div class="kpi${hot ? ' hot' : ''}"><div class="l">${n}</div><div class="v">${fmt(x)}</div><div class="d">${PK ? (i === 0 ? sg(x - PK[i][1]) + 'bn' : Math.abs(x - PK[i][1]) < .00005 ? 'No change' : ((x - PK[i][1]) >= 0 ? '+' : '−') + Math.abs((x - PK[i][1]) * 100).toFixed(2) + ' pts') + ' vs ' + QN[pref] : 'First quarter shown'} · ${src}</div></div>`).join('')}</div>
-  <div class="grid2"><div class="card"><div class="ch"><div><h2>Balance sheet at ${esc(S.fq)}</h2><div class="small">F 01.01 to F 01.03 · ${MKN[S.mk]}</div></div>${CHIP.Saracen}</div>${bsBar('Assets', assets, TA)}${bsBar('Liabilities and equity', le, g('F 01.03', 'TOTAL EQUITY AND TOTAL LIABILITIES'))}</div>
+  <div class="grid2"><div class="card"><div class="ch"><div><h2>Balance sheet at ${esc(S.fq)}</h2><div class="small">F 01.01 to F 01.03 · ${entName()}</div></div>${CHIP.Saracen}</div>${bsBar('Assets', assets, TA)}${bsBar('Liabilities and equity', le, g('F 01.03', 'TOTAL EQUITY AND TOTAL LIABILITIES'))}</div>
   <div class="card"><div class="ch"><div><h2>Loan book by IFRS 9 stage</h2><div class="small">F 04.04.1 · loans and advances at amortised cost</div></div></div>${bsBar('Gross carrying amount', [['Stage 1', st[0][1], I, IB], ['Stage 2', st[1][1], N, '#fff'], ['Stage 3', st[2][1], 'var(--red)', '#fff']], sTot)}
   <div class="scroll"><table class="t"><thead><tr><th>Stage</th><th>Gross $m</th><th>Share</th><th>Impairment $m</th><th>Coverage</th></tr></thead><tbody>${st.map(([n, gr, im]) => `<tr><td>${n}</td><td>${f1(gr)}</td><td>${(gr / sTot * 100).toFixed(1)}%</td><td>${f1(im)}</td><td>${(im / gr * 100).toFixed(2)}%</td></tr>`).join('')}</tbody></table></div></div></div>
   <div class="seg" role="group" aria-label="Template" style="align-self:start;flex-wrap:wrap">${FT.map(([k, n]) => `<button data-ft="${k}" aria-pressed="${k === ft[0]}">${n}</button>`).join('')}</div>
-  <div class="card"><div class="ch"><div><h2>${ft[2].map(t => esc(t) + ' ' + esc(D.finrepMeta[t].name)).join(' · ')}</h2><div class="small">$m · ${MKN[S.mk]} · ${ft[0] === 'F 02.00' ? 'year to date' : ft[0] === 'F 12.01' ? 'quarter to date' : 'at ' + esc(S.fq)}</div></div>${CHIP.Saracen}</div>
+  <div class="card"><div class="ch"><div><h2>${ft[2].map(t => esc(t) + ' ' + esc(D.finrepMeta[t].name)).join(' · ')}</h2><div class="small">$m · ${entName()} · ${ft[0] === 'F 02.00' ? 'year to date' : ft[0] === 'F 12.01' ? 'quarter to date' : 'at ' + esc(S.fq)}</div></div>${CHIP.Saracen}</div>
   <div class="scroll">${ft[2].map(t => frTable(t, g, pg, single)).join('<div style="height:14px"></div>')}</div>
   <p class="small" style="margin:10px 0 0">Codes in bold are confirmed from public EBA sources; codes marked ? are to confirm against the current EBA taxonomy with Regulatory Reporting.${ft[0] === 'F 02.00' ? ' Profit or loss is year to date, so quarters are not compared.' : ''}</p></div>
-  ${supCard('fr', FR_SUP, S.fsup, x => x.f(m, S.fq), `Supporting FINREP templates · ${MKN[S.mk]} · ${QN[S.fq]} 2026 · each ties back to the core templates`)}
-  <div class="grid2"><div class="card"><div class="ch"><div><h2>Validation rules</h2><div class="small">${chk.length - bad.length} of ${chk.length} pass · ${MKN[S.mk]}, ${QN[S.fq]}</div></div></div>
+  ${supCard('fr', FR_SUP, S.fsup, x => x.f(entOnly(), S.fq), `Supporting FINREP templates · ${entName()} · ${QN[S.fq]} 2026 · each ties back to the core templates`)}
+  <div class="grid2"><div class="card"><div class="ch"><div><h2>Validation rules</h2><div class="small">${chk.length - bad.length} of ${chk.length} pass · ${entName()}, ${QN[S.fq]}</div></div></div>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${byT.map(([k, n, c, b]) => `<button class="pill ${b ? 'p-red' : 'p-ok'}" data-ft="${k}" style="border:0;min-height:32px">${n} · ${b ? b + ' break' + (b > 1 ? 's' : '') : c + ' pass'}</button>`).join('')}</div>
   <div class="scroll"><table class="t"><thead><tr><th>Rule</th><th>Entity</th><th>Diff</th><th>Result</th></tr></thead><tbody>${chk.filter(x => ft[2].includes(x.template) || x.status !== 'pass').map(x => `<tr class="${x.status !== 'pass' ? 'flag' : ''}"><td>${esc(x.rule)} <span class="small">${esc(x.template)}</span></td><td>${esc(x.market)}</td><td>${Math.abs(x.difference_usd_m) < .05 ? '0.0' : sg(x.difference_usd_m)}</td><td>${x.status === 'pass' ? '<span class="pill p-ok">Pass</span>' : '<span class="pill p-red">Break</span>'}</td></tr>`).join('')}</tbody></table></div></div>
   <div class="card"><div class="ch"><div><h2>FINREP agent findings</h2><div class="small">All quarters · breaks go to a person</div></div></div>${findingList(fs, 'No breaks found.')}</div></div>`;
@@ -1050,9 +1081,9 @@ function askParse(q) {
   else if (agent) { intent = 'agent'; extra.agent = agent; }
   else if (tm && FR_SUP.some(x => x.id === `F ${tm[1]}.${tm[2]}`)) { intent = 'fr_sup'; extra.sup = `F ${tm[1]}.${tm[2]}`; }
   else if (has(/geographical|by country|by residence|interest (income|expenses?) by (instrument|sector)|fees? .*by activity/) && !has(/ifrs/)) { intent = 'fr_sup'; extra.sup = has(/geographical|by country|by residence/) ? (has(/liabilit|deposit/) ? 'F 20.06' : 'F 20.04') : has(/interest/) ? 'F 16.01' : 'F 22.01'; }
-  else if (has(/segment|tax reconciliation|effective tax|net interest margin|\bnim\b|fees? (income )?by product|operating expenses by (nature|cost type)|loss allowance|ifrs ?9 stag|deposits by type|customer accounts by type|supplementary|notes? to the/) && !(has(/finrep/) && !has(/supplementary/))) {
+  else if (has(/consolidat|intragroup|intercompany|elimination|segment|tax reconciliation|effective tax|net interest margin|\bnim\b|fees? (income )?by product|operating expenses by (nature|cost type)|loss allowance|ifrs ?9 stag|deposits by type|customer accounts by type|supplementary|notes? to the/) && !(has(/finrep/) && !has(/supplementary/))) {
     if (has(/finrep/)) { intent = 'fr_sup'; extra.sup = 'F 20.04'; }
-    else { intent = 'ifrs_sup'; extra.sup = has(/segment/) ? 'seg' : has(/tax/) ? 'tax' : has(/margin|\bnim\b/) ? 'nii' : has(/fee/) ? 'fee' : has(/operating expenses/) ? 'opex' : has(/allowance|stag/) ? 'credit' : has(/deposit|customer accounts/) ? 'dep' : 'seg'; }
+    else { intent = 'ifrs_sup'; extra.sup = has(/intragroup|intercompany|elimination/) ? 'ic' : has(/consolidat/) ? 'cons' : has(/segment/) ? 'seg' : has(/tax/) ? 'tax' : has(/margin|\bnim\b/) ? 'nii' : has(/fee/) ? 'fee' : has(/operating expenses/) ? 'opex' : has(/allowance|stag/) ? 'credit' : has(/deposit|customer accounts/) ? 'dep' : 'seg'; }
   }
   else if (has(/finrep|\bcorep\b|regulatory return/) || tm) {
     intent = 'finrep';
@@ -1066,7 +1097,8 @@ function askParse(q) {
   else if (has(/fusion|\bcost|opex|expense|spend|cost cent|supplier|ledger/)) { intent = 'costs'; extra.by = has(/cost cent/) ? 'cost_centre' : has(/account/) ? 'account' : 'category'; }
   else if (has(/product|\bhmi\b|\bbfa\b|mortgage|credit card|\bcards?\b|casa|term deposit|personal loan|private bank/)) intent = 'products';
   else if (has(/\btm1\b|management|\bmr\b|\bp ?& ?l\b|\bpnl\b|profit|\bpbt\b|revenue|income|target|budget|plan\b|prior year|\bpy\b/)) intent = 'tm1';
-  return {intent, mo, moErr, mk, why, ...extra};
+  const ent = /non.?ring.?fenced|\bnrfb\b/.test(t) ? 'UKNB' : /ring.?fenced|\brfb\b/.test(t) ? 'UKRB' : /asia sub.?group|\basia\b/.test(t) ? 'ASIA' : /uk holding/.test(t) ? 'UKH' : null;
+  return {intent, mo, moErr, mk, ent, why, ...extra};
 }
 const ASK_INTENT = {
   ifrs_is: ['IFRS income statement', 'Saracen'], ifrs_sup: ['IFRS supplementary schedule', 'Saracen'], fr_sup: ['FINREP supplementary template', 'Saracen'], ifrs_bs: ['IFRS balance sheet', 'Saracen'], finrep: ['FINREP', 'Saracen'],
@@ -1074,29 +1106,30 @@ const ASK_INTENT = {
 };
 function askLocal(x, r, free) {
   if (r.moErr) { x.state = 'err'; x.err = r.moErr + ' Ask for a month from January to October 2026.'; return; }
-  const u = r.mo ?? S.mo, mkSel = r.mk || S.mk, m = mkSel === 'ALL' ? D.markets : [mkSel], where = `${MKN[mkSel]} · ${MON[u]} 2026`;
+  const extI = ['ifrs_is', 'ifrs_bs', 'finrep', 'ifrs_sup', 'fr_sup'].includes(r.intent), entSel = extI ? (r.ent || (r.mk ? {ALL: 'GROUP', HK: 'HKB', SG: 'SGB', UK: 'UKH'}[r.mk] : S.ent)) : null;
+  const u = r.mo ?? S.mo, mkSel = r.mk || S.mk, m = extI ? entM(entSel) : mkSel === 'ALL' ? D.markets : [mkSel], nmSel = extI ? entName(entSel) : MKN[mkSel], where = `${nmSel} · ${MON[u]} 2026`;
   const [what, src] = ASK_INTENT[r.intent];
   const srcOn = free || (src === 'HMI+BFA' ? ASK.on.HMI || ASK.on.BFA : src === 'Agents' || ASK.on[src]);
   if (!srcOn) { x.state = 'err'; x.err = `That needs ${src === 'HMI+BFA' ? 'HMI or BFA' : src}, which is switched off above. Switch it on and ask again.`; return; }
   const step = (s, l) => x.steps.push({src: s, label: l, state: 'done'});
   x.route = `${what} → ${src === 'HMI+BFA' ? 'HMI and BFA' : src}${r.intent === 'agent' ? '' : ' · ' + where}${r.mo == null && r.intent !== 'agent' ? ' (month from the workspace selector)' : ''}`;
   const tot = b => b ? ' class="tot"' : '';
-  const goto = (h, lbl) => `<button type="button" class="btn line" data-goto="${h}" data-gmk="${mkSel}" data-gmo="${u}" style="margin-top:12px">${lbl}</button>`;
+  const goto = (h, lbl) => `<button type="button" class="btn line" data-goto="${h}" data-gmk="${mkSel}" data-gent="${entSel || ''}" data-gmo="${u}" style="margin-top:12px">${lbl}</button>`;
   if (r.intent === 'ifrs_is' || r.intent === 'ifrs_bs') {
     const P = D.ifrsPrimary, MT = D.ifrsPrimaryMeta;
     const isv = (c, k, i) => i < 0 ? null : m.reduce((s, k2) => s + (P[k2].is[c][k][i] || 0), 0), bsv = (c, i) => i < 0 ? null : m.reduce((s, k2) => s + (P[k2].bs[c][i] || 0), 0);
     const lbl = (n, lv) => `<td class="l" style="padding-left:${lv === 1 ? 26 : 10}px;white-space:normal;min-width:min(220px,42vw)">${esc(n)}</td>`, c = v => `<td class="${v != null && v < -.05 ? 'neg' : ''}">${v == null ? '—' : f1(v)}</td>`;
     if (r.intent === 'ifrs_is') {
-      step('Saracen', `Read the IFRS income statement · ${m.join(', ')} · ${D.months[u]}`);
+      step('Saracen', `Read the IFRS income statement · ${nmSel} · ${D.months[u]}`);
       const chk = D.ifrsChecks.filter(k => m.includes(k.market) && k.period === D.months[u] && k.statement === 'Income statement'), bad = chk.filter(k => k.status !== 'pass');
       step('Saracen', `Checked it: ${chk.length - bad.length} of ${chk.length} income statement checks pass`);
-      x.text = `IFRS profit before tax for ${MONF[u]} 2026 is **$${f1(isv('IS_PBT', 0, u))}m** (${MKN[mkSel]}), on total operating income of $${f1(isv('IS_TOI', 0, u))}m. Year to date, profit before tax is $${f1(isv('IS_PBT', 1, u))}m and profit for the period $${f1(isv('IS_PAT', 1, u))}m.${bad.length ? ` ${bad.length} check${bad.length > 1 ? 's' : ''} break: ${bad.map(k => k.rule).join('; ')}.` : ''}`;
+      x.text = `IFRS profit before tax for ${MONF[u]} 2026 is **$${f1(isv('IS_PBT', 0, u))}m** (${nmSel}), on total operating income of $${f1(isv('IS_TOI', 0, u))}m. Year to date, profit before tax is $${f1(isv('IS_PBT', 1, u))}m and profit for the period $${f1(isv('IS_PAT', 1, u))}m.${bad.length ? ` ${bad.length} check${bad.length > 1 ? 's' : ''} break: ${bad.map(k => k.rule).join('; ')}.` : ''}`;
       x.html = `<div class="scroll"><table class="t"><thead><tr><th>$m · Saracen IFRS</th><th>${MON[u]} 2026</th><th>YTD ${MON[u]}</th></tr></thead><tbody>${MT.is.map(([cd, n, lv]) => `<tr${tot(lv === 2)}>${lbl(n, lv)}${c(isv(cd, 0, u))}${c(isv(cd, 1, u))}</tr>`).join('')}</tbody></table></div>${goto('ifrs', 'Open in IFRS statements')}`;
     } else {
-      step('Saracen', `Read the IFRS balance sheet · ${m.join(', ')} · ${D.months[u]} month end`);
+      step('Saracen', `Read the IFRS balance sheet · ${nmSel} · ${D.months[u]} month end`);
       const ta = bsv('BS_TA', u), tle = bsv('BS_TLE', u), chk = D.ifrsChecks.filter(k => m.includes(k.market) && k.period === D.months[u] && k.statement === 'Balance sheet'), bad = chk.filter(k => k.status !== 'pass');
       step('Saracen', `Checked it: ${chk.length - bad.length} of ${chk.length} balance sheet checks pass`);
-      x.text = `Total assets at the end of ${MONF[u]} 2026 are **$${f1(ta)}m** (${MKN[mkSel]}), against total liabilities and equity of $${f1(tle)}m, so the balance sheet ${Math.abs(ta - tle) < .05 ? 'balances' : 'does not balance'}. Total equity is $${f1(bsv('BS_TE', u))}m.${bad.length ? ` ${bad.length} check${bad.length > 1 ? 's' : ''} break: ${bad.map(k => `${k.rule} (${k.market}, ${sg(k.difference_usd_m)}m)`).join('; ')}.` : ''}`;
+      x.text = `Total assets at the end of ${MONF[u]} 2026 are **$${f1(ta)}m** (${nmSel}), against total liabilities and equity of $${f1(tle)}m, so the balance sheet ${Math.abs(ta - tle) < .05 ? 'balances' : 'does not balance'}. Total equity is $${f1(bsv('BS_TE', u))}m.${bad.length ? ` ${bad.length} check${bad.length > 1 ? 's' : ''} break: ${bad.map(k => `${k.rule} (${k.market}, ${sg(k.difference_usd_m)}m)`).join('; ')}.` : ''}`;
       let last = ''; const SN = {asset: 'Assets', liability: 'Liabilities', equity: 'Equity'};
       x.html = `<div class="scroll"><table class="t"><thead><tr><th>$m · Saracen IFRS</th><th>${MON[u]} 2026</th><th>${u ? MON[u - 1] : '—'}</th></tr></thead><tbody>${MT.bs.map(([cd, n, lv, sec]) => { const h = sec !== last ? `<tr><td colspan="3" class="l" style="font-weight:700;padding-top:12px">${SN[sec]}</td></tr>` : ''; last = sec; return `${h}<tr${tot(lv === 2)}>${lbl(n, 0)}${c(bsv(cd, u))}${c(bsv(cd, u - 1))}</tr>`; }).join('')}</tbody></table></div>${goto('ifrs', 'Open in IFRS statements')}`;
     }
@@ -1104,48 +1137,48 @@ function askLocal(x, r, free) {
     const refs = Object.keys(D.finrep.HK).sort(), ref = refs.filter(q => +q.slice(5, 7) - 1 <= u).pop();
     if (!ref) { x.state = 'err'; x.err = 'The first FINREP quarter end is 31 March 2026. Ask for March 2026 or later.'; return; }
     const g = frv(ref, m), t = r.tmpl, M = D.finrepMeta[t];
-    step('Saracen', `Read FINREP ${t} ${M.name} · ${m.join(', ')} · ${ref}`);
+    step('Saracen', `Read FINREP ${t} ${M.name} · ${nmSel} · ${ref}`);
     const chk = D.finrepChecks.filter(k => m.includes(k.market) && k.reference_date === ref), bad = chk.filter(k => k.status !== 'pass');
     step('Saracen', `Checked the return: ${chk.length - bad.length} of ${chk.length} FINREP rules pass`);
-    x.route = `FINREP ${t} → Saracen · ${MKN[mkSel]} · ${QN[ref]} (${ref})`;
-    x.text = `FINREP ${t} ${M.name} at ${ref} (${MKN[mkSel]}).${r.mo != null && ref.slice(0, 7) !== D.months[u] ? ` FINREP is quarterly, so this is the latest quarter end on or before ${MONF[u]}.` : ''}${bad.length ? ` ${bad.length} rule${bad.length > 1 ? 's' : ''} break this quarter: ${bad.map(k => `${k.template} ${k.rule}`).join('; ')}.` : ' All rules pass.'}`;
+    x.route = `FINREP ${t} → Saracen · ${nmSel} · ${QN[ref]} (${ref})`;
+    x.text = `FINREP ${t} ${M.name} at ${ref} (${nmSel}).${r.mo != null && ref.slice(0, 7) !== D.months[u] ? ` FINREP is quarterly, so this is the latest quarter end on or before ${MONF[u]}.` : ''}${bad.length ? ` ${bad.length} rule${bad.length > 1 ? 's' : ''} break this quarter: ${bad.map(k => `${k.template} ${k.rule}`).join('; ')}.` : ' All rules pass.'}`;
     const single = M.cols.length === 1;
     x.html = `<div class="scroll">${single ? `<table class="t"><thead><tr><th>$m · Saracen FINREP</th><th>${QN[ref]} 2026</th></tr></thead><tbody>${M.rows.map(([, l]) => { const p = l.split(' · '); return `<tr${tot(l === l.toUpperCase())}><td class="l" style="padding-left:${10 + (p.length - 1) * 16}px;white-space:normal;min-width:min(240px,50vw)">${esc(p[p.length - 1])}</td><td>${f1(g(t, l))}</td></tr>`; }).join('')}</tbody></table>` : frTable(t, g, null, false)}</div><button type="button" class="btn line" data-goto="finrep" data-gmk="${mkSel}" data-gmo="${u}" data-gfq="${ref}" style="margin-top:12px">Open in FINREP</button>`;
   } else if (r.intent === 'ifrs_sup' || r.intent === 'fr_sup') {
     const fr = r.intent === 'fr_sup', sc = (fr ? FR_SUP : IS_SUP).find(z => z.id === r.sup), ref = supRefFor(u);
     if (fr && !ref) { x.state = 'err'; x.err = 'The first FINREP quarter end is 31 March 2026. Ask for March 2026 or later.'; return; }
-    const o = sc.f(m, fr ? ref : u), ok = o.ties.filter(t => Math.abs(t.a - t.b) < .05).length;
-    step('Saracen', `Built ${fr ? sc.id + ' ' : ''}${sc.n} · ${m.join(', ')} · ${fr ? ref : D.months[u]}`);
+    const o = sc.f(fr ? m.filter(k => !k.startsWith('E_')) : m, fr ? ref : u), ok = o.ties.filter(t => Math.abs(t.a - t.b) < .05).length;
+    step('Saracen', `Built ${fr ? sc.id + ' ' : ''}${sc.n} · ${nmSel} · ${fr ? ref : D.months[u]}`);
     step('Agents', `Tied it back: ${ok} of ${o.ties.length} check${o.ties.length === 1 ? '' : 's'} agree`);
-    x.route = `${fr ? 'FINREP ' + sc.id : 'IFRS note'} ${sc.n} → Saracen · ${MKN[mkSel]} · ${fr ? QN[ref] + ' (' + ref + ')' : MON[u] + ' 2026'}`;
-    x.text = `${fr ? sc.id + ' ' : ''}${sc.n} for ${MKN[mkSel]}, ${fr ? 'at ' + ref : MONF[u] + ' 2026'}. ${o.note}${o.ties.length ? ` ${ok} of ${o.ties.length} tie-back check${o.ties.length === 1 ? '' : 's'} agree${ok < o.ties.length ? '; the difference is shown below' : ''}.` : ''}`;
+    x.route = `${fr ? 'FINREP ' + sc.id : 'IFRS note'} ${sc.n} → Saracen · ${nmSel} · ${fr ? QN[ref] + ' (' + ref + ')' : MON[u] + ' 2026'}`;
+    x.text = `${fr ? sc.id + ' ' : ''}${sc.n} for ${nmSel}, ${fr ? 'at ' + ref : MONF[u] + ' 2026'}. ${o.note}${o.ties.length ? ` ${ok} of ${o.ties.length} tie-back check${o.ties.length === 1 ? '' : 's'} agree${ok < o.ties.length ? '; the difference is shown below' : ''}.` : ''}`;
     x.html = o.html + goto(fr ? 'finrep' : 'ifrs', fr ? 'Open in FINREP' : 'Open in IFRS statements');
     if (fr) S.fsup = sc.id; else S.isup = sc.id;
   } else if (r.intent === 'tm1') {
-    step('TM1', `Read TM1 Actual, Target and PY · ${m.join(', ')} · ${D.months[u]}`);
+    step('TM1', `Read TM1 Actual, Target and PY · ${nmSel} · ${D.months[u]}`);
     const v = (l, ver, ytd) => m.reduce((s, k) => s + (ytd ? sumM(D.tm1[k][ver][l], u) : D.tm1[k][ver][l][u]), 0), L = Object.keys(D.tm1Names);
     const rev = (ver, ytd) => ['NII_RETAIL', 'NII_PB', 'NII_OTH', 'FEE_RETAIL', 'WLT_INV', 'WLT_PB', 'WLT_INS'].reduce((s, l) => s + v(l, ver, ytd), 0), pbt = (ver, ytd) => L.reduce((s, l) => s + v(l, ver, ytd), 0);
-    x.text = `Management PBT for ${MONF[u]} 2026 is **$${f1(pbt('Actual'))}m** (${MKN[mkSel]}), ${sg(pbt('Actual') - pbt('Target'))}m against Target. Year to date it is $${f1(pbt('Actual', 1))}m, ${sg(pbt('Actual', 1) - pbt('Target', 1))}m against Target and ${sg(pbt('Actual', 1) - pbt('PY', 1))}m against last year. For the statutory view, ask for the IFRS P&L.`;
+    x.text = `Management PBT for ${MONF[u]} 2026 is **$${f1(pbt('Actual'))}m** (${nmSel}), ${sg(pbt('Actual') - pbt('Target'))}m against Target. Year to date it is $${f1(pbt('Actual', 1))}m, ${sg(pbt('Actual', 1) - pbt('Target', 1))}m against Target and ${sg(pbt('Actual', 1) - pbt('PY', 1))}m against last year. For the statutory view, ask for the IFRS P&L.`;
     const row = (n, f, b) => `<tr${tot(b)}><td class="l" style="white-space:normal;min-width:min(200px,40vw)">${esc(n)}</td>${[f('Actual'), f('Target'), f('Actual') - f('Target'), f('Actual', 1), f('Target', 1), f('Actual', 1) - f('Target', 1)].map((z, i) => `<td class="${z < -.05 ? 'neg' : ''}">${i % 3 === 2 ? sg(z) : f1(z)}</td>`).join('')}</tr>`;
     x.html = `<div class="scroll"><table class="t"><thead><tr><th>$m · TM1</th><th>${MON[u]} Actual</th><th>Target</th><th>vs Target</th><th>YTD Actual</th><th>YTD Target</th><th>vs Target</th></tr></thead><tbody>${L.map(l => row(D.tm1Names[l], (ver, y) => v(l, ver, y))).join('')}${row('Total revenue', rev, true)}${row('Profit before tax', pbt, true)}</tbody></table></div>${goto('overview', 'Open the overview')}`;
   } else if (r.intent === 'costs' || r.intent === 'journals') {
     const cs = D.cells.filter(k => m.includes(k.mk));
     if (r.intent === 'costs') {
-      step('Fusion', `Read Fusion cost detail by ${r.by.replace('_', ' ')} · ${m.join(', ')} · ${D.months[u]}`);
+      step('Fusion', `Read Fusion cost detail by ${r.by.replace('_', ' ')} · ${nmSel} · ${D.months[u]}`);
       const gp = {}; cs.forEach(k => { const key = r.by === 'cost_centre' ? k.cc + ' · ' + k.ccn : r.by === 'account' ? k.acct + ' · ' + k.an : k.cat; const o = gp[key] = gp[key] || [0, 0, 0]; o[0] += k.m[u]; o[1] += u ? k.m[u - 1] : 0; o[2] += sumM(k.m, u); });
       const rows = Object.entries(gp).sort((a, b) => b[1][0] - a[1][0]), T = rows.reduce((s, [, o]) => [s[0] + o[0], s[1] + o[1], s[2] + o[2]], [0, 0, 0]), top = rows.slice().sort((a, b) => Math.abs(b[1][0] - b[1][1]) - Math.abs(a[1][0] - a[1][1]))[0];
-      x.text = `Operating costs in Fusion for ${MONF[u]} 2026 are **$${f1(T[0])}m** (${MKN[mkSel]})${u ? `, ${sg(T[0] - T[1])}m on ${MONF[u - 1]}` : ''}; $${f1(T[2])}m year to date.${u && top ? ` The biggest mover is ${top[0]} (${sg(top[1][0] - top[1][1])}m).` : ''}`;
+      x.text = `Operating costs in Fusion for ${MONF[u]} 2026 are **$${f1(T[0])}m** (${nmSel})${u ? `, ${sg(T[0] - T[1])}m on ${MONF[u - 1]}` : ''}; $${f1(T[2])}m year to date.${u && top ? ` The biggest mover is ${top[0]} (${sg(top[1][0] - top[1][1])}m).` : ''}`;
       x.html = `<div class="scroll"><table class="t"><thead><tr><th>$m · Fusion</th><th>${MON[u]}</th><th>${u ? MON[u - 1] : '—'}</th><th>Change</th><th>YTD</th></tr></thead><tbody>${rows.slice(0, 25).map(([n, o]) => `<tr><td class="l" style="white-space:normal">${esc(n)}</td><td>${f1(o[0])}</td><td>${u ? f1(o[1]) : '—'}</td><td>${u ? sg(o[0] - o[1]) : '—'}</td><td>${f1(o[2])}</td></tr>`).join('')}<tr class="tot"><td class="l">Total</td><td>${f1(T[0])}</td><td>${u ? f1(T[1]) : '—'}</td><td>${u ? sg(T[0] - T[1]) : '—'}</td><td>${f1(T[2])}</td></tr></tbody></table></div>${goto('costs', 'Open cost detail')}`;
     } else {
-      step('Fusion', `Read the largest Fusion journal lines · ${m.join(', ')} · ${D.months[u]}`);
+      step('Fusion', `Read the largest Fusion journal lines · ${nmSel} · ${D.months[u]}`);
       const an = new Set(D.findings.cost_anomaly.map(f => f.reference)), js = D.journals.filter(j => m.includes(j[0]) && j[1] === D.months[u]).sort((a, b) => b[8] - a[8]).slice(0, 15);
-      x.text = `The ${js.length} largest Fusion journal lines for ${MONF[u]} 2026 (${MKN[mkSel]}).${js.some(j => an.has(j[3])) ? ' Lines flagged by the Cost anomaly agent are marked.' : ''}`;
+      x.text = `The ${js.length} largest Fusion journal lines for ${MONF[u]} 2026 (${nmSel}).${js.some(j => an.has(j[3])) ? ' Lines flagged by the Cost anomaly agent are marked.' : ''}`;
       x.html = `<div class="scroll"><table class="t"><thead><tr><th>Journal</th><th>Cost centre</th><th>Account</th><th>Supplier or source</th><th>$m</th></tr></thead><tbody>${js.map(j => `<tr class="${an.has(j[3]) ? 'flag' : ''}"><td class="l" style="white-space:nowrap">${esc(j[3])}</td><td class="l">${esc(j[2])}</td><td class="l">${esc(j[4])}</td><td class="l">${esc(j[5] || j[6])}</td><td>${j[8].toFixed(3)}</td></tr>`).join('')}</tbody></table></div>${goto('costs', 'Open cost detail')}`;
     }
   } else if (r.intent === 'products') {
     const pm = m.filter(k => free || (D.productSource[k] === 'HMI' ? ASK.on.HMI : ASK.on.BFA));
     if (!pm.length) { x.state = 'err'; x.err = `${m.map(k => D.productSource[k]).filter((v, i, a) => a.indexOf(v) === i).join(' and ')} is switched off above.`; return; }
-    x.route = `Product P&L → ${[...new Set(pm.map(k => D.productSource[k]))].join(' and ')} · ${MKN[mkSel]} · Jan to ${MON[u]} 2026`;
+    x.route = `Product P&L → ${[...new Set(pm.map(k => D.productSource[k]))].join(' and ')} · ${nmSel} · Jan to ${MON[u]} 2026`;
     pm.forEach(k => step(D.productSource[k] === 'HMI' ? 'HMI' : 'BFA', `Read ${D.productSource[k]} product P&L · ${k} · Jan to ${MON[u]} 2026`));
     const REV = ['NII_RETAIL', 'NII_PB', 'NII_OTH', 'FEE_RETAIL', 'WLT_INV', 'WLT_PB', 'WLT_INS'];
     const agg = {}; pm.forEach(k => Object.entries(D.products[k]).forEach(([p, L]) => { const o = agg[p] = agg[p] || {rev: 0, cost: 0, ecl: 0, pbt: 0, tgt: 0}; Object.entries(L).forEach(([l, vv]) => { const a = sumM(vv.Actual, u), tg = sumM(vv.Target, u); o.pbt += a; o.tgt += tg; if (REV.includes(l)) o.rev += a; else if (l === 'ECL') o.ecl += a; else o.cost += a; }); }));
@@ -2086,13 +2119,38 @@ function studioView() {
   ${design ? `<div class="dsd">${chat}<div id="dsPrev"></div></div>` : `<div class="dsd start">${tpls}${chat}</div>`}`;
 }
 
-const VIEWS = {studio: studioView, 'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
+function structureView() {
+  const O = D.org, u = S.mo, I = k => supIfrs(entM(k));
+  const live = b => b ? '<span class="pill p-ok">Live in the pilot</span>' : '<span class="pill p-grey">Release 2</span>';
+  const node = (lbl, sub, kids, b) => `<li><div class="tn"><b>${lbl}</b>${sub ? ` <span class="small">${sub}</span>` : ''}${b == null ? '' : ' ' + live(b)}</div>${kids ? `<ul>${kids.join('')}</ul>` : ''}</li>`;
+  const mgmt = node('Group', 'management view', O.businesses.map(b => node(b.id, esc(b.n), (b.id === 'CIB' ? ['HK', 'SG', 'UK', 'US'] : ['HK', 'SG', 'UK']).map(k => node(k === 'US' ? 'United States' : MKN[k], '')), b.live)));
+  const E = id => O.entities.find(e => e.id === id), en = id => { const e = E(id); return node(esc(e.n), `${esc(e.reg)} · ${esc(e.fw)}`, null, e.live); };
+  const legal = node('Group consolidated', 'IFRS and prudential consolidation', [node('Asia sub-group', '', ['HKB', 'SGB'].map(en)), node('UK holding', 'ring-fenced and non-ring-fenced banks kept apart', ['UKRB', 'UKNB'].map(en)), en('USB')]);
+  const ents = O.entities.map(e => `<tr><td class="l"><b>${esc(e.n)}</b></td><td>${e.geo === 'US' ? 'United States' : MKN[e.geo]}</td><td class="l" style="white-space:normal">${esc(e.reg)}</td><td class="l" style="white-space:normal">${esc(e.fw)}</td><td class="l" style="white-space:normal">${esc(e.biz.join(', '))}</td><td>${e.live ? f1(I(e.id).is('IS_PBT', 1, u)) : '—'}</td><td>${e.live ? f1(I(e.id).bs('BS_TA', u)) : '—'}</td></tr>`).join('');
+  const lv = O.levels.map(l => `<tr class="tot"><td class="l"><b>${esc(l.n)}</b></td><td colspan="4" class="l small" style="white-space:normal">${l.of.map(x => esc(E(x).n)).join(' + ')} − eliminations</td><td>${f1(I(l.id).is('IS_PBT', 1, u))}</td><td>${f1(I(l.id).bs('BS_TA', u))}</td></tr>`).join('');
+  return `<div class="vh"><div><h1>Legal entities and reporting structure</h1><p>Business reporting runs by business line and market (TM1, HMI, BFA). IFRS and FINREP run by legal entity and roll up through consolidation levels (Saracen). The booking table connects the two.</p></div>${CHIP.Saracen}</div>
+  <div class="grid2"><div class="card"><div class="ch"><div><h2>Business reporting</h2><div class="small">Business line × market · the Market selector on business and cost pages</div></div>${CHIP.TM1}</div><ul class="tree">${mgmt}</ul></div>
+  <div class="card"><div class="ch"><div><h2>External reporting</h2><div class="small">Legal entity → consolidation level · the Legal entity selector on IFRS and FINREP</div></div>${CHIP.Saracen}</div><ul class="tree">${legal}</ul></div></div>
+  <div class="card"><div class="ch"><div><h2>Legal entities</h2><div class="small">IFRS profit before tax YTD ${MON[u]} 2026 and total assets at month end, $m · IWPB activity booked in each entity</div></div></div>
+  <div class="scroll"><table class="t"><thead><tr><th class="l">Entity</th><th>Market</th><th class="l">Regulator</th><th class="l">Regulatory reporting</th><th class="l">Businesses booked</th><th>PBT</th><th>Total assets</th></tr></thead><tbody>${ents}${lv}</tbody></table></div>
+  <p class="small" style="margin:10px 0 0">FINREP is an EU framework kept by the PRA for UK banks. Hong Kong and Singapore file HKMA and MAS returns; FinSight shows them in FINREP format so the group can consolidate on one basis.</p></div>
+  <div style="display:flex;flex-direction:column;gap:20px"><div class="card"><div class="ch"><div><h2>Booking: business line to legal entity</h2><div class="small">Where each business line's activity is booked</div></div></div>
+  <div class="scroll"><table class="t"><thead><tr><th class="l">Business</th><th class="l">Market</th><th class="l">Lines</th><th class="l">Legal entity</th></tr></thead><tbody>${O.booking.map(([b, k, l, e]) => `<tr><td class="l">${b} ${b === 'CIB' ? '<span class="pill p-grey" style="font-size:11px">Release 2</span>' : ''}</td><td class="l">${k === 'US' ? 'United States' : MKN[k]}</td><td class="l" style="white-space:normal">${esc(l)}</td><td class="l">${esc(E(e).n)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="small" style="margin:10px 0 0">In the pilot the UK split uses the private bank share of UK revenue (${Math.round(O.uknbShare * 100)}%) for the non-ring-fenced bank's statements.</p></div>
+  <div class="card"><div class="ch"><div><h2>Intragroup transactions</h2><div class="small">Real in each entity's own accounts; eliminated on consolidation</div></div></div>
+  <div class="scroll"><table class="t"><thead><tr><th class="l">Transaction</th><th>Balance $m</th><th>Income YTD $m</th><th class="l">Eliminated at</th></tr></thead><tbody>${O.ic.map(t => `<tr><td class="l" style="white-space:normal">${esc(t.n)}</td><td>${t.kind === 'loan' ? f1(t.bal) : '—'}</td><td>${f1(t.income.slice(0, u + 1).reduce((a, b) => a + b, 0))}</td><td class="l">${t.lv.map(x => esc(O.levels.find(l => l.elim === x).n)).join(', ')}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+}
+const VIEWS = {structure: structureView, studio: studioView, 'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
 function render() {
   const h = location.hash.slice(1);
   const v = VIEWS[h] ? h : null;
   document.body.classList.toggle('in-app', !!v);
   if (!v) { setPresence('home'); if (h) { const el = document.getElementById(h); if (el) el.scrollIntoView(); } return; }
   document.querySelectorAll('.side a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  { const ext = EXT_V.includes(v), sel = $('#mk'), want = ext ? 'ent' : 'mk';
+    if (sel.dataset.kind !== want) { sel.dataset.kind = want; $('#mkL').textContent = ext ? 'Legal entity' : 'Market';
+      sel.innerHTML = ext ? `<optgroup label="Consolidated">${ENT_LEV().map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</optgroup><optgroup label="Legal entities">${ENT_ONE().map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</optgroup>` : Object.entries(MKN).map(([k, n]) => `<option value="${k}">${n}</option>`).join(''); }
+    sel.value = ext ? S.ent : S.mk; }
   $('#ctAll').textContent = allFindings().filter(needsAction).length || '';
   $('#ctRev').textContent = pkPacks().filter(p => p.status === 'review').length || '';
   $('#view').innerHTML = VIEWS[v]();
@@ -2107,7 +2165,7 @@ function render() {
 
 // ---------- events ----------
 $('#mo').innerHTML = MON.map((m, i) => `<option value="${i}" ${i === S.mo ? 'selected' : ''}>${m} 2026</option>`).join('');
-$('#mk').addEventListener('change', e => { S.mk = e.target.value; S.cat = S.cc = S.prod = null; render(); });
+$('#mk').addEventListener('change', e => { if (e.target.dataset.kind === 'ent') S.ent = e.target.value; else { S.mk = e.target.value; S.cat = S.cc = S.prod = null; } render(); });
 $('#mo').addEventListener('change', e => { S.mo = +e.target.value; render(); });
 $('#askF').addEventListener('submit', e => { e.preventDefault(); if (!VIEWS[location.hash.slice(1)]) location.hash = 'overview'; render(); });
 $('#ask').addEventListener('input', e => { S.q = e.target.value; render(); $('#ask').focus(); });
@@ -2170,7 +2228,7 @@ $('#view').addEventListener('click', e => {
   else if (b.dataset.ex) { askGo(b.dataset.ex); return; }
   else if (b.dataset.askclear) { if (ASK.ctl) ASK.ctl.abort(); ASK.ex = []; }
   else if (b.id === 'askStop') { if (ASK.ctl) ASK.ctl.abort(); return; }
-  else if (b.dataset.goto) { if (b.dataset.gst) { try { const g = JSON.parse(b.dataset.gst); ST.p = g.p; ST.from = ST_P[g.from] ? g.from : ST_P[g.p] ? g.p : ST.from; ST.v = stNorm(g.v); } catch (e) {} } S.mk = b.dataset.gmk; S.mo = +b.dataset.gmo; if (b.dataset.gfq) S.fq = b.dataset.gfq; S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; $('#mo').value = S.mo; location.hash = b.dataset.goto; return; }
+  else if (b.dataset.goto) { if (b.dataset.gst) { try { const g = JSON.parse(b.dataset.gst); ST.p = g.p; ST.from = ST_P[g.from] ? g.from : ST_P[g.p] ? g.p : ST.from; ST.v = stNorm(g.v); } catch (e) {} } S.mk = b.dataset.gmk; if (b.dataset.gent) S.ent = b.dataset.gent; S.mo = +b.dataset.gmo; if (b.dataset.gfq) S.fq = b.dataset.gfq; S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; $('#mo').value = S.mo; location.hash = b.dataset.goto; return; }
   else if (b.dataset.q) S.fq = b.dataset.q;
   else if (b.dataset.ft) S.ft = b.dataset.ft;
   else if ('cat' in b.dataset) { S.cat = b.dataset.cat || null; S.cc = null; }
