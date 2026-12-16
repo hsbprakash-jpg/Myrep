@@ -308,6 +308,26 @@ def ifrs_row(mk, meta, month, code, name, periodic, ytd, kind):
             "amount_periodic": round(periodic, 4), "amount_ytd": round(ytd, 4), "unit": unit}
 
 
+def finrep_pl(y):
+    """FINREP F 02.00 rows (label, YTD $m) from the YTD Saracen IFRS summary lines."""
+    return [
+        ("Interest income", y["IFRS_NII"] * 1.85),
+        ("(Interest expenses)", -y["IFRS_NII"] * 0.85),
+        ("Fee and commission income", y["IFRS_FEE"] * 1.15),
+        ("(Fee and commission expenses)", -y["IFRS_FEE"] * 0.15),
+        ("Gains or losses on financial assets and liabilities held for trading, net", y["IFRS_FVTPL"]),
+        ("Insurance service result", y["IFRS_INS"]),
+        ("Other operating income", y["IFRS_OOI"]),
+        ("TOTAL OPERATING INCOME, NET", y["IFRS_TOI"]),
+        ("(Administrative expenses) · (Staff expenses)", y["IFRS_STAFF"]),
+        ("(Administrative expenses) · (Other administrative expenses)", y["IFRS_GA"]),
+        ("(Depreciation)", y["IFRS_DA"]),
+        ("(Provisions or (-) reversal of provisions)", y["IFRS_OTHX"]),
+        ("(Impairment or (-) reversal of impairment on financial assets not measured at FVTPL)", y["IFRS_ECL"]),
+        ("PROFIT OR (-) LOSS BEFORE TAX FROM CONTINUING OPERATIONS", y["IFRS_PBT"]),
+    ]
+
+
 def build_finrep(ifrs_monthly):
     rows, prev = [], {}
     for mk, meta in MARKETS.items():
@@ -317,25 +337,7 @@ def build_finrep(ifrs_monthly):
             for m in months:
                 for k, x in ifrs_monthly[(mk, m)].items():
                     y[k] += x
-            nii = y["IFRS_NII"]
-            fees = y["IFRS_FEE"]
-            notable_x = y["IFRS_OTHX"]
-            p_and_l = [
-                ("Interest income", nii * 1.85),
-                ("(Interest expenses)", -nii * 0.85),
-                ("Fee and commission income", fees * 1.15),
-                ("(Fee and commission expenses)", -fees * 0.15),
-                ("Gains or losses on financial assets and liabilities held for trading, net", y["IFRS_FVTPL"]),
-                ("Insurance service result", y["IFRS_INS"]),
-                ("Other operating income", y["IFRS_OOI"]),
-                ("TOTAL OPERATING INCOME, NET", y["IFRS_TOI"]),
-                ("(Administrative expenses) · (Staff expenses)", y["IFRS_STAFF"]),
-                ("(Administrative expenses) · (Other administrative expenses)", y["IFRS_GA"]),
-                ("(Depreciation)", y["IFRS_DA"]),
-                ("(Provisions or (-) reversal of provisions)", notable_x),
-                ("(Impairment or (-) reversal of impairment on financial assets not measured at FVTPL)", y["IFRS_ECL"]),
-                ("PROFIT OR (-) LOSS BEFORE TAX FROM CONTINUING OPERATIONS", y["IFRS_PBT"]),
-            ]
+            p_and_l = finrep_pl(y)
             for label, amt in p_and_l:
                 rows.append(finrep_row(mk, meta, qm, q, "F 02.00", "", label, "010", "Current period", amt, "YTD"))
             bs, prev[mk] = FT.disclosures(mk, tm1_balance(mk, "loans", qm) * 1000, tm1_balance(mk, "dep", qm) * 1000, y, prev.get(mk), list(QUARTER_ENDS).index(qm))
