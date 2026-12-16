@@ -196,6 +196,25 @@ table.t td.l{text-align:left}
 .ax .aa{white-space:pre-wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.6}
 @media (min-width:1000px){.g-pk{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.g-lib{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
 @media (max-width:999px){.g-pk,.g-lib{grid-template-columns:minmax(0,1fr)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dsd{display:grid;gap:18px;align-items:start;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1100px){.dsd{grid-template-columns:minmax(340px,1fr) minmax(0,2.1fr)}.dsd.start{grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr)}.dsd .dsc{position:sticky;top:76px}}
+.dst{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:10px}
+.dstc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px;color:var(--ink);font:inherit;cursor:pointer}
+.dstc:hover,.dstc:focus-visible{border-color:var(--red)}.dstc svg{background:var(--soft);border-radius:8px;padding:8px;width:100%;height:76px;box-sizing:border-box}.dstc b{font-size:16px}
+.dsv{display:flex;flex-direction:column;gap:8px;margin-top:8px}.dsv>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dsc{display:flex;flex-direction:column;gap:10px}.dsh2{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}
+.dsav{flex:none;width:30px;height:30px;border-radius:15px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:14px}.dsav.big{width:40px;height:40px;border-radius:12px;font-size:18px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:4px;background:#2e7d32;margin-right:6px}.dot.run{background:var(--red)}.dot.ask{background:var(--warn)}
+.dsl2{display:flex;flex-direction:column;gap:12px;max-height:min(60vh,560px);overflow:auto;padding:2px}
+.dsm{display:flex;gap:10px;font-size:14.5px;line-height:1.5}.dsm p{margin:4px 0 0}.dsm.me{justify-content:flex-end}.dsm.me>div{background:var(--char);color:#fff;border-radius:12px 12px 2px 12px;padding:8px 12px;max-width:85%}
+.dsm.ai>div:last-child{background:var(--soft);border-radius:2px 12px 12px 12px;padding:10px 12px;min-width:0;flex:1}.dsm .dsn{font-weight:700;font-size:13px;display:flex;gap:6px;align-items:center}
+.dsst summary{cursor:pointer;font-size:13px;color:var(--sub);margin-top:4px}.dsst .steps{font-size:13px}
+.dsch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dsch button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;min-height:36px;padding:4px 12px;font:inherit;font-size:13.5px}.dsch button:hover{border-color:var(--red)}
+.dsf{display:flex;gap:8px;align-items:flex-end}.dsf textarea{flex:1;min-width:0;min-height:52px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--ink)}.dsf textarea:focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}.dsf .btn{padding:0 16px;font-size:18px}
+.dsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.dsw{min-width:0}.dsw.wide{grid-column:1/-1}.dsw[draggable=true]{cursor:grab}.dsw.drag{opacity:.4}.dsw.over{outline:2px dashed var(--red);outline-offset:2px}
+.dsph{min-height:90px;border-style:dashed;background:var(--soft)}.dsb{display:flex;gap:4px;align-items:center}.dsb button{width:32px;height:32px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;font:inherit}.dsb button:disabled{opacity:.35}.dsg{color:var(--sub);padding:0 4px;letter-spacing:-2px}
+
 .stf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 24px;margin-top:16px}
 .sl1{display:flex;flex-direction:column;gap:4px}.slh{display:flex;justify-content:space-between;gap:8px;font-size:14px}.slh output{font-weight:700;font-variant-numeric:tabular-nums}
 .sl1 input[type=range]{width:100%;min-height:32px;accent-color:var(--red)}
@@ -322,6 +341,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
       <a href="#stress" data-v="stress">Stress scenarios</a>
       <a href="#connections" data-v="connections">Connections</a>
       <div class="sl">Agentic workspace</div>
+      <a href="#studio" data-v="studio">Dashboard studio</a>
       <a href="#packs" data-v="packs">Request a pack</a>
       <a href="#review" data-v="review">Pack review<span class="ct" id="ctRev"></span></a>
       <a href="#library" data-v="library">Template library</a>
@@ -1710,7 +1730,230 @@ function stPinPrompt() {
   return parts.length ? 'Stress: ' + parts.join(', ') : 'Run the baseline stress';
 }
 
-const VIEWS = {'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
+// STUDIO
+// ---------- Dashboard studio: describe a dashboard, the designer agent builds it from certified metrics, refine it in words or by dragging ----------
+const DS_C = c => { const T = pkTm(c.m, c.u), g = k => ({a: T.y(MR_GROUP[k], 'Actual'), c: T.y(MR_GROUP[k], c.basis)}); return {T, g}; };
+const dsCw = b => b === 'PY' ? 'last year' : 'Target';
+const dsVar = (a, c) => `<span class="${a - c < -.05 ? 'neg' : ''}">${sg(a - c)}m</span>`;
+const dsAQ = (m, u) => { const ref = Object.keys(D.finrep.HK).sort().filter(q => +q.slice(5, 7) - 1 <= u).pop(); if (!ref) return null; const g = frv(ref, m);
+  const gross = g('F 18.00', 'Loans and advances', 'Gross carrying amount'), st = ['Stage 1', 'Stage 2', 'Stage 3'].reduce((t, x) => t + g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · ' + x), 0);
+  return {ref, npl: g('F 18.00', 'Loans and advances', 'Non-performing') / gross, s2: g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · Stage 2') / st}; };
+const WG = {
+  kpi: {n: 'Headline KPIs', src: ['TM1'], wide: 1, kw: /\bkpis?\b|headline|key (figures|metrics|numbers)|tiles/, r: c => { const {g} = DS_C(c);
+    const t = (l, k, hot) => { const x = g(k); return `<div class="kpi${hot ? ' hot' : ''}"><div class="l">${l}</div><div class="v">$${f1(x.a)}m</div><div class="d">${dsVar(x.a, x.c)} vs ${dsCw(c.basis)}</div></div>`; };
+    const r = g('rev'), o = g('opex'); return `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${t('PBT, YTD', 'pbt', 1)}${t('Revenue, YTD', 'rev')}${t('Operating costs, YTD', 'opex')}${t('ECL, YTD', 'ecl')}<div class="kpi"><div class="l">Cost to income</div><div class="v">${(-o.a / r.a * 100).toFixed(1)}%</div><div class="d">${dsCw(c.basis)} ${(-o.c / r.c * 100).toFixed(1)}%</div></div></div>`; }},
+  trend: {n: 'PBT by month', src: ['TM1'], kw: /trend|by month|monthly|over time|chart/, r: c => {
+    const sum = ver => MON.map((_, i) => c.m.reduce((s, k) => s + MR_GROUP.pbt.reduce((t, l) => t + D.tm1[k][ver][l][i], 0), 0));
+    const A = sum('Actual'), B = sum(c.basis), W = 560, H = 200, pl = 36, pb = 22, mx = Math.max(...A, ...B) * 1.1, mn = Math.min(0, ...A, ...B), bw = (W - pl) / 10, y = v => 8 + (H - 8 - pb) * (mx - v) / (mx - mn || 1);
+    let s = ''; for (let q = 0; q <= 2; q++) { const v = mn + (mx - mn) / 2 * q; s += `<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl - 5}" y="${y(v) + 4}" text-anchor="end" font-size="13" fill="var(--sub)">${Math.round(v)}</text>`; }
+    A.forEach((v, i) => { const x = pl + i * bw + bw * .2; s += `<rect x="${x}" y="${Math.min(y(v), y(0))}" width="${bw * .6}" height="${Math.abs(y(0) - y(v))}" rx="3" fill="${i <= c.u ? 'var(--ink)' : 'var(--line)'}"><title>${MON[i]} Actual ${f1(v)}, ${dsCw(c.basis)} ${f1(B[i])}</title></rect><text x="${x + bw * .3}" y="${H - 6}" text-anchor="middle" font-size="13" fill="var(--sub)">${MON[i]}</text>`; });
+    s += `<polyline fill="none" stroke="var(--red)" stroke-width="2.5" points="${B.map((v, i) => `${pl + i * bw + bw / 2},${y(v)}`).join(' ')}"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Profit before tax by month, actual bars against ${dsCw(c.basis)} line">${s}</svg><div class="small"><b style="color:var(--ink)">■</b> Actual &nbsp;<b style="color:var(--red)">—</b> ${dsCw(c.basis)} · $m</div>`; }},
+  pl: {n: 'Management P&L', src: ['TM1'], kw: /p ?& ?l|\bpnl\b|profit and loss|management account|income statement/, r: c => { const {g} = DS_C(c);
+    return `<div class="scroll"><table class="t"><thead><tr><th>$m, YTD</th><th>Actual</th><th>${c.basis === 'PY' ? 'Last year' : 'Target'}</th><th>Variance</th></tr></thead><tbody>${['nii', 'fee', 'wealth', 'rev', 'ecl', 'opex', 'pbt'].map(k => { const x = g(k); return `<tr${k === 'rev' || k === 'pbt' ? ' class="tot"' : ''}><td class="l">${GN[k]}</td><td>${f1(x.a)}</td><td>${f1(x.c)}</td><td>${dsVar(x.a, x.c)}</td></tr>`; }).join('')}</tbody></table></div>`; }},
+  market: {n: 'Results by market', src: ['TM1'], kw: /by market|by country|by region|market (split|table|breakdown|view)|countries|entities/, r: c => {
+    const rows = D.markets.filter(k => c.m.includes(k)).map(k => { const T = pkTm([k], c.u), v = (l, ver) => T.y(MR_GROUP[l], ver); return {k, rev: v('rev', 'Actual'), opex: v('opex', 'Actual'), pbt: v('pbt', 'Actual'), b: v('pbt', c.basis)}; });
+    return `<div class="scroll"><table class="t"><thead><tr><th>$m, YTD</th><th>Revenue</th><th>Costs</th><th>PBT</th><th>${c.basis === 'PY' ? 'vs PY' : 'vs Target'}</th></tr></thead><tbody>${rows.map(r => `<tr><td class="l">${MKN[r.k]}</td><td>${f1(r.rev)}</td><td>${f1(r.opex)}</td><td>${f1(r.pbt)}</td><td>${dsVar(r.pbt, r.b)}</td></tr>`).join('')}</tbody></table></div>`; }},
+  heat: {n: 'Year-to-date heatmap', src: ['TM1'], wide: 1, kw: /heat ?map/, r: c => {
+    const ks = ['nii', 'fee', 'wealth', 'ecl', 'opex', 'pbt'], ms = D.markets.filter(k => c.m.includes(k));
+    const cell = (k, l) => { const T = pkTm([k], c.u), a = T.y(MR_GROUP[l], 'Actual'), b = T.y(MR_GROUP[l], c.basis), p = b ? (a - b) / Math.abs(b) : 0, i = Math.min(1, Math.abs(p) / .15);
+      return `<td style="background:${p < 0 ? `rgba(219,0,17,${.1 + i * .5})` : `rgba(60,60,60,${.06 + i * .3})`}" title="${MKN[k]} ${GN[l]} ${sg(a - b)}m">${(p * 100 >= 0 ? '+' : '−') + Math.abs(p * 100).toFixed(1)}%</td>`; };
+    return `<div class="scroll"><table class="t"><thead><tr><th>YTD vs ${dsCw(c.basis)}</th>${ks.map(k => `<th>${GN[k]}</th>`).join('')}</tr></thead><tbody>${ms.map(k => `<tr><td class="l">${MKN[k]}</td>${ks.map(l => cell(k, l)).join('')}</tr>`).join('')}</tbody></table></div><div class="small">Red is behind ${dsCw(c.basis)}; darker means a bigger gap.</div>`; }},
+  cost: {n: 'Costs by cost type', src: ['Fusion'], kw: /cost type|cost categor|\bcosts?\b(?! cent)|opex|expense|spend/, r: c => {
+    const cat = {}; D.cells.filter(x => c.m.includes(x.mk)).forEach(x => { const o = cat[x.cat] = cat[x.cat] || {y: 0, m: 0, p: 0}; o.y += sumM(x.m, c.u); o.m += x.m[c.u]; o.p += c.u ? x.m[c.u - 1] : 0; });
+    const rows = Object.entries(cat).sort((a, b) => b[1].y - a[1].y);
+    return `<div class="scroll"><table class="t"><thead><tr><th>$m</th><th>${MON[c.u]}</th><th>vs ${c.u ? MON[c.u - 1] : '—'}</th><th>YTD</th></tr></thead><tbody>${rows.map(([k, o]) => `<tr><td class="l">${esc(k)}</td><td>${f1(o.m)}</td><td class="${o.m - o.p > .05 ? 'neg' : ''}">${c.u ? sg(o.m - o.p) : '—'}</td><td>${f1(o.y)}</td></tr>`).join('')}</tbody></table></div>`; }},
+  cc: {n: 'Top cost centres', src: ['Fusion'], kw: /cost cent|\bccs?\b/, r: c => {
+    const cc = {}; D.cells.filter(x => c.m.includes(x.mk)).forEach(x => { const o = cc[x.cc] = cc[x.cc] || {n: x.ccn, y: 0, m: 0}; o.y += sumM(x.m, c.u); o.m += x.m[c.u]; });
+    return `<div class="scroll"><table class="t"><thead><tr><th>Cost centre</th><th>${MON[c.u]}</th><th>YTD, $m</th></tr></thead><tbody>${Object.entries(cc).sort((a, b) => b[1].y - a[1].y).slice(0, 6).map(([k, o]) => `<tr><td class="l" style="white-space:normal">${esc(k)}<br><span class="small">${esc(o.n)}</span></td><td>${f1(o.m)}</td><td>${f1(o.y)}</td></tr>`).join('')}</tbody></table></div>`; }},
+  prod: {n: 'Product performance', src: ['HMI', 'BFA'], kw: /product|\bhmi\b|\bbfa\b|mortgage|card/, r: c => {
+    const P = prodAgg(c.u, c.m).map(x => ({...x, d: x.pbt - x.tgt})).sort((a, b) => b.d - a.d), pick = P.slice(0, 3).concat(P.length > 3 ? P.slice(-3) : []);
+    return `<div class="scroll"><table class="t"><thead><tr><th>Product, YTD $m</th><th>PBT</th><th>vs Target</th></tr></thead><tbody>${pick.map((x, i) => `<tr${i === 3 ? ' style="border-top:2px solid var(--line)"' : ''}><td class="l">${esc(D.productNames[x.code] || x.code)}</td><td>${f1(x.pbt)}</td><td>${dsVar(x.pbt, x.tgt)}</td></tr>`).join('')}</tbody></table></div><div class="small">Three furthest ahead of Target, then three furthest behind. Product splits from HMI (Hong Kong) and BFA (Singapore, UK).</div>`; }},
+  ifrs: {n: 'IFRS headline', src: ['Saracen'], kw: /ifrs|statutory|saracen|balance sheet|total assets/, r: c => {
+    const P = D.ifrsPrimary, is = (k2, i) => c.m.reduce((s, k) => s + P[k].is[k2][0][i], 0), bs = (k2, i) => c.m.reduce((s, k) => s + P[k].bs[k2][i], 0), pat = MON.map((_, i) => is('IS_PAT', i));
+    return `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div class="kpi"><div class="l">Profit for the period, YTD</div><div class="v">$${f1(sumM(pat, c.u))}m</div><div class="d">${MON[c.u]} ${f1(pat[c.u])}m</div></div><div class="kpi"><div class="l">Total assets</div><div class="v">$${(bs('BS_TA', c.u) / 1000).toFixed(1)}bn</div><div class="d">${MON[c.u]} month end</div></div><div class="kpi"><div class="l">Equity to assets</div><div class="v">${(bs('BS_TE', c.u) / bs('BS_TA', c.u) * 100).toFixed(1)}%</div><div class="d">Saracen balance sheet</div></div></div>`; }},
+  aq: {n: 'Asset quality', src: ['Saracen'], kw: /asset quality|\bnpls?\b|non.?perform|stage ?2|finrep|credit quality|impair/, r: c => {
+    const all = dsAQ(c.m, c.u); if (!all) return '<p class="small">The first FINREP quarter end is March 2026; pick a later month.</p>';
+    const rows = D.markets.filter(k => c.m.includes(k)).map(k => ({k, ...dsAQ([k], c.u)}));
+    return `<div class="small" style="margin-bottom:6px">FINREP at ${QN[all.ref]} · loans and advances</div><div class="scroll"><table class="t"><thead><tr><th>Market</th><th>Non-performing ratio</th><th>Stage 2 share</th></tr></thead><tbody>${rows.map(r => `<tr><td class="l">${MKN[r.k]}</td><td>${(r.npl * 100).toFixed(2)}%</td><td>${(r.s2 * 100).toFixed(1)}%</td></tr>`).join('')}${rows.length > 1 ? `<tr class="tot"><td class="l">${MKN[c.mk]}</td><td>${(all.npl * 100).toFixed(2)}%</td><td>${(all.s2 * 100).toFixed(1)}%</td></tr>` : ''}</tbody></table></div>`; }},
+  stress: {n: 'Stress results', src: ['TM1', 'Saracen'], kw: /stress|scenario|benchmark|severe/, r: c => {
+    const rows = ST_BM.map(k => ({k, R: stCalc(c.mk, ST_P[k].v)})).sort((a, b) => (a.R.str - a.R.base) - (b.R.str - b.R.base)).slice(0, 4);
+    return `<div class="small" style="margin-bottom:6px">Next 12 months · baseline PBT $${f1(rows[0].R.base)}m · published benchmarks stored in FinSight</div><div class="scroll"><table class="t"><thead><tr><th>Scenario</th><th>PBT</th><th>Impact</th><th>Equity</th></tr></thead><tbody>${rows.map(r => `<tr><td class="l" style="white-space:normal">${esc(ST_P[r.k].n)}</td><td>${f1(r.R.str)}</td><td class="${r.R.str - r.R.base < -.05 ? 'neg' : ''}">${sg(r.R.str - r.R.base)}</td><td class="${r.R.deq < -.05 ? 'neg' : ''}">${pcs(r.R.deq / r.R.eqty)}</td></tr>`).join('')}</tbody></table></div>`; }},
+  checks: {n: 'Controls and findings', src: ['Agents'], kw: /check|control|finding|reconcil|exception|issue/, r: c => {
+    const p = period(c.u), fs = allFindings().filter(x => c.m.includes(x.market) && String(x.period || '').slice(0, 7) <= p), open = fs.filter(needsAction);
+    const chk = D.ifrsChecks.filter(x => c.m.includes(x.market) && x.period === p), bad = chk.filter(x => x.status !== 'pass');
+    return `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div class="kpi${open.length ? ' hot' : ''}"><div class="l">Waiting for a person</div><div class="v">${open.length}</div><div class="d">of ${fs.length} agent findings</div></div><div class="kpi"><div class="l">IFRS checks, ${MON[c.u]}</div><div class="v">${chk.length - bad.length} of ${chk.length}</div><div class="d">pass</div></div></div>${open.slice(0, 3).map(x => `<div class="small" style="margin-top:8px">• ${esc(x.market)} ${esc(String(x.period).slice(0, 7))} · ${esc(AGN[x.agent] || x.agent)}: ${esc(String(x.explanation || x.type || '').slice(0, 110))}</div>`).join('')}`; }},
+  comm: {n: 'Commentary', src: ['Agents'], wide: 1, kw: /comment|narrative|insight|story|explain/, r: c => { const {g} = DS_C(c), cw = dsCw(c.basis);
+    const d = ['nii', 'fee', 'wealth', 'ecl', 'opex'].map(k => { const x = g(k); return {k, v: x.a - x.c}; }).sort((a, b) => b.v - a.v), pb = g('pbt'), aq = dsAQ(c.m, c.u);
+    const cat = {}; D.cells.filter(x => c.m.includes(x.mk)).forEach(x => { cat[x.cat] = (cat[x.cat] || 0) + x.m[c.u] - (c.u ? x.m[c.u - 1] : 0); }); const mv = Object.entries(cat).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+    return `<p style="margin:0;line-height:1.6">${MKN[c.mk]} profit before tax is <b>$${f1(pb.a)}m</b> for the year to ${MONF[c.u]}, ${sg(pb.a - pb.c)}m ${pb.a >= pb.c ? 'ahead of' : 'behind'} ${cw}. ${d[0].v > 0 ? `${GN[d[0].k]} ${/s$/.test(GN[d[0].k]) ? 'lead' : 'leads'} (${sg(d[0].v)}m)` : 'No line is ahead'}${d[4].v < 0 ? `, while ${GN[d[4].k].toLowerCase()} ${/s$/.test(GN[d[4].k]) ? 'are' : 'is'} the biggest drag (${sg(d[4].v)}m)` : ''}. ${c.u && mv ? `In ${MONF[c.u]}, the biggest cost mover is ${esc(mv[0]).toLowerCase()} (${sg(mv[1])}m on ${MONF[c.u - 1]}). ` : ''}${aq ? `Non-performing loans are ${(aq.npl * 100).toFixed(2)}% of loans at ${QN[aq.ref]}.` : ''}</p><div class="small" style="margin-top:6px">Written by the Commentary agent from the figures above.</div>`; }}
+};
+const DT = [
+  {id: 'results', n: 'Results pack', tag: 'Pack', kw: /results|month.?end|monthly pack/, d: 'Monthly results for the market you choose: headline KPIs, results by market, the year-to-date heatmap, the profit trend and commentary.', w: ['kpi', 'market', 'heat', 'trend', 'comm']},
+  {id: 'exec', n: 'Executive summary', tag: 'Template', kw: /\bexec|\bexco\b|\bboard\b|\bcfo\b|summary|leadership/, d: 'One page for ExCo: KPIs, the management P&L, asset quality, stress results and commentary.', w: ['kpi', 'pl', 'aq', 'stress', 'comm']},
+  {id: 'cost', n: 'Cost review', tag: 'Template', kw: /cost (review|pack|dashboard|analysis|breakdown|overview)/, d: 'Where the money goes: costs by type and the top cost centres from Fusion, against the TM1 results by market.', w: ['kpi', 'cost', 'cc', 'market', 'comm']},
+  {id: 'kpi', n: 'KPI scorecard', tag: 'Template', kw: /scorecard/, d: 'Management, statutory and regulatory measures side by side, with the agents’ open checks.', w: ['kpi', 'ifrs', 'aq', 'checks']},
+  {id: 'prod', n: 'Product performance', tag: 'Template', kw: /product (performance|dashboard|review|pack)/, d: 'Products furthest ahead of and behind Target from HMI and BFA, with the P&L and markets.', w: ['prod', 'pl', 'market', 'comm']},
+  {id: 'risk', n: 'Risk and stress', tag: 'Template', kw: /\brisk\b|stress (dashboard|overview|review|pack)/, d: 'Asset quality from FINREP, published stress benchmarks and the control findings.', w: ['aq', 'stress', 'checks', 'comm']}
+];
+const DT_PRI = ['cost', 'prod', 'risk', 'kpi', 'exec', 'results'];
+const dsThumb = id => { const b = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${f}"/>`, R = 'var(--red)', G = 'var(--line)', K = 'var(--ink)';
+  const L = {results: b(0, 0, 120, 6, R) + [0, 1, 2, 3].map(i => b(i * 31, 10, 27, 14, G)).join('') + [0, 1, 2, 3, 4, 5].map(i => b(8 + i * 18, 52 - (i % 3 + 1) * 7, 8, (i % 3 + 1) * 7, i % 2 ? R : K)).join(''),
+    exec: b(0, 0, 120, 6, R) + [0, 1, 2, 3, 4, 5].map(i => b(0, 12 + i * 7, 120, 4, i % 2 ? G : 'var(--soft)')).join(''),
+    cost: [0, 1, 2].map(i => b(0, 4 + i * 9, 30 + i * 12, 5, i === 1 ? R : K)).join('') + [0, 1, 2, 3].map(i => b(60, 4 + i * 9, 60, 5, G)).join('') + b(0, 44, 120, 8, G),
+    kpi: [0, 1, 2, 3, 4, 5, 6, 7].map(i => b((i % 4) * 31, Math.floor(i / 4) * 26, 27, 22, i === 1 || i === 6 ? R : G)).join(''),
+    prod: [0, 1, 2, 3, 4].map(i => b(0, i * 11, 110 - i * 18, 7, i > 2 ? R : K)).join(''),
+    risk: b(0, 0, 54, 50, G) + `<polyline points="62,44 76,30 90,36 104,12 120,20" fill="none" stroke="${R}" stroke-width="3"/>`};
+  return `<svg viewBox="0 0 120 52" width="120" height="52" aria-hidden="true">${L[id] || L.results}</svg>`; };
+
+const DS = {w: [], mk: null, mo: null, basis: null, title: '', tpl: null, msgs: [], ask: null, draft: '', busy: false, timers: [], saved: [], drag: null, note: ''};
+try { DS.saved = JSON.parse(localStorage.getItem('fs-studio') || '[]'); } catch (e) {}
+const DS_HELLO = {who: 'ai', text: 'Pick a template, or describe the dashboard you need, for example "Cost review for the UK, September, vs last year". I build it only from certified FinSight metrics and show you a preview before anything is saved.'};
+if (!DS.msgs.length) DS.msgs.push(DS_HELLO);
+function dsParse(q) {
+  const t = ' ' + q.toLowerCase().replace(/[’']/g, '').replace(/bank of england/g, 'boe').replace(/\s+/g, ' ') + ' ', o = {add: [], rm: [], mv: []};
+  o.mk = /hong ?kong|\bhk\b/.test(t) ? 'HK' : /singapore|\bsg\b/.test(t) ? 'SG' : /\buk\b|united kingdom|britain/.test(t) ? 'UK' : /all markets|\btotal\b|\bgroup\b|\biwpb\b|consolidated|every market/.test(t) ? 'ALL' : null;
+  const nm = t.match(/\b(january|february|march|april|may|june|july|august|september|sept|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)\b/);
+  if (nm) { const i = MONW.indexOf(nm[1].slice(0, 3)); if (i > 9) o.moErr = `The pilot data runs to October 2026, so ${MONF[i]} is not available yet.`; else o.mo = i; }
+  if (/latest|this month|current month/.test(t) && o.mo == null) o.mo = 9;
+  o.basis = /last year|prior year|\bpy\b|year on year|\byoy\b/.test(t) ? 'PY' : /target|budget|\bplan\b/.test(t) ? 'Target' : null;
+  const ti = q.match(/(?:call it|rename (?:it )?(?:to )?|title it|name it)\s*["“']?([^"”']{2,60})["”']?\s*$/i); if (ti) o.title = ti[1].trim();
+  o.reset = /start (over|again)|\breset\b|new dashboard|back to templates/.test(t);
+  o.save = /\bsave\b/.test(t); o.exp = /export|download/.test(t);
+  if (!ti) t.split(/,|;|\band then\b|\bthen\b|\balso\b|\band\b(?= (?:add|remove|drop|delete|hide|move|put|show|include))/).forEach(cl => {
+    const ids = Object.keys(WG).filter(k => WG[k].kw.test(cl) && !(k === 'cost' && WG.cc.kw.test(cl) && !/cost type/.test(cl)));
+    if (!ids.length) return;
+    if (/\b(remove|drop|delete|hide|take out|get rid|without|no more|lose)\b/.test(cl)) o.rm.push(...ids);
+    else if (/\b(move|put|place|bring|push)\b/.test(cl)) { const dir = /top|first|start|up\b|higher/.test(cl) ? (/top|first|start/.test(cl) ? 'top' : 'up') : /bottom|last|end|down\b|lower/.test(cl) ? (/bottom|last|end/.test(cl) ? 'bottom' : 'down') : null; if (dir) ids.forEach(id => o.mv.push({id, dir})); }
+    else o.add.push(...ids);
+  });
+  o.tpl = DT_PRI.map(id => DT.find(d => d.id === id)).find(d => d.kw.test(t)) || null;
+  return o;
+}
+const dsSrc = () => [...new Set(DS.w.flatMap(k => WG[k].src))];
+const dsList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+function dsAskNext() {
+  if (!DS.mk) return {ask: 'mk', text: 'Which market should it cover?', chips: ['IWPB total', 'Hong Kong', 'Singapore', 'UK']};
+  if (DS.mo == null) return {ask: 'mo', text: 'Which month? The pilot data runs from January to October 2026.', chips: ['October 2026', 'September 2026', 'June 2026', 'March 2026']};
+  if (!DS.basis) return {ask: 'basis', text: `Compare ${MKN[DS.mk]} against Target or against last year?`, chips: ['Target', 'Last year']};
+  return null;
+}
+function dsReply(q) {
+  const p = dsParse(q), steps = [], had = DS.w.length > 0; let text = '', chips = null;
+  if (p.reset) { dsReset(); return null; }
+  steps.push(['Read your request', 'Planner']);
+  if (p.moErr) return {steps, text: p.moErr + ' Pick a month from January to October 2026.', chips: ['October 2026', 'September 2026']};
+  const changed = [];
+  if (p.mk && p.mk !== DS.mk) { if (had) changed.push(`switched to ${MKN[p.mk]}`); DS.mk = p.mk; }
+  if (p.mo != null && p.mo !== DS.mo) { if (had) changed.push(`moved to ${MONF[p.mo]} 2026`); DS.mo = p.mo; }
+  if (p.basis && p.basis !== DS.basis) { if (had) changed.push(`now compared with ${dsCw(p.basis)}`); DS.basis = p.basis; }
+  if (!had && !DS.tpl) {
+    const ex = [...new Set(p.add)];
+    DS.tpl = p.tpl ? p.tpl.id : ex.length ? 'custom' : DS.ask ? null : 'results';
+    if (DS.tpl) {
+      const base = p.tpl ? p.tpl.w.slice() : ex.length > 1 ? [] : DT[0].w.slice();
+      DS.w = [...new Set(base.concat(ex))]; if (!DS.w.includes('kpi') && DS.tpl === 'custom') DS.w.unshift('kpi');
+      DS.title = p.title || (p.tpl ? p.tpl.n : ex.length > 1 ? 'Custom dashboard' : DT[0].n);
+      steps.push([`Checked ${DT.length} certified templates: ${p.tpl ? 'best match ' + p.tpl.n : ex.length > 1 ? 'none fits, so a custom layout' : 'closest is Results pack'}`, 'Planner']);
+      steps.push([`Matched ${DS.w.length} metrics in the catalogue: ${DS.w.map(k => WG[k].n).join(', ')}`, 'Context']);
+    }
+  } else if (had) {
+    p.add.filter(k => !DS.w.includes(k)).forEach(k => { DS.w.push(k); changed.push('added ' + WG[k].n); });
+    p.rm.filter(k => DS.w.includes(k)).forEach(k => { DS.w = DS.w.filter(x => x !== k); changed.push('removed ' + WG[k].n); });
+    p.mv.filter(m => DS.w.includes(m.id)).forEach(m => { dsMove(m.id, m.dir); changed.push(`moved ${WG[m.id].n} ${m.dir === 'top' ? 'to the top' : m.dir === 'bottom' ? 'to the bottom' : m.dir}`); });
+    p.add.filter(k => DS.w.includes(k) && !changed.some(c => c.includes(WG[k].n))).forEach(k => changed.push(WG[k].n + ' is already on it'));
+    if (p.title) { DS.title = p.title; changed.push(`renamed it "${p.title}"`); }
+  }
+  const nx = DS.tpl ? dsAskNext() : null;
+  if (!DS.tpl) { DS.ask = null; return {steps, text: 'I could not tell what the dashboard should show. Pick a template on the left, or name what you want on it, for example "costs by cost type, top cost centres and asset quality for Singapore".', chips: ['Results pack for the IWPB total, October', 'Cost review for the UK', 'Risk and stress for Hong Kong']}; }
+  if (nx) { DS.ask = nx.ask; steps.push(['Resolved what it can; one detail is missing', 'Context']); return {steps, text: (had ? '' : `I will build "${DS.title}" with ${dsList(DS.w.map(k => WG[k].n))}. `) + nx.text, chips: nx.chips}; }
+  const first = DS.ask !== undefined && DS.built !== true; DS.ask = null;
+  if (!DS.built) {
+    DS.built = true;
+    steps.push([`Resolved ${MKN[DS.mk]}, year to ${MONF[DS.mo]} 2026, against ${dsCw(DS.basis)}`, 'Context']);
+    steps.push([`Built the preview from ${dsList(dsSrc().filter(s => s !== 'Agents'))}`, 'Execution']);
+    steps.push(['Ran control checks: subtotals tie, data fresh, entitlements allow ' + MKN[DS.mk], 'Control']);
+    text = `Here is "${DS.title}" for ${MKN[DS.mk]}, ${MONF[DS.mo]} 2026, against ${dsCw(DS.basis)}: ${DS.w.length} widgets. Refine it in your own words, like "add top cost centres", "remove the heatmap", "move commentary to the top" or "switch to Singapore", or drag the widgets. Nothing is saved until you choose Save.`;
+    chips = ['Add top cost centres', 'Move commentary to the top', 'Compare with last year'];
+  } else if (changed.length) {
+    steps.push(['Updated the layout and re-ran the metrics', 'Execution']);
+    text = 'Done: ' + changed.join('; ') + '.';
+  } else if (p.save || p.exp) { text = ''; }
+  else { text = `I did not find a change in that. I can add or remove any of these: ${Object.values(WG).map(w => w.n).join(', ')}. I can also move a widget, switch market, month or comparison, or rename the dashboard.`; }
+  if (p.save) { dsSave(); text += (text ? ' ' : '') + 'Saved to My dashboards on this device.'; }
+  if (p.exp) { dsExport(); text += (text ? ' ' : '') + 'Exported as an HTML file.'; }
+  void first;
+  return {steps, text, chips};
+}
+function dsMove(id, dir) { const i = DS.w.indexOf(id); if (i < 0) return; DS.w.splice(i, 1); const j = dir === 'top' ? 0 : dir === 'bottom' ? DS.w.length : dir === 'up' ? Math.max(0, i - 1) : Math.min(DS.w.length, i + 1); DS.w.splice(j, 0, id); }
+function dsReset() { DS.timers.forEach(clearTimeout); Object.assign(DS, {w: [], mk: null, mo: null, basis: null, title: '', tpl: null, msgs: [DS_HELLO], ask: null, busy: false, built: false, timers: [], note: ''}); render(); }
+function dsSend(q) {
+  q = (q || DS.draft || '').trim(); if (!q || DS.busy) return;
+  DS.msgs.push({who: 'me', text: q}); DS.draft = ''; { const bx = $('#dsBox'); if (bx) bx.value = ''; }
+  const wasBuilt = DS.w.length > 0, r = dsReply(q); if (!r) return;
+  const m = {who: 'ai', steps: r.steps, shown: 0, text: r.text, chips: r.chips, think: true}; DS.msgs.push(m); DS.busy = true;
+  const wasDesign = location.hash === '#studio' && document.getElementById('dsPrev'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fin = () => { m.think = false; m.shown = m.steps.length; DS.busy = false; if (!wasBuilt && DS.w.length || !wasDesign && DS.w.length) render(); else dsPaint(); const b = $('#dsBox'); if (b) b.focus(); };
+  if (reduce) { fin(); return; }
+  if (!wasDesign && DS.w.length) render(); else dsPaint();
+  m.steps.forEach((_, i) => DS.timers.push(setTimeout(() => { m.shown = i + 1; dsPaint(); }, 280 * (i + 1))));
+  DS.timers.push(setTimeout(fin, 280 * (m.steps.length + 1)));
+}
+function dsCtx() { return {mk: DS.mk, m: DS.mk === 'ALL' ? D.markets : [DS.mk], u: DS.mo, basis: DS.basis}; }
+function dsWidget(k, i, n, ctx, ro) {
+  const w = WG[k]; let body; try { body = w.r(ctx); } catch (e) { body = '<p class="small neg">This widget could not be built for this selection.</p>'; }
+  return `<div class="card dsw${w.wide ? ' wide' : ''}" ${ro ? '' : `draggable="true" data-dsw="${k}"`}><div class="ch"><div><h2>${esc(w.n)}</h2><div class="small">${w.src.map(s => CHIP[s] || `<span class="chip p-dark">${s === 'Agents' ? 'Agent' : esc(s)}</span>`).join(' ')}</div></div>${ro ? '' : `<div class="dsb"><span class="dsg" aria-hidden="true" title="Drag to move">⋮⋮</span><button type="button" data-dsmv="${k}" data-dir="up" aria-label="Move ${esc(w.n)} up" ${i ? '' : 'disabled'}>↑</button><button type="button" data-dsmv="${k}" data-dir="down" aria-label="Move ${esc(w.n)} down" ${i < n - 1 ? '' : 'disabled'}>↓</button><button type="button" data-dsrm="${k}" aria-label="Remove ${esc(w.n)}">✕</button></div>`}</div>${body}</div>`;
+}
+function dsPrevHtml() {
+  if (!DS.w.length) return '';
+  const ready = DS.built && !DS.ask, ctx = ready ? dsCtx() : null;
+  const head = `<div class="ch"><div><h2 style="font-size:22px">${esc(DS.title)}</h2><div class="small">${ready ? `${MKN[DS.mk]} · year to ${MONF[DS.mo]} 2026 · vs ${dsCw(DS.basis)} · ${dsList(dsSrc().map(s => s === 'Agents' ? 'agents' : s))}` : 'Waiting for your answer before building'}</div></div>${ready ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn red" data-dssave="1">${DS.note === 'saved' ? 'Saved ✓' : 'Save'}</button><button type="button" class="btn line" data-dsexp="1">Export HTML</button></div>` : ''}</div>`;
+  if (!ready) return `<div class="card">${head}<div class="dsgrid">${DS.w.map(k => `<div class="card dsw dsph${WG[k].wide ? ' wide' : ''}"><h2>${esc(WG[k].n)}</h2><div class="small">${WG[k].src.join(', ')}</div></div>`).join('')}</div></div>`;
+  const spare = Object.keys(WG).filter(k => !DS.w.includes(k));
+  return `<div class="card">${head}<div class="small" style="margin:-4px 0 10px">Preview · drag a widget, or use its arrows, to reorder. ${DS.note && DS.note !== 'saved' ? `<b>${esc(DS.note)}</b>` : ''}</div>
+  <div class="dsgrid" id="dsGrid">${DS.w.map((k, i) => dsWidget(k, i, DS.w.length, ctx)).join('')}</div>
+  ${spare.length ? `<div class="small" style="margin:14px 0 6px;font-weight:600">Add a widget</div><div class="asex">${spare.map(k => `<button type="button" data-dsadd="${k}">+ ${esc(WG[k].n)}</button>`).join('')}</div>` : ''}</div>`;
+}
+function dsChatHtml() {
+  return DS.msgs.map((m, i) => m.who === 'me' ? `<div class="dsm me"><div>${esc(m.text)}</div></div>` : `<div class="dsm ai"><div class="dsav" aria-hidden="true">◆</div><div><div class="dsn">Dashboard designer <span class="chip p-red">Agent</span></div>
+    ${m.steps && m.steps.length ? `<details class="dsst"${m.think ? ' open' : ''}><summary>${m.think ? `Working · step ${Math.min(m.shown + 1, m.steps.length)} of ${m.steps.length}` : `${m.steps.length} step${m.steps.length > 1 ? 's' : ''} completed`}</summary><div class="steps" style="margin-top:8px">${m.steps.map((s, j) => `<div class="${j < m.shown ? 'done' : j === m.shown && m.think ? 'run' : ''}"><i>${j < m.shown ? '✓' : '…'}</i><span>${esc(s[0])} <span class="small">· ${esc(s[1])}</span></span></div>`).join('')}</div></details>` : ''}
+    ${m.think ? '' : `${m.text ? `<p>${esc(m.text)}</p>` : ''}${m.chips && i === DS.msgs.length - 1 ? `<div class="dsch">${m.chips.map(c => `<button type="button" data-dsa="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}`}</div></div>`).join('');
+}
+function dsPaint() {
+  const c = $('#dsChat'); if (c) { c.innerHTML = dsChatHtml(); c.scrollTop = c.scrollHeight; }
+  const p = $('#dsPrev'); if (p) p.innerHTML = dsPrevHtml();
+  const s = $('#dsStat'); if (s) s.innerHTML = DS.busy ? '<i class="dot run"></i>Working' : DS.ask ? '<i class="dot ask"></i>Waiting for your answer' : '<i class="dot"></i>Ready · certified metrics only';
+  const g = $('#dsGo'); if (g) g.disabled = DS.busy;
+}
+function dsSave() {
+  if (!DS.built || DS.ask) return;
+  const doc = {id: 'd' + Date.now(), title: DS.title, w: DS.w.slice(), mk: DS.mk, mo: DS.mo, basis: DS.basis, at: Date.now()};
+  DS.saved = DS.saved.filter(x => x.title !== doc.title).concat(doc); try { localStorage.setItem('fs-studio', JSON.stringify(DS.saved)); } catch (e) {}
+  DS.note = 'saved';
+}
+function dsOpen(id) { const d = DS.saved.find(x => x.id === id); if (!d) return; dsReset(); Object.assign(DS, {w: d.w.slice(), mk: d.mk, mo: d.mo, basis: d.basis, title: d.title, tpl: 'saved', built: true}); DS.msgs.push({who: 'ai', text: `Opened "${d.title}". Ask for any change, or drag the widgets.`, chips: ['Switch to the latest month', 'Add commentary']}); render(); }
+function dsExport() {
+  if (!DS.built || DS.ask) return;
+  const ctx = dsCtx(), css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(DS.title)}</title><style>${css}\nbody{padding:24px;background:var(--bg)}.dsb{display:none}</style></head><body><h1 style="font-size:28px;margin:0 0 4px">${esc(DS.title)}</h1><p class="small" style="margin:0 0 16px">${MKN[DS.mk]} · year to ${MONF[DS.mo]} 2026 · vs ${dsCw(DS.basis)} · FinSight synthetic pilot data · exported ${new Date().toLocaleDateString('en-GB')}</p><div class="dsgrid">${DS.w.map((k, i) => dsWidget(k, i, DS.w.length, ctx, true)).join('')}</div></body></html>`;
+  const filename = 'finsight-' + DS.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.html';
+  const plain = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], {type: 'text/html'})); a.download = filename; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0); };
+  if (window.FS_OFFLINE || !window.claude) { plain(); return; }
+  claudeUse('downloads').then(dl => dl ? dl.save({filename, data: html}) : Promise.reject(new Error('unavailable'))).catch(e => { if (e && e.message === 'unavailable') plain(); else if (!(e && /cancel|declin|abort/i.test(String(e.code || e.message)))) { DS.note = 'The file could not be saved here. Open FinSight.html on your computer to export.'; dsPaint(); } });
+}
+function studioView() {
+  const design = DS.w.length > 0;
+  const chat = `<div class="card dsc"><div class="dsh2"><div class="dsav big" aria-hidden="true">◆</div><div><h2 style="margin:0">Dashboard designer <span class="chip p-red">Agent</span></h2><div class="small" id="dsStat"></div></div></div>
+    <div class="dsl2" id="dsChat" aria-live="polite"></div>
+    <form id="dsF" class="dsf"><label for="dsBox" class="sr">Message the dashboard designer</label><textarea id="dsBox" rows="2" placeholder="${design ? 'Ask for a change, e.g. add top cost centres' : 'Describe a dashboard, e.g. Cost review for the UK, September, vs last year'}">${esc(DS.draft)}</textarea><button type="submit" id="dsGo" class="btn red" aria-label="Send">↑</button></form>
+    <div class="small">Built from certified FinSight metrics only; you see a preview before anything is saved. Enter to send · Shift+Enter for a new line.</div></div>`;
+  const tpls = `<div class="card"><div class="small" style="font-weight:700;color:var(--red);letter-spacing:.06em">GET STARTED</div><h2>Start from a template</h2><div class="dst">${DT.map(d => `<button type="button" class="dstc" data-dst="${d.id}">${dsThumb(d.id)}<b>${esc(d.n)}</b><span class="small">${esc(d.d)}</span><span class="pill ${d.tag === 'Pack' ? 'p-red' : 'p-grey'}">${d.tag}</span></button>`).join('')}</div>
+    ${DS.saved.length ? `<h2 style="margin-top:18px">My dashboards</h2><div class="dsv">${DS.saved.slice().reverse().map(d => `<div><button type="button" class="btn line" data-dsopen="${esc(d.id)}">${esc(d.title)}</button><span class="small">${MKN[d.mk]} · ${MON[d.mo]} 2026 · ${d.w.length} widgets</span><button type="button" class="pin-x" data-dsdel="${esc(d.id)}" aria-label="Delete ${esc(d.title)}">✕</button></div>`).join('')}</div>` : ''}</div>`;
+  return `<div class="vh"><div><div class="small" style="font-weight:700;color:var(--red);letter-spacing:.06em">DASHBOARD STUDIO</div><h1>My workspace</h1><p>Describe a dashboard and FinSight agents build it from certified metrics in TM1, Saracen, Fusion, HMI and BFA. Refine it in conversation or by dragging, then save or export it. Runs fully inside FinSight, with no Claude needed.</p></div>${design ? '<button type="button" class="btn line" data-dsreset="1">Back to templates</button>' : ''}</div>
+  ${design ? `<div class="dsd">${chat}<div id="dsPrev"></div></div>` : `<div class="dsd start">${tpls}${chat}</div>`}`;
+}
+
+const VIEWS = {studio: studioView, 'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
 function render() {
   const h = location.hash.slice(1);
   const v = VIEWS[h] ? h : null;
@@ -1724,6 +1967,7 @@ function render() {
   if (v === 'ask-finsight') paintAsk();
   if (v === 'dashboard') drawDash();
   if (v === 'stress') stPaint();
+  if (v === 'studio') dsPaint();
   setPresence(v); TEAM.pendingRender = false; fillNames();
   document.title = 'FinSight';
 }
@@ -1735,12 +1979,17 @@ $('#mo').addEventListener('change', e => { S.mo = +e.target.value; render(); });
 $('#askF').addEventListener('submit', e => { e.preventDefault(); if (!VIEWS[location.hash.slice(1)]) location.hash = 'overview'; render(); });
 $('#ask').addEventListener('input', e => { S.q = e.target.value; render(); $('#ask').focus(); });
 const pickProd = e => { const r = e.target.closest('tr[data-prod]'); if (!r) return false; S.prod = r.dataset.prod; render(); const n = document.querySelector(`tr[data-prod="${r.dataset.prod}"]`); if (n && e.type === 'keydown') n.focus(); return true; };
-$('#view').addEventListener('submit', e => { if (e.target.id === 'stF') { e.preventDefault(); stPrompt($('#stQ').value); return; } if (e.target.id === 'pkF') { e.preventDefault(); pkStart($('#pkQ').value); return; } if (e.target.id === 'askForm') { e.preventDefault(); askGo(); } else if (e.target.id === 'pinF') { e.preventDefault(); const i = $('#pinQ'); if (i.value.trim()) { const q = i.value; i.value = ''; i.blur(); addPin(q); } } });
+$('#view').addEventListener('submit', e => { if (e.target.id === 'dsF') { e.preventDefault(); dsSend(); return; } if (e.target.id === 'stF') { e.preventDefault(); stPrompt($('#stQ').value); return; } if (e.target.id === 'pkF') { e.preventDefault(); pkStart($('#pkQ').value); return; } if (e.target.id === 'askForm') { e.preventDefault(); askGo(); } else if (e.target.id === 'pinF') { e.preventDefault(); const i = $('#pinQ'); if (i.value.trim()) { const q = i.value; i.value = ''; i.blur(); addPin(q); } } });
 const asgPaint = (k, hits) => { const r = $('#asr'); if (!r) return; r.querySelectorAll(':scope > :not(.st)').forEach(n => n.remove()); hits.forEach(h => { const b = document.createElement('button'); b.type = 'button'; b.dataset.pick = h.id; b.dataset.pk = k; const im = document.createElement('img'); im.className = 'av'; im.width = im.height = 22; im.alt = ''; im.src = h.avatarUrl; b.append(im, document.createTextNode(h.isMe ? (h.name || 'You') + ' (you)' : h.name)); r.append(b); }); if (!hits.length) { const p = document.createElement('span'); p.className = 'small'; p.textContent = 'No match. Try another name.'; r.append(p); } };
 $('#view').addEventListener('input', e => { if (e.target.id === 'asq' && TEAM.user) { const k = e.target.dataset.asq; TEAM.user.search(e.target.value).then(h => asgPaint(k, h)); } });
 $('#view').addEventListener('focusin', e => { if (e.target.id === 'asq' && TEAM.user && !e.target.value) { const k = e.target.dataset.asq; TEAM.user.search('').then(h => { if (h.length) asgPaint(k, h); }); } });
 $('#view').addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (TEAM.pendingRender && !(a && $('#view').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); }, 0));
-$('#view').addEventListener('input', e => { if (e.target.id === 'askBox') ASK.draft = e.target.value; });
+$('#view').addEventListener('input', e => { if (e.target.id === 'askBox') ASK.draft = e.target.value; if (e.target.id === 'dsBox') DS.draft = e.target.value; });
+$('#view').addEventListener('keydown', e => { if (e.target.id === 'dsBox' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); dsSend(); } });
+$('#view').addEventListener('dragstart', e => { const w = e.target.closest && e.target.closest('[data-dsw]'); if (!w) return; DS.drag = w.dataset.dsw; w.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', DS.drag); } catch (x) {} });
+$('#view').addEventListener('dragover', e => { const w = e.target.closest && e.target.closest('[data-dsw]'); if (!w || !DS.drag) return; e.preventDefault(); document.querySelectorAll('.dsw.over').forEach(n => n !== w && n.classList.remove('over')); if (w.dataset.dsw !== DS.drag) w.classList.add('over'); });
+$('#view').addEventListener('dragend', () => { DS.drag = null; document.querySelectorAll('.dsw.drag,.dsw.over').forEach(n => n.classList.remove('drag', 'over')); });
+$('#view').addEventListener('drop', e => { const w = e.target.closest && e.target.closest('[data-dsw]'); if (!w || !DS.drag) return; e.preventDefault(); const to = w.dataset.dsw, from = DS.drag; DS.drag = null; if (to === from) { dsPaint(); return; } DS.w = DS.w.filter(k => k !== from); DS.w.splice(DS.w.indexOf(to), 0, from); DS.note = ''; dsPaint(); });
 $('#view').addEventListener('keydown', e => { if (e.target.id === 'askBox' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); askGo(); } });
 $('#view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-prod]')) { e.preventDefault(); pickProd(e); } });
 const pickLib = e => { const r = e.target.closest('tr[data-lib]'); if (!r) return false; PK.libSel = r.dataset.lib; render(); const n = document.querySelector(`tr[data-lib="${r.dataset.lib}"]`); if (n && e.type === 'keydown') n.focus(); return true; };
@@ -1750,6 +1999,16 @@ $('#view').addEventListener('input', e => { if (e.target.id === 'stQ') ST.q = e.
 $('#view').addEventListener('click', e => {
   if (pickProd(e) || pickLib(e)) return;
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.dst) { const d = DT.find(x => x.id === b.dataset.dst); dsReset(); dsSend(d.n); return; }
+  if (b.dataset.dsa) { dsSend(b.dataset.dsa); return; }
+  if (b.dataset.dsreset) { dsReset(); return; }
+  if (b.dataset.dsmv) { dsMove(b.dataset.dsmv, b.dataset.dir); DS.note = ''; dsPaint(); const n = document.querySelector(`[data-dsmv="${b.dataset.dsmv}"][data-dir="${b.dataset.dir}"]`); if (n && !n.disabled) n.focus(); return; }
+  if (b.dataset.dsrm) { DS.w = DS.w.filter(k => k !== b.dataset.dsrm); DS.note = ''; if (!DS.w.length) { dsReset(); return; } dsPaint(); return; }
+  if (b.dataset.dsadd) { DS.w.push(b.dataset.dsadd); DS.note = ''; dsPaint(); return; }
+  if (b.dataset.dssave) { dsSave(); dsPaint(); return; }
+  if (b.dataset.dsexp) { dsExport(); return; }
+  if (b.dataset.dsopen) { dsOpen(b.dataset.dsopen); return; }
+  if (b.dataset.dsdel) { DS.saved = DS.saved.filter(x => x.id !== b.dataset.dsdel); try { localStorage.setItem('fs-studio', JSON.stringify(DS.saved)); } catch (x) {} render(); return; }
   if (b.dataset.pkx) { PK.q = b.dataset.pkx; if (location.hash !== '#packs') location.hash = 'packs'; pkStart(PK.q); window.scrollTo(0, 0); return; }
   if (b.dataset.pkopen) { PK.open = PK.open === b.dataset.pkopen ? null : b.dataset.pkopen; render(); return; }
   if (b.dataset.pkok) { const n = $('#pkn-' + CSS.escape(b.dataset.pkok)); pkDecide(b.dataset.pkok, 'approved', n && n.value); return; }
