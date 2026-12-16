@@ -873,9 +873,7 @@ function paintAsk() {
   const go = document.getElementById('askGo'); if (go) { go.disabled = ASK.busy; go.textContent = ASK.busy ? 'Working…' : 'Ask'; }
 }
 function askView() {
-  const off = ASK.avail === false;
   return `<div class="vh"><div><h1>Ask FinSight</h1><p>Ask for what you need in your own words. A request for figures, like "IFRS P&amp;L for March 2026", is sent straight to the right source (here Saracen) and comes back as the statement at once. Questions that need reasoning, like "why did UK costs rise?", go to Claude, which picks the tools it needs from the sources you allow. It can also run any of the five pilot agents.</p></div></div>
-  ${off ? '<div class="card" style="border-color:var(--warn)"><b>Claude is not available in this view.</b> <span class="small">Requests for figures still work, for example "IFRS P&amp;L for March 2026" or "Run the reconciliation agent". Questions that need reasoning, like "why did costs rise?", work when FinSight is opened in Claude.</span></div>' : ''}
   <div class="card"><form id="askForm" class="askf"><label for="askBox" class="small" style="font-weight:600">What do you want to know?</label>
   <textarea id="askBox" rows="3" placeholder="For example: why did UK costs rise in October?">${esc(ASK.draft)}</textarea>
   <div class="askbar"><div class="asrc" role="group" aria-label="Sources Claude may use"><span class="small">Sources</span>${ASRCS.map(s => `<button type="button" class="asb" data-asrc="${s}" aria-pressed="${ASK.on[s]}">${CHIP[s]}</button>`).join('')}</div>
