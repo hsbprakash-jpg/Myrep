@@ -334,7 +334,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
   <header class="abar">
     <a class="logo" href="#"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>FinSight</a>
     <form id="askF" role="search"><label for="ask" style="position:absolute;left:-9999px">Search findings</label><input id="ask" type="search" placeholder="Search findings, journals, cost centres"></form>
-    <label for="mk"><span id="mkL">Market</span> <select id="mk"><option value="ALL">IWPB total</option><option value="HK">Hong Kong</option><option value="SG">Singapore</option><option value="UK">UK</option></select></label>
+    <label for="mk"><span id="mkL">Operating segment</span> <select id="mk"><option value="ALL">Group</option></select></label>
     <label for="mo">YTD to <select id="mo"></select></label>
     <a id="here" class="here" href="#team" hidden></a>
   </header>
@@ -345,7 +345,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
       <a href="#dashboard" data-v="dashboard">Dashboard</a>
       <a href="#studio" data-v="studio">Dashboard studio</a>
       <a href="#stress" data-v="stress">Stress scenarios</a>
-      <div class="sl" data-sec="business">Business reporting<span>TM1 · HMI · BFA · by business line and market</span></div>
+      <div class="sl" data-sec="business">Business reporting<span>TM1 · HMI · BFA · by operating segment and market</span></div>
       <a href="#overview" data-v="overview">TM1 reporting<span class="ct" id="ctAll"></span></a>
       <a href="#products" data-v="products">Product reporting</a>
       <div class="sl" data-sec="cost">Cost reporting<span>Fusion</span></div>
@@ -379,7 +379,29 @@ const f1 = v => { const r = Math.round(v * 10) / 10; const s = Math.abs(r).toLoc
 const f0 = v => { const r = Math.round(v); const s = Math.abs(r).toLocaleString('en-GB'); return r < 0 ? '(' + s + ')' : s; };
 const sg = v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 10) / 10).toLocaleString('en-GB', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'];
-const MKN = {ALL: 'IWPB total', HK: 'Hong Kong', SG: 'Singapore', UK: 'UK'};
+// Operating segments roll up from their markets; Group = Global IWPB + Global CIB + UK + Hong Kong + Corporate Centre
+const MKN = {ALL: 'Group', IWPB: 'Global IWPB', CIB: 'Global CIB', UK: 'UK', HK: 'Hong Kong', CC: 'Corporate Centre', SG: 'Singapore', MY: 'Malaysia', CIB_HK: 'CIB Hong Kong', CIB_SG: 'CIB Singapore', CIB_UK: 'CIB UK'};
+const SEGM = {IWPB: ['SG', 'MY'], CIB: ['CIB_HK', 'CIB_SG', 'CIB_UK'], UK: ['UK'], HK: ['HK'], CC: ['CC']}, SEG_IDS = Object.keys(SEGM);
+const SEG_OF = k => SEG_IDS.find(g => SEGM[g].includes(k)) || k;
+const mU = k => k === 'ALL' || !k ? D.markets : SEGM[k] || [k];
+const SUBN = k => k.startsWith('CIB_') ? MKN[k].slice(4) : MKN[k];
+const MK_OPTS = () => SEG_IDS.map(g => `<option value="${g}">${MKN[g]}</option>` + (SEGM[g].length > 1 ? SEGM[g].map(k => `<option value="${k}">\u00a0\u00a0\u00a0· ${SUBN(k)}</option>`).join('') : '')).join('') + '<option value="ALL">Group</option>';
+// Stress shocks are set by geography: each management market takes its home country's shocks
+const STG = {HK: 'HK', CIB_HK: 'HK', SG: 'SG', MY: 'SG', CIB_SG: 'SG', UK: 'UK', CIB_UK: 'UK', CC: 'UK'};
+// Prompt text to a segment or market key
+function mkParse(t, ext) {
+  const hk = /hong ?kong|\bhk\b/.test(t) || (ext && /\bhmi\b/.test(t)), sg = /singapore|\bsg\b/.test(t), uk = /\buk\b|united kingdom|britain|england/.test(t);
+  const vs = /iwpb (vs|and|v|versus) cib|cib (vs|and|v|versus) iwpb/.test(t);
+  if (/\bcib\b|corporate and institutional/.test(t) && !vs) return hk ? 'CIB_HK' : sg ? 'CIB_SG' : uk ? 'CIB_UK' : 'CIB';
+  if (/corporate cent(re|er)|\bcorp(orate)? cent|\bcentral treasury/.test(t)) return 'CC';
+  if (/malaysia/.test(t)) return 'MY';
+  if (sg) return 'SG';
+  if (hk) return 'HK';
+  if (uk) return 'UK';
+  if (/\b(global )?iwpb\b|international wealth/.test(t) && !vs) return 'IWPB';
+  if (/all (markets|segments)|\btotal\b|\bgroup\b|\bconsolidated\b|every (market|segment)/.test(t)) return 'ALL';
+  return null;
+}
 const CHIP = {TM1: '<span class="chip c-tm1">TM1</span>', Saracen: '<span class="chip c-sar">Saracen</span>', Fusion: '<span class="chip c-fus">Fusion</span>', HMI: '<span class="chip c-hmi">HMI</span>', BFA: '<span class="chip c-bfa">BFA</span>'};
 CHIP['HMI+BFA'] = CHIP.HMI + ' ' + CHIP.BFA;
 let D;
@@ -388,7 +410,7 @@ try { Object.assign(S.dec, JSON.parse(localStorage.getItem('fs-dec') || '{}')); 
 const saveDec = () => { try { localStorage.setItem('fs-dec', JSON.stringify(S.dec)); } catch (e) {} };
 
 // ---------- data helpers ----------
-const mks = () => S.mk === 'ALL' ? D.markets : [S.mk];
+const mks = () => mU(S.mk);
 // Legal entities: IFRS and FINREP are reported by legal entity and consolidation level; management reporting by business line and market.
 const EXT_V = ['ifrs', 'finrep', 'structure'];
 const ENT_LEV = () => D.org.levels.map(l => [l.id, l.n]), ENT_ONE = () => D.org.entities.filter(e => e.live).map(e => [e.id, e.n]);
@@ -401,17 +423,18 @@ const isEntKey = k => k.startsWith('E_') || D.org.entities.some(e => e.id === k)
 const entFw = (id = S.ent) => { const e = D.org.entities.find(x => x.id === id); return e ? `Regulator ${e.reg}; ${e.fw}.` : 'Consolidated on the prudential scope: the entity returns are added and intragroup balances and income are eliminated.'; };
 const sumM = (arr, upto) => arr.slice(0, upto + 1).reduce((a, b) => a + b, 0);
 const tm1 = (line, ver = 'Actual', upto = S.mo, m = mks()) => m.reduce((t, k) => t + sumM(D.tm1[k][ver][line] || Array(10).fill(0), upto), 0);
-const GROUP = {rev: ['NII_RETAIL','NII_PB','NII_OTH','FEE_RETAIL','WLT_INV','WLT_PB','WLT_INS'], ecl: ['ECL'], opex: ['OPX_DC','OPX_VP','OPX_IC']};
+const GROUP = {rev: ['NII_RETAIL','NII_PB','NII_OTH','FEE_RETAIL','WLT_INV','WLT_PB','WLT_INS','CIB_NII','CIB_FEE','CIB_MKT','CC_TRS'], ecl: ['ECL'], opex: ['OPX_DC','OPX_VP','OPX_IC']};
 GROUP.pbt = [...GROUP.rev, ...GROUP.ecl, ...GROUP.opex];
+const tmL = (m = mks()) => Object.keys(D.tm1Names).filter(l => m.some(k => ['Actual', 'Target', 'PY'].some(v => (D.tm1[k][v][l] || []).some(x => x))));
 const tg = (g, ver, upto, m) => GROUP[g].reduce((t, l) => t + tm1(l, ver, upto, m), 0);
 const ifrs = (code, upto = S.mo, m = mks()) => m.reduce((t, k) => t + sumM(D.ifrs[k][code], upto), 0);
 const nii = (v, u, m) => ['NII_RETAIL','NII_PB','NII_OTH'].reduce((t, l) => t + tm1(l, v, u, m), 0);
 const MAP = [
-  ['Net interest income', 'IFRS_NII', (u, m) => nii('Actual', u, m) * .97],
-  ['Net fee income', 'IFRS_FEE', (u, m) => tm1('FEE_RETAIL','Actual',u,m) + tm1('WLT_INV','Actual',u,m) + tm1('WLT_PB','Actual',u,m)],
+  ['Net interest income', 'IFRS_NII', (u, m) => nii('Actual', u, m) * .97 + tm1('CIB_NII','Actual',u,m) + tm1('CC_TRS','Actual',u,m) * .68],
+  ['Net fee income', 'IFRS_FEE', (u, m) => tm1('FEE_RETAIL','Actual',u,m) + tm1('WLT_INV','Actual',u,m) + tm1('WLT_PB','Actual',u,m) + tm1('CIB_FEE','Actual',u,m)],
   ['Insurance service result', 'IFRS_INS', (u, m) => tm1('WLT_INS','Actual',u,m)],
-  ['Trading income (FVTPL)', 'IFRS_FVTPL', (u, m) => nii('Actual', u, m) * .03],
-  ['Other operating income', 'IFRS_OOI', () => 0],
+  ['Trading income (FVTPL)', 'IFRS_FVTPL', (u, m) => nii('Actual', u, m) * .03 + tm1('CIB_MKT','Actual',u,m) + tm1('CC_TRS','Actual',u,m) * .24],
+  ['Other operating income', 'IFRS_OOI', (u, m) => tm1('CC_TRS','Actual',u,m) * .08],
   ['Total operating income', 'IFRS_TOI', (u, m) => tg('rev','Actual',u,m)],
   ['Expected credit losses', 'IFRS_ECL', (u, m) => tg('ecl','Actual',u,m)],
   ['Operating expenses', 'IFRS_OPEX', (u, m) => tg('opex','Actual',u,m)],
@@ -435,7 +458,7 @@ function landing() {
   }).join('');
   $('#hTable').innerHTML = `<tr><th>$m · YTD Oct 2026</th><th>TM1</th><th>Saracen</th><th>Diff</th><th>Status</th></tr>` + rows;
   const rec = D.findings.reconciliation;
-  $('#hNote').textContent = `${rec.filter(x => x.type === 'notable').length} notable items explained · 1 mapping error found · 1 difference sent to a checker. IWPB total, synthetic pilot data.`;
+  $('#hNote').textContent = `${rec.filter(x => x.type === 'notable').length} notable items explained · 1 mapping error found · 1 difference sent to a checker. Group, synthetic pilot data.`;
   const dup = D.findings.cost_anomaly.find(x => x.type === 'duplicate_journal');
   $('#hFloat').innerHTML = `<span class="chip c-fus">Fusion</span> <span class="small">Cost anomaly agent</span><b>Duplicate journal</b><span class="small">${esc(dup.reference)} · UK · Aug 2026 · $${dup.amount_usd_m.toFixed(2)}m. Same supplier, amount and date as an earlier journal.</span>`;
   const sc = D.scores, planted = sc.reduce((t, r) => t + r.planted.length, 0), caught = sc.reduce((t, r) => t + r.caught.length, 0);
@@ -531,7 +554,7 @@ const supTbl = (head, rows) => `<div class="scroll"><table class="t"><thead><tr>
 const supRow = (lbl, vals, o = {}) => `<tr${o.tot ? ' class="tot"' : ''}><td class="l" style="white-space:normal;min-width:min(200px,40vw);${o.ind ? 'padding-left:26px' : ''}${o.h ? 'font-weight:700;padding-top:14px' : ''}">${esc(lbl)}</td>${vals.map(v => typeof v === 'string' ? `<td>${v}</td>` : `<td class="${v != null && v < -.05 ? 'neg' : ''}">${v == null ? '' : f1(v)}</td>`).join('')}</tr>`;
 const supPct = (v, d = 1) => v == null || !isFinite(v) ? '—' : (v * 100).toFixed(d) + '%';
 const supIfrs = m => { const P = D.ifrsPrimary; return {is: (c, k, i) => i < 0 ? 0 : m.reduce((t, x) => t + (P[x].is[c][k][i] || 0), 0), bs: (c, i) => i < 0 ? 0 : m.reduce((t, x) => t + (P[x].bs[c][i] || 0), 0)}; };
-const SUP_TAX = {HK: .165, SG: .17, UK: .25};
+const SUP_TAX = {HK: .165, SG: .17, MY: .24, UK: .25, CC: .25};
 const supBook = (k, pb) => k === 'UKNB' ? pb : k === 'UKRB' ? !pb : true;
 const SUP_FEE = {FEE_RETAIL: 'Cards, accounts and payments', WLT_INV: 'Investment distribution', WLT_PB: 'Private banking and portfolio management'};
 
@@ -550,14 +573,14 @@ const IS_SUP = [
     const icl = (k, c) => D.org.ic.reduce((t, x) => { const v = x.income.slice(0, u + 1).reduce((a, b) => a + b, 0), ln = x.kind === 'loan';
       const hit = x.from === k ? (ln ? ['IS_NII', 'IS_TOI', 'IS_PBT'] : ['IS_TOI', 'IS_PBT']) : x.to === k ? (ln ? ['IS_NII', 'IS_TOI', 'IS_PBT'] : ['IS_OPEX', 'IS_PBT']) : [];
       return t + (hit.includes(c) ? (x.from === k ? v : -v) : 0); }, 0);
-    const cibv = (k, c) => D.cib[k] ? D.cib[k].is[c][1][u] : 0;
-    const iwpb = (g, c) => ents.filter(k => ENT_GEO(k) === g).reduce((t, k) => t + P[k].is[c][1][u] - cibv(k, c) - icl(k, c), 0);
+    const cibv = (k, c) => D.cib[k] ? D.cib[k].is[c][1][u] : 0, eseg = k => (D.org.entities.find(e => e.id === k) || {}).seg;
+    const home = (g, c) => ents.filter(k => eseg(k) === g).reduce((t, k) => t + P[k].is[c][1][u] - cibv(k, c) - icl(k, c), 0);
     const intra = c => ents.reduce((t, k) => t + icl(k, c), 0) + el.reduce((t, k) => t + P[k].is[c][1][u], 0);
     const L = [['Net interest income', 'IS_NII'], ['Net fee income', 'IS_FEE'], ['Trading and fair value income', 'IS_FVTPL'], ['Total operating income', 'IS_TOI', 1], ['Expected credit losses', 'IS_ECL'], ['Operating expenses', 'IS_OPEX'], ['Profit before tax', 'IS_PBT', 1]];
-    const cols = [...[...new Set(ents.map(ENT_GEO))].map(g => ['IWPB · ' + MKN[g], c => iwpb(g, c)]), ...ents.filter(k => D.cib[k]).map(k => ['CIB · ' + MKN[D.cib[k].mk], c => cibv(k, c)])];
+    const cols = SEG_IDS.filter(g => g === 'CIB' ? ents.some(k => D.cib[k]) : ents.some(k => eseg(k) === g)).map(g => [MKN[g], g === 'CIB' ? c => ents.reduce((t, k) => t + cibv(k, c), 0) : c => home(g, c)]);
     if (L.some(([, c]) => Math.abs(intra(c)) >= .05)) cols.push(['Intragroup', intra]);
     const tot = c => cols.reduce((t, [, f]) => t + f(c), 0), all = cols.length > 1 ? [...cols, ['Total', tot]] : cols, part = ents.includes('UKRB') !== ents.includes('UKNB');
-    return {note: `Segments follow how management runs the business: business line by market, year to date ${MON[u]} 2026. IWPB is the pilot data${part ? ' booked in this entity (the UK market is split between the ring-fenced and non-ring-fenced banks)' : ''}; CIB is the CIB contribution to each entity's Saracen return, as CIB's TM1 management data joins in Release 2. Intragroup income not eliminated at this level is shown on its own.`,
+    return {note: `Operating segments as management runs the business, year to date ${MON[u]} 2026: Global IWPB (Singapore, Malaysia), Global CIB (Hong Kong, Singapore, UK), UK, Hong Kong and Corporate Centre, each rolled up from its markets. Each column is the segment's activity booked in ${entName()}${part ? ' (the UK segment is split between the ring-fenced and non-ring-fenced banks)' : ''}. Intragroup income not eliminated at this level is shown on its own.`,
       html: supTbl(['$m', ...all.map(([n]) => n)], L.map(([n, c, t]) => supRow(n, all.map(([, f]) => f(c)), {tot: t}))),
       ties: [SUP_TIE(`Segments = ${entName()} profit before tax`, tot('IS_PBT'), supIfrs(m).is('IS_PBT', 1, u))]}; }},
   {id: 'ic', n: 'Intragroup and eliminations', std: 'IFRS 10', f: (m, u) => {
@@ -612,7 +635,7 @@ const IS_SUP = [
     const at = k => supIfrs([k]), rows = m.filter(k => !k.startsWith('E_')).map(k => { const pbt = at(k).is('IS_PBT', 1, u), tax = at(k).is('IS_TAX', 1, u), exp = -pbt * SUP_TAX[ENT_GEO(k)]; return {k, pbt, exp, tax, oth: tax - exp}; });
     const T = rows.reduce((t, r) => ({pbt: t.pbt + r.pbt, exp: t.exp + r.exp, tax: t.tax + r.tax, oth: t.oth + r.oth}), {pbt: 0, exp: 0, tax: 0, oth: 0});
     const body = [...rows, ...(rows.length > 1 ? [{k: 'ALL', ...T}] : [])].map(r => supRow(r.k === 'ALL' ? 'Total' : entName(r.k), [r.pbt, r.k === 'ALL' ? '' : supPct(SUP_TAX[ENT_GEO(r.k)]), r.exp, r.oth, r.tax, supPct(-r.tax / r.pbt)], {tot: r.k === 'ALL'}));
-    return {note: `Year to date ${MON[u]} 2026. Statutory rates: Hong Kong 16.5%, Singapore 17%, UK 25%.`,
+    return {note: `Year to date ${MON[u]} 2026. Statutory rates: Hong Kong 16.5%, Singapore 17%, Malaysia 24%, UK 25%.`,
       html: supTbl(['$m, YTD', 'Profit before tax', 'Statutory rate', 'Tax at statutory rate', 'Other items', 'Tax expense', 'Effective rate'], body),
       ties: [SUP_TIE('Tax expense = income statement', T.tax, supIfrs(m).is('IS_TAX', 1, u))]}; }},
   {id: 'dep', n: 'Deposits by type', std: 'IFRS 7', f: (m, u) => {
@@ -821,13 +844,13 @@ function costs() {
       detail += `<h3 style="font-size:16px;margin:18px 0 8px">Largest journal lines · ${esc(S.cc)} · ${MON[u]} 2026</h3><div class="scroll"><table class="t"><thead><tr><th>Journal</th><th>Account</th><th>Supplier or source</th><th>Date</th><th>$m</th></tr></thead><tbody>${js.map(j => `<tr class="${an.has(j[3]) ? 'flag' : ''}"><td style="white-space:nowrap">${esc(j[3])}${an.has(j[3]) ? ' <span class="pill p-red">Flagged</span>' : ''}</td><td class="l">${esc(j[4])}</td><td class="l">${esc(j[5] || j[6])}</td><td>${esc(j[7])}</td><td>${j[8].toFixed(3)}</td></tr>`).join('') || '<tr><td colspan="5">No journals this month.</td></tr>'}</tbody></table></div>`;
     }
   }
-  const dr = S.mk === 'ALL' ? null : D.drivers[S.mk];
+  const dr = D.drivers[S.mk] || null;
   const fs = filt(D.findings.cost_anomaly.map((x, i) => ({...x, agent: 'cost_anomaly', id: 'cost_anomaly:' + i})).filter(inScope));
   const tmOpx = -tg('opex','Actual',u);
   return `<div class="vh"><div><h1>Operating expenses $${f1(tot)}m YTD ${MON[u]} · ${MKN[S.mk]}</h1><p>Fusion journals rolled up by cost category. TM1 shows $${f1(tmOpx)}m; the $${f1(tot - tmOpx)}m gap is mainly notable items booked in Fusion, plus the journals the Cost anomaly agent flagged. Pick a category, then a cost centre, to reach the journals.</p></div>${CHIP.Fusion}</div>
   <div class="grid2"><div class="card"><div class="ch"><div><h2>By cost category</h2><div class="small">$m YTD, Fusion</div></div></div>
   ${S.cat ? detail : `<div class="bars">${cl.map(([k, v]) => `<button class="bar" data-cat="${esc(k)}" aria-pressed="false"><span>${esc(k)}</span><i style="width:${v / mxc * 100}%"></i><em>${f1(v)}</em></button>`).join('')}</div>`}</div>
-  <div style="display:flex;flex-direction:column;gap:20px"><div class="card"><div class="ch"><div><h2>Moved beyond plan, Sep to Oct</h2><div class="small">Cost driver agent · against TM1 Target phasing</div></div></div>${dr ? `<p style="margin:0 0 10px">${S.mk} costs moved <b>${sg(dr.movement_usd_m)}m</b> month on month.</p><div class="scroll"><table class="t"><thead><tr><th>Cost centre and account</th><th>Expected</th><th>Actual</th><th>Beyond plan</th></tr></thead><tbody>${dr.drivers_beyond_plan.map((x, i) => `<tr class="${i === 0 ? 'flag' : ''}"><td>${esc(x.cost_centre_and_account)}${i === 0 ? `<div class="small">Largest journal ${esc(x.largest_journal.journal_id)} · ${esc(x.largest_journal.description)}</div>` : ''}</td><td>${x.expected_after_phasing_usd_m.toFixed(2)}</td><td>${x.to_usd_m.toFixed(2)}</td><td class="${x.unexplained_movement_usd_m < 0 ? 'neg' : ''}">${sg(x.unexplained_movement_usd_m)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">Pick one market to see its drivers.</p>'}</div>
+  <div style="display:flex;flex-direction:column;gap:20px"><div class="card"><div class="ch"><div><h2>Moved beyond plan, Sep to Oct</h2><div class="small">Cost driver agent · against TM1 Target phasing</div></div></div>${dr ? `<p style="margin:0 0 10px">${MKN[S.mk]} costs moved <b>${sg(dr.movement_usd_m)}m</b> month on month.</p><div class="scroll"><table class="t"><thead><tr><th>Cost centre and account</th><th>Expected</th><th>Actual</th><th>Beyond plan</th></tr></thead><tbody>${dr.drivers_beyond_plan.map((x, i) => `<tr class="${i === 0 ? 'flag' : ''}"><td>${esc(x.cost_centre_and_account)}${i === 0 && x.largest_journal ? `<div class="small">Largest journal ${esc(x.largest_journal.journal_id)} · ${esc(x.largest_journal.description)}</div>` : ''}</td><td>${x.expected_after_phasing_usd_m.toFixed(2)}</td><td>${x.to_usd_m.toFixed(2)}</td><td class="${x.unexplained_movement_usd_m < 0 ? 'neg' : ''}">${sg(x.unexplained_movement_usd_m)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">Pick one market to see its drivers.</p>'}</div>
   <div class="card"><div class="ch"><div><h2>Cost anomaly agent</h2><div class="small">Journals to review before the pack</div></div></div>${findingList(fs, 'No anomalies in scope.')}</div></div></div>`;
 }
 
@@ -845,14 +868,16 @@ function prodAgg(u = S.mo, m = mks()) {
   return Object.values(P).map(x => ({...x, pbt: x.rev + x.ecl + x.opex, cir: x.rev ? -x.opex / x.rev : 0})).sort((a, b) => b.pbt - a.pbt);
 }
 function products() {
-  const u = S.mo, m = mks(), P = prodAgg(), srcs = [...new Set(m.map(k => D.productSource[k]))];
+  const u = S.mo, all = mks(), m = all.filter(k => D.products[k]), off = all.filter(k => !D.products[k]);
+  if (!m.length) return `<div class="vh"><div><h1>${MKN[S.mk]} product P&amp;L</h1><p>Product granularity sits in HMI (Hong Kong) and BFA (Singapore and UK retail and wealth). ${esc(dsList(off.map(k => MKN[k])))} ${off.length > 1 ? 'have' : 'has'} no product feed in the pilot yet, so there is nothing to split.</p></div>${CHIP['HMI+BFA']}</div><div class="card"><p style="margin:0">Choose Hong Kong, UK, Singapore, Global IWPB or Group in the Operating segment selector to see product P&amp;L.</p></div>`;
+  const P = prodAgg(u, m), srcs = [...new Set(m.map(k => D.productSource[k]))];
   const sel = P.find(x => x.code === S.prod) || P[0];
-  const tie = Object.keys(D.tm1Names).map(l => { const t = tm1(l); const pr = m.reduce((a, k) => a + Object.values(D.products[k] || {}).reduce((b, ls) => b + (ls[l] ? sumM(ls[l].Actual, u) : 0), 0), 0); return {l, t, pr, d: t - pr}; });
+  const tie = tmL(m).map(l => { const t = tm1(l, 'Actual', u, m); const pr = m.reduce((a, k) => a + Object.values(D.products[k] || {}).reduce((b, ls) => b + (ls[l] ? sumM(ls[l].Actual, u) : 0), 0), 0); return {l, t, pr, d: t - pr}; });
   const gaps = tie.filter(x => Math.abs(x.d) >= .05);
   const fs = filt(D.findings.product.map((x, i) => ({...x, agent: 'product', id: 'product:' + i})).filter(inScope));
   const tot = P.reduce((a, x) => ({rev: a.rev + x.rev, ecl: a.ecl + x.ecl, opex: a.opex + x.opex, pbt: a.pbt + x.pbt, tgt: a.tgt + x.tgt}), {rev: 0, ecl: 0, opex: 0, pbt: 0, tgt: 0});
   const hi = Math.max(0, ...sel.mon), lo = Math.min(0, ...sel.mon), sy = v => 8 + (hi - v) / ((hi - lo) || 1) * 112;
-  return `<div class="vh"><div><h1>${MKN[S.mk]} product P&amp;L, YTD ${MON[u]} · ${sel.code === P[0].code ? esc(D.productNames[P[0].code][0]) + ' leads on profit' : esc(D.productNames[sel.code][0])}</h1><p>Product splits of the TM1 MR lines, pulled from ${srcs.join(' and ')} through their APIs. ${gaps.length ? `<b class="neg">${gaps.length} MR line${gaps.length > 1 ? 's do' : ' does'} not tie to TM1.</b>` : 'Every MR line ties to TM1.'}</p></div><div>${srcs.map(x => CHIP[x]).join(' ')}</div></div>
+  return `<div class="vh"><div><h1>${MKN[S.mk]} product P&amp;L, YTD ${MON[u]} · ${sel.code === P[0].code ? esc(D.productNames[P[0].code][0]) + ' leads on profit' : esc(D.productNames[sel.code][0])}</h1><p>Product splits of the TM1 MR lines, pulled from ${srcs.join(' and ')} through their APIs${off.length ? ` for ${esc(dsList(m.map(k => MKN[k])))}; ${esc(dsList(off.map(k => MKN[k])))} ${off.length > 1 ? 'have' : 'has'} no product feed yet` : ''}. ${gaps.length ? `<b class="neg">${gaps.length} MR line${gaps.length > 1 ? 's do' : ' does'} not tie to TM1.</b>` : 'Every MR line ties to TM1.'}</p></div><div>${srcs.map(x => CHIP[x]).join(' ')}</div></div>
   <div class="card"><div class="ch"><div><h2>By product</h2><div class="small">$m YTD. Select a product to see its lines and months.</div></div></div><div class="scroll"><table class="t"><thead><tr><th>Product</th><th>Revenue</th><th>ECL</th><th>Costs</th><th>PBT</th><th>vs target</th><th>Cost to income</th></tr></thead><tbody>
   ${P.map(x => `<tr class="click${x.code === sel.code ? ' sel' : ''}" data-prod="${esc(x.code)}" tabindex="0"><td><b>${esc(D.productNames[x.code][0])}</b> <span class="small">${esc(D.productNames[x.code][1])}</span></td><td>${f1(x.rev)}</td><td>${f1(x.ecl)}</td><td>${f1(x.opex)}</td><td><b>${f1(x.pbt)}</b></td><td class="${x.pbt - x.tgt < 0 ? 'neg' : ''}">${sg(x.pbt - x.tgt)}</td><td>${x.rev ? Math.round(x.cir * 100) + '%' : '—'}</td></tr>`).join('')}
   <tr class="tot"><td>All products</td><td>${f1(tot.rev)}</td><td>${f1(tot.ecl)}</td><td>${f1(tot.opex)}</td><td>${f1(tot.pbt)}</td><td>${sg(tot.pbt - tot.tgt)}</td><td>${Math.round(-tot.opex / tot.rev * 100)}%</td></tr></tbody></table></div></div>
@@ -937,7 +962,7 @@ const AX = {
 };
 const MR_REV = ['NII_RETAIL', 'NII_PB', 'NII_OTH', 'FEE_RETAIL', 'WLT_INV', 'WLT_PB', 'WLT_INS'], MR_COST = ['OPX_DC', 'OPX_VP', 'OPX_IC'];
 const AGENT_NEEDS = {reconciliation: ['TM1', 'Saracen'], finrep: ['Saracen'], cost_driver: ['Fusion', 'TM1'], cost_anomaly: ['Fusion'], product: ['TM1']};
-const MKT_S = {type: 'string', enum: ['HK', 'SG', 'UK']}, PER_S = {type: 'string', description: 'Month as YYYY-MM, 2026-01 to 2026-10'};
+const MKT_S = {type: 'string', enum: ['SG', 'MY', 'CIB_HK', 'CIB_SG', 'CIB_UK', 'UK', 'HK', 'CC']}, PER_S = {type: 'string', description: 'Month as YYYY-MM, 2026-01 to 2026-10'};
 const ASK_TOOLS = [
   {src: 'TM1', name: 'tm1_lines', label: a => `TM1 ${a.version || 'Actual'} lines · ${a.market} ${a.period}`,
     description: 'TM1 management P&L for one market and month: each MR line for the month and year to date, $m, costs negative. version is Actual, Target or PY.',
@@ -989,8 +1014,8 @@ const ASK_TOOLS = [
       return {agent: n, findings: D.findings[n].map(x => ({market: x.market, period: x.period, type: x.type, reference: x.reference, amount_usd_m: x.amount_usd_m, explanation: x.explanation, action: x.action})), planted_faults_caught: sc && sc.caught}; }},
   {src: 'TM1', name: 'stress_scenario', label: a => `Stress scenario · ${a.benchmark || 'custom'} · ${a.market || 'ALL'}`,
     description: 'Runs a stress scenario on the next 12 months from the Aug to Oct 2026 TM1 run-rate, FINREP loans at 30 Sep and HMI/BFA products, entirely inside FinSight. benchmark picks a stored published scenario: boe25 (Bank of England 2025), fed26 (US Fed 2026 severely adverse), eba25 (EBA 2025 adverse), imfhk (IMF Hong Kong FSAP), irrbbD / irrbbU (Basel parallel rate shocks), base. Any shock given overrides it for every market: rate_bp (-400 to 400), unemployment_pp (0-8), house_price_fall_pct (0-60), equity_fall_pct (0-70), activity_pct (-20 to 10), cost_inflation_pct (0-10), usd_strength_pct (0-30). Returns base and stressed PBT, impact by driver, equity, NPL and Stage 2 by market, and the hardest-hit products.',
-    inputSchema: {type: 'object', properties: {market: {type: 'string', enum: ['ALL', 'HK', 'SG', 'UK']}, benchmark: {type: 'string', enum: ['base', 'boe25', 'fed26', 'eba25', 'imfhk', 'irrbbD', 'irrbbU']}, rate_bp: {type: 'number'}, unemployment_pp: {type: 'number'}, house_price_fall_pct: {type: 'number'}, equity_fall_pct: {type: 'number'}, activity_pct: {type: 'number'}, cost_inflation_pct: {type: 'number'}, usd_strength_pct: {type: 'number'}}, required: ['market']},
-    run: a => { const c = (x, lo, hi) => Math.max(lo, Math.min(hi, +x)), mk = ['ALL', 'HK', 'SG', 'UK'].includes(a.market) ? a.market : 'ALL', bm = ST_P[a.benchmark] ? a.benchmark : 'base', v = stCopy(ST_P[bm].v);
+    inputSchema: {type: 'object', properties: {market: {type: 'string', enum: Object.keys(MKN)}, benchmark: {type: 'string', enum: ['base', 'boe25', 'fed26', 'eba25', 'imfhk', 'irrbbD', 'irrbbU']}, rate_bp: {type: 'number'}, unemployment_pp: {type: 'number'}, house_price_fall_pct: {type: 'number'}, equity_fall_pct: {type: 'number'}, activity_pct: {type: 'number'}, cost_inflation_pct: {type: 'number'}, usd_strength_pct: {type: 'number'}}, required: ['market']},
+    run: a => { const c = (x, lo, hi) => Math.max(lo, Math.min(hi, +x)), mk = MKN[a.market] ? a.market : 'ALL', bm = ST_P[a.benchmark] ? a.benchmark : 'base', v = stCopy(ST_P[bm].v);
       const ov = {rate: ['rate_bp', -400, 400], unemp: ['unemployment_pp', 0, 8], hpi: ['house_price_fall_pct', 0, 60], eq: ['equity_fall_pct', 0, 70], act: ['activity_pct', -20, 10], cost: ['cost_inflation_pct', 0, 10], fx: ['usd_strength_pct', 0, 30]};
       Object.entries(ov).forEach(([k, [n, lo, hi]]) => { if (a[n] != null && isFinite(+a[n])) ST_MK.forEach(m => { v[m][k] = c(a[n], lo, hi); }); });
       const R = stCalc(mk, v);
@@ -1012,7 +1037,7 @@ function askRules() {
   const on = ASRCS.filter(s => ASK.on[s]);
   return `You are Ask FinSight, an agent inside a bank's management reporting workspace. You reach these sources only through the tools you were given: ${on.join(', ')}.
 TM1 holds the management P&L (Actual, Target, PY). Saracen holds external reporting: IFRS summary lines, the IFRS primary income statement and balance sheet, and quarterly FINREP templates. Fusion holds the general ledger cost detail by cost centre, account and journal. HMI (Hong Kong) and BFA (Singapore, UK) hold product P&L.
-Data: January to October 2026; markets HK, SG, UK; FINREP quarter ends 2026-03-31, 2026-06-30, 2026-09-30. All figures are synthetic pilot data in USD millions unless a tool says otherwise. The person is looking at ${MKN[S.mk]}, ${MON[S.mo]} 2026 in the workspace.
+Data: January to October 2026; operating segments Global IWPB (SG, MY), Global CIB (CIB_HK, CIB_SG, CIB_UK), UK, HK and Corporate Centre (CC), which add up to Group; FINREP quarter ends 2026-03-31, 2026-06-30, 2026-09-30. All figures are synthetic pilot data in USD millions unless a tool says otherwise. The person is looking at ${MKN[S.mk]}, ${MON[S.mo]} 2026 in the workspace.
 Call the tools you need; never estimate a figure a tool can give you. If the request needs a source you were not given, say which one and stop. To run a pilot agent, call run_pilot_agent.
 Answer for a finance reader in plain text: lead with the answer, then the key figures with market, month and source, then one line on what to look at next. Under 180 words. No tables, no headings, no markdown except **bold** for the one key figure. Use "- " for any list.`;
 }
@@ -1086,7 +1111,7 @@ function askParse(q) {
   if (iso) mo = +iso[1] - 1; else if (nm) mo = MONW.indexOf((nm[1] || nm[2]).slice(0, 3)); else if (q4) mo = +q4[1] * 3 - 1;
   if (/\b20(2[0-5]|2[7-9])\b/.test(t) && !/\b2026\b/.test(t)) moErr = 'The pilot data covers January to October 2026 only.';
   if (mo != null && mo > 9) { moErr = `The pilot data runs to October 2026, so ${MONF[mo]} 2026 is not available yet.`; mo = null; }
-  const mk = /hong ?kong|\bhk\b|\bhmi\b/.test(t) ? 'HK' : /singapore|\bsg\b/.test(t) ? 'SG' : /\buk\b|united kingdom|britain|england/.test(t) ? 'UK' : /all markets|\btotal\b|\bgroup\b|\bconsolidated\b/.test(t) ? 'ALL' : null;
+  const mk = mkParse(t, 1);
   const why = /\bwhy\b|explain|reason|compare|analy[sz]|trend|insight|what drove|driver|commentary|summar/.test(t);
   const has = re => re.test(t);
   let intent = null, extra = {};
@@ -1102,7 +1127,6 @@ function askParse(q) {
     if (has(/finrep/)) { intent = 'fr_sup'; extra.sup = 'F 20.04'; }
     else { intent = 'ifrs_sup'; extra.sup = has(/intragroup|intercompany|elimination/) ? 'ic' : has(/consolidat/) ? 'cons' : has(/segment/) ? 'seg' : has(/tax/) ? 'tax' : has(/margin|\bnim\b/) ? 'nii' : has(/fee/) ? 'fee' : has(/operating expenses/) ? 'opex' : has(/allowance|stag/) ? 'credit' : has(/deposit|customer accounts/) ? 'dep' : 'seg'; }
   }
-  else if (has(/\bcib\b|corporate and institutional/) && !has(/finrep|pack|stress|balance sheet/)) { intent = 'ifrs_sup'; extra.sup = 'seg'; }
   else if (has(/finrep|\bcorep\b|regulatory return/) || tm) {
     intent = 'finrep';
     extra.tmpl = tm ? (`F ${tm[1]}.${tm[2]}${tm[3] || ''}` === 'F 04.04' ? 'F 04.04.1' : `F ${tm[1]}.${tm[2]}${tm[3] || ''}`)
@@ -1115,6 +1139,7 @@ function askParse(q) {
   else if (has(/fusion|\bcost|opex|expense|spend|cost cent|supplier|ledger/)) { intent = 'costs'; extra.by = has(/cost cent/) ? 'cost_centre' : has(/account/) ? 'account' : 'category'; }
   else if (has(/product|\bhmi\b|\bbfa\b|mortgage|credit card|\bcards?\b|casa|term deposit|personal loan|private bank/)) intent = 'products';
   else if (has(/\btm1\b|management|\bmr\b|\bp ?& ?l\b|\bpnl\b|profit|\bpbt\b|revenue|income|target|budget|plan\b|prior year|\bpy\b/)) intent = 'tm1';
+  else if (mk && mk !== 'ALL' && !has(/\bpacks?\b/) && has(/\bcib\b|corporate and institutional|corporate cent|\biwpb\b|malaysia|\bsegment|\bshow\b|results|performance/)) intent = 'tm1';
   const ent = /non.?ring.?fenced|\bnrfb\b/.test(t) ? 'UKNB' : /ring.?fenced|\brfb\b/.test(t) ? 'UKRB' : /asia sub.?group|\basia\b/.test(t) ? 'ASIA' : /uk holding/.test(t) ? 'UKH' : null;
   return {intent, mo, moErr, mk, ent, why, ...extra};
 }
@@ -1124,8 +1149,8 @@ const ASK_INTENT = {
 };
 function askLocal(x, r, free) {
   if (r.moErr) { x.state = 'err'; x.err = r.moErr + ' Ask for a month from January to October 2026.'; return; }
-  const extI = ['ifrs_is', 'ifrs_bs', 'finrep', 'ifrs_sup', 'fr_sup'].includes(r.intent), entSel = extI ? (r.ent || (r.mk ? {ALL: 'GROUP', HK: 'HKB', SG: 'SGB', UK: 'UKH'}[r.mk] : S.ent)) : null;
-  const u = r.mo ?? S.mo, mkSel = r.mk || S.mk, m = extI ? entM(entSel) : mkSel === 'ALL' ? D.markets : [mkSel], nmSel = extI ? entName(entSel) : MKN[mkSel], where = `${nmSel} · ${MON[u]} 2026`;
+  const extI = ['ifrs_is', 'ifrs_bs', 'finrep', 'ifrs_sup', 'fr_sup'].includes(r.intent), entSel = extI ? (r.ent || (r.mk ? {ALL: 'GROUP', IWPB: 'GROUP', CIB: 'GROUP', HK: 'HKB', CIB_HK: 'HKB', SG: 'SGB', CIB_SG: 'SGB', MY: 'MYB', UK: 'UKH', CIB_UK: 'UKNB', CC: 'GHC'}[r.mk] : S.ent)) : null;
+  const u = r.mo ?? S.mo, mkSel = r.mk || S.mk, m = extI ? entM(entSel) : mU(mkSel), nmSel = extI ? entName(entSel) : MKN[mkSel], where = `${nmSel} · ${MON[u]} 2026`;
   const [what, src] = ASK_INTENT[r.intent];
   const srcOn = free || (src === 'HMI+BFA' ? ASK.on.HMI || ASK.on.BFA : src === 'Agents' || ASK.on[src]);
   if (!srcOn) { x.state = 'err'; x.err = `That needs ${src === 'HMI+BFA' ? 'HMI or BFA' : src}, which is switched off above. Switch it on and ask again.`; return; }
@@ -1174,7 +1199,7 @@ function askLocal(x, r, free) {
     if (fr) S.fsup = sc.id; else S.isup = sc.id;
   } else if (r.intent === 'tm1') {
     step('TM1', `Read TM1 Actual, Target and PY · ${nmSel} · ${D.months[u]}`);
-    const v = (l, ver, ytd) => m.reduce((s, k) => s + (ytd ? sumM(D.tm1[k][ver][l], u) : D.tm1[k][ver][l][u]), 0), L = Object.keys(D.tm1Names);
+    const v = (l, ver, ytd) => m.reduce((s, k) => s + (ytd ? sumM(D.tm1[k][ver][l], u) : D.tm1[k][ver][l][u]), 0), L = tmL(m);
     const rev = (ver, ytd) => ['NII_RETAIL', 'NII_PB', 'NII_OTH', 'FEE_RETAIL', 'WLT_INV', 'WLT_PB', 'WLT_INS'].reduce((s, l) => s + v(l, ver, ytd), 0), pbt = (ver, ytd) => L.reduce((s, l) => s + v(l, ver, ytd), 0);
     x.text = `Management PBT for ${MONF[u]} 2026 is **$${f1(pbt('Actual'))}m** (${nmSel}), ${sg(pbt('Actual') - pbt('Target'))}m against Target. Year to date it is $${f1(pbt('Actual', 1))}m, ${sg(pbt('Actual', 1) - pbt('Target', 1))}m against Target and ${sg(pbt('Actual', 1) - pbt('PY', 1))}m against last year. For the statutory view, ask for the IFRS P&L.`;
     const row = (n, f, b) => `<tr${tot(b)}><td class="l" style="white-space:normal;min-width:min(200px,40vw)">${esc(n)}</td>${[f('Actual'), f('Target'), f('Actual') - f('Target'), f('Actual', 1), f('Target', 1), f('Actual', 1) - f('Target', 1)].map((z, i) => `<td class="${z < -.05 ? 'neg' : ''}">${i % 3 === 2 ? sg(z) : f1(z)}</td>`).join('')}</tr>`;
@@ -1498,12 +1523,12 @@ function stCompare(keys, mk) {
 }
 function stLoans(k) { const g = frv('2026-09-30', [k]); return {gross: g('F 18.00', 'Loans and advances', 'Gross carrying amount'), npe: g('F 18.00', 'Loans and advances', 'Non-performing'), s2: g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · Stage 2')}; }
 // Sensitivities. Set here so they can be reviewed in one place; they are FinSight assumptions, not taken from the benchmarks.
-const ST_SENS = {nii: {NII_RETAIL: .045, NII_PB: .03, NII_OTH: .06}, eclUnemp: 12, eclHpi: .8, eclRate: 2, wlt: {WLT_INV: .7, WLT_PB: .5, WLT_INS: .25}, nplUnemp: .4, nplHpi: .03, s2Unemp: 2.5, s2Hpi: .1, rwaDensity: .4};
+const ST_SENS = {nii: {NII_RETAIL: .045, NII_PB: .03, NII_OTH: .06, CIB_NII: .05, CC_TRS: .08}, eclUnemp: 12, eclHpi: .8, eclRate: 2, wlt: {WLT_INV: .7, WLT_PB: .5, WLT_INS: .25}, nplUnemp: .4, nplHpi: .03, s2Unemp: 2.5, s2Hpi: .1, rwaDensity: .4};
 function stCalc(mk, vIn) {
-  const V = stNorm(vIn), m = mk === 'ALL' ? D.markets : [mk], R = {mk: {}, lines: {}, drv: Object.fromEntries(ST_DRV.map(([k]) => [k, 0])), prod: {}}, Z = ST_SENS;
+  const V = stNorm(vIn), m = mU(mk), R = {mk: {}, lines: {}, drv: Object.fromEntries(ST_DRV.map(([k]) => [k, 0])), prod: {}}, Z = ST_SENS;
   const rr = a => a.slice(7, 10).reduce((s, x) => s + x, 0) * 4;
   m.forEach(k => {
-    const v = V[k], A = D.tm1[k].Actual, base = Object.fromEntries(Object.keys(A).map(l => [l, rr(A[l])])), s = {...base}, d = Object.fromEntries(ST_DRV.map(([q]) => [q, 0]));
+    const v = V[STG[k]], A = D.tm1[k].Actual, base = Object.fromEntries(Object.keys(A).map(l => [l, rr(A[l])])), s = {...base}, d = Object.fromEntries(ST_DRV.map(([q]) => [q, 0]));
     const set = (l, val, drv) => { d[drv] += val - s[l]; s[l] = val; };
     Object.entries(Z.nii).forEach(([l, b]) => set(l, s[l] * (1 + v.rate / 100 * b), 'rate'));
     const L = stLoans(k), bp = Z.eclUnemp * v.unemp + Z.eclHpi * v.hpi + Math.max(0, v.rate) / 100 * Z.eclRate;
@@ -1511,7 +1536,7 @@ function stCalc(mk, vIn) {
     Object.entries(Z.wlt).forEach(([l, b]) => set(l, s[l] * (1 - b * v.eq / 100), 'eq'));
     set('FEE_RETAIL', s.FEE_RETAIL * (1 + v.act / 100), 'act');
     ['OPX_DC', 'OPX_VP', 'OPX_IC'].forEach(l => set(l, s[l] * (1 + v.cost / 100), 'cost'));
-    const fx = k === 'HK' ? 1 : 1 / (1 + v.fx / 100);
+    const fx = STG[k] === 'HK' ? 1 : 1 / (1 + v.fx / 100);
     Object.keys(s).forEach(l => set(l, s[l] * fx, 'fx'));
     const pb = Object.values(base).reduce((a, b) => a + b, 0), ps = Object.values(s).reduce((a, b) => a + b, 0);
     const tax = Math.abs(D.ifrsPrimary[k].is.IS_TAX[1][9] / D.ifrsPrimary[k].is.IS_PBT[1][9]) || .2, eqty = D.ifrsPrimary[k].bs.BS_TE[9], ta = D.ifrsPrimary[k].bs.BS_TA[9];
@@ -1519,7 +1544,7 @@ function stCalc(mk, vIn) {
     R.mk[k] = {base: pb, str: ps, eqty, rwa: ta * Z.rwaDensity, deq: (ps - pb) * (1 - tax), npl, nplS: Math.min(.5, npl + (Z.nplUnemp * v.unemp + Z.nplHpi * v.hpi) / 100), s2, s2S: Math.min(.6, s2 + (Z.s2Unemp * v.unemp + Z.s2Hpi * v.hpi) / 100), loans: L.gross, src: D.productSource[k]};
     Object.keys(base).forEach(l => { const o = R.lines[l] = R.lines[l] || [0, 0]; o[0] += base[l]; o[1] += s[l]; });
     Object.keys(d).forEach(q => { R.drv[q] += d[q]; });
-    Object.entries(D.products[k]).forEach(([p, PL]) => { const o = R.prod[p] = R.prod[p] || [0, 0]; Object.entries(PL).forEach(([l, vv]) => { const b = rr(vv.Actual); o[0] += b; o[1] += base[l] ? b * s[l] / base[l] : b; }); });
+    Object.entries(D.products[k] || {}).forEach(([p, PL]) => { const o = R.prod[p] = R.prod[p] || [0, 0]; Object.entries(PL).forEach(([l, vv]) => { const b = rr(vv.Actual); o[0] += b; o[1] += base[l] ? b * s[l] / base[l] : b; }); });
   });
   const ks = Object.values(R.mk);
   R.base = ks.reduce((a, x) => a + x.base, 0); R.str = ks.reduce((a, x) => a + x.str, 0); R.eqty = ks.reduce((a, x) => a + x.eqty, 0); R.deq = ks.reduce((a, x) => a + x.deq, 0); R.rwa = ks.reduce((a, x) => a + x.rwa, 0);
@@ -1528,7 +1553,7 @@ function stCalc(mk, vIn) {
   return R;
 }
 const pc = (x, d = 1) => (x * 100).toFixed(d) + '%', pcs = x => (x < 0 ? '−' : x > 0 ? '+' : '') + Math.abs(x * 100).toFixed(1) + '%', lc1 = t => /^[A-Z]{2}/.test(t) ? t : t[0].toLowerCase() + t.slice(1);
-const stShocks = (v, mk) => { const V = stNorm(v), ms = mk === 'ALL' ? ST_MK : [mk]; return ST_F.filter(f => ms.some(m => V[m][f.k])).map(f => { const vals = ms.map(m => V[m][f.k]); return f.n.toLowerCase() + ' ' + (vals.every(x => x === vals[0]) ? f.fmt(vals[0]) : ms.map(m => m + ' ' + f.fmt(V[m][f.k])).join(', ')); }).join('; ') || 'none'; };
+const stShocks = (v, mk) => { const V = stNorm(v), ms = ST_MK.filter(g => mU(mk).some(k => STG[k] === g)); return ST_F.filter(f => ms.some(m => V[m][f.k])).map(f => { const vals = ms.map(m => V[m][f.k]); return f.n.toLowerCase() + ' ' + (vals.every(x => x === vals[0]) ? f.fmt(vals[0]) : ms.map(m => m + ' ' + f.fmt(V[m][f.k])).join(', ')); }).join('; ') || 'none'; };
 function stText(R, mk, n) {
   const big = ST_DRV.map(([k, l]) => [l, R.drv[k]]).sort((a, b) => a[1] - b[1]), pr = Object.entries(R.prod).filter(([, o]) => Math.abs(o[0]) > .5).map(([p, o]) => [p, o[1] - o[0]]).sort((a, b) => a[1] - b[1])[0];
   const d = R.str - R.base;
@@ -1690,18 +1715,18 @@ function pkRank(q) {
   }).sort((a, b) => b.score - a.score);
 }
 // ---- figures ----
-const MR_GROUP = {nii: ['NII_RETAIL', 'NII_PB', 'NII_OTH'], fee: ['FEE_RETAIL'], wealth: ['WLT_INV', 'WLT_PB', 'WLT_INS'], ecl: ['ECL'], opex: ['OPX_DC', 'OPX_VP', 'OPX_IC']};
+const MR_GROUP = {nii: ['NII_RETAIL', 'NII_PB', 'NII_OTH', 'CIB_NII', 'CC_TRS'], fee: ['FEE_RETAIL', 'CIB_FEE', 'CIB_MKT'], wealth: ['WLT_INV', 'WLT_PB', 'WLT_INS'], ecl: ['ECL'], opex: ['OPX_DC', 'OPX_VP', 'OPX_IC']};
 MR_GROUP.rev = [...MR_GROUP.nii, ...MR_GROUP.fee, ...MR_GROUP.wealth]; MR_GROUP.pbt = [...MR_GROUP.rev, ...MR_GROUP.ecl, ...MR_GROUP.opex];
-const GN = {nii: 'Banking NII', fee: 'Retail fees', wealth: 'Wealth fees', rev: 'Revenue', ecl: 'ECL', opex: 'Operating expenses', pbt: 'Profit before tax'};
+const GN = {nii: 'Banking NII', fee: 'Fees and markets', wealth: 'Wealth fees', rev: 'Revenue', ecl: 'ECL', opex: 'Operating expenses', pbt: 'Profit before tax'};
 function pkTm(m, u) {
   const v = (lines, ver, from, to) => m.reduce((s, k) => s + lines.reduce((t, l) => t + D.tm1[k][ver][l].slice(from, to + 1).reduce((a, b) => a + b, 0), 0), 0);
   const q0 = Math.floor(u / 3) * 3;
   return {y: (l, ver) => v(l, ver, 0, u), q: (l, ver) => v(l, ver, q0, u), m: (l, ver) => v(l, ver, u, u)};
 }
 const pct = (v, b) => !b ? '—' : (v / Math.abs(b) * 100 >= 0 ? '+' : '−') + Math.abs(v / Math.abs(b) * 100).toFixed(1) + '%';
-const DRV = {nii: v => v >= 0 ? 'Banking NII ahead on balance growth and margin' : 'Banking NII behind on margin compression', fee: v => v >= 0 ? 'Retail fees ahead on card and account activity' : 'Retail fees behind on lower transaction volumes', wealth: v => v >= 0 ? 'Wealth ahead on investment distribution and insurance sales' : 'Wealth behind on weaker investment flows', ecl: v => v >= 0 ? 'ECL charges lower than expected, credit quality stable' : 'ECL charges higher, with more Stage 2 migration', opex: v => v >= 0 ? 'Costs below plan on phasing of investment spend' : 'Costs above plan, mainly one-off and marketing spend'};
+const DRV = {nii: v => v >= 0 ? 'Banking NII ahead on balance growth and margin' : 'Banking NII behind on margin compression', fee: v => v >= 0 ? 'Fees ahead on card, payments and markets activity' : 'Fees behind on lower transaction and markets volumes', wealth: v => v >= 0 ? 'Wealth ahead on investment distribution and insurance sales' : 'Wealth behind on weaker investment flows', ecl: v => v >= 0 ? 'ECL charges lower than expected, credit quality stable' : 'ECL charges higher, with more Stage 2 migration', opex: v => v >= 0 ? 'Costs below plan on phasing of investment spend' : 'Costs above plan, mainly one-off and marketing spend'};
 function pkChecks(tp, mk, u) {
-  const m = mk === 'ALL' ? D.markets : [mk], p = period(u), out = [];
+  const m = mU(mk), p = period(u), out = [];
   out.push({n: 'Subtotals and signs', ok: true, d: 'Every subtotal equals the sum of its lines; costs negative'});
   out.push({n: 'Entitlements', ok: true, d: 'Requester may see ' + MKN[mk] + '; journal and supplier detail masked where needed'});
   out.push({n: 'Data fresh', ok: true, d: 'TM1 cube updated for ' + MON[u] + ' 2026'});
@@ -1719,7 +1744,7 @@ function pkChecks(tp, mk, u) {
   return out;
 }
 function pkBuild(tp, rq) {
-  const mk = rq.mk, u = rq.mo, m = mk === 'ALL' ? D.markets : [mk], T = pkTm(m, u), cv = rq.basis, cw = cv === 'PY' ? 'last year' : 'Target';
+  const mk = rq.mk, u = rq.mo, m = mU(mk), T = pkTm(m, u), cv = rq.basis, cw = cv === 'PY' ? 'last year' : 'Target';
   const where = `${MKN[mk]} · ${tp.kind === 'appendix' ? MON[u] : 'YTD ' + MON[u]} 2026`;
   const g = k => ({a: T.y(MR_GROUP[k], 'Actual'), c: T.y(MR_GROUP[k], cv)});
   const drv = ['nii', 'fee', 'wealth', 'ecl', 'opex'].map(k => { const x = g(k); return {k, v: x.a - x.c}; }).sort((a, b) => b.v - a.v);
@@ -1733,16 +1758,16 @@ function pkBuild(tp, rq) {
     tiles = `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">${t.map(([n, k], i) => { const x = g(k); return `<div class="kpi${i === 0 ? ' hot' : ''}"><div class="l">${n}</div><div class="v">$${f1(Math.abs(x.a))}m</div><div class="d ${x.a - x.c < 0 && i ? 'neg' : ''}">${x.a - x.c >= 0 ? '▲' : '▼'} ${sg(x.a - x.c)}m vs ${cw}</div></div>`; }).join('')}</div>`;
     const rv = g('rev'), op = g('opex');
     points = [`${GN[best.k]} is the main driver at ${sg(best.v)}m: ${DRV[best.k](best.v)}.`, worst.v < 0 ? `${GN[worst.k]} is the main drag at ${sg(worst.v)}m: ${DRV[worst.k](worst.v)}.` : `No line is behind ${cw}.`, `Revenue is ${sg(rv.a - rv.c)}m against ${cw} and costs are ${op.a - op.c >= 0 ? f1(op.a - op.c) + 'm better' : f1(Math.abs(op.a - op.c)) + 'm higher'}.`];
-    commentary = rq.cib ? 'CIB data joins in Release 2, so IWPB pilot figures are shown. The CIB template is not yet certified, so a checker reviews it before release.' : 'Written for ' + tp.audience + ': headline first, three points, no line-by-line detail. The full P&L is in the CFO pack; the full stress results are in the stress test pack.';
+    commentary = rq.cib && tp.business === 'CIB' && rq.mk === 'ALL' ? 'The CIB template is not yet certified, so a checker reviews it before release.' : 'Written for ' + tp.audience + ': headline first, three points, no line-by-line detail. The full P&L is in the CFO pack; the full stress results are in the stress test pack.';
     const sb = ST_BM.map(k => ({k, R: stCalc(mk, ST_P[k].v)})).sort((a, b) => (a.R.str - a.R.base) - (b.R.str - b.R.base)).slice(0, 4), neg = x => x < -.05 ? ' class="neg"' : '';
     body = `<h3 style="font-size:15px;margin:4px 0 4px">Stress results · next 12 months</h3><p class="small" style="margin:0 0 8px">Published supervisory benchmarks run on ${MKN[mk]}, most severe first. Baseline profit $${f1(sb[0].R.base)}m.</p><table class="t"><thead><tr><th>Scenario</th><th>PBT</th><th>Impact</th><th>Equity</th><th>NPL ratio</th></tr></thead><tbody>${sb.map(x => `<tr><td class="l" style="white-space:normal">${esc(ST_P[x.k].n)}</td><td>${f1(x.R.str)}</td><td${neg(x.R.str - x.R.base)}>${sg(x.R.str - x.R.base)}</td><td${neg(x.R.deq)}>${pcs(x.R.deq / x.R.eqty)}</td><td>${pc(x.R.nplS, 2)}</td></tr>`).join('')}</tbody></table>`;
   } else if (tp.kind === 'perf' || tp.kind === 'commentary') {
-    body = `<table class="t">${head('Actual', cv)}<tbody>${MR_GROUP.nii.map(l => row(D.tm1Names[l], T.y([l], 'Actual'), T.y([l], cv), 0, 1)).join('')}${row('Banking NII', g('nii').a, g('nii').c, 1)}${row('Retail fees', g('fee').a, g('fee').c)}${MR_GROUP.wealth.map(l => row(D.tm1Names[l], T.y([l], 'Actual'), T.y([l], cv), 0, 1)).join('')}${row('Revenue', g('rev').a, g('rev').c, 1)}${row('ECL', g('ecl').a, g('ecl').c)}${MR_GROUP.opex.map(l => row(D.tm1Names[l], T.y([l], 'Actual'), T.y([l], cv), 0, 1)).join('')}${row('Operating expenses', g('opex').a, g('opex').c, 1)}${row('Profit before tax', pb.a, pb.c, 1)}</tbody></table>`;
+    body = `<table class="t">${head('Actual', cv)}<tbody>${MR_GROUP.nii.filter(l => tmL(m).includes(l)).map(l => row(D.tm1Names[l], T.y([l], 'Actual'), T.y([l], cv), 0, 1)).join('')}${row('Banking NII', g('nii').a, g('nii').c, 1)}${row(GN.fee, g('fee').a, g('fee').c)}${MR_GROUP.wealth.filter(l => tmL(m).includes(l)).map(l => row(D.tm1Names[l], T.y([l], 'Actual'), T.y([l], cv), 0, 1)).join('')}${row('Revenue', g('rev').a, g('rev').c, 1)}${row('ECL', g('ecl').a, g('ecl').c)}${MR_GROUP.opex.map(l => row(D.tm1Names[l], T.y([l], 'Actual'), T.y([l], cv), 0, 1)).join('')}${row('Operating expenses', g('opex').a, g('opex').c, 1)}${row('Profit before tax', pb.a, pb.c, 1)}</tbody></table>`;
     commentary = drv.map(x => `${GN[x.k]} ${sg(x.v)}m: ${DRV[x.k](x.v)}.`).join(' ');
     if (tp.kind === 'commentary') { body = ''; points = drv.map(x => `${GN[x.k]} ${sg(x.v)}m vs ${cw}: ${DRV[x.k](x.v)}.`); commentary = 'Draft drivers for the FP&A lead. This template is not yet certified, so a checker reviews it before release.'; }
   } else if (tp.kind === 'appendix') {
     const r = (lbl, ls, tot) => { const c = [T.m(ls, 'Actual'), T.m(ls, cv), T.q(ls, 'Actual'), T.q(ls, cv), T.y(ls, 'Actual'), T.y(ls, cv)]; return `<tr${tot ? ' class="tot"' : ''}><td class="l" style="white-space:normal">${esc(lbl)}</td>${[0, 2, 4].map(i => `<td>${f1(c[i])}</td><td class="${c[i] - c[i + 1] < -.05 ? 'neg' : ''}">${sg(c[i] - c[i + 1])}</td>`).join('')}</tr>`; };
-    body = `<table class="t"><thead><tr><th>$m</th><th>${MON[u]}</th><th>vs ${cv}</th><th>QTD</th><th>vs ${cv}</th><th>YTD</th><th>vs ${cv}</th></tr></thead><tbody>${Object.keys(D.tm1Names).map(l => r(D.tm1Names[l], [l])).join('')}${r('Revenue', MR_GROUP.rev, 1)}${r('Operating expenses', MR_GROUP.opex, 1)}${r('Profit before tax', MR_GROUP.pbt, 1)}</tbody></table>`;
+    body = `<table class="t"><thead><tr><th>$m</th><th>${MON[u]}</th><th>vs ${cv}</th><th>QTD</th><th>vs ${cv}</th><th>YTD</th><th>vs ${cv}</th></tr></thead><tbody>${tmL(m).map(l => r(D.tm1Names[l], [l])).join('')}${r('Revenue', MR_GROUP.rev, 1)}${r('Operating expenses', MR_GROUP.opex, 1)}${r('Profit before tax', MR_GROUP.pbt, 1)}</tbody></table>`;
     commentary = 'Month, quarter to date and year to date for every MR line, as the DBRW template lays it out.';
   } else if (tp.kind === 'ifrs') {
     const P = D.ifrsPrimary, isv = (c, k) => m.reduce((s, x) => s + P[x].is[c][k][u], 0), bsv = c => m.reduce((s, x) => s + P[x].bs[c][u], 0);
@@ -1838,7 +1863,7 @@ function pkOut(tp, rq, o) {
 function packsView() {
   const r = PK.run, done = r && r.done;
   const steps = PK_STEPS.map(([t, a], i) => { const st = !r || r.err ? '' : done || r.step > i ? 'done' : r.step === i ? 'run' : ''; let d = '';
-    if (r && !r.err) d = [`${MKN[r.rq.mk]} · YTD ${MON[r.rq.mo]} · vs ${r.rq.basis}`, `Picked ${r.tp.name} from ${PK_TPL.length} templates`, `Entity ${r.rq.mk === 'ALL' ? 'IWPB_TOTAL' : 'IWPB_' + r.rq.mk} · ${MON[r.rq.mo].toUpperCase()}_YTD · ACT, ${r.rq.basis === 'PY' ? 'ACT_PY' : 'TGT'} · ${r.tp.src.filter(s => s !== 'TM1').join(', ') || 'TM1 only'}`, `${r.tp.dbrw.toLocaleString('en-GB')} DBRW cells as MDX`, '', ''][i];
+    if (r && !r.err) d = [`${MKN[r.rq.mk]} · YTD ${MON[r.rq.mo]} · vs ${r.rq.basis}`, `Picked ${r.tp.name} from ${PK_TPL.length} templates`, `Entity ${r.rq.mk === 'ALL' ? 'GROUP' : SEGM[r.rq.mk] ? 'SEG_' + r.rq.mk : SEG_OF(r.rq.mk) + '_' + r.rq.mk} · ${MON[r.rq.mo].toUpperCase()}_YTD · ACT, ${r.rq.basis === 'PY' ? 'ACT_PY' : 'TGT'} · ${r.tp.src.filter(s => s !== 'TM1').join(', ') || 'TM1 only'}`, `${r.tp.dbrw.toLocaleString('en-GB')} DBRW cells as MDX`, '', ''][i];
     if (done && i === 4) { const o = pkBuild(r.tp, r.rq); d = o.checks.filter(c => c.ok).length + ' of ' + o.checks.length + ' checks pass'; }
     if (done && i === 5) { const o = pkBuild(r.tp, r.rq); d = o.auto ? `Level ${r.tp.level} and every check passed: released without a checker` : o.reason + ': sent to a checker'; }
     return `<div class="${st}"><i>${st === 'done' ? '✓' : st === 'run' ? '…' : i + 1}</i><span><b>${t}</b> <span class="small">· ${a} agent</span>${d ? `<br><span class="small">${esc(d)}</span>` : ''}</span></div>`; }).join('');
@@ -1935,9 +1960,11 @@ const WG = {
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Profit before tax by month, actual bars against ${dsCw(c.basis)} line">${s}</svg><div class="small"><b style="color:var(--ink)">■</b> Actual &nbsp;<b style="color:var(--red)">—</b> ${dsCw(c.basis)} · $m</div>`; }},
   pl: {n: 'Management P&L', src: ['TM1'], kw: /p ?& ?l|\bpnl\b|profit and loss|management account|income statement/, r: c => { const {g} = DS_C(c);
     return `<div class="scroll"><table class="t"><thead><tr><th>$m, YTD</th><th>Actual</th><th>${c.basis === 'PY' ? 'Last year' : 'Target'}</th><th>Variance</th></tr></thead><tbody>${['nii', 'fee', 'wealth', 'rev', 'ecl', 'opex', 'pbt'].map(k => { const x = g(k); return `<tr${k === 'rev' || k === 'pbt' ? ' class="tot"' : ''}><td class="l">${GN[k]}</td><td>${f1(x.a)}</td><td>${f1(x.c)}</td><td>${dsVar(x.a, x.c)}</td></tr>`; }).join('')}</tbody></table></div>`; }},
-  market: {n: 'Results by market', src: ['TM1'], kw: /by market|by country|by region|market (split|table|breakdown|view)|countries/, r: c => {
-    const rows = D.markets.filter(k => c.m.includes(k)).map(k => { const T = pkTm([k], c.u), v = (l, ver) => T.y(MR_GROUP[l], ver); return {k, rev: v('rev', 'Actual'), opex: v('opex', 'Actual'), pbt: v('pbt', 'Actual'), b: v('pbt', c.basis)}; });
-    return `<div class="scroll"><table class="t"><thead><tr><th>$m, YTD</th><th>Revenue</th><th>Costs</th><th>PBT</th><th>${c.basis === 'PY' ? 'vs PY' : 'vs Target'}</th></tr></thead><tbody>${rows.map(r => `<tr><td class="l">${MKN[r.k]}</td><td>${f1(r.rev)}</td><td>${f1(r.opex)}</td><td>${f1(r.pbt)}</td><td>${dsVar(r.pbt, r.b)}</td></tr>`).join('')}</tbody></table></div>`; }},
+  market: {n: 'Results by segment and market', src: ['TM1'], kw: /by market|by country|by region|market (split|table|breakdown|view)|countries|by (operating )?segment|segment (table|results)/, r: c => {
+    const one = (ks, k, h) => { const T = pkTm(ks, c.u), v = (l, ver) => T.y(MR_GROUP[l], ver); return {k, h, rev: v('rev', 'Actual'), opex: v('opex', 'Actual'), pbt: v('pbt', 'Actual'), b: v('pbt', c.basis)}; };
+    const rows = SEG_IDS.flatMap(g => { const ks = SEGM[g].filter(k => c.m.includes(k)); return !ks.length ? [] : SEGM[g].length > 1 ? [one(ks, g, 1), ...ks.map(k => one([k], k))] : [one(ks, g, 1)]; });
+    if (rows.filter(r => r.h).length > 1) rows.push({...one(c.m, 'ALL', 1), t: 1});
+    return `<div class="scroll"><table class="t"><thead><tr><th>$m, YTD</th><th>Revenue</th><th>Costs</th><th>PBT</th><th>${c.basis === 'PY' ? 'vs PY' : 'vs Target'}</th></tr></thead><tbody>${rows.map(r => `<tr${r.t ? ' class="tot"' : ''}><td class="l">${r.h ? `<b>${MKN[r.k]}</b>` : '\u00a0\u00a0\u00a0' + SUBN(r.k)}</td><td>${f1(r.rev)}</td><td>${f1(r.opex)}</td><td>${f1(r.pbt)}</td><td>${dsVar(r.pbt, r.b)}</td></tr>`).join('')}</tbody></table></div>`; }},
   heat: {n: 'Year-to-date heatmap', src: ['TM1'], wide: 1, kw: /heat ?map/, r: c => {
     const ks = ['nii', 'fee', 'wealth', 'ecl', 'opex', 'pbt'], ms = D.markets.filter(k => c.m.includes(k));
     const cell = (k, l) => { const T = pkTm([k], c.u), a = T.y(MR_GROUP[l], 'Actual'), b = T.y(MR_GROUP[l], c.basis), p = b ? (a - b) / Math.abs(b) : 0, i = Math.min(1, Math.abs(p) / .15);
@@ -1988,7 +2015,7 @@ const DT = [
 ];
 DT.push({id: 'entity', n: 'Legal entity review', tag: 'Template', kw: /legal entit(y|ies) (review|dashboard|pack|overview)|entity (review|dashboard)|statutory (review|dashboard)/, d: 'Statutory view by legal entity from Saracen: IFRS headline, results by entity, IWPB and CIB segments, asset quality and checks.', w: ['ifrs', 'ent', 'seg', 'aq', 'checks']});
 const DT_PRI = ['entity', 'cost', 'prod', 'risk', 'kpi', 'exec', 'results'];
-const DS_COVER = {cost: g => g.src === 'fusion' && g.ms === 'cost' && g.dim === 'type', cc: g => g.src === 'fusion' && g.ms === 'cost' && g.dim === 'cc', trend: g => g.src === 'tm1' && g.ms === 'pbt' && g.dim === 'month', market: g => g.src === 'tm1' && g.dim === 'market',
+const DS_COVER = {cost: g => g.src === 'fusion' && g.ms === 'cost' && g.dim === 'type', cc: g => g.src === 'fusion' && g.ms === 'cost' && g.dim === 'cc', trend: g => g.src === 'tm1' && g.ms === 'pbt' && g.dim === 'month', market: g => g.src === 'tm1' && ['market', 'segment'].includes(g.dim) && ['pbt', 'rev', 'opex'].includes(g.ms) && !g.chartEx,
   prod: g => g.src === 'prod' && g.ms === 'pbt' && g.dim === 'product', ent: g => g.src === 'ifrs' && g.dim === 'entity' && ['IS_PBT', 'BS_TA'].includes(g.ms), seg: g => g.src === 'ifrs' && g.dim === 'business' && g.ms === 'IS_PBT'};
 const dsNm = () => DS.ent ? entName(DS.ent) : MKN[DS.mk];
 const dsThumb = id => { const b = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${f}"/>`, R = 'var(--red)', G = 'var(--line)', K = 'var(--ink)';
@@ -2010,7 +2037,8 @@ const G_DIM = {
   quarter: {n: 'quarter', kw: /by quarter|quarterly|each quarter/, time: 1},
   market: {n: 'market', kw: /by (market|country|countries|region)|per market|each market/},
   entity: {n: 'legal entity', kw: /by (legal )?entit(y|ies)|per (legal )?entity|each (legal )?entity|by bank\b|entity (split|breakdown)/},
-  business: {n: 'business line', kw: /by business|by segment|\biwpb (vs|and|v|versus) cib|\bcib (vs|and|v|versus) iwpb|business split/},
+  segment: {n: 'operating segment', kw: /by (operating )?segments?\b|per segment|each segment|segment (split|breakdown|view)/},
+  business: {n: 'business line', kw: /by business|\biwpb (vs|and|v|versus) cib|\bcib (vs|and|v|versus) iwpb|business split/},
   sector: {n: 'counterparty sector', kw: /by (counterparty )?sector|by counterparty|sectors?\b/},
   stage: {n: 'IFRS 9 stage', kw: /by (ifrs ?9 )?stage|\bstages\b|stage split/},
   product: {n: 'product', kw: /by product|per product|each product|top \d* ?products|products? (split|breakdown|mix)/},
@@ -2033,15 +2061,15 @@ const gSer = n => Array(10).fill(0);
 const gGroup = (items, key, ser) => { const o = new Map(); items.forEach(x => { const k = key(x); if (k == null) return; const s = o.get(k) || o.set(k, gSer()).get(k); ser(x).forEach((v, i) => { s[i] += v || 0; }); }); return o; };
 const gRefs = u => Object.keys(D.finrep.HK).sort().filter(q => +q.slice(5, 7) - 1 <= u);
 const GS = {
-  tm1: {n: 'TM1', chip: ['TM1'], kw: /\btm1\b|management (view|basis|p ?& ?l|accounts?)/, dims: ['none', 'month', 'market', 'comp', 'line'], def: 'month',
+  tm1: {n: 'TM1', chip: ['TM1'], kw: /\btm1\b|management (view|basis|p ?& ?l|accounts?)/, dims: ['none', 'month', 'segment', 'market', 'comp', 'line'], def: 'month',
     ms: () => ({pbt: {n: 'Profit before tax', kw: /profit before tax|\bpbt\b|\bprofit\b/}, rev: {n: 'Revenue', kw: /revenue|total income|operating income/}, nii: {n: 'Banking NII', kw: /\bnii\b|net interest/},
-      fee: {n: 'Retail fees', kw: /retail fees|\bfees?\b/}, wealth: {n: 'Wealth fees', kw: /wealth/}, ecl: {n: 'ECL', kw: /\becls?\b|credit loss|impairment/}, opex: {n: 'Operating expenses', kw: /operating expenses|\bopex\b|\bcosts?\b|expenses/},
+      fee: {n: 'Fees and markets', kw: /retail fees|\bfees?\b/}, wealth: {n: 'Wealth fees', kw: /wealth/}, ecl: {n: 'ECL', kw: /\becls?\b|credit loss|impairment/}, opex: {n: 'Operating expenses', kw: /operating expenses|\bopex\b|\bcosts?\b|expenses/},
       ...Object.fromEntries(Object.entries(D.tm1Names).map(([k, n]) => [k, {n, kw: new RegExp('\\b' + k.toLowerCase() + '\\b')}]))}), dm: 'pbt',
     q: (s, c) => { const L = MR_GROUP[s.ms] || [s.ms], ser = (mks, ls, ver) => MON.map((_, i) => mks.reduce((t, k) => t + ls.reduce((a, l) => a + ((D.tm1[k][ver][l] || [])[i] || 0), 0), 0));
-      const G = s.dim === 'market' ? c.m.map(k => [MKN[k], [k], L]) : s.dim === 'line' ? L.map(l => [D.tm1Names[l], c.m, [l]]) : s.dim === 'comp' ? (G_GRP[s.ms] ? G_GRP[s.ms].map(g => [GN[g], c.m, MR_GROUP[g]]) : L.map(l => [D.tm1Names[l], c.m, [l]])) : [['Total', c.m, L]];
+      const G = s.dim === 'segment' ? SEG_IDS.map(g => [MKN[g], SEGM[g].filter(k => c.m.includes(k)), L]).filter(x => x[1].length) : s.dim === 'market' ? c.m.map(k => [MKN[k], [k], L]) : s.dim === 'line' ? L.map(l => [D.tm1Names[l], c.m, [l]]) : s.dim === 'comp' ? (G_GRP[s.ms] ? G_GRP[s.ms].map(g => [GN[g], c.m, MR_GROUP[g]]) : L.map(l => [D.tm1Names[l], c.m, [l]])) : [['Total', c.m, L]];
       if (s.dim === 'month') { const A = ser(c.m, L, 'Actual'), B = ser(c.m, L, c.basis); return {time: 1, cmp: dsCw(c.basis), rows: MON.slice(0, c.u + 1).map((n, i) => ({l: n, v: A[i], b: B[i]}))}; }
       return {cmp: dsCw(c.basis), rows: G.map(([l, mks, ls]) => ({l, v: gSum(ser(mks, ls, 'Actual'), c, s.per), b: gSum(ser(mks, ls, c.basis), c, s.per)}))}; }},
-  fusion: {n: 'Fusion', chip: ['Fusion'], kw: /\bfusion\b|general ledger|\bledger\b|journals?\b/, dims: ['none', 'month', 'market', 'type', 'cc', 'acct', 'supplier', 'source'], def: 'type',
+  fusion: {n: 'Fusion', chip: ['Fusion'], kw: /\bfusion\b|general ledger|\bledger\b|journals?\b/, dims: ['none', 'month', 'segment', 'market', 'type', 'cc', 'acct', 'supplier', 'source'], def: 'type',
     ms: () => ({cost: {n: 'Operating costs', kw: /\bcosts?\b|\bspend\b|\bopex\b|expenses/}, ...Object.fromEntries([...new Set(D.cells.map(x => x.cat))].map(k => ['cat:' + k, {n: k + ' costs', kw: k === 'Other' ? /other costs/ : new RegExp('\\b' + k.toLowerCase().replace(/ and .*/, '').replace(/s$/, '') + 's?\\b(?! cent)')}]))}), dm: 'cost',
     q: (s, c) => {
       if (s.dim === 'supplier' || s.dim === 'source') {
@@ -2052,7 +2080,7 @@ const GS = {
       }
       const cells = D.cells.filter(x => c.m.includes(x.mk) && (s.ms === 'cost' || 'cat:' + x.cat === s.ms));
       if (s.dim === 'month') { const a = gSer(); cells.forEach(x => x.m.forEach((v, i) => { a[i] += v; })); return {time: 1, rows: MON.slice(0, c.u + 1).map((n, i) => ({l: n, v: a[i]}))}; }
-      const key = {market: x => MKN[x.mk], type: x => x.cat, cc: x => x.cc + ' · ' + x.ccn, acct: x => x.acct + ' · ' + x.an, none: () => 'Total'}[s.dim];
+      const key = {segment: x => MKN[SEG_OF(x.mk)], market: x => MKN[x.mk], type: x => x.cat, cc: x => x.cc + ' · ' + x.ccn, acct: x => x.acct + ' · ' + x.an, none: () => 'Total'}[s.dim];
       return {rows: [...gGroup(cells, key, x => x.m)].map(([l, a]) => ({l, v: gSum(a, c, s.per)}))}; }},
   prod: {n: 'HMI and BFA', chip: ['HMI', 'BFA'], kw: /\bhmi\b|\bbfa\b/, dims: ['none', 'month', 'product', 'family', 'market', 'comp', 'line'], def: 'product',
     ms: () => ({pbt: {n: 'Product profit before tax', kw: /profit before tax|\bpbt\b|\bprofit\b/}, rev: {n: 'Product revenue', kw: /revenue|income/}, nii: {n: 'Product NII', kw: /\bnii\b|net interest/},
@@ -2124,7 +2152,7 @@ function dsGen(cl) {
 const G_PAL = ['var(--ink)', 'var(--red)', '#8c8c88', '#c4c4bf', '#5c5c59', '#e8959b', '#a9a9a4'];
 function gRender(s, c) {
   let r; try { r = GS[s.src].q(s, c); } catch (e) { return '<p class="small neg">This widget could not be built for this selection.</p>'; }
-  const note = [r.note, c.scope === 'ent' && ['tm1', 'fusion', 'prod'].includes(s.src) ? `Business reporting is by market: this shows ${dsList(c.m.map(k => MKN[k]))}.` : ''].filter(Boolean).join(' ');
+  const note = [r.note, c.scope === 'ent' && ['tm1', 'fusion', 'prod'].includes(s.src) ? `Business reporting is by operating segment and market: this shows ${dsList(c.m.map(k => MKN[k]))}.` : ''].filter(Boolean).join(' ');
   const foot = note ? `<div class="small" style="margin-top:8px">${esc(note)}</div>` : '';
   let rows = (r.rows || []).filter(x => x.v != null && !isNaN(x.v));
   if (!rows.length) return `<p class="small">No figures for this selection.</p>${foot}`;
@@ -2176,7 +2204,7 @@ if (!DS.msgs.length) DS.msgs.push(DS_HELLO);
 function dsParse(q) {
   const t = ' ' + q.toLowerCase().replace(/[’']/g, '').replace(/bank of england/g, 'boe').replace(/\s+/g, ' ') + ' ', o = {add: [], rm: [], mv: []};
   o.ent = /non.?ring.?fenced/.test(t) ? 'UKNB' : /ring.?fenced/.test(t) ? 'UKRB' : /asia(n)? (sub.?group|holding)/.test(t) ? 'ASIA' : /uk (holding|sub.?group)/.test(t) ? 'UKH' : /hong ?kong bank|\bhkb\b/.test(t) ? 'HKB' : /singapore bank|\bsgb\b/.test(t) ? 'SGB' : /consolidated|legal entity (view|basis|level)|group (statutory|entity)/.test(t) ? 'GROUP' : null;
-  o.mk = o.ent ? null : /hong ?kong|\bhk\b/.test(t) ? 'HK' : /singapore|\bsg\b/.test(t) ? 'SG' : /\buk\b|united kingdom|britain/.test(t) ? 'UK' : /all markets|\biwpb total\b|\bgroup\b|(?<!(vs|and|v|versus) )\biwpb\b(?! (vs|and|v|versus) cib)|every market/.test(t) ? 'ALL' : null;
+  o.mk = o.ent ? null : mkParse(t.replace(/\biwpb (vs|and|v|versus) cib\b|\bcib (vs|and|v|versus) iwpb\b/g, ' '));
   o.gen = []; o.rmg = []; o.warn = [];
   const nm = t.match(/\b(january|february|march|april|may|june|july|august|september|sept|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)\b/);
   if (nm) { const i = MONW.indexOf(nm[1].slice(0, 3)); if (i > 9) o.moErr = `The pilot data runs to October 2026, so ${MONF[i]} is not available yet.`; else o.mo = i; }
@@ -2200,7 +2228,7 @@ function dsParse(q) {
 const dsSrc = () => [...new Set(DS.w.flatMap(k => dsW(k).src))];
 const dsList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 function dsAskNext() {
-  if (!DS.mk && !DS.ent) return {ask: 'mk', text: 'Which market or legal entity should it cover? Business reporting (TM1, Fusion, HMI, BFA) is by market; Saracen IFRS and FINREP are by legal entity.', chips: ['IWPB total', 'Hong Kong', 'Singapore', 'UK', 'Group consolidated', 'UK ring-fenced bank']};
+  if (!DS.mk && !DS.ent) return {ask: 'mk', text: 'Which operating segment or legal entity should it cover? Business reporting (TM1, Fusion, HMI, BFA) is by operating segment and market; Saracen IFRS and FINREP are by legal entity.', chips: ['Group', 'Global IWPB', 'Global CIB', 'UK', 'Hong Kong', 'Corporate Centre', 'Group consolidated', 'UK ring-fenced bank']};
   if (DS.mo == null) return {ask: 'mo', text: 'Which month? The pilot data runs from January to October 2026.', chips: ['October 2026', 'September 2026', 'June 2026', 'March 2026']};
   if (!DS.basis) return {ask: 'basis', text: `Compare ${dsNm()} against Target or against last year?`, chips: ['Target', 'Last year']};
   return null;
@@ -2274,8 +2302,8 @@ function dsSend(q) {
   DS.timers.push(setTimeout(fin, 280 * (m.steps.length + 1)));
 }
 function dsCtx() { const u = DS.mo, basis = DS.basis;
-  if (DS.ent) { const em = entM(DS.ent), eo = em.filter(k => !k.startsWith('E_')), m = [...new Set(eo.map(ENT_GEO))].filter(k => D.markets.includes(k)); return {scope: 'ent', ent: DS.ent, em, eo, m, mk: m.length > 1 ? 'ALL' : m[0], u, basis, nm: entName(DS.ent)}; }
-  const m = DS.mk === 'ALL' ? D.markets : [DS.mk]; return {scope: 'mk', mk: DS.mk, m, em: m, eo: m, u, basis, nm: MKN[DS.mk]}; }
+  if (DS.ent) { const em = entM(DS.ent), eo = em.filter(k => !k.startsWith('E_')), m = D.markets.filter(k => D.org.booking.some(b => b[1] === k && eo.includes(b[3]))); return {scope: 'ent', ent: DS.ent, em, eo, m, mk: m.length > 1 ? 'ALL' : m[0], u, basis, nm: entName(DS.ent)}; }
+  const m = mU(DS.mk); return {scope: 'mk', mk: DS.mk, m, em: m, eo: m, u, basis, nm: MKN[DS.mk]}; }
 function dsWidget(k, i, n, ctx, ro) {
   const w = dsW(k); let body; try { body = w.r(ctx); } catch (e) { body = '<p class="small neg">This widget could not be built for this selection.</p>'; }
   if (!w.gen && ctx.scope === 'ent' && w.src.length && w.src.every(x => ['TM1', 'Fusion', 'HMI', 'BFA'].includes(x))) body = `<div class="small" style="margin:-4px 0 8px">Business reporting is by market: ${esc(dsList(ctx.m.map(x => MKN[x])))}.</div>` + body;
@@ -2335,20 +2363,21 @@ function structureView() {
   const O = D.org, u = S.mo, I = k => supIfrs(entM(k));
   const live = b => b === 'ent' ? '<span class="pill p-warn">Entity data live · TM1 in Release 2</span>' : b ? '<span class="pill p-ok">Live in the pilot</span>' : '<span class="pill p-grey">Release 2</span>';
   const node = (lbl, sub, kids, b) => `<li><div class="tn"><b>${lbl}</b>${sub ? ` <span class="small">${sub}</span>` : ''}${b == null ? '' : ' ' + live(b)}</div>${kids ? `<ul>${kids.join('')}</ul>` : ''}</li>`;
-  const mgmt = node('Group', 'management view', O.businesses.map(b => node(b.id, esc(b.n), (b.id === 'CIB' ? ['HK', 'SG', 'UK', 'US'] : ['HK', 'SG', 'UK']).map(k => node(k === 'US' ? 'United States' : MKN[k], '')), b.live || (b.entityData ? 'ent' : false))));
+  const pb = ks => tg('pbt', 'Actual', u, ks), segN = (g, ks) => `${esc(g.full)} · PBT ${f1(pb(ks))}`;
+  const mgmt = node('Group', `management view · PBT ${f1(pb(D.markets))} = sum of the five segments`, O.businesses.map(b => node(esc(b.n), segN(b, b.m), [...(b.m.length > 1 || b.id === 'CIB' ? b.m.map(k => node(SUBN(k), 'PBT ' + f1(pb([k])))) : []), ...(b.id === 'CIB' ? [node('United States', '', null, false)] : []), ...(b.id === 'IWPB' ? [node('Other international markets', '', null, false)] : [])], true)));
   const E = id => O.entities.find(e => e.id === id), en = id => { const e = E(id); return node(esc(e.n), `${esc(e.reg)} · ${esc(e.fw)}`, null, e.live); };
-  const legal = node('Group consolidated', 'IFRS and prudential consolidation', [node('Asia sub-group', '', ['HKB', 'SGB'].map(en)), node('UK holding', 'ring-fenced and non-ring-fenced banks kept apart', ['UKRB', 'UKNB'].map(en)), en('USB')]);
+  const legal = node('Group consolidated', 'IFRS and prudential consolidation', [node('Asia sub-group', '', ['HKB', 'SGB', 'MYB'].map(en)), node('UK holding', 'ring-fenced and non-ring-fenced banks kept apart', ['UKRB', 'UKNB'].map(en)), en('GHC'), en('USB')]);
   const cibP = ks => ks.reduce((t, k) => t + (D.cib[k] ? D.cib[k].is.IS_PBT[1][u] : 0), 0);
-  const ents = O.entities.map(e => `<tr><td class="l"><b>${esc(e.n)}</b></td><td>${e.geo === 'US' ? 'United States' : MKN[e.geo]}</td><td class="l" style="white-space:normal">${esc(e.reg)}</td><td class="l" style="white-space:normal">${esc(e.fw)}</td><td class="l" style="white-space:normal">${esc(e.biz.join(', '))}</td><td>${e.live ? f1(I(e.id).is('IS_PBT', 1, u)) : '—'}</td><td>${D.cib[e.id] ? f1(cibP([e.id])) : '—'}</td><td>${e.live ? f1(I(e.id).bs('BS_TA', u)) : '—'}</td></tr>`).join('');
+  const ents = O.entities.map(e => `<tr><td class="l"><b>${esc(e.n)}</b></td><td>${e.geo === 'US' ? 'United States' : e.geo === 'CC' ? 'Group' : MKN[e.geo]}</td><td class="l" style="white-space:normal">${esc(e.reg)}</td><td class="l" style="white-space:normal">${esc(e.fw)}</td><td class="l" style="white-space:normal">${esc(e.biz.join(', '))}</td><td>${e.live ? f1(I(e.id).is('IS_PBT', 1, u)) : '—'}</td><td>${D.cib[e.id] ? f1(cibP([e.id])) : '—'}</td><td>${e.live ? f1(I(e.id).bs('BS_TA', u)) : '—'}</td></tr>`).join('');
   const lv = O.levels.map(l => `<tr class="tot"><td class="l"><b>${esc(l.n)}</b></td><td colspan="4" class="l small" style="white-space:normal">${l.of.map(x => esc(E(x).n)).join(' + ')} − eliminations</td><td>${f1(I(l.id).is('IS_PBT', 1, u))}</td><td>${f1(cibP(l.of))}</td><td>${f1(I(l.id).bs('BS_TA', u))}</td></tr>`).join('');
-  return `<div class="vh"><div><h1>Legal entities and reporting structure</h1><p>Business reporting runs by business line and market (TM1, HMI, BFA). IFRS and FINREP run by legal entity and roll up through consolidation levels (Saracen). The booking table connects the two.</p></div>${CHIP.Saracen}</div>
-  <div class="grid2"><div class="card"><div class="ch"><div><h2>Business reporting</h2><div class="small">Business line × market · the Market selector on business and cost pages</div></div>${CHIP.TM1}</div><ul class="tree">${mgmt}</ul></div>
+  return `<div class="vh"><div><h1>Legal entities and reporting structure</h1><p>Business reporting runs by operating segment and market (TM1, HMI, BFA): Global IWPB, Global CIB, UK, Hong Kong and Corporate Centre add up to Group. IFRS and FINREP run by legal entity and roll up through consolidation levels (Saracen). The booking table connects the two.</p></div>${CHIP.Saracen}</div>
+  <div class="grid2"><div class="card"><div class="ch"><div><h2>Business reporting</h2><div class="small">Operating segment → market · TM1 PBT YTD ${MON[u]} $m · the Operating segment selector on business and cost pages</div></div>${CHIP.TM1}</div><ul class="tree">${mgmt}</ul></div>
   <div class="card"><div class="ch"><div><h2>External reporting</h2><div class="small">Legal entity → consolidation level · the Legal entity selector on IFRS and FINREP</div></div>${CHIP.Saracen}</div><ul class="tree">${legal}</ul></div></div>
-  <div class="card"><div class="ch"><div><h2>Legal entities</h2><div class="small">IFRS profit before tax YTD ${MON[u]} 2026 and total assets at month end, $m · IWPB and CIB activity booked in each entity</div></div></div>
+  <div class="card"><div class="ch"><div><h2>Legal entities</h2><div class="small">IFRS profit before tax YTD ${MON[u]} 2026 and total assets at month end, $m · operating segments booked in each entity</div></div></div>
   <div class="scroll"><table class="t"><thead><tr><th class="l">Entity</th><th>Market</th><th class="l">Regulator</th><th class="l">Regulatory reporting</th><th class="l">Businesses booked</th><th>PBT</th><th>of which CIB</th><th>Total assets</th></tr></thead><tbody>${ents}${lv}</tbody></table></div>
   <p class="small" style="margin:10px 0 0">FINREP is an EU framework kept by the PRA for UK banks. Hong Kong and Singapore file HKMA and MAS returns; FinSight shows them in FINREP format so the group can consolidate on one basis.</p></div>
-  <div style="display:flex;flex-direction:column;gap:20px"><div class="card"><div class="ch"><div><h2>Booking: business line to legal entity</h2><div class="small">Where each business line's activity is booked</div></div></div>
-  <div class="scroll"><table class="t"><thead><tr><th class="l">Business</th><th class="l">Market</th><th class="l">Lines</th><th class="l">Legal entity</th></tr></thead><tbody>${O.booking.map(([b, k, l, e]) => `<tr><td class="l">${b} ${b === 'CIB' && k === 'US' ? '<span class="pill p-grey" style="font-size:11px">Release 2</span>' : ''}</td><td class="l">${k === 'US' ? 'United States' : MKN[k]}</td><td class="l" style="white-space:normal">${esc(l)}</td><td class="l">${esc(E(e).n)}</td></tr>`).join('')}</tbody></table></div>
+  <div style="display:flex;flex-direction:column;gap:20px"><div class="card"><div class="ch"><div><h2>Booking: operating segment to legal entity</h2><div class="small">Where each segment's markets are booked</div></div></div>
+  <div class="scroll"><table class="t"><thead><tr><th class="l">Segment</th><th class="l">Market</th><th class="l">Lines</th><th class="l">Legal entity</th></tr></thead><tbody>${O.booking.map(([b, k, l, e]) => `<tr><td class="l">${MKN[b]} ${k === 'CIB_US' ? '<span class="pill p-grey" style="font-size:11px">Release 2</span>' : ''}</td><td class="l">${k === 'CIB_US' ? 'United States' : SUBN(k)}</td><td class="l" style="white-space:normal">${esc(l)}</td><td class="l">${esc(E(e).n)}</td></tr>`).join('')}</tbody></table></div>
   <p class="small" style="margin:10px 0 0">In the pilot the UK split uses the private bank share of UK revenue (${Math.round(O.uknbShare * 100)}%) for the non-ring-fenced bank's statements.</p></div>
   <div class="card"><div class="ch"><div><h2>Intragroup transactions</h2><div class="small">Real in each entity's own accounts; eliminated on consolidation</div></div></div>
   <div class="scroll"><table class="t"><thead><tr><th class="l">Transaction</th><th>Balance $m</th><th>Income YTD $m</th><th class="l">Eliminated at</th></tr></thead><tbody>${O.ic.map(t => `<tr><td class="l" style="white-space:normal">${esc(t.n)}</td><td>${t.kind === 'loan' ? f1(t.bal) : '—'}</td><td>${f1(t.income.slice(0, u + 1).reduce((a, b) => a + b, 0))}</td><td class="l">${t.lv.map(x => esc(O.levels.find(l => l.elim === x).n)).join(', ')}</td></tr>`).join('')}</tbody></table></div></div></div>`;
@@ -2361,8 +2390,8 @@ function render() {
   if (!v) { setPresence('home'); if (h) { const el = document.getElementById(h); if (el) el.scrollIntoView(); } return; }
   document.querySelectorAll('.side a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   { const ext = EXT_V.includes(v), sel = $('#mk'), want = ext ? 'ent' : 'mk';
-    if (sel.dataset.kind !== want) { sel.dataset.kind = want; $('#mkL').textContent = ext ? 'Legal entity' : 'Market';
-      sel.innerHTML = ext ? `<optgroup label="Consolidated">${ENT_LEV().map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</optgroup><optgroup label="Legal entities">${ENT_ONE().map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</optgroup>` : Object.entries(MKN).map(([k, n]) => `<option value="${k}">${n}</option>`).join(''); }
+    if (sel.dataset.kind !== want) { sel.dataset.kind = want; $('#mkL').textContent = ext ? 'Legal entity' : 'Operating segment';
+      sel.innerHTML = ext ? `<optgroup label="Consolidated">${ENT_LEV().map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</optgroup><optgroup label="Legal entities">${ENT_ONE().map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</optgroup>` : MK_OPTS(); }
     sel.value = ext ? S.ent : S.mk; }
   $('#ctAll').textContent = allFindings().filter(needsAction).length || '';
   $('#ctRev').textContent = pkPacks().filter(p => p.status === 'review').length || '';

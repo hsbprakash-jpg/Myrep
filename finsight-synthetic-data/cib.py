@@ -19,11 +19,11 @@ import generate as G
 import ifrs_statements as IS
 
 PROFILE = {  # entity: booking market, annual P&L $m (costs negative), loans and deposits $bn (Dec 2025, Oct 2026)
-    "HKB": {"mk": "HK", "nii": 300, "fee": 160, "fvtpl": 140, "ooi": 4, "ecl": -28, "staff": -150, "ga": -105, "da": -25,
+    "HKB": {"mk": "HK", "nii": 300, "fee": 160, "fvtpl": 140, "ooi": 0, "ecl": -28, "staff": -150, "ga": -105, "da": -25,
             "loans": (10.6, 11.5), "dep": (24.2, 26.0)},
-    "SGB": {"mk": "SG", "nii": 150, "fee": 85, "fvtpl": 65, "ooi": 2, "ecl": -15, "staff": -80, "ga": -55, "da": -12,
+    "SGB": {"mk": "SG", "nii": 150, "fee": 85, "fvtpl": 65, "ooi": 0, "ecl": -15, "staff": -80, "ga": -55, "da": -12,
             "loans": (5.2, 5.6), "dep": (11.6, 12.5)},
-    "UKNB": {"mk": "UK", "nii": 140, "fee": 120, "fvtpl": 170, "ooi": 3, "ecl": -22, "staff": -150, "ga": -95, "da": -20,
+    "UKNB": {"mk": "UK", "nii": 140, "fee": 120, "fvtpl": 170, "ooi": 0, "ecl": -22, "staff": -150, "ga": -95, "da": -20,
              "loans": (6.8, 7.2), "dep": (15.2, 16.0)},
 }
 # Corporate-weighted counterparty mix for loans and deposits (IWPB uses the household-weighted defaults in finrep_templates)

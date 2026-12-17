@@ -108,6 +108,18 @@ out["products"] = prod
 out["productNames"] = pnames
 out["productSource"] = {"HK": "HMI", "SG": "BFA", "UK": "BFA"}
 out["productTie"] = T.product_tieout(d)
+# Operating segments: add the new markets (Malaysia, CIB by market, Corporate Centre) to TM1, Saracen IFRS lines and Fusion
+import segments as SEGM
+for u, x in out.pop("segUnits").items():
+    out["tm1"][u], out["ifrs"][u] = x["tm1"], x["ifrs"]
+    out["cells"] += x["cells"]
+out["tm1Names"].update(dict(SEGM.NEW_LINES))
+for u, vs in out["tm1"].items():
+    for v in ("Actual", "Target", "PY"):
+        vs[v] = {l: vs[v].get(l, [0.0] * 10) for l in out["tm1Names"]}
+out["markets"] = [m for s in SEGM.SEGMENTS for m in s["m"]]
+out["segments"] = SEGM.SEGMENTS
+out["unitNames"] = SEGM.UNIT_NAMES
 out["counts"] = {"journals": len(d.table("fusion_cost_detail")), "ifrsLines": len(d.table("saracen_ifrs")), "finrepRows": len(d.table("saracen_finrep")), "ifrsPrimaryRows": len(d.table("saracen_ifrs_primary")), "hmiRows": len(d.table("hmi_product_pl")), "bfaRows": len(d.table("bfa_product_pl"))}
 (HERE / "data.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
 print("data.json", (HERE / "data.json").stat().st_size, "bytes;", len(J), "journals;", len(cells), "cells")

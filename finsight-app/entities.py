@@ -21,25 +21,29 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "finsight-synthetic-data"))
 import cib as CIB  # noqa: E402
+import segments as SEG  # noqa: E402
 
 UKNB_SHARE = 0.33  # UK private banking share of UK IWPB revenue, Jan to Oct 2026 TM1 Actual
 ENTITIES = [
-    {"id": "HKB", "n": "Hong Kong bank", "geo": "HK", "reg": "HKMA", "fw": "HKMA returns; FINREP-format view for group reporting", "biz": ["IWPB", "CIB"], "live": True},
-    {"id": "SGB", "n": "Singapore bank", "geo": "SG", "reg": "MAS", "fw": "MAS Notice 610; FINREP-format view for group reporting", "biz": ["IWPB", "CIB"], "live": True},
-    {"id": "UKRB", "n": "UK ring-fenced bank", "geo": "UK", "reg": "PRA", "fw": "UK FINREP (PRA)", "biz": ["IWPB"], "live": True},
-    {"id": "UKNB", "n": "UK non-ring-fenced bank", "geo": "UK", "reg": "PRA", "fw": "UK FINREP (PRA)", "biz": ["IWPB private bank", "CIB"], "live": True},
-    {"id": "USB", "n": "US bank", "geo": "US", "reg": "Federal Reserve, OCC", "fw": "FR Y-9C and call reports", "biz": ["CIB"], "live": False},
+    {"id": "HKB", "n": "Hong Kong bank", "geo": "HK", "reg": "HKMA", "fw": "HKMA returns; FINREP-format view for group reporting", "biz": ["Hong Kong", "CIB"], "seg": "HK", "live": True},
+    {"id": "SGB", "n": "Singapore bank", "geo": "SG", "reg": "MAS", "fw": "MAS Notice 610; FINREP-format view for group reporting", "biz": ["IWPB", "CIB"], "seg": "IWPB", "live": True},
+    {"id": "MYB", "n": "Malaysia bank", "geo": "MY", "reg": "BNM", "fw": "BNM returns; FINREP-format view for group reporting", "biz": ["IWPB"], "seg": "IWPB", "live": True},
+    {"id": "UKRB", "n": "UK ring-fenced bank", "geo": "UK", "reg": "PRA", "fw": "UK FINREP (PRA)", "biz": ["UK"], "seg": "UK", "live": True},
+    {"id": "UKNB", "n": "UK non-ring-fenced bank", "geo": "UK", "reg": "PRA", "fw": "UK FINREP (PRA)", "biz": ["UK private bank", "CIB"], "seg": "UK", "live": True},
+    {"id": "GHC", "n": "Group holding company", "geo": "CC", "reg": "PRA", "fw": "UK FINREP (PRA), holding company", "biz": ["Corporate Centre"], "seg": "CC", "live": True},
+    {"id": "USB", "n": "US bank", "geo": "US", "reg": "Federal Reserve, OCC", "fw": "FR Y-9C and call reports", "biz": ["CIB"], "seg": "CIB", "live": False},
 ]
 LEVELS = [
-    {"id": "GROUP", "n": "Group consolidated", "of": ["HKB", "SGB", "UKRB", "UKNB"], "elim": "E_GRP"},
-    {"id": "ASIA", "n": "Asia sub-group", "of": ["HKB", "SGB"], "elim": "E_ASIA"},
+    {"id": "GROUP", "n": "Group consolidated", "of": ["HKB", "SGB", "MYB", "UKRB", "UKNB", "GHC"], "elim": "E_GRP"},
+    {"id": "ASIA", "n": "Asia sub-group", "of": ["HKB", "SGB", "MYB"], "elim": "E_ASIA"},
     {"id": "UKH", "n": "UK holding", "of": ["UKRB", "UKNB"], "elim": "E_UKH"},
 ]
-BOOKING = [  # business line, market, management lines, legal entity
-    ["IWPB", "HK", "All lines", "HKB"], ["IWPB", "SG", "All lines", "SGB"],
-    ["IWPB", "UK", "Retail banking, wealth and insurance (NII_RETAIL, NII_OTH, FEE_RETAIL, WLT_INV, WLT_INS)", "UKRB"],
-    ["IWPB", "UK", "Private bank (NII_PB, WLT_PB)", "UKNB"],
-    ["CIB", "HK", "All lines", "HKB"], ["CIB", "SG", "All lines", "SGB"], ["CIB", "UK", "All lines", "UKNB"], ["CIB", "US", "All lines", "USB"],
+BOOKING = [  # operating segment, market, management lines, legal entity
+    ["HK", "HK", "All lines", "HKB"], ["IWPB", "SG", "All lines", "SGB"], ["IWPB", "MY", "All lines", "MYB"],
+    ["UK", "UK", "Retail banking, wealth and insurance (NII_RETAIL, NII_OTH, FEE_RETAIL, WLT_INV, WLT_INS)", "UKRB"],
+    ["UK", "UK", "Private bank (NII_PB, WLT_PB)", "UKNB"],
+    ["CIB", "CIB_HK", "All lines", "HKB"], ["CIB", "CIB_SG", "All lines", "SGB"], ["CIB", "CIB_UK", "All lines", "UKNB"], ["CIB", "CIB_US", "All lines", "USB"],
+    ["CC", "CC", "All lines", "GHC"],
 ]
 # Intragroup: from, to, kind, balance $m, annual rate or monthly fee
 IC = [
@@ -154,6 +158,11 @@ def build(out, clean_ip, clean_fr):
             row[1] = [round(a + b, 3) for a, b in zip(row[1], ytd)]
         for code, bal in x["bs"].items():
             ent[k]["bs"][code] = [round(a + b, 2) for a, b in zip(ent[k]["bs"][code], bal)]
+    # 1c. New markets with their own entities: Malaysia bank (Global IWPB) and the Group holding company (Corporate Centre)
+    sg = SEG.build()
+    for k, x in sg["entities"].items():
+        ent[k] = {"is": defaultdict(lambda: [[0.0] * 10, [0.0] * 10], {c: [[round(v, 3) for v in a[0]], [round(v, 3) for v in a[1]]] for c, a in x["is"].items()}),
+                  "bs": defaultdict(lambda: [0.0] * 10, {c: [round(v, 2) for v in a] for c, a in x["bs"].items()})}
     # FINREP by entity before intragroup: IWPB (pilot returns, UK split) plus CIB
     meta = out["finrepMeta"]
     fre = {"HKB": _Cells(meta, FR["HK"]), "SGB": _Cells(meta, FR["SG"]), "UKRB": _Cells(meta), "UKNB": _Cells(meta)}
@@ -163,6 +172,11 @@ def build(out, clean_ip, clean_fr):
             for r, c, v in cells:
                 fre["UKNB"].c[ref][t][(r, c)] += clean.get((r, c), 0.0) * s
                 fre["UKRB"].c[ref][t][(r, c)] += v - clean.get((r, c), 0.0) * s
+    for k, x in sg["entities"].items():
+        fre[k] = _Cells(meta)
+        for ref, rows in x["fr"].items():
+            for t, row, col, v in rows:
+                fre[k].add(ref, t, row, col, v)
     for k, x in cib.items():
         for ref, rows in x["fr"].items():
             for t, row, col, v in rows:
@@ -214,6 +228,18 @@ def build(out, clean_ip, clean_fr):
             IP[k]["is"].setdefault(c, [[0.0] * 10, [0.0] * 10])
         for c in IP["HK"]["bs"]:
             IP[k]["bs"].setdefault(c, [0.0] * 10)
+    # 2b. Market-level statements for the new management markets (as the pilot holds HK, SG and UK): CIB by market from the
+    # CIB contribution, Malaysia and Corporate Centre from their entities (no intragroup), so market views can read them too
+    unit_src = {"CIB_" + CIB.PROFILE[k]["mk"]: x for k, x in cib.items()}
+    unit_src.update({"MY": sg["entities"]["MYB"], "CC": sg["entities"]["GHC"]})
+    for u, x in unit_src.items():
+        IP[u] = {"is": {c: [[round(v, 3) for v in a[0]], [round(v, 3) for v in a[1]]] for c, a in x["is"].items()},
+                 "bs": {c: [round(v, 2) for v in a] for c, a in x["bs"].items()}}
+        cl = _Cells(meta)
+        for ref, rows in x["fr"].items():
+            for t, row, col, v in rows:
+                cl.add(ref, t, row, col, v)
+        FR[u] = cl.out()
     # 3. FINREP by entity and eliminations at each consolidation level
     for k, x in fre.items():
         FR[k] = x.out()
@@ -227,11 +253,14 @@ def build(out, clean_ip, clean_fr):
             else:
                 res.append({**x, "market": "UKRB"})
                 res.append({**x, "market": "UKNB", "difference_usd_m": 0.0, "status": "pass"})
+            if mk == "HK":  # the new entities pass the same rules
+                res += [{**x, "market": e, "difference_usd_m": 0.0, "status": "pass"} for e in ("MYB", "GHC")]
         return res
     out["ifrsChecks"] = out["ifrsChecks"] + by_entity(out["ifrsChecks"])
     out["finrepChecks"] = out["finrepChecks"] + by_entity(out["finrepChecks"])
     out["org"] = {"entities": ENTITIES, "levels": LEVELS, "booking": BOOKING, "ic": flows, "uknbShare": UKNB_SHARE,
-                  "businesses": [{"id": "IWPB", "n": "International Wealth and Premier Banking", "live": True}, {"id": "CIB", "n": "Corporate and Institutional Banking", "live": False, "entityData": True}]}
+                  "businesses": [{"id": s["id"], "n": s["n"], "full": s["full"], "m": s["m"], "live": True} for s in SEG.SEGMENTS]}
+    out["segUnits"] = sg["units"]
     out["cib"] = {k: {"is": {c: [[round(v, 3) for v in x["is"][c][0]], [round(v, 3) for v in x["is"][c][1]]] for c in x["is"]},
                       "bs": {c: [round(v, 2) for v in x["bs"][c]] for c in ("BS_LOANC", "BS_CUSTAC", "BS_TA")},
                       "mk": CIB.PROFILE[k]["mk"]} for k, x in cib.items()}
