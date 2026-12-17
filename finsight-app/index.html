@@ -133,6 +133,8 @@ body.in-app #landing{display:none}body.in-app #app{display:block}
 @media(min-width:901px){.side a.mhide{display:none}}
 .mvl{background:none;border:0;padding:4px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;min-height:32px}.mvl:hover,.mvl[aria-pressed=true]{color:var(--red);text-decoration-color:currentColor}
 .wf{display:flex;flex-direction:column;gap:6px}.wfr{display:grid;grid-template-columns:minmax(90px,38%) 1fr 64px;gap:10px;align-items:center;font-size:13px}.wfr span{line-height:1.25}.wfr b{text-align:right;font-variant-numeric:tabular-nums}.wft{position:relative;height:18px;background:var(--soft);border-radius:4px}.wft i{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.scx{padding:14px 16px}.scf{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.scl{font-weight:650;font-size:14.5px;margin-right:4px}.scf input{flex:1 1 260px;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--bg);color:var(--ink)}.scf input:focus{outline:2px solid var(--red);outline-offset:1px}
+.scm{display:flex;align-items:center;gap:10px;margin-top:8px}.lnkb{margin-left:auto;background:none;border:0;color:var(--sub);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;min-height:32px}.scex{margin-top:10px}.scx .askl:not(:empty){margin-top:12px;display:flex;flex-direction:column;gap:10px}.scx .ax{box-shadow:none;background:var(--soft)}
 .mctools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mcq{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--bg);color:var(--ink);min-width:min(260px,100%)}
 .mcload{position:relative;overflow:hidden;cursor:pointer}.mcload input{position:absolute;inset:0;opacity:0;cursor:pointer}.mcload:focus-within{outline:2px solid var(--red);outline-offset:2px}
 .mcchk{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.mcc{display:flex;gap:10px;align-items:flex-start;background:var(--card,var(--bg));border:1px solid var(--line);border-radius:12px;padding:10px 12px}.mcc b{font-size:13.5px}
@@ -1284,22 +1286,25 @@ async function askGo(q) {
   const r = askParse(q);
   if (r.intent && (!r.why || !ASK.avail)) { askLocal(x, r); ASK.busy = false; render(); return; }
   if (!ASK.avail) { askOffline(x, r); ASK.busy = false; render(); return; }
-  const hist = [{role: 'user', content: askRules()}];
-  ASK.ex.slice(0, -1).filter(e => e.state === 'done').slice(-4).forEach(e => hist.push({role: 'user', content: e.q}, {role: 'assistant', content: e.text}));
+  await askModel(x, q, ASK.ex.slice(0, -1), askToolOn, '', paintAsk);
+  ASK.busy = false; ASK.ctl = null; render();
+}
+async function askModel(x, q, prior, toolOk, note, paint) {
+  const hist = [{role: 'user', content: askRules() + (note ? '\n' + note : '')}];
+  prior.filter(e => e.state === 'done').slice(-4).forEach(e => hist.push({role: 'user', content: e.q}, {role: 'assistant', content: e.text}));
   hist.push({role: 'user', content: q});
-  const tools = ASK_TOOLS.filter(askToolOn).slice(0, ASK.toolMax).map(t => ({name: t.name, description: t.description, ...(t.inputSchema ? {inputSchema: t.inputSchema} : {}),
-    execute: input => { const st = {src: t.src, label: '', state: 'run'}; try { st.label = t.label(input || {}); } catch (e) { st.label = t.name; } x.steps.push(st); paintAsk();
-      try { const out = t.run(input || {}); st.state = 'done'; paintAsk(); return out; } catch (e) { st.state = 'err'; st.label += ' · ' + e.message; paintAsk(); throw e; } }}));
+  const tools = ASK_TOOLS.filter(toolOk).slice(0, ASK.toolMax).map(t => ({name: t.name, description: t.description, ...(t.inputSchema ? {inputSchema: t.inputSchema} : {}),
+    execute: input => { const st = {src: t.src, label: '', state: 'run'}; try { st.label = t.label(input || {}); } catch (e) { st.label = t.name; } x.steps.push(st); paint();
+      try { const out = t.run(input || {}); st.state = 'done'; paint(); return out; } catch (e) { st.state = 'err'; st.label += ' · ' + e.message; paint(); throw e; } }}));
   ASK.ctl = new AbortController();
   try {
-    const r = await SAMPLE(hist, {tools, signal: ASK.ctl.signal, onText: ({text}) => { x.text = text; x.state = 'write'; paintAsk(); }});
+    const r = await SAMPLE(hist, {tools, signal: ASK.ctl.signal, onText: ({text}) => { x.text = text; x.state = 'write'; paint(); }});
     x.text = r.text; x.state = 'done'; x.cut = r.truncated;
   } catch (e) {
     x.text = e.text || ''; x.state = e.code === 'cancelled' ? 'stopped' : 'err';
     x.err = {not_granted: 'The AI assistant was not allowed for this page. You can still run the pilot agents below without it.', sampling_disabled: 'The AI assistant is not available for this account.', rate_limited: 'Too many requests just now. Try again in a minute.', session_expired: 'Sign in again, then retry.', refused: 'The AI assistant declined this request. Try rewording it.', prompt_too_large: 'That needed too much data at once. Ask about one market or month.'}[e.code] || (e.code === 'cancelled' ? '' : 'Something went wrong reaching the AI assistant. Try again.');
     if (['not_granted', 'sampling_disabled', 'tools_unavailable', 'not_declared', 'capability_disabled'].includes(e.code)) ASK.avail = false;
   }
-  ASK.busy = false; ASK.ctl = null; render();
 }
 function askOffline(x, r) {
   if (r && r.moErr) { x.state = 'err'; x.err = r.moErr; return; }
@@ -1312,17 +1317,64 @@ function askOffline(x, r) {
 }
 const askMd = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const askChip = s => s === 'HMI+BFA' ? CHIP.HMI + ' ' + CHIP.BFA : s === 'Agents' ? '<span class="chip p-dark">Agent</span>' : CHIP[s];
-function paintAsk() {
-  const el = document.getElementById('askLog'); if (!el) return;
-  el.innerHTML = ASK.ex.map((x, i) => `<div class="card ax"><div class="aq"><span class="small">You asked · ${x.src.join(', ')}</span><b>${esc(x.q)}</b></div>
+function axCard(x) {
+  return `<div class="card ax"><div class="aq"><span class="small">You asked · ${x.src.join(', ')}</span><b>${esc(x.q)}</b></div>
   ${x.steps.length ? `<div class="steps" style="margin:12px 0">${x.steps.map(s => `<div class="${s.state === 'done' ? 'done' : s.state === 'run' ? 'run' : ''}"><i>${s.state === 'done' ? '✓' : s.state === 'err' ? '!' : '…'}</i><span>${askChip(s.src)} ${esc(s.label)}</span></div>`).join('')}</div>` : ''}
   ${x.state === 'think' ? `<p class="small" role="status" style="margin:10px 0 0">${x.steps.length ? 'Working…' : 'Thinking… the first answer can take up to a minute while the AI assistant picks and runs the tools.'}</p>` : ''}
   ${x.route ? `<p class="small" style="margin:10px 0 0"><b>Understood:</b> ${esc(x.route)}</p>` : ''}
   ${x.text ? `<div class="aa">${askMd(x.text)}</div>` : ''}${x.html ? `<div style="margin-top:12px">${x.html}</div>` : ''}${x.route && x.state === 'done' && !x.agent ? `<div style="margin-top:8px"><button type="button" class="btn line" data-pinq="${esc(x.q)}">${(TEAM.db ? TEAM.pins : TEAM.localPins).some(p => p.q === x.q) ? 'Pinned to dashboard ✓' : 'Pin to dashboard'}</button></div>` : ''}${x.cut ? '<p class="small">The answer was cut short. Ask for less at a time.</p>' : ''}
   ${x.agent ? findingList(D.findings[x.agent].map((f, j) => ({...f, agent: x.agent, id: x.agent + ':' + j})), '') : ''}
-  ${x.err ? `<p class="small neg" style="margin:10px 0 0">${esc(x.err)}</p>` : ''}${x.state === 'stopped' ? '<p class="small">Stopped.</p>' : ''}</div>`).join('');
+  ${x.err ? `<p class="small neg" style="margin:10px 0 0">${esc(x.err)}</p>` : ''}${x.state === 'stopped' ? '<p class="small">Stopped.</p>' : ''}</div>`;
+}
+function paintAsk() {
+  const el = document.getElementById('askLog'); if (!el) return;
+  el.innerHTML = ASK.ex.map(x => axCard(x)).join('');
   const stop = document.getElementById('askStop'); if (stop) stop.hidden = !ASK.busy || !ASK.ctl;
   const go = document.getElementById('askGo'); if (go) { go.disabled = ASK.busy; go.textContent = ASK.busy ? 'Working…' : 'Ask'; }
+}
+// ---------- Section chat: self-service questions inside each section, answered from that section's sources ----------
+const SEC = {
+  overview: {n: 'TM1 reporting', src: ['TM1'], pre: 'tm1', ok: ['tm1', 'mvoi', 'products', 'costs', 'journals'], ex: ['Hong Kong PBT for September', 'Global CIB results against last year', 'Revenue for Global IWPB in June']},
+  products: {n: 'product reporting', src: ['HMI', 'BFA', 'TM1'], pre: 'product p&l', ok: ['products'], ex: ['Product P&L for Singapore in August', 'Which UK products are behind Target?', 'Hong Kong mortgages year to date']},
+  mvoi: {n: 'operating income (MVOI)', src: ['TM1', 'HMI', 'BFA'], pre: 'mvoi', ok: ['mvoi', 'products'], ex: ['MVOI for Hong Kong in September', 'Income mix for Global CIB vs last year', 'Wealth income for the UK']},
+  mica: {n: 'the MICA hierarchy', src: ['TM1'], pre: 'mica', ok: ['mica', 'mvoi', 'tm1'], ex: ['MICA for Singapore', 'MICA hierarchy for Global CIB in June']},
+  costs: {n: 'cost detail', src: ['Fusion'], pre: 'fusion costs', ok: ['costs', 'journals'], ex: ['UK costs by cost centre for October', 'Largest journals for Hong Kong in September', 'Singapore costs by account']},
+  reconciliation: {n: 'the TM1 to IFRS reconciliation', src: ['TM1', 'Saracen'], pre: 'ifrs', ok: ['ifrs_is', 'ifrs_bs', 'ifrs_sup', 'tm1', 'agent'], ex: ['Run the reconciliation agent', 'IFRS P&L for the UK in June', 'Hong Kong PBT for June']},
+  ifrs: {n: 'IFRS', src: ['Saracen'], pre: 'ifrs', ok: ['ifrs_is', 'ifrs_bs', 'ifrs_sup'], ex: ['Income statement for the UK ring-fenced bank, June', 'Balance sheet for the Asia sub-group at September', 'Segment note for the Group', 'Effective tax rate reconciliation']},
+  finrep: {n: 'FINREP', src: ['Saracen'], pre: 'finrep', ok: ['finrep', 'fr_sup'], ex: ['Non-performing loans for the Group at Q3', 'Days past due for the UK at Q2', 'Loans by product for the Hong Kong bank', 'Geographical breakdown of assets']},
+  structure: {n: 'legal entities', src: ['Saracen'], pre: 'ifrs', ok: ['ifrs_is', 'ifrs_bs', 'ifrs_sup', 'finrep', 'fr_sup'], ex: ['Intragroup eliminations for the Group', 'Balance sheet for the Singapore bank at June', 'FINREP for the UK non-ring-fenced bank at Q3']}
+};
+const SC = {};
+const scOf = v => SC[v] = SC[v] || {ex: [], draft: '', busy: false};
+// Read the question as if it were asked in this section: try it as written, then with the section's own words in front
+function scParse(v, q) {
+  const sec = SEC[v], a = askParse(q);
+  if (a.intent && (sec.ok.includes(a.intent) || a.intent === 'stress')) return a;
+  const b = askParse(sec.pre + ' ' + q);
+  if (b.intent && sec.ok.includes(b.intent)) return {...b, moErr: a.moErr || b.moErr};
+  return a.intent ? a : b;
+}
+const scSrcOk = (v, t) => { const s = SEC[v].src; return t.src === 'Agents' || (t.src === 'HMI+BFA' ? s.includes('HMI') || s.includes('BFA') : s.includes(t.src)); };
+function scPaint(v) { const el = document.getElementById('scLog'); if (!el || el.dataset.sec !== v) return; el.innerHTML = scOf(v).ex.map(x => axCard(x)).join(''); const b = document.getElementById('scGo'); if (b) { b.disabled = scOf(v).busy; b.textContent = scOf(v).busy ? 'Working…' : 'Ask'; } }
+async function scGo(v, q) {
+  const C = scOf(v), sec = SEC[v]; q = (q || C.draft).trim(); if (!q || C.busy) return;
+  const x = {q, steps: [], text: '', state: 'think', src: sec.src.slice()}; C.ex.push(x); C.ex = C.ex.slice(-5); C.draft = ''; C.busy = true; render();
+  const r = scParse(v, q);
+  try {
+    if (r.intent && (!r.why || !ASK.avail)) askLocal(x, r);
+    else if (ASK.avail) { await askModel(x, q, C.ex.slice(0, -1), t => scSrcOk(v, t), `The person is asking from the ${sec.n} section. Answer from ${sec.src.join(', ')} only; if the question belongs to another section, say which one.`, () => scPaint(v)); ASK.ctl = null; }
+    else { x.state = 'err'; x.err = `I could not place that in ${sec.n}. Try one of the suggestions, or name the figure and the month, for example "${sec.ex[0]}". Open-ended questions need the AI assistant.`; }
+    if (x.state === 'think') x.state = 'done';
+  } catch (e) { x.state = 'err'; x.err = e.message; }
+  C.busy = false; render(); const i = document.getElementById('scBox'); if (i) i.focus();
+}
+function secChat(v) {
+  const sec = SEC[v], C = scOf(v), open = C.ex.length > 0;
+  return `<section class="card scx" aria-label="Ask about ${esc(sec.n)}"><form id="scF" data-sec="${v}" class="scf"><label for="scBox" class="scl">Ask about ${esc(sec.n)}</label>
+  <input id="scBox" type="text" autocomplete="off" placeholder="${esc('For example: ' + sec.ex[0])}" value="${esc(C.draft)}"><button type="submit" id="scGo" class="btn red"${C.busy ? ' disabled' : ''}>${C.busy ? 'Working…' : 'Ask'}</button></form>
+  <div class="scm"><span class="small">${sec.src.map(s => CHIP[s]).join(' ')} · uses the selections above · read-only</span>${open ? `<button type="button" class="lnkb" data-scclear="${v}">Clear</button>` : ''}</div>
+  ${open ? '' : `<div class="asex scex">${sec.ex.map(q => `<button type="button" data-scex="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
+  <div id="scLog" data-sec="${v}" class="askl" aria-live="polite">${C.ex.map(x => axCard(x)).join('')}</div></section>`;
 }
 function askView() {
   return `<div class="vh"><div><h1>Ask FinSight</h1><p>Ask in your own words. FinSight picks the right source: TM1, Saracen, Fusion, HMI or BFA.</p></div></div>
@@ -2792,6 +2844,7 @@ function render() {
   $('#ctRev').textContent = pkPacks().filter(p => p.status === 'review').length || '';
   $('#view').innerHTML = VIEWS[v]();
   if (v === 'overview') drawChart();
+  if (SEC[v]) { const h = $('#view > .vh'); if (h) h.insertAdjacentHTML('afterend', secChat(v)); }
   if (v === 'ask-finsight') paintAsk();
   if (v === 'dashboard') drawDash();
   if (v === 'stress') stPaint();
@@ -2807,7 +2860,7 @@ $('#mo').addEventListener('change', e => { S.mo = +e.target.value; render(); });
 $('#askF').addEventListener('submit', e => { e.preventDefault(); if (!VIEWS[location.hash.slice(1)]) location.hash = 'overview'; render(); });
 $('#ask').addEventListener('input', e => { S.q = e.target.value; render(); $('#ask').focus(); });
 const pickProd = e => { const r = e.target.closest('tr[data-prod]'); if (!r) return false; S.prod = r.dataset.prod; render(); const n = document.querySelector(`tr[data-prod="${r.dataset.prod}"]`); if (n && e.type === 'keydown') n.focus(); return true; };
-$('#view').addEventListener('submit', e => { if (e.target.id === 'goalF') { e.preventDefault(); GOAL.q = $('#goalBox').value.trim(); if (GOAL.q) goalRun(GOAL.q); return; } if (e.target.id === 'dsF') { e.preventDefault(); dsSend(); return; } if (e.target.id === 'stF') { e.preventDefault(); stPrompt($('#stQ').value); return; } if (e.target.id === 'pkF') { e.preventDefault(); pkStart($('#pkQ').value); return; } if (e.target.id === 'askForm') { e.preventDefault(); askGo(); } else if (e.target.id === 'pinF') { e.preventDefault(); const i = $('#pinQ'); if (i.value.trim()) { const q = i.value; i.value = ''; i.blur(); addPin(q); } } });
+$('#view').addEventListener('submit', e => { if (e.target.id === 'scF') { e.preventDefault(); const v = e.target.dataset.sec; scOf(v).draft = $('#scBox').value; scGo(v); return; } if (e.target.id === 'goalF') { e.preventDefault(); GOAL.q = $('#goalBox').value.trim(); if (GOAL.q) goalRun(GOAL.q); return; } if (e.target.id === 'dsF') { e.preventDefault(); dsSend(); return; } if (e.target.id === 'stF') { e.preventDefault(); stPrompt($('#stQ').value); return; } if (e.target.id === 'pkF') { e.preventDefault(); pkStart($('#pkQ').value); return; } if (e.target.id === 'askForm') { e.preventDefault(); askGo(); } else if (e.target.id === 'pinF') { e.preventDefault(); const i = $('#pinQ'); if (i.value.trim()) { const q = i.value; i.value = ''; i.blur(); addPin(q); } } });
 const asgPaint = (k, hits) => { const r = $('#asr'); if (!r) return; r.querySelectorAll(':scope > :not(.st)').forEach(n => n.remove()); hits.forEach(h => { const b = document.createElement('button'); b.type = 'button'; b.dataset.pick = h.id; b.dataset.pk = k; const im = document.createElement('img'); im.className = 'av'; im.width = im.height = 22; im.alt = ''; im.src = h.avatarUrl; b.append(im, document.createTextNode(h.isMe ? (h.name || 'You') + ' (you)' : h.name)); r.append(b); }); if (!hits.length) { const p = document.createElement('span'); p.className = 'small'; p.textContent = 'No match. Try another name.'; r.append(p); } };
 $('#view').addEventListener('input', e => { if (e.target.id === 'asq' && TEAM.user) { const k = e.target.dataset.asq; TEAM.user.search(e.target.value).then(h => asgPaint(k, h)); } });
 $('#view').addEventListener('focusin', e => { if (e.target.id === 'asq' && TEAM.user && !e.target.value) { const k = e.target.dataset.asq; TEAM.user.search('').then(h => { if (h.length) asgPaint(k, h); }); } });
@@ -2817,7 +2870,7 @@ $('#view').addEventListener('change', e => { if (e.target.id !== 'mcFile' || !e.
   f.text().then(t => { try { MC.file = micaParse(t, f.name); MC.src = 'file'; MC.open = null; MC.q = ''; MC.msg = `Loaded ${f.name}: ${MC.file.els.size} elements. The file stays in this browser and is not saved.`; } catch (x) { MC.msg = `${f.name} could not be read: ${x.message}`; } render(); }); });
 $('#view').addEventListener('input', e => { if (e.target.id !== 'mcQ') return; MC.q = e.target.value; const pos = e.target.selectionStart; render(); const n = $('#mcQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } });
 $('#view').addEventListener('change', e => { const l = e.target.dataset && e.target.dataset.mvmap; if (!l) return; MV_MAP[l] = e.target.value; mvSave(); render(); const n = document.querySelector(`select[data-mvmap="${l}"]`); if (n) n.focus(); });
-$('#view').addEventListener('input', e => { if (e.target.id === 'askBox') ASK.draft = e.target.value; if (e.target.id === 'dsBox') DS.draft = e.target.value; });
+$('#view').addEventListener('input', e => { if (e.target.id === 'scBox') { const v = location.hash.slice(1); if (SEC[v]) scOf(v).draft = e.target.value; } if (e.target.id === 'askBox') ASK.draft = e.target.value; if (e.target.id === 'dsBox') DS.draft = e.target.value; });
 $('#view').addEventListener('keydown', e => { if (e.target.id === 'dsBox' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); dsSend(); } });
 $('#view').addEventListener('dragstart', e => { const w = e.target.closest && e.target.closest('[data-dsw]'); if (!w) return; DS.drag = w.dataset.dsw; w.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', DS.drag); } catch (x) {} });
 $('#view').addEventListener('dragover', e => { const w = e.target.closest && e.target.closest('[data-dsw]'); if (!w || !DS.drag) return; e.preventDefault(); document.querySelectorAll('.dsw.over').forEach(n => n !== w && n.classList.remove('over')); if (w.dataset.dsw !== DS.drag) w.classList.add('over'); });
@@ -2877,6 +2930,8 @@ $('#view').addEventListener('click', e => {
   else if (b.dataset.askclear) { if (ASK.ctl) ASK.ctl.abort(); ASK.ex = []; }
   else if (b.id === 'askStop') { if (ASK.ctl) ASK.ctl.abort(); return; }
   else if (b.dataset.goto) { if (b.dataset.gst) { try { const g = JSON.parse(b.dataset.gst); ST.p = g.p; ST.from = ST_P[g.from] ? g.from : ST_P[g.p] ? g.p : ST.from; ST.v = stNorm(g.v); } catch (e) {} } S.mk = b.dataset.gmk; if (b.dataset.gent) S.ent = b.dataset.gent; S.mo = +b.dataset.gmo; if (b.dataset.gfq) S.fq = b.dataset.gfq; S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; $('#mo').value = S.mo; location.hash = b.dataset.goto; return; }
+  else if (b.dataset.scex) { const v = location.hash.slice(1); if (SEC[v]) scGo(v, b.dataset.scex); return; }
+  else if (b.dataset.scclear) { SC[b.dataset.scclear] = {ex: [], draft: '', busy: false}; }
   else if (b.dataset.mcsrc) { MC.src = b.dataset.mcsrc; MC.msg = ''; }
   else if (b.dataset.mct) { const c = b.dataset.mct; MC.open.has(c) ? MC.open.delete(c) : MC.open.add(c); render(); const n = document.querySelector(`[data-mct="${CSS.escape(c)}"]`); if (n) n.focus(); return; }
   else if (b.dataset.mcall) { const M = MC.src === 'file' && MC.file ? MC.file : micaPilot(); MC.open = new Set(b.dataset.mcall === '1' ? [...M.els.values()].filter(e => e.kids.length).map(e => e.c) : M.roots); }
