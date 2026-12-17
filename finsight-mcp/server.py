@@ -113,7 +113,7 @@ def tm1_variance_drivers(scope: str = "GROUP", month: str = "2026-10", compare: 
             v = F.tm1(l, "Actual", u, [k]) - F.tm1(l, cv, u, [k])
             if abs(v) >= .05:
                 kind = "cost" if l.startswith("OPX") else "credit" if l == "ECL" else "income"
-                rows.append({"market": k, "market_name": F.NAMES[k], "line": l, "name": D["tm1Names"][l], "kind": kind, "variance_ytd": r1(v), "favourable": v > 0})
+                rows.append({"market": k, "market_name": F.NAMES[k], "line": l, "name": D["tm1Names"][l].split(" · ", 1)[-1] if l.startswith(("CIB_", "CC_")) else D["tm1Names"][l], "kind": kind, "variance_ytd": r1(v), "favourable": v > 0})
     rows.sort(key=lambda x: -abs(x["variance_ytd"]))
     pbt = F.tm1_group("pbt", "Actual", u, ms) - F.tm1_group("pbt", cv, u, ms)
     return {"scope": s, "period": F.period(u), "compare": cv, "pbt_variance_ytd": r1(pbt), "drivers": rows[: max(1, min(int(top), 30))]}
