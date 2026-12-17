@@ -466,6 +466,8 @@ const AGN = {reconciliation: 'Reconciliation', finrep: 'FINREP', cost_driver: 'C
 const ASRC = {reconciliation: 'Saracen', finrep: 'Saracen', cost_driver: 'Fusion', cost_anomaly: 'Fusion', product: 'HMI+BFA'};
 const chipFor = x => CHIP[x.agent === 'product' ? D.productSource[x.market] : ASRC[x.agent]];
 const TYPEN = {notable: 'Notable item', mapping: 'Mapping error', timing: 'Timing difference', unexplained: 'Unexplained difference', validation_break: 'Validation break', statement_break: 'Statement break', duplicate_journal: 'Duplicate journal', miscoded_cost_centre: 'Miscoded cost centre', unreversed_accrual: 'Unreversed accrual', outsize_journal: 'Outsize journal', recharge_spike: 'Recharge spike', largest_driver: 'Largest cost driver', unallocated: 'Not allocated to a product', over_allocated: 'Products exceed TM1'};
+// Business reporting draws on TM1, Fusion, HMI and BFA only; Saracen findings (reconciliation, FINREP) belong to external reporting
+const BIZ_AG = ['cost_anomaly', 'cost_driver', 'product'];
 const allFindings = () => Object.entries(D.findings).flatMap(([a, fs]) => fs.map((x, i) => ({...x, agent: a, id: a + ':' + i})));
 const needsAction = x => x.action !== 'explained' && !S.dec[fkey(x)];
 
@@ -535,12 +537,12 @@ function filt(fs) { const q = S.q.trim().toLowerCase(); return q ? fs.filter(x =
 
 function overview() {
   const u = S.mo, rev = tg('rev','Actual',u), opx = tg('opex','Actual',u), pbt = tg('pbt','Actual',u), pT = tg('pbt','Target',u), rT = tg('rev','Target',u), oT = tg('opex','Target',u);
-  const fs = filt(allFindings().filter(inScope)), open = fs.filter(needsAction);
+  const fs = filt(allFindings().filter(x => BIZ_AG.includes(x.agent) && inScope(x))), open = fs.filter(needsAction);
   const k = (l, v, t, hot) => `<div class="kpi${hot ? ' hot' : ''}"><div class="l">${l}</div><div class="v">$${f0(v)}m</div><div class="d">${sg(v - t)}m vs target</div></div>`;
-  return `<div class="vh"><div><h1>${MKN[S.mk]} PBT $${f0(pbt)}m YTD ${MON[u]}, ${pbt >= pT ? sg(pbt - pT) + 'm ahead of' : sg(pbt - pT) + 'm behind'} target</h1><p>Management view from TM1, checked against Saracen and Fusion by the pilot agents. ${open.length} finding${open.length === 1 ? '' : 's'} need a person.</p></div><a class="btn line" href="#reconciliation">Open the tie-out</a></div>
+  return `<div class="vh"><div><h1>${MKN[S.mk]} PBT $${f0(pbt)}m YTD ${MON[u]}, ${pbt >= pT ? sg(pbt - pT) + 'm ahead of' : sg(pbt - pT) + 'm behind'} target</h1><p>Management view from TM1, with costs checked against Fusion and products against HMI and BFA by the pilot agents. ${open.length} finding${open.length === 1 ? '' : 's'} need a person.</p></div><a class="btn line" href="#products">Open product reporting</a></div>
   <div class="kpis">${k('Profit before tax', pbt, pT, 1)}${k('Revenue', rev, rT)}${k('Operating expenses', opx, oT)}<div class="kpi"><div class="l">Agent findings in scope</div><div class="v">${fs.length}</div><div class="d">${open.length} awaiting sign-off</div></div></div>
   <div class="grid2"><div class="card"><div class="ch"><div><h2>Monthly PBT against target</h2><div class="small">$m, ${MKN[S.mk]}, TM1</div></div><span class="small"><b style="color:var(--ink)">■</b> Actual &nbsp;<b style="color:var(--red)">—</b> Target</span></div><svg id="ch" width="100%" height="220" role="img" aria-label="Monthly profit before tax, actual bars and target line"></svg></div>
-  <div class="card"><div class="ch"><div><h2>Needs a person</h2><div class="small">Maker-checker queue from all four pilot agents</div></div></div>${findingList(open.slice(0, 6), 'Nothing waiting. Every finding in scope is explained or signed off.')}</div></div>`;
+  <div class="card"><div class="ch"><div><h2>Needs a person</h2><div class="small">Maker-checker queue from the cost and product agents</div></div></div>${findingList(open.slice(0, 6), 'Nothing waiting. Every finding in scope is explained or signed off.')}</div></div>`;
 }
 function drawChart() {
   const svg = $('#ch'); if (!svg) return;
@@ -1714,10 +1716,10 @@ function stExport() {
 
 // ---------- Agentic workspace: request a pack, the Planner picks a template, agents produce it, Control releases or sends to a checker ----------
 const PK_TPL = [
-  {id: 'exco_iwpb', name: 'ExCo performance pack · IWPB', file: 'IWPB_ExCo_Pack.xlsx', audience: 'ExCo', business: 'IWPB', kind: 'summary', cadence: 'Monthly · WD8', owner: 'IWPB CFO office', dbrw: 640, cert: 'ok', level: 'L2', uses: 14, src: ['TM1', 'Saracen', 'Fusion'], tags: ['exco pack', 'exco', 'executive committee', 'leadership']},
-  {id: 'cfo_perf', name: 'CFO financial performance pack · YTD', file: 'IWPB_FinPerf_YTD.xlsx', audience: 'CFO', business: 'IWPB', kind: 'perf', cadence: 'Monthly · WD8', owner: 'IWPB MR lead', dbrw: 3412, cert: 'ok', level: 'L2', uses: 42, src: ['TM1', 'Saracen', 'Fusion'], tags: ['performance pack', 'cfo pack', 'cfo', 'financial performance', 'ytd', 'performance', 'monthly pack']},
+  {id: 'exco_iwpb', name: 'ExCo performance pack · IWPB', file: 'IWPB_ExCo_Pack.xlsx', audience: 'ExCo', business: 'IWPB', kind: 'summary', cadence: 'Monthly · WD8', owner: 'IWPB CFO office', dbrw: 640, cert: 'ok', level: 'L2', uses: 14, src: ['TM1', 'Fusion'], tags: ['exco pack', 'exco', 'executive committee', 'leadership']},
+  {id: 'cfo_perf', name: 'CFO financial performance pack · YTD', file: 'IWPB_FinPerf_YTD.xlsx', audience: 'CFO', business: 'IWPB', kind: 'perf', cadence: 'Monthly · WD8', owner: 'IWPB MR lead', dbrw: 3412, cert: 'ok', level: 'L2', uses: 42, src: ['TM1', 'Fusion'], tags: ['performance pack', 'cfo pack', 'cfo', 'financial performance', 'ytd', 'performance', 'monthly pack']},
   {id: 'appendix', name: 'P&L appendix · month, QTD, YTD', file: 'IWPB_PL_Appendix.xlsx', audience: 'Finance', business: 'IWPB', kind: 'appendix', cadence: 'Monthly', owner: 'IWPB MR lead', dbrw: 4980, cert: 'ok', level: 'L3', uses: 38, src: ['TM1'], tags: ['appendix', 'detailed p&l', 'full p&l', 'line by line', 'qtd', 'quarter to date']},
-  {id: 'board_q', name: 'Board summary · quarterly', file: 'IWPB_Board_Q.xlsx', audience: 'Board', business: 'IWPB', kind: 'summary', cadence: 'Quarterly', owner: 'Group FP&A', dbrw: 520, cert: 'ok', level: 'L1', uses: 3, src: ['TM1', 'Saracen'], tags: ['board', 'board summary', 'quarterly', 'one-pager', 'summary']},
+  {id: 'board_q', name: 'Board summary · quarterly', file: 'IWPB_Board_Q.xlsx', audience: 'Board', business: 'IWPB', kind: 'summary', cadence: 'Quarterly', owner: 'Group FP&A', dbrw: 520, cert: 'ok', level: 'L1', uses: 3, src: ['TM1'], tags: ['board', 'board summary', 'quarterly', 'one-pager', 'summary']},
   {id: 'ifrs_pack', name: 'IFRS primary statements pack', file: 'IWPB_IFRS_Primary.xlsx', audience: 'External reporting', business: 'IWPB', kind: 'ifrs', cadence: 'Monthly', owner: 'External reporting lead', dbrw: 1860, cert: 'ok', level: 'L2', uses: 9, src: ['Saracen'], tags: ['ifrs', 'statutory', 'income statement', 'balance sheet', 'primary statements', 'statements', 'external', 'saracen', 'ifrs pack']},
   {id: 'finrep_pack', name: 'FINREP quarterly return review', file: 'IWPB_FINREP_Q.xlsx', audience: 'Regulatory reporting', business: 'IWPB', kind: 'finrep', cadence: 'Quarterly', owner: 'Regulatory reporting lead', dbrw: 2240, cert: 'ok', level: 'L1', uses: 3, src: ['Saracen'], tags: ['finrep', 'regulatory', 'asset quality', 'npl', 'stage 2', 'eba', 'return']},
   {id: 'wealth', name: 'Wealth fees by product', file: 'IWPB_WealthFees_Product.xlsx', audience: 'Business', business: 'IWPB', kind: 'wealth', cadence: 'Monthly', owner: 'Wealth finance lead', dbrw: 1288, cert: 'ok', level: 'L2', uses: 27, src: ['TM1', 'HMI', 'BFA'], tags: ['wealth', 'fees', 'insurance', 'investments', 'wealth fees']},
@@ -1772,7 +1774,7 @@ function pkChecks(tp, mk, u) {
   out.push({n: 'Subtotals and signs', ok: true, d: 'Every subtotal equals the sum of its lines; costs negative'});
   out.push({n: 'Entitlements', ok: true, d: 'Requester may see ' + MKN[mk] + '; journal and supplier detail masked where needed'});
   out.push({n: 'Data fresh', ok: true, d: 'TM1 cube updated for ' + MON[u] + ' 2026'});
-  if (tp.src.includes('Saracen') || tp.kind === 'summary' || tp.kind === 'perf') {
+  if (tp.src.includes('Saracen')) {
     const open = D.findings.reconciliation.map(x => ({...x, agent: 'reconciliation'})).filter(x => m.includes(x.market) && x.period.slice(0, 7) <= p && needsAction(x));
     out.push({n: 'TM1 ties to Saracen IFRS', ok: !open.length, d: open.length ? open.length + ' unexplained difference' + (open.length > 1 ? 's' : '') + ' still with a checker: ' + open.map(x => `${x.market} ${x.period.slice(0, 7)} ${x.type.replace('_', ' ')}`).join('; ') : 'Every difference explained by notable items or mapping'});
   }
