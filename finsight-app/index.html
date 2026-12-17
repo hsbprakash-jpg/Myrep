@@ -131,6 +131,9 @@ body.in-app #landing{display:none}body.in-app #app{display:block}
 .side .sl[data-sec] ~ a{margin-left:12px;position:relative}.side .sl[data-sec] ~ a::after{content:'';position:absolute;left:-7px;top:6px;bottom:6px;border-left:1px solid var(--line)}.side a.on::after{border-left:2px solid var(--red)}
 .side.editing .slt,.side.editing .sln{display:none}
 @media(min-width:901px){.side a.mhide{display:none}}
+.mvl{background:none;border:0;padding:4px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;min-height:32px}.mvl:hover,.mvl[aria-pressed=true]{color:var(--red);text-decoration-color:currentColor}
+.wf{display:flex;flex-direction:column;gap:6px}.wfr{display:grid;grid-template-columns:minmax(90px,38%) 1fr 64px;gap:10px;align-items:center;font-size:13px}.wfr span{line-height:1.25}.wfr b{text-align:right;font-variant-numeric:tabular-nums}.wft{position:relative;height:18px;background:var(--soft);border-radius:4px}.wft i{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.mvmap summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .mfoot{margin-top:auto;padding:14px 12px 0;display:flex;flex-direction:column;gap:8px}.mbtns{display:flex;gap:8px;flex-wrap:wrap}.mhint{margin:0;font-size:12.5px;color:var(--sub);line-height:1.4}.mhint:empty{display:none}
 .mbtn{min-height:36px;border:1px solid var(--line);background:var(--panel);border-radius:9px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);padding:0 12px;cursor:pointer}.mbtn:hover{border-color:var(--sub)}.mbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .side.editing a{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border:1px dashed var(--line);margin:1px 0}.side.editing a::before{content:'⠿';color:var(--sub);font-size:16px;line-height:1}
@@ -365,6 +368,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
       <div class="sl" data-sec="business">Business reporting<span>TM1 · HMI · BFA · by operating segment and market</span></div>
       <a href="#overview" data-v="overview">TM1 reporting<span class="ct" id="ctAll"></span></a>
       <a href="#products" data-v="products">Product reporting</a>
+      <a href="#mvoi" data-v="mvoi">Operating income (MVOI)</a>
       <div class="sl" data-sec="cost">Cost reporting<span>Fusion</span></div>
       <a href="#costs" data-v="costs">Cost detail</a>
       <div class="sl" data-sec="external">External reporting<span>Saracen · by legal entity</span></div>
@@ -909,6 +913,81 @@ function prodAgg(u = S.mo, m = mks()) {
   })));
   return Object.values(P).map(x => ({...x, pbt: x.rev + x.ecl + x.opex, cir: x.rev ? -x.opex / x.rev : 0})).sort((a, b) => b.pbt - a.pbt);
 }
+// ---------- MVOI: management view of operating income. TM1 revenue lines grouped by business line, product detail from HMI and BFA ----------
+const MV_TREE = [
+  {id: 'WPB', n: 'Wealth and personal banking', kids: [
+    {id: 'PB', n: 'Personal banking', kids: [{id: 'PB_NII', n: 'Net interest income'}, {id: 'PB_NNII', n: 'Non-interest income'}]},
+    {id: 'WLT', n: 'Wealth', kids: [{id: 'W_INV', n: 'Investment distribution'}, {id: 'W_PB', n: 'Private banking'}, {id: 'W_INS', n: 'Life insurance'}]}]},
+  {id: 'CIBX', n: 'Corporate and institutional banking', kids: [{id: 'C_GB', n: 'Global banking and transaction banking'}, {id: 'C_MSS', n: 'Markets and securities services'}]},
+  {id: 'CCX', n: 'Corporate Centre', kids: [{id: 'CC_T', n: 'Central treasury and other income'}]}];
+const MV_DEF = {NII_RETAIL: 'PB_NII', NII_OTH: 'PB_NII', FEE_RETAIL: 'PB_NNII', WLT_INV: 'W_INV', NII_PB: 'W_PB', WLT_PB: 'W_PB', WLT_INS: 'W_INS', CIB_NII: 'C_GB', CIB_FEE: 'C_GB', CIB_MKT: 'C_MSS', CC_TRS: 'CC_T'};
+const MV_LEAF = (() => { const o = []; const walk = (n, p) => n.kids ? n.kids.forEach(k => walk(k, [...p, n.n])) : o.push({...n, path: p}); MV_TREE.forEach(n => walk(n, [])); return o; })();
+const MV_REV_IFRS = ['IFRS_NII', 'IFRS_FEE', 'IFRS_INS', 'IFRS_FVTPL', 'IFRS_OOI'];
+let MV_MAP = {...MV_DEF};
+try { const o = JSON.parse(localStorage.getItem('fs-mvoi-map') || 'null'); if (o) Object.keys(MV_DEF).forEach(l => { if (MV_LEAF.some(x => x.id === o[l])) MV_MAP[l] = o[l]; }); } catch (e) {}
+const mvSave = () => { try { localStorage.setItem('fs-mvoi-map', JSON.stringify(MV_MAP)); } catch (e) {} };
+const MV_P = {mon: 'Month', qtd: 'Quarter to date', ytd: 'Year to date'};
+const mvRange = (u, p) => p === 'mon' ? [u, u] : p === 'qtd' ? [u - u % 3, u] : [0, u];
+const mvLines = id => Object.keys(MV_MAP).filter(l => MV_MAP[l] === id);
+const mvT = (l, ver, [a, b], m) => m.reduce((t, k) => t + (D.tm1[k][ver][l] || []).slice(a, b + 1).reduce((x, y) => x + y, 0), 0);
+const mvLeaf = (id, ver, r, m) => mvLines(id).reduce((t, l) => t + mvT(l, ver, r, m), 0);
+const mvNode = (n, ver, r, m) => n.kids ? n.kids.reduce((t, k) => t + mvNode(k, ver, r, m), 0) : mvLeaf(n.id, ver, r, m);
+const mvTot = (ver, r, m) => MV_TREE.reduce((t, n) => t + mvNode(n, ver, r, m), 0);
+const mvNot = (r, m) => D.notables.filter(z => m.includes(z.market) && MV_REV_IFRS.includes(z.ifrs_line) && D.months.indexOf(z.period) >= r[0] && D.months.indexOf(z.period) <= r[1]);
+const mvProd = (id, r, m) => { const L = mvLines(id), pm = m.filter(k => D.products[k]), P = {};
+  pm.forEach(k => Object.entries(D.products[k]).forEach(([c, ls]) => L.forEach(l => { if (!ls[l]) return; const x = P[c] = P[c] || {c, a: 0, t: 0};
+    x.a += ls[l].Actual.slice(r[0], r[1] + 1).reduce((p, q) => p + q, 0); x.t += ls[l].Target.slice(r[0], r[1] + 1).reduce((p, q) => p + q, 0); })));
+  const rows = Object.values(P).filter(x => Math.abs(x.a) >= .005 || Math.abs(x.t) >= .005).sort((a, b) => b.a - a.a);
+  return {pm, rows, tm1: L.reduce((t, l) => t + mvT(l, 'Actual', r, pm), 0), sum: rows.reduce((t, x) => t + x.a, 0)}; };
+// One call for the page, Ask, Goal mode and the dashboard widget
+function mvoiData(m, u, p = 'ytd', cv = 'Target') {
+  const r = mvRange(u, p), nodes = [];
+  const walk = (n, lv) => { const a = mvNode(n, 'Actual', r, m), c = mvNode(n, cv, r, m); if (Math.abs(a) < .005 && Math.abs(c) < .005) return; nodes.push({id: n.id, n: n.n, lv, leaf: !n.kids, a, c}); (n.kids || []).forEach(k => walk(k, lv + 1)); };
+  MV_TREE.forEach(n => walk(n, 0));
+  const a = mvTot('Actual', r, m), c = mvTot(cv, r, m), nots = mvNot(r, m), nsum = nots.reduce((t, z) => t + z.usd_m, 0);
+  const movers = nodes.filter(x => x.leaf).map(x => ({...x, d: x.a - x.c})).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+  return {r, nodes, a, c, nots, nsum, movers, revTm1: GROUP.rev.reduce((t, l) => t + mvT(l, 'Actual', r, m), 0)};
+}
+function mvoiView() {
+  const u = S.mo, m = mks(), p = S.mvp || 'ytd', cv = S.mvc || 'Target', cw = cv === 'PY' ? 'last year' : 'Target', X = mvoiData(m, u, p, cv);
+  const pl = p === 'mon' ? `${MON[u]} 2026` : p === 'qtd' ? `Q${Math.floor(u / 3) + 1} to date ${MON[u]}` : `YTD ${MON[u]} 2026`;
+  const leaves = X.nodes.filter(x => x.leaf), selId = leaves.some(x => x.id === S.mvl) ? S.mvl : (leaves[0] || {}).id, sel = leaves.find(x => x.id === selId);
+  const pc = (a, c) => Math.abs(c) < .05 ? '—' : `${((a - c) / Math.abs(c) * 100) >= 0 ? '+' : '−'}${Math.abs((a - c) / Math.abs(c) * 100).toFixed(1)}%`;
+  const cell = v => `<td class="${v < -.05 ? 'neg' : ''}">${sg(v)}</td>`;
+  const top = X.movers[0], seg = (g, v, on) => `<button data-mv${g}="${v}" aria-pressed="${on}">`;
+  const row = x => `<tr class="${x.lv === 0 ? 'tot' : ''}${x.id === selId ? ' sel' : ''}"><td class="l" style="padding-left:${10 + x.lv * 16}px;white-space:normal;min-width:min(230px,46vw)">${x.leaf ? `<button type="button" class="mvl" data-mvl="${x.id}" aria-pressed="${x.id === selId}">${esc(x.n)}</button>` : x.lv === 0 ? `<b>${esc(x.n)}</b>` : esc(x.n)}</td><td>${f1(x.a)}</td><td>${f1(x.c)}</td>${cell(x.a - x.c)}<td>${pc(x.a, x.c)}</td><td>${X.a ? (x.a / X.a * 100).toFixed(1) + '%' : '—'}</td></tr>`;
+  // waterfall: comparator total, each business line's movement, actual total
+  const wf = [{n: cw, v: X.c, t: 1}, ...leaves.map(x => ({n: x.n, v: x.a - x.c})), {n: 'Actual', v: X.a, t: 1}];
+  let run = X.c; const pts = wf.map(w => { if (w.t) return {...w, s: 0, e: w.v}; const s = run; run += w.v; return {...w, s, e: run}; });
+  const ends = pts.flatMap(q => q.t ? [q.e] : [q.s, q.e]), mn = Math.min(...ends), mx = Math.max(...ends), lo = mn - (mx - mn || Math.abs(mx) * .1 || 1) * 2, hi = mx + (mx - mn || 1) * .08, sc = v => (v - lo) / (hi - lo) * 100;
+  const wfH = pts.filter(q => q.t || Math.abs(q.v) >= .05).map(q => { const a = q.t ? lo : Math.min(q.s, q.e), b = q.t ? q.e : Math.max(q.s, q.e);
+    return `<div class="wfr"><span>${esc(q.n)}</span><div class="wft"><i style="left:${sc(a)}%;width:${Math.max(.6, sc(b) - sc(a))}%;background:${q.t ? 'var(--ink)' : q.v < 0 ? 'var(--red)' : '#8c8c88'}"></i></div><b class="${!q.t && q.v < 0 ? 'neg' : ''}">${q.t ? f1(q.v) : sg(q.v)}</b></div>`; }).join('');
+  const D2 = sel ? mvProd(sel.id, X.r, m) : null, gap = D2 ? D2.tm1 - D2.sum : 0;
+  const segCols = [MV_TREE[0].kids[0], MV_TREE[0].kids[1], MV_TREE[1], MV_TREE[2]], segShort = {PB: 'Personal banking', WLT: 'Wealth', CIBX: 'CIB', CCX: 'Corporate Centre'};
+  const used = new Set(Object.values(MV_MAP)), totMapped = X.revTm1;
+  return `<div class="vh"><div><h1>${MKN[S.mk]} operating income $${f1(X.a)}m, ${pl}, ${sg(X.a - X.c)}m against ${cw}</h1><p>Management view of operating income (MVOI): TM1 revenue lines grouped by business line, with product detail from HMI and BFA. ${top && Math.abs(top.d) >= .05 ? `The largest movement is ${esc(top.n)} (${sg(top.d)}m).` : ''}</p></div>${CHIP.TM1}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px"><div class="seg" role="group" aria-label="Period">${Object.entries(MV_P).map(([k, n]) => `${seg('p', k, k === p)}${n}</button>`).join('')}</div><div class="seg" role="group" aria-label="Compare with">${seg('c', 'Target', cv === 'Target')}vs Target</button>${seg('c', 'PY', cv === 'PY')}vs last year</button></div></div>
+  <div class="kpis"><div class="kpi hot"><div class="l">Operating income, adjusted</div><div class="v">$${f1(X.a)}m</div><div class="d">${sg(X.a - X.c)}m (${pc(X.a, X.c)}) vs ${cw}</div></div>
+  <div class="kpi"><div class="l">Wealth and personal banking</div><div class="v">$${f1(mvNode(MV_TREE[0], 'Actual', X.r, m))}m</div><div class="d">${X.a ? (mvNode(MV_TREE[0], 'Actual', X.r, m) / X.a * 100).toFixed(0) : 0}% of operating income</div></div>
+  <div class="kpi"><div class="l">Notable items in revenue</div><div class="v">$${f1(X.nsum)}m</div><div class="d">${X.nots.length ? esc(X.nots.map(z => `${z.item}, ${MKN[z.market] || z.market} ${MON[D.months.indexOf(z.period)]}`).join('; ')) : 'None in this period'}</div></div>
+  <div class="kpi"><div class="l">Operating income, reported</div><div class="v">$${f1(X.a + X.nsum)}m</div><div class="d">Adjusted plus notable items</div></div></div>
+  <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>By business line</h2><div class="small">$m · ${pl} · adjusted. Select a line to see its products.</div></div></div>
+  <div class="scroll"><table class="t"><thead><tr><th>MVOI line</th><th>Actual</th><th>${cv === 'PY' ? 'Last year' : 'Target'}</th><th>Change</th><th>%</th><th>Share</th></tr></thead><tbody>${X.nodes.map(row).join('')}
+  <tr class="tot"><td class="l"><b>Total operating income</b></td><td>${f1(X.a)}</td><td>${f1(X.c)}</td>${cell(X.a - X.c)}<td>${pc(X.a, X.c)}</td><td>100%</td></tr></tbody></table></div></div>
+  <div class="card"><div class="ch"><div><h2>${sel ? esc(sel.n) : 'No line selected'}</h2><div class="small">${sel ? esc(MV_LEAF.find(z => z.id === sel.id).path.join(' · ')) + ' · TM1 lines and products · $m Actual, ' + pl : ''}</div></div><span>${CHIP['HMI+BFA']}</span></div>
+  ${sel ? `<div class="scroll"><table class="t"><thead><tr><th>TM1 MR line</th><th>Actual</th><th>${cv === 'PY' ? 'Last year' : 'Target'}</th><th>Change</th></tr></thead><tbody>${mvLines(sel.id).map(l => { const a = mvT(l, 'Actual', X.r, m), c = mvT(l, cv, X.r, m); return Math.abs(a) < .005 && Math.abs(c) < .005 ? '' : `<tr><td class="l">${esc(D.tm1Names[l])} <span class="small">${esc(l)}</span></td><td>${f1(a)}</td><td>${f1(c)}</td>${cell(a - c)}</tr>`; }).join('')}</tbody></table></div>
+  ${D2.pm.length && D2.rows.length ? `<h3 style="font-size:15px;margin:16px 0 6px">Products · ${esc(D2.pm.map(k => MKN[k]).join(', '))}</h3><div class="scroll"><table class="t"><thead><tr><th>Product</th><th>Actual</th><th>Target</th><th>vs Target</th></tr></thead><tbody>${D2.rows.map(x => `<tr><td class="l">${esc(D.productNames[x.c][0])} <span class="small">${esc(D.productSource[D2.pm.find(k => D.products[k][x.c])] || '')}</span></td><td>${f1(x.a)}</td><td>${f1(x.t)}</td>${cell(x.a - x.t)}</tr>`).join('')}
+  <tr class="tot"><td class="l">All products</td><td>${f1(D2.sum)}</td><td></td><td></td></tr></tbody></table></div>
+  <p class="small" style="margin:8px 0 0">${Math.abs(gap) < .05 ? `<span class="pill p-ok">Ties</span> Products add up to TM1 ($${f1(D2.tm1)}m).` : `<span class="pill p-red">Gap ${sg(gap)}m</span> Products add up to $${f1(D2.sum)}m against TM1 $${f1(D2.tm1)}m. The Product agent has it in Product reporting.`}${(nf => nf.length ? ` ${esc(dsList(nf.map(k => MKN[k])))} ${nf.length > 1 ? 'have' : 'has'} no product feed in the pilot.` : '')(m.filter(k => !D.products[k] && Math.abs(mvLeaf(sel.id, 'Actual', X.r, [k])) >= .05))}</p>`
+    : `<p class="small" style="margin:12px 0 0">No product detail for this line${D2.pm.length ? '' : ` in ${MKN[S.mk]}`}: product splits come from HMI (Hong Kong) and BFA (Singapore and UK) for wealth and personal banking.</p>`}` : ''}</div></div>
+  <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>What moved operating income</h2><div class="small">${cw} to Actual by business line · $m · ${pl}. The axis does not start at zero.</div></div></div><div class="wf">${wfH}</div></div>
+  <div class="card"><div class="ch"><div><h2>By operating segment</h2><div class="small">Actual $m · ${pl} · the segments add up to Group</div></div></div>
+  <div class="scroll"><table class="t"><thead><tr><th>Segment</th>${segCols.map(n => `<th style="white-space:normal">${segShort[n.id]}</th>`).join('')}<th>Total</th></tr></thead><tbody>${[...SEG_IDS, 'ALL'].map(g => `<tr class="${g === 'ALL' ? 'tot' : ''}${g === S.mk ? ' sel' : ''}"><td class="l" style="white-space:nowrap">${esc(MKN[g])}</td>${segCols.map(n => { const v = mvNode(n, 'Actual', X.r, mU(g)); return `<td>${Math.abs(v) < .05 ? '–' : f1(v)}</td>`; }).join('')}<td><b>${f1(mvTot('Actual', X.r, mU(g)))}</b></td></tr>`).join('')}</tbody></table></div></div></div>
+  <div class="card"><details class="mvmap"${S.mvopen ? ' open' : ''}><summary><b>Mapping: TM1 lines to MVOI lines</b> <span class="small">· owned by the MR data lead · ${Math.abs(totMapped - X.a) < .05 ? 'all ' + GROUP.rev.length + ' TM1 revenue lines mapped; the total ties to TM1 revenue' : 'check the mapping'}</span></summary>
+  <p class="small" style="margin:10px 0">Each TM1 revenue line sits under one MVOI line. Changes are saved in this browser and apply across FinSight at once.</p>
+  <div class="scroll"><table class="t"><thead><tr><th>TM1 MR line</th><th>Code</th><th>MVOI line</th></tr></thead><tbody>${GROUP.rev.map(l => `<tr><td class="l">${esc(D.tm1Names[l])}</td><td class="l small">${esc(l)}</td><td class="l"><select data-mvmap="${l}" aria-label="MVOI line for ${esc(D.tm1Names[l])}">${MV_LEAF.map(x => `<option value="${x.id}"${MV_MAP[l] === x.id ? ' selected' : ''}>${esc(x.path.slice(-1)[0] + ' · ' + x.n)}</option>`).join('')}</select>${MV_MAP[l] !== MV_DEF[l] ? ' <span class="pill p-warn">Changed</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
+  ${Object.keys(MV_MAP).some(l => MV_MAP[l] !== MV_DEF[l]) ? '<button type="button" class="btn line" data-mvreset="1" style="margin-top:10px">Reset to the standard mapping</button>' : ''}${MV_LEAF.filter(x => !used.has(x.id)).length ? `<p class="small" style="margin:8px 0 0">No TM1 line maps to: ${esc(MV_LEAF.filter(x => !used.has(x.id)).map(x => x.n).join(', '))}.</p>` : ''}</details></div>`;
+}
 function products() {
   const u = S.mo, all = mks(), m = all.filter(k => D.products[k]), off = all.filter(k => !D.products[k]);
   if (!m.length) return `<div class="vh"><div><h1>${MKN[S.mk]} product P&amp;L</h1><p>Product granularity sits in HMI (Hong Kong) and BFA (Singapore and UK retail and wealth). ${esc(dsList(off.map(k => MKN[k])))} ${off.length > 1 ? 'have' : 'has'} no product feed in the pilot yet, so there is nothing to split.</p></div>${CHIP['HMI+BFA']}</div><div class="card"><p style="margin:0">Choose Hong Kong, UK, Singapore, Global IWPB or Group in the Operating segment selector to see product P&amp;L.</p></div>`;
@@ -1179,6 +1258,7 @@ function askParse(q) {
   else if (has(/ifrs|saracen|statutory|external|income statement|annual report/)) intent = has(/\bassets\b|liabilit|equity/) ? 'ifrs_bs' : 'ifrs_is';
   else if (has(/journal|\bje\b|posting/)) intent = 'journals';
   else if (has(/fusion|\bcost|opex|expense|spend|cost cent|supplier|ledger/)) { intent = 'costs'; extra.by = has(/cost cent/) ? 'cost_centre' : has(/account/) ? 'account' : 'category'; }
+  else if (has(/\bmvoi\b|management view of (operating )?income|operating income by|income by business|revenue by business|business line (income|revenue)|wealth income|income mix/)) intent = 'mvoi';
   else if (has(/product|\bhmi\b|\bbfa\b|mortgage|credit card|\bcards?\b|casa|term deposit|personal loan|private bank/)) intent = 'products';
   else if (has(/\btm1\b|management|\bmr\b|\bp ?& ?l\b|\bpnl\b|profit|\bpbt\b|revenue|income|target|budget|plan\b|prior year|\bpy\b/)) intent = 'tm1';
   else if (mk && mk !== 'ALL' && !has(/\bpacks?\b/) && has(/\bcib\b|corporate and institutional|corporate cent|\biwpb\b|malaysia|\bsegment|\bshow\b|results|performance/)) intent = 'tm1';
@@ -1187,7 +1267,7 @@ function askParse(q) {
 }
 const ASK_INTENT = {
   ifrs_is: ['IFRS income statement', 'Saracen'], ifrs_sup: ['IFRS supplementary schedule', 'Saracen'], fr_sup: ['FINREP supplementary template', 'Saracen'], ifrs_bs: ['IFRS balance sheet', 'Saracen'], finrep: ['FINREP', 'Saracen'],
-  tm1: ['Management P&L', 'TM1'], costs: ['Operating costs', 'Fusion'], journals: ['Journal lines', 'Fusion'], products: ['Product P&L', 'HMI+BFA'], agent: ['Pilot agent', 'Agents'], stress: ['Stress scenario', 'TM1']
+  tm1: ['Management P&L', 'TM1'], mvoi: ['Operating income (MVOI)', 'TM1'], costs: ['Operating costs', 'Fusion'], journals: ['Journal lines', 'Fusion'], products: ['Product P&L', 'HMI+BFA'], agent: ['Pilot agent', 'Agents'], stress: ['Stress scenario', 'TM1']
 };
 function askLocal(x, r, free) {
   if (r.moErr) { x.state = 'err'; x.err = r.moErr + ' Ask for a month from January to October 2026.'; return; }
@@ -1239,10 +1319,18 @@ function askLocal(x, r, free) {
     x.text = `${fr ? sc.id + ' ' : ''}${sc.n} for ${nmSel}, ${fr ? 'at ' + ref : MONF[u] + ' 2026'}. ${o.note}${o.ties.length ? ` ${ok} of ${o.ties.length} tie-back check${o.ties.length === 1 ? '' : 's'} agree${ok < o.ties.length ? '; the difference is shown below' : ''}.` : ''}`;
     x.html = o.html + goto(fr ? 'finrep' : 'ifrs', fr ? 'Open in FINREP' : 'Open in IFRS statements');
     if (fr) S.fsup = sc.id; else S.isup = sc.id;
+  } else if (r.intent === 'mvoi') {
+    step('TM1', `Read TM1 revenue lines and grouped them by business line (MVOI) · ${nmSel} · ${D.months[u]}`);
+    const Y = mvoiData(m, u, 'ytd', 'Target'), M1 = mvoiData(m, u, 'mon', 'Target'), P = mvoiData(m, u, 'ytd', 'PY'), pm = m.filter(k => D.products[k]);
+    if (pm.length) step(pm.map(k => D.productSource[k]).includes('HMI') ? 'HMI' : 'BFA', `Checked the products add up to TM1 · ${pm.map(k => MKN[k]).join(', ')}`);
+    const t = Y.movers[0], pyv = id => (P.nodes.find(z => z.id === id) || {c: 0}).c, mv = id => (M1.nodes.find(z => z.id === id) || {a: 0, c: 0});
+    x.text = `Operating income (MVOI, adjusted) is **$${f1(Y.a)}m** year to date ${MON[u]} (${nmSel}), ${sg(Y.a - Y.c)}m against Target and ${sg(Y.a - P.c)}m against last year.${t && Math.abs(t.d) >= .05 ? ` The largest movement against Target is ${t.n} (${sg(t.d)}m).` : ''}${Y.nsum ? ` Notable items add $${f1(Y.nsum)}m, so reported operating income is $${f1(Y.a + Y.nsum)}m.` : ''}`;
+    const cl = v => `<td class="${v < -.05 ? 'neg' : ''}">${sg(v)}</td>`;
+    x.html = `<div class="scroll"><table class="t"><thead><tr><th>$m · MVOI</th><th>${MON[u]}</th><th>vs Target</th><th>YTD</th><th>vs Target</th><th>vs last year</th></tr></thead><tbody>${Y.nodes.map(z => `<tr${tot(z.lv === 0)}><td class="l" style="padding-left:${10 + z.lv * 16}px;white-space:normal;min-width:min(200px,40vw)">${esc(z.n)}</td><td>${f1(mv(z.id).a)}</td>${cl(mv(z.id).a - mv(z.id).c)}<td>${f1(z.a)}</td>${cl(z.a - z.c)}${cl(z.a - pyv(z.id))}</tr>`).join('')}<tr${tot(1)}><td class="l">Total operating income</td><td>${f1(M1.a)}</td>${cl(M1.a - M1.c)}<td>${f1(Y.a)}</td>${cl(Y.a - Y.c)}${cl(Y.a - P.c)}</tr></tbody></table></div>${goto('mvoi', 'Open the MVOI view')}`;
   } else if (r.intent === 'tm1') {
     step('TM1', `Read TM1 Actual, Target and PY · ${nmSel} · ${D.months[u]}`);
     const v = (l, ver, ytd) => m.reduce((s, k) => s + (ytd ? sumM(D.tm1[k][ver][l], u) : D.tm1[k][ver][l][u]), 0), L = tmL(m);
-    const rev = (ver, ytd) => ['NII_RETAIL', 'NII_PB', 'NII_OTH', 'FEE_RETAIL', 'WLT_INV', 'WLT_PB', 'WLT_INS'].reduce((s, l) => s + v(l, ver, ytd), 0), pbt = (ver, ytd) => L.reduce((s, l) => s + v(l, ver, ytd), 0);
+    const rev = (ver, ytd) => GROUP.rev.reduce((s, l) => s + v(l, ver, ytd), 0), pbt = (ver, ytd) => L.reduce((s, l) => s + v(l, ver, ytd), 0);
     x.text = `Management PBT for ${MONF[u]} 2026 is **$${f1(pbt('Actual'))}m** (${nmSel}), ${sg(pbt('Actual') - pbt('Target'))}m against Target. Year to date it is $${f1(pbt('Actual', 1))}m, ${sg(pbt('Actual', 1) - pbt('Target', 1))}m against Target and ${sg(pbt('Actual', 1) - pbt('PY', 1))}m against last year. For the statutory view, ask for the IFRS P&L.`;
     const row = (n, f, b) => `<tr${tot(b)}><td class="l" style="white-space:normal;min-width:min(200px,40vw)">${esc(n)}</td>${[f('Actual'), f('Target'), f('Actual') - f('Target'), f('Actual', 1), f('Target', 1), f('Actual', 1) - f('Target', 1)].map((z, i) => `<td class="${z < -.05 ? 'neg' : ''}">${i % 3 === 2 ? sg(z) : f1(z)}</td>`).join('')}</tr>`;
     x.html = `<div class="scroll"><table class="t"><thead><tr><th>$m · TM1</th><th>${MON[u]} Actual</th><th>Target</th><th>vs Target</th><th>YTD Actual</th><th>YTD Target</th><th>vs Target</th></tr></thead><tbody>${L.map(l => row(D.tm1Names[l], (ver, y) => v(l, ver, y))).join('')}${row('Total revenue', rev, true)}${row('Profit before tax', pbt, true)}</tbody></table></div>${goto('overview', 'Open the overview')}`;
@@ -1723,6 +1811,7 @@ const PK_TPL = [
   {id: 'wealth', name: 'Wealth fees by product', file: 'IWPB_WealthFees_Product.xlsx', audience: 'Business', business: 'IWPB', kind: 'wealth', cadence: 'Monthly', owner: 'Wealth finance lead', dbrw: 1288, cert: 'ok', level: 'L2', uses: 27, src: ['TM1', 'HMI', 'BFA'], tags: ['wealth', 'fees', 'insurance', 'investments', 'wealth fees']},
   {id: 'product', name: 'Product P&L pack', file: 'IWPB_Product_PL.xlsx', audience: 'Business', business: 'IWPB', kind: 'product', cadence: 'Monthly', owner: 'Product finance lead', dbrw: 2610, cert: 'ok', level: 'L2', uses: 11, src: ['TM1', 'HMI', 'BFA'], tags: ['product', 'products', 'product p&l', 'mortgages', 'cards', 'hmi', 'bfa', 'product pack']},
   {id: 'cost', name: 'Cost by cost type', file: 'IWPB_Cost_CostType.xlsx', audience: 'COO', business: 'IWPB', kind: 'cost', cadence: 'Monthly', owner: 'Cost controller', dbrw: 1540, cert: 'ok', level: 'L2', uses: 22, src: ['TM1', 'Fusion'], tags: ['cost', 'costs', 'opex', 'expenses', 'cost pack', 'coo pack', 'coo', 'spend', 'fusion']},
+  {id: 'mvoi', name: 'Operating income (MVOI) pack', file: 'MVOI_Pack.xlsx', audience: 'CFO', business: 'Group', kind: 'mvoi', cadence: 'Monthly · WD6', owner: 'Group FP&A', dbrw: 1150, cert: 'ok', level: 'L2', uses: 0, src: ['TM1', 'HMI', 'BFA'], tags: ['mvoi', 'operating income', 'management view of income', 'income by business', 'revenue by business', 'business line income', 'income mix']},
   {id: 'nii', name: 'Banking NII by business line', file: 'IWPB_NII_BusinessLine.xlsx', audience: 'ALCO', business: 'IWPB', kind: 'nii', cadence: 'Monthly', owner: 'Treasury finance', dbrw: 980, cert: 'ok', level: 'L2', uses: 19, src: ['TM1', 'HMI', 'BFA'], tags: ['nii', 'net interest', 'margin', 'interest income', 'alco']},
   {id: 'commentary', name: 'Variance commentary pack', file: 'IWPB_Drivers.xlsx', audience: 'CFO', business: 'IWPB', kind: 'commentary', cadence: 'Monthly', owner: 'IWPB FP&A lead', dbrw: 410, cert: 'wait', level: 'L1', uses: 6, src: ['TM1', 'Fusion'], tags: ['commentary', 'drivers', 'variance explanation', 'narrative', 'variance']},
   {id: 'exco_cib', name: 'ExCo performance pack · CIB', file: 'CIB_ExCo_Pack.xlsx', audience: 'ExCo', business: 'CIB', kind: 'summary', cadence: 'Monthly', owner: 'CIB CFO office', dbrw: 610, cert: 'wait', level: 'L1', uses: 0, src: ['TM1'], tags: ['exco pack', 'exco', 'cib', 'pack']},
@@ -1750,7 +1839,7 @@ function pkRank(q) {
     const hits = tp.tags.filter(g => new RegExp('\\b' + g.replace(/[.*+?^${}()|[\]\\&]/g, '\\$&') + '\\b').test(t));
     if (hits.length) { score += Math.min(36, hits.length * 14); why.push('Matches "' + hits.slice(0, 2).join('", "') + '"'); }
     const biz = /\bcib\b/.test(t) ? 'CIB' : 'IWPB';
-    if (tp.business === biz) { score += 10; why.push('Business: ' + tp.business); } else score -= 25;
+    if (tp.business === biz || tp.business === 'Group') { score += 10; why.push('Business: ' + tp.business); } else score -= 25;
     if (tp.cert === 'ok') { score += 12; why.push('Certified'); } else if (tp.cert === 'wait') { score -= 8; why.push('Not yet certified'); } else { score -= 40; why.push('Not in the library until R7'); }
     score += Math.min(8, Math.round(tp.uses / 5)); if (tp.uses) why.push('Used ' + tp.uses + '× last cycle');
     return {tp, score: Math.max(0, Math.min(99, score)), why, hit: hits.length > 0};
@@ -1844,6 +1933,12 @@ function pkBuild(tp, rq) {
     const neg = x => x < -.05 ? ' class="neg"' : '';
     const cmp = `<h3 style="font-size:15px;margin:4px 0 8px">Benchmark comparison · ${MKN[mk]} · next 12 months</h3><table class="t"><thead><tr><th>Scenario</th><th>PBT</th><th>Impact</th><th>Equity</th><th>NPL ratio</th></tr></thead><tbody>${[{k: '_', n: st.n + ' (this pack)', R}, ...bm.filter(x => x.k !== st.p).map(x => ({k: x.k, n: ST_P[x.k].n, R: x.R}))].map(x => `<tr${x.k === '_' ? ' class="tot"' : ''}><td class="l" style="white-space:normal">${esc(x.n)}</td><td>${f1(x.R.str)}</td><td${neg(x.R.str - x.R.base)}>${sg(x.R.str - x.R.base)}</td><td${neg(x.R.deq)}>${pcs(x.R.deq / x.R.eqty)}</td><td>${pc(x.R.nplS, 2)}</td></tr>`).join('')}</tbody></table>`;
     body = cmp + '<h3 style="font-size:15px;margin:16px 0 8px">Detail</h3>' + body;
+  } else if (tp.kind === 'mvoi') {
+    const X = mvoiData(m, u, 'ytd', cv);
+    body = `<table class="t">${head('Actual', cv === 'PY' ? 'Last year' : 'Target')}<tbody>${X.nodes.map(z => row(z.n, z.a, z.c, z.lv === 0, z.lv > 0)).join('')}${row('Total operating income', X.a, X.c, 1)}</tbody></table>`;
+    const t = X.movers[0], b = X.movers.filter(z => z.d < 0).sort((p, q) => p.d - q.d)[0];
+    stHead = `${MKN[mk]} operating income $${f1(X.a)}m YTD ${MON[u]}, ${sg(X.a - X.c)}m against ${cw}${t && Math.abs(t.d) >= .05 ? ', largest movement ' + t.n.toLowerCase() : ''}.`;
+    commentary = `Operating income (MVOI, adjusted) is $${f1(X.a)}m YTD ${MON[u]}, ${sg(X.a - X.c)}m against ${cw}.${t && Math.abs(t.d) >= .05 ? ` The largest movement is ${t.n} (${sg(t.d)}m).` : ''}${b && b !== t ? ` ${b.n} is furthest behind (${sg(b.d)}m).` : ''}${X.nsum ? ` Notable items add $${f1(X.nsum)}m on a reported basis.` : ''}`;
   } else if (tp.kind === 'wealth' || tp.kind === 'nii' || tp.kind === 'product') {
     const lines = tp.kind === 'wealth' ? MR_GROUP.wealth : tp.kind === 'nii' ? MR_GROUP.nii : null, agg = {};
     m.forEach(k => Object.entries(D.products[k]).forEach(([p, L]) => { const o = agg[p] = agg[p] || [0, 0]; Object.entries(L).forEach(([l, vv]) => { if (!lines || lines.includes(l)) { o[0] += sumM(vv.Actual, u); o[1] += sumM(vv.Target, u); } }); }));
@@ -1990,6 +2085,8 @@ const dsAQ = (m, u) => { const ref = Object.keys(D.finrep.HK).sort().filter(q =>
   const gross = g('F 18.00', 'Loans and advances', 'Gross carrying amount'), st = ['Stage 1', 'Stage 2', 'Stage 3'].reduce((t, x) => t + g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · ' + x), 0);
   return {ref, npl: g('F 18.00', 'Loans and advances', 'Non-performing') / gross, s2: g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · Stage 2') / st}; };
 const WG = {
+  mvoi: {n: 'Operating income (MVOI)', src: ['TM1'], kw: /\bmvoi\b|management view of (operating )?income|operating income by|income by business|business line income|income mix/, r: c => { const X = mvoiData(c.m, c.u, 'ytd', c.basis);
+    return `<table class="t"><thead><tr><th>$m YTD</th><th>Actual</th><th>vs ${dsCw(c.basis)}</th></tr></thead><tbody>${X.nodes.filter(z => z.lv < 2).map(z => `<tr${z.lv ? '' : ' class="tot"'}><td class="l" style="padding-left:${10 + z.lv * 16}px;white-space:normal">${esc(z.n)}</td><td>${f1(z.a)}</td><td>${dsVar(z.a, z.c)}</td></tr>`).join('')}<tr class="tot"><td class="l">Total operating income</td><td>${f1(X.a)}</td><td>${dsVar(X.a, X.c)}</td></tr></tbody></table>`; }},
   kpi: {n: 'Headline KPIs', src: ['TM1'], wide: 1, kw: /\bkpis?\b|headline|key (figures|metrics|numbers)|tiles/, r: c => { const {g} = DS_C(c);
     const t = (l, k, hot) => { const x = g(k); return `<div class="kpi${hot ? ' hot' : ''}"><div class="l">${l}</div><div class="v">$${f1(x.a)}m</div><div class="d">${dsVar(x.a, x.c)} vs ${dsCw(c.basis)}</div></div>`; };
     const r = g('rev'), o = g('opex'); return `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${t('PBT, YTD', 'pbt', 1)}${t('Revenue, YTD', 'rev')}${t('Operating costs, YTD', 'opex')}${t('ECL, YTD', 'ecl')}<div class="kpi"><div class="l">Cost to income</div><div class="v">${(-o.a / r.a * 100).toFixed(1)}%</div><div class="d">${dsCw(c.basis)} ${(-o.c / r.c * 100).toFixed(1)}%</div></div></div>`; }},
@@ -2428,12 +2525,13 @@ function structureView() {
 // ---------- Goal mode: an agent plans and acts through the same tools as the FinSight MCP server ----------
 const GOAL = {q: '', run: null, busy: false, ws: (() => { try { return JSON.parse(localStorage.getItem('fs-goal-ws') || '[]'); } catch (e) { return []; } })()};
 const goalSave = () => { try { localStorage.setItem('fs-goal-ws', JSON.stringify(GOAL.ws.slice(-60))); } catch (e) {} };
-const GT_SRC = {describe_structure: 'FinSight', tm1_results: 'TM1', tm1_variance_drivers: 'TM1', reconcile_tm1_to_ifrs: 'Saracen', ifrs_statement: 'Saracen', ifrs_segment_note: 'Saracen', finrep_template: 'Saracen', finrep_validation: 'Saracen',
+const GT_SRC = {describe_structure: 'FinSight', tm1_results: 'TM1', tm1_variance_drivers: 'TM1', mvoi: 'TM1', reconcile_tm1_to_ifrs: 'Saracen', ifrs_statement: 'Saracen', ifrs_segment_note: 'Saracen', finrep_template: 'Saracen', finrep_validation: 'Saracen',
   fusion_costs: 'Fusion', fusion_journals: 'Fusion', cost_drivers: 'Fusion', notable_items: 'Saracen', product_pl: 'HMI+BFA', agent_findings: 'Agents', raise_finding: 'Workspace', draft_commentary: 'Workspace', request_review: 'Workspace', list_workspace: 'Workspace'};
-const GT_GROUPS = [['TM1', ['tm1_results', 'tm1_variance_drivers']], ['Saracen', ['reconcile_tm1_to_ifrs', 'ifrs_statement', 'ifrs_segment_note', 'finrep_template', 'finrep_validation', 'notable_items']],
+const GT_GROUPS = [['TM1', ['tm1_results', 'tm1_variance_drivers', 'mvoi']], ['Saracen', ['reconcile_tm1_to_ifrs', 'ifrs_statement', 'ifrs_segment_note', 'finrep_template', 'finrep_validation', 'notable_items']],
   ['Fusion', ['fusion_costs', 'fusion_journals', 'cost_drivers']], ['HMI and BFA', ['product_pl']], ['FinSight', ['describe_structure', 'agent_findings']], ['Workspace (writes to FinSight only)', ['raise_finding', 'draft_commentary', 'request_review', 'list_workspace']]];
 const r1 = x => Math.round(x * 10) / 10;
 const GT = {
+  mvoi: ({scope, u, cv}) => { const X = mvoiData(mU(scope), u, 'ytd', cv); return {a: X.a, c: X.c, nsum: X.nsum, movers: X.movers.slice(0, 5).map(z => ({n: z.n, d: z.d}))}; },
   describe_structure: () => ({segments: D.segments.map(s => ({id: s.id, n: s.n, m: s.m})), booking: D.org.booking.map(b => ({seg: b[0], mk: b[1], ent: b[3]})), ents: D.org.entities.filter(e => e.live).map(e => e.id),
     q: Object.keys(D.finrep.HKB).sort()}),
   tm1_results: ({scope, u, cv}) => { const m = mU(scope), t = g => ({a: tg(g, 'Actual', u, m), c: tg(g, cv, u, m)});
@@ -2493,6 +2591,8 @@ async function goalRun(q) {
         if (Math.abs(b.d) >= .5) note(`${nm(b.k)} ${b.n} ${sg(b.d)}m is not explained. Escalated.`, 1);
       }
     }
+    if (g.kind === 'explain') { const mv = await call('mvoi', 'how operating income moved by business line (MVOI)', {scope: g.scope, u: g.u, cv: cw}); const t = mv.movers[0];
+      if (t && Math.abs(t.d) >= .05) note(`Operating income $${f1(mv.a)}m, ${sg(mv.a - mv.c)}m against ${cw}; by business line the largest movement is ${t.n} (${sg(t.d)}m).`); }
     const dv = await call('tm1_variance_drivers', `what drives the PBT variance against ${cw}`, {scope: g.scope, u: g.u, cv: cw, top: g.kind === 'close' ? 4 : 6});
     let cov = 0;
     for (const x of dv.rows.slice(0, g.kind === 'close' ? 3 : 6)) {
@@ -2555,7 +2655,7 @@ function goalsView() {
   ${GT_GROUPS.map(([g, ts]) => `<div><b>${g}</b> ${ts.map(t => `<code>${t}</code>`).join(' ')}</div>`).join('')}
   <p style="margin-top:8px">Source systems are read-only. Actions write only to the FinSight workspace. Every tool call is logged. A run stops after 40 calls.</p></div></details></div>`;
 }
-const VIEWS = {goals: goalsView, structure: structureView, studio: studioView, 'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
+const VIEWS = {goals: goalsView, structure: structureView, studio: studioView, 'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, mvoi: mvoiView, 'workspace-agents': agentsView, connections};
 function render() {
   const h = location.hash.slice(1);
   const v = VIEWS[h] ? h : null;
@@ -2590,6 +2690,8 @@ const asgPaint = (k, hits) => { const r = $('#asr'); if (!r) return; r.querySele
 $('#view').addEventListener('input', e => { if (e.target.id === 'asq' && TEAM.user) { const k = e.target.dataset.asq; TEAM.user.search(e.target.value).then(h => asgPaint(k, h)); } });
 $('#view').addEventListener('focusin', e => { if (e.target.id === 'asq' && TEAM.user && !e.target.value) { const k = e.target.dataset.asq; TEAM.user.search('').then(h => { if (h.length) asgPaint(k, h); }); } });
 $('#view').addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (TEAM.pendingRender && !(a && $('#view').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); }, 0));
+$('#view').addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.mvmap')) S.mvopen = e.target.open; }, true);
+$('#view').addEventListener('change', e => { const l = e.target.dataset && e.target.dataset.mvmap; if (!l) return; MV_MAP[l] = e.target.value; mvSave(); render(); const n = document.querySelector(`select[data-mvmap="${l}"]`); if (n) n.focus(); });
 $('#view').addEventListener('input', e => { if (e.target.id === 'askBox') ASK.draft = e.target.value; if (e.target.id === 'dsBox') DS.draft = e.target.value; });
 $('#view').addEventListener('keydown', e => { if (e.target.id === 'dsBox' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); dsSend(); } });
 $('#view').addEventListener('dragstart', e => { const w = e.target.closest && e.target.closest('[data-dsw]'); if (!w) return; DS.drag = w.dataset.dsw; w.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', DS.drag); } catch (x) {} });
@@ -2650,6 +2752,10 @@ $('#view').addEventListener('click', e => {
   else if (b.dataset.askclear) { if (ASK.ctl) ASK.ctl.abort(); ASK.ex = []; }
   else if (b.id === 'askStop') { if (ASK.ctl) ASK.ctl.abort(); return; }
   else if (b.dataset.goto) { if (b.dataset.gst) { try { const g = JSON.parse(b.dataset.gst); ST.p = g.p; ST.from = ST_P[g.from] ? g.from : ST_P[g.p] ? g.p : ST.from; ST.v = stNorm(g.v); } catch (e) {} } S.mk = b.dataset.gmk; if (b.dataset.gent) S.ent = b.dataset.gent; S.mo = +b.dataset.gmo; if (b.dataset.gfq) S.fq = b.dataset.gfq; S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; $('#mo').value = S.mo; location.hash = b.dataset.goto; return; }
+  else if (b.dataset.mvp) S.mvp = b.dataset.mvp;
+  else if (b.dataset.mvc) S.mvc = b.dataset.mvc;
+  else if (b.dataset.mvl) S.mvl = b.dataset.mvl;
+  else if (b.dataset.mvreset) { MV_MAP = {...MV_DEF}; mvSave(); }
   else if (b.dataset.q) S.fq = b.dataset.q;
   else if (b.dataset.ft) S.ft = b.dataset.ft;
   else if ('cat' in b.dataset) { S.cat = b.dataset.cat || null; S.cc = null; }

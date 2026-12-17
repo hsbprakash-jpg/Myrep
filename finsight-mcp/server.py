@@ -101,6 +101,68 @@ def tm1_results(scope: str = "GROUP", month: str = "2026-10", compare: str = "Ta
                            "vs_" + cv.lower(): r1(F.tm1_group("pbt", "Actual", u, [k]) - F.tm1_group("pbt", cv, u, [k]))} for k in ms]}
 
 
+# Management view of operating income (MVOI): TM1 revenue lines grouped by business line. Same tree and default mapping as the app.
+MVOI_TREE = [("Wealth and personal banking", [("Personal banking", [("PB_NII", "Net interest income"), ("PB_NNII", "Non-interest income")]),
+                                              ("Wealth", [("W_INV", "Investment distribution"), ("W_PB", "Private banking"), ("W_INS", "Life insurance")])]),
+             ("Corporate and institutional banking", [("C_GB", "Global banking and transaction banking"), ("C_MSS", "Markets and securities services")]),
+             ("Corporate Centre", [("CC_T", "Central treasury and other income")])]
+MVOI_MAP = {"NII_RETAIL": "PB_NII", "NII_OTH": "PB_NII", "FEE_RETAIL": "PB_NNII", "WLT_INV": "W_INV", "NII_PB": "W_PB", "WLT_PB": "W_PB",
+            "WLT_INS": "W_INS", "CIB_NII": "C_GB", "CIB_FEE": "C_GB", "CIB_MKT": "C_MSS", "CC_TRS": "CC_T"}
+
+
+@tool(READ)
+def mvoi(scope: str = "GROUP", month: str = "2026-10", period: str = "ytd", compare: str = "Target") -> dict:
+    """Management view of operating income (MVOI) for a scope: TM1 revenue lines grouped by business line (wealth and
+    personal banking, corporate and institutional banking, Corporate Centre), for the month, quarter to date or year to
+    date, against Target or PY. Adjusted basis; notable items in revenue are listed separately. Each leaf carries its TM1
+    lines and, where HMI or BFA hold product detail, its products."""
+    s, ms = F.units(scope)
+    u, cv = F.month_index(month), ("PY" if str(compare).upper() == "PY" else "Target")
+    p = str(period).lower()
+    a0 = u if p in ("month", "mon") else u - u % 3 if p == "qtd" else 0
+    rng = lambda arr: sum((arr or [0.0] * 10)[a0:u + 1])
+    tv = lambda l, ver, keys=ms: sum(rng(D["tm1"][k][ver].get(l)) for k in keys)
+
+    def leaf(lid, name):
+        ls = [l for l, x in MVOI_MAP.items() if x == lid]
+        a, c = sum(tv(l, "Actual") for l in ls), sum(tv(l, cv) for l in ls)
+        prods = {}
+        for k in ms:
+            for code, lines in (D["products"].get(k) or {}).items():
+                for l in ls:
+                    if l in lines:
+                        prods[code] = prods.get(code, 0.0) + rng(lines[l]["Actual"])
+        out = {"line": name, "actual": r1(a), cv.lower(): r1(c), "change": r1(a - c), "tm1_lines": ls, "_a": a, "_c": c}
+        if any(abs(v) >= .05 for v in prods.values()):
+            out["products"] = sorted(({"product": D["productNames"][c_][0], "actual": r1(v)} for c_, v in prods.items() if abs(v) >= .05), key=lambda x: -x["actual"])
+        return out
+
+    def node(n):
+        if isinstance(n[1], str):
+            return leaf(*n)
+        kids = [node(k) for k in n[1]]
+        a, c = sum(k["_a"] for k in kids), sum(k["_c"] for k in kids)
+        return {"line": n[0], "actual": r1(a), cv.lower(): r1(c), "change": r1(a - c), "lines": kids, "_a": a, "_c": c}
+
+    tree = [node(n) for n in MVOI_TREE]
+    a, c = sum(n["_a"] for n in tree), sum(n["_c"] for n in tree)
+
+    def strip(n):
+        n.pop("_a", None), n.pop("_c", None)
+        [strip(k) for k in n.get("lines", [])]
+    [strip(n) for n in tree]
+    lo, hi = F.period(a0), F.period(u)
+    nots = [x for x in D["notables"] if x["market"] in ms and x["ifrs_line"] in ("IFRS_NII", "IFRS_FEE", "IFRS_INS", "IFRS_FVTPL", "IFRS_OOI") and lo <= x["period"] <= hi]
+    leaves = []
+    walk = lambda n: [walk(k) for k in n["lines"]] if "lines" in n else leaves.append(n)
+    [walk(n) for n in tree]
+    return {"scope": s, "name": F.NAMES[s], "period": {"month": "month", "mon": "month", "qtd": "quarter to date"}.get(p, "year to date"), "to": hi,
+            "compare": cv, "basis": "adjusted (management view)", "operating_income": r1(a), cv.lower(): r1(c), "change": r1(a - c), "business_lines": tree,
+            "largest_movements": sorted(({"line": x["line"], "change": x["change"]} for x in leaves), key=lambda x: -abs(x["change"]))[:3],
+            "notable_items_in_revenue": [{"item": x["item"], "market": x["market"], "period": x["period"], "usd_m": x["usd_m"]} for x in nots],
+            "reported_operating_income": r1(a + sum(x["usd_m"] for x in nots))}
+
+
 @tool(READ)
 def tm1_variance_drivers(scope: str = "GROUP", month: str = "2026-10", compare: str = "Target", top: int = 6) -> dict:
     """The largest year-to-date variances against Target or PY by MR line and market, biggest first. Use it to decide

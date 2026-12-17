@@ -132,6 +132,10 @@ async def explain(run, g):
     tm = await run.call("tm1_results", "headline management results", scope=sc, month=mo, compare=cv)
     t = tm["totals"]["pbt"]
     run.note(f"{tm['name']} TM1 PBT {t['ytd']}m YTD, {t['variance_ytd']:+}m vs {cv}.")
+    mv = await run.call("mvoi", "how operating income moved by business line (MVOI)", scope=sc, month=mo, compare=cv)
+    if mv["largest_movements"] and abs(mv["largest_movements"][0]["change"]) >= .05:
+        top = mv["largest_movements"][0]
+        run.note(f"Operating income {mv['operating_income']}m, {mv['change']:+}m vs {cv}; by business line the largest movement is {top['line']} ({top['change']:+}m).")
     dv = await run.call("tm1_variance_drivers", "rank the drivers", scope=sc, month=mo, compare=cv, top=5)
     covered = 0.0
     for x in dv["drivers"]:
