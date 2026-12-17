@@ -120,6 +120,10 @@ for u, vs in out["tm1"].items():
 out["markets"] = [m for s in SEGM.SEGMENTS for m in s["m"]]
 out["segments"] = SEGM.SEGMENTS
 out["unitNames"] = SEGM.UNIT_NAMES
+# MICA account dimension (mi_mica): [code, name, type, parent, MR line, share, IFRS line, Fusion accounts]
+import mica as MICA
+out["mica"] = {"dim": MICA.DIM, "els": MICA.build()}
+MICA.write_export(HERE.parent / "finsight-synthetic-data" / "output" / "mi_mica_export.csv")
 out["counts"] = {"journals": len(d.table("fusion_cost_detail")), "ifrsLines": len(d.table("saracen_ifrs")), "finrepRows": len(d.table("saracen_finrep")), "ifrsPrimaryRows": len(d.table("saracen_ifrs_primary")), "hmiRows": len(d.table("hmi_product_pl")), "bfaRows": len(d.table("bfa_product_pl"))}
 (HERE / "data.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
 print("data.json", (HERE / "data.json").stat().st_size, "bytes;", len(J), "journals;", len(cells), "cells")

@@ -88,3 +88,13 @@ Reporting checks them against the current taxonomy. The data passes all 36 FINRE
 `../finsight-agents/tools.py` (balance sheet balances; F 04.04.1, F 05.01, F 18.00, F 12.01 and F 01.01 agree on
 loans, stages and impairment; F 07.01 past-due amounts tie to the F 18.00 days-past-due buckets; F 08.01 agrees with F 01.02; net loans and PBT tie to Saracen IFRS). Ratios and their
 quarterly drift are illustrative, set in `PARAMS` and `TREND`.
+
+## MICA account dimension
+
+`mica.py` builds a synthetic `mi_mica` dimension: the management chart of accounts below the TM1 MR lines. It has 61
+elements: 42 leaves (type N) under 19 consolidations (type C), six levels from profit before tax. Codes are MB plus 11
+digits (a class digit and five two-digit levels, for example MB1 01 02 02 01 03), so a parent can also be read from a
+code. Each leaf carries Description, MR_Line, IFRS_Line and, for costs, Fusion_Accts attributes. The pilot holds no
+MICA-level actuals, so each leaf takes a fixed share of its MR line: the leaves of every MR line add up to it, and the
+MICA total equals TM1 profit before tax. `output/mi_mica_export.csv` is the dimension in the TM1 export layout
+(ELEMENTS, EDGES, ATTRIBUTES, ATTR_VALUES rows); `../finsight-app/export_data.py` writes it.

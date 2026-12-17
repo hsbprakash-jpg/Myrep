@@ -11,7 +11,7 @@ All data is synthetic pilot data (`../finsight-app/data.json`, the same file the
 
 | File | What it is |
 |---|---|
-| `server.py` | The MCP server: 15 read-only source tools (including MVOI) and 4 workspace tools |
+| `server.py` | The MCP server: 16 read-only source tools (including MVOI and MICA) and 4 workspace tools |
 | `finsight_data.py` | Data access, scopes and the TM1 → IFRS mapping table |
 | `goal_runner.py` | An MCP client that works a goal through the server with a rule-based planner |
 
@@ -23,6 +23,7 @@ All data is synthetic pilot data (`../finsight-app/data.json`, the same file the
 - `tm1_results`
 - `tm1_variance_drivers`
 - `mvoi` (management view of operating income by business line, with product detail)
+- `mica_hierarchy` (the mi_mica account dimension: path, children, and what each leaf maps to)
 - `reconcile_tm1_to_ifrs`
 - `ifrs_statement`
 - `ifrs_segment_note`

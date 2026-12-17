@@ -133,6 +133,10 @@ body.in-app #landing{display:none}body.in-app #app{display:block}
 @media(min-width:901px){.side a.mhide{display:none}}
 .mvl{background:none;border:0;padding:4px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;min-height:32px}.mvl:hover,.mvl[aria-pressed=true]{color:var(--red);text-decoration-color:currentColor}
 .wf{display:flex;flex-direction:column;gap:6px}.wfr{display:grid;grid-template-columns:minmax(90px,38%) 1fr 64px;gap:10px;align-items:center;font-size:13px}.wfr span{line-height:1.25}.wfr b{text-align:right;font-variant-numeric:tabular-nums}.wft{position:relative;height:18px;background:var(--soft);border-radius:4px}.wft i{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.mctools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mcq{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--bg);color:var(--ink);min-width:min(260px,100%)}
+.mcload{position:relative;overflow:hidden;cursor:pointer}.mcload input{position:absolute;inset:0;opacity:0;cursor:pointer}.mcload:focus-within{outline:2px solid var(--red);outline-offset:2px}
+.mcchk{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.mcc{display:flex;gap:10px;align-items:flex-start;background:var(--card,var(--bg));border:1px solid var(--line);border-radius:12px;padding:10px 12px}.mcc b{font-size:13.5px}
+.mctg{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-right:4px;border:0;background:none;color:var(--sub);cursor:pointer;border-radius:6px;vertical-align:middle;font-size:13px}.mctg:hover{background:var(--soft);color:var(--ink)}.mct code{font-size:12.5px}
 .mvmap summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .mfoot{margin-top:auto;padding:14px 12px 0;display:flex;flex-direction:column;gap:8px}.mbtns{display:flex;gap:8px;flex-wrap:wrap}.mhint{margin:0;font-size:12.5px;color:var(--sub);line-height:1.4}.mhint:empty{display:none}
 .mbtn{min-height:36px;border:1px solid var(--line);background:var(--panel);border-radius:9px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);padding:0 12px;cursor:pointer}.mbtn:hover{border-color:var(--sub)}.mbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -369,6 +373,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
       <a href="#overview" data-v="overview">TM1 reporting<span class="ct" id="ctAll"></span></a>
       <a href="#products" data-v="products">Product reporting</a>
       <a href="#mvoi" data-v="mvoi">Operating income (MVOI)</a>
+      <a href="#mica" data-v="mica">MICA hierarchy</a>
       <div class="sl" data-sec="cost">Cost reporting<span>Fusion</span></div>
       <a href="#costs" data-v="costs">Cost detail</a>
       <div class="sl" data-sec="external">External reporting<span>Saracen · by legal entity</span></div>
@@ -988,6 +993,116 @@ function mvoiView() {
   <div class="scroll"><table class="t"><thead><tr><th>TM1 MR line</th><th>Code</th><th>MVOI line</th></tr></thead><tbody>${GROUP.rev.map(l => `<tr><td class="l">${esc(D.tm1Names[l])}</td><td class="l small">${esc(l)}</td><td class="l"><select data-mvmap="${l}" aria-label="MVOI line for ${esc(D.tm1Names[l])}">${MV_LEAF.map(x => `<option value="${x.id}"${MV_MAP[l] === x.id ? ' selected' : ''}>${esc(x.path.slice(-1)[0] + ' · ' + x.n)}</option>`).join('')}</select>${MV_MAP[l] !== MV_DEF[l] ? ' <span class="pill p-warn">Changed</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
   ${Object.keys(MV_MAP).some(l => MV_MAP[l] !== MV_DEF[l]) ? '<button type="button" class="btn line" data-mvreset="1" style="margin-top:10px">Reset to the standard mapping</button>' : ''}${MV_LEAF.filter(x => !used.has(x.id)).length ? `<p class="small" style="margin:8px 0 0">No TM1 line maps to: ${esc(MV_LEAF.filter(x => !used.has(x.id)).map(x => x.n).join(', '))}.</p>` : ''}</details></div>`;
 }
+// ---------- MICA: the mi_mica account dimension below the TM1 MR lines, and how each code maps to MR line, MVOI and IFRS ----------
+const MC = {src: 'pilot', file: null, open: null, q: '', msg: ''};
+function micaModel(rows, attrsOf) {
+  // rows: [{c, t, par: [parents], w}] ; attrsOf(code) -> {k: v}
+  const els = new Map(); rows.forEach(r => els.set(r.c, {c: r.c, t: r.t, par: r.par.slice(), kids: [], a: attrsOf(r.c)}));
+  els.forEach(e => e.par.forEach(p => { const pe = els.get(p); if (pe) pe.kids.push(e.c); }));
+  const roots = [...els.values()].filter(e => !e.par.some(p => els.has(p))).map(e => e.c);
+  return {els, roots};
+}
+function micaPilot() {
+  if (MC._pilot) return MC._pilot;
+  const rows = D.mica.els.map(([c, n, t, p]) => ({c, t, par: p ? [p] : []})), by = Object.fromEntries(D.mica.els.map(e => [e[0], e]));
+  return MC._pilot = {name: D.mica.dim + ' · synthetic pilot dimension', ...micaModel(rows, c => { const e = by[c]; return {Description: e[1], MR_Line: e[4], IFRS_Line: e[6], Fusion_Accts: e[7], share: e[5]}; })};
+}
+function csvRows(text) {
+  const out = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) { const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true; else if (ch === ',' || ch === '\t' || ch === ';' && !text.slice(0, 200).includes(',')) { row.push(f); f = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(f); f = ''; if (row.some(x => x !== '')) out.push(row); row = []; }
+    else f += ch; }
+  row.push(f); if (row.some(x => x !== '')) out.push(row);
+  return out;
+}
+// Reads a TM1 dimension export: ELEMENTS (element_name, object_type), EDGES (parent, child, weight), ATTR_VALUES. Without EDGES, parents come from the code.
+function micaParse(text, name) {
+  const R = csvRows(text); if (R.length < 2) throw new Error('The file has no rows.');
+  const H = R[0].map(h => h.trim().toLowerCase()), col = (...ps) => H.findIndex(h => ps.some(p => h === p || h.startsWith(p)));
+  const iT = col('row_type'), iN = col('element_name', 'element'), iC = col('element_child', 'child', 'element_c'), iA = col('attribute_name'), iV = col('attribute_value', 'value'), iO = col('object_type', 'element_type', 'type'), iW = col('weight', 'element_weight');
+  if (iN < 0) throw new Error('No element_name column found.');
+  const els = new Map(), edges = [], av = new Map(), dims = new Set();
+  const iD = col('dimension');
+  R.slice(1).forEach(r => { const rt = iT >= 0 ? (r[iT] || '').trim().toUpperCase() : 'ELEMENTS', n = (r[iN] || '').trim(); if (iD >= 0 && r[iD]) dims.add(r[iD].trim());
+    if (rt.startsWith('ELEMENT')) { if (n) els.set(n, {c: n, t: ((r[iO] || 'N').trim().toUpperCase()[0] || 'N'), par: []}); }
+    else if (rt.startsWith('EDGE')) { const ch = iC >= 0 ? (r[iC] || '').trim() : ''; if (n && ch) edges.push([n, ch, iW >= 0 && r[iW] !== '' ? +r[iW] : 1]); }
+    else if (rt.startsWith('ATTR') && rt !== 'ATTRIBUTES') { const a = iA >= 0 ? (r[iA] || '').trim() : ''; if (n && a) { const o = av.get(n) || {}; o[a] = (iV >= 0 ? r[iV] : '').trim(); av.set(n, o); } } });
+  if (!els.size) throw new Error('No ELEMENTS rows found.');
+  let derived = false;
+  if (edges.length) edges.forEach(([p, ch]) => { const e = els.get(ch); if (e && !e.par.includes(p)) e.par.push(p); });
+  else { derived = true; const has = c => els.has(c);
+    els.forEach(e => { const m = e.c.match(/^([A-Za-z]*\d)(\d{10})$/); if (!m) return; let d = m[2];
+      for (let i = 8; i >= 0; i -= 2) if (d.slice(i, i + 2) !== '00') { d = d.slice(0, i) + '00' + d.slice(i + 2); if (has(m[1] + d) && m[1] + d !== e.c) { e.par.push(m[1] + d); break; } } }); }
+  return {name: `${[...dims][0] || 'dimension'} · ${name}`, derived, ...micaModel([...els.values()], c => av.get(c) || {})};
+}
+const micaAttr = (e, re) => { const k = Object.keys(e.a).find(x => re.test(x)); return k ? e.a[k] : ''; };
+const micaDesc = e => micaAttr(e, /^(description|desc|caption|long ?name|name)$/i);
+const micaMR = e => micaAttr(e, /mr.?line|mr.?code|^mr$/i);
+const micaIFRS = e => micaAttr(e, /ifrs/i);
+const mvPath = mr => { const x = MV_LEAF.find(z => z.id === MV_MAP[mr]); return x ? `${x.path.slice(-1)[0]} · ${x.n}` : ''; };
+function micaChecks(M, pilot) {
+  const all = [...M.els.values()], leaves = all.filter(e => e.t === 'N'), out = [];
+  const multi = all.filter(e => e.par.length > 1), nKids = leaves.filter(e => e.kids.length), cEmpty = all.filter(e => e.t === 'C' && !e.kids.length);
+  const noMR = leaves.filter(e => !micaMR(e)), badMR = leaves.filter(e => micaMR(e) && !D.tm1Names[micaMR(e)]);
+  out.push([M.roots.length === 1, `${M.roots.length} top element${M.roots.length > 1 ? 's' : ''}`, M.roots.length > 1 ? 'Elements with no parent: ' + M.roots.slice(0, 6).join(', ') + (M.roots.length > 6 ? '…' : '') : 'One hierarchy rolls up to ' + M.roots[0]]);
+  out.push([!multi.length, multi.length ? `${multi.length} in more than one parent` : 'One parent each', multi.length ? 'Alternate hierarchies: ' + multi.slice(0, 4).map(e => e.c).join(', ') : 'No element is counted twice']);
+  out.push([!nKids.length && !cEmpty.length, nKids.length || cEmpty.length ? `${nKids.length + cEmpty.length} type issues` : 'Types consistent', `${nKids.length} leaves (N) with children; ${cEmpty.length} consolidations (C) with none`]);
+  out.push([!noMR.length && !badMR.length, noMR.length ? `${noMR.length} of ${leaves.length} leaves have no MR line` : badMR.length ? `${badMR.length} unknown MR lines` : `All ${leaves.length} leaves mapped to an MR line`, noMR.length ? 'Add an MR_Line attribute to map them: ' + noMR.slice(0, 4).map(e => e.c).join(', ') : badMR.length ? 'Not in TM1: ' + [...new Set(badMR.map(micaMR))].slice(0, 5).join(', ') : 'Each leaf reaches MVOI and IFRS through its MR line']);
+  if (pilot) { const m = mks(), u = S.mo, tot = M.roots.reduce((t, r) => t + micaVal(M, r, 'Actual', u, m), 0), pbt = tg('pbt', 'Actual', u, m);
+    const by = {}; leaves.forEach(e => { by[micaMR(e)] = (by[micaMR(e)] || 0) + micaVal(M, e.c, 'Actual', u, m); });
+    const off = Object.entries(by).filter(([l, v]) => Math.abs(v - tm1(l, 'Actual', u, m)) >= .05);
+    out.push([Math.abs(tot - pbt) < .05, `MICA total ${f1(tot)} = TM1 PBT ${f1(pbt)}`, `${MKN[S.mk]} · YTD ${MON[u]}`]);
+    out.push([!off.length, off.length ? `${off.length} MR lines do not tie` : 'Every MR line = its MICA leaves', off.length ? off.map(([l]) => l).join(', ') : `${Object.keys(by).length} MR lines checked`]); }
+  return out;
+}
+function micaVal(M, c, ver, u, m) { const e = M.els.get(c); if (!e) return 0;
+  if (e.t === 'N' || !e.kids.length) { const mr = micaMR(e), sh = +e.a.share || 0; return mr && sh ? sh * tm1(mr, ver, u, m) : 0; }
+  return e.kids.reduce((t, k) => t + micaVal(M, k, ver, u, m), 0); }
+function micaRows(M) {
+  const q = MC.q.trim().toLowerCase(), rows = [];
+  let keep = null;
+  if (q) { keep = new Set(); M.els.forEach(e => { if (e.c.toLowerCase().includes(q) || micaDesc(e).toLowerCase().includes(q) || micaMR(e).toLowerCase().includes(q)) { const up = [e.c]; while (up.length) { const x = up.pop(); if (keep.has(x)) continue; keep.add(x); (M.els.get(x) || {par: []}).par.forEach(p => up.push(p)); } } }); }
+  const walk = (c, d, seen) => { if (rows.length > 800 || seen.has(c)) return; const e = M.els.get(c); if (!e || (keep && !keep.has(c))) return; rows.push([e, d]);
+    if (e.kids.length && (keep || MC.open.has(c))) { const s2 = new Set(seen).add(c); e.kids.forEach(k => walk(k, d + 1, s2)); } };
+  M.roots.forEach(r => walk(r, 0, new Set()));
+  return rows;
+}
+function micaView() {
+  const M = MC.src === 'file' && MC.file ? MC.file : micaPilot(), pilot = M === MC._pilot, m = mks(), u = S.mo;
+  if (!MC.open || MC.openFor !== M) { MC.openFor = M; MC.open = new Set(); const lv = (c, d) => { const e = M.els.get(c); if (!e || d > 1) return; MC.open.add(c); e.kids.forEach(k => lv(k, d + 1)); }; M.roots.forEach(r => lv(r, 0)); }
+  const all = [...M.els.values()], leaves = all.filter(e => e.t === 'N'), depth = (() => { let mx = 0; const w = (c, d, s) => { if (s.has(c)) return; mx = Math.max(mx, d); const e = M.els.get(c); if (e) e.kids.forEach(k => w(k, d + 1, new Set(s).add(c))); }; M.roots.forEach(r => w(r, 1, new Set())); return mx; })();
+  const rows = micaRows(M), chk = micaChecks(M, pilot);
+  const byMR = {}; leaves.forEach(e => { const l = micaMR(e) || '(not mapped)'; (byMR[l] = byMR[l] || []).push(e); });
+  const cell = v => `<td class="${v < -.05 ? 'neg' : ''}">${sg(v)}</td>`;
+  return `<div class="vh"><div><h1>MICA hierarchy · ${all.length} elements, ${leaves.length} leaves, ${depth} levels</h1><p>The ${esc(M.name.split(' · ')[0])} account dimension sits below the TM1 MR lines. Each leaf maps to one MR line, and through it to an MVOI line and an IFRS line. Load your own dimension export to check it the same way: it stays in this browser.</p></div>${CHIP.TM1}</div>
+  <div class="mctools"><div class="seg" role="group" aria-label="Dimension"><button data-mcsrc="pilot" aria-pressed="${pilot}">Pilot dimension</button>${MC.file ? `<button data-mcsrc="file" aria-pressed="${!pilot}">${esc(MC.file.name.split(' · ')[1] || 'Loaded file')}</button>` : ''}</div>
+  <label class="btn line mcload">Load a dimension export (CSV)<input type="file" id="mcFile" accept=".csv,.txt,text/csv"></label>
+  <input type="search" id="mcQ" class="mcq" placeholder="Find a code, name or MR line" aria-label="Find a code, name or MR line" value="${esc(MC.q)}">
+  <button type="button" class="btn line" data-mcall="1">Expand all</button><button type="button" class="btn line" data-mcall="0">Collapse all</button>
+  <button type="button" class="btn line" data-mcdl="1">Download the mapping</button></div>
+  ${MC.msg ? `<p class="small" role="status" style="margin:0">${esc(MC.msg)}</p>` : ''}
+  <div class="mcchk">${chk.map(([ok, h, d]) => `<div class="mcc"><span class="pill ${ok ? 'p-ok' : 'p-warn'}">${ok ? 'Pass' : 'Check'}</span><div><b>${esc(h)}</b><div class="small">${esc(d)}</div></div></div>`).join('')}</div>
+  <div class="card"><div class="ch"><div><h2>${esc(M.name)}</h2><div class="small">${M.derived ? 'No EDGES rows in the file, so parents were read from the code pattern. ' : ''}${pilot ? `$m · ${MKN[S.mk]} · YTD ${MON[u]} 2026. ` : ''}${rows.length > 800 ? 'Showing the first 800 rows; search to narrow. ' : ''}</div></div></div>
+  <div class="scroll"><table class="t mct"><thead><tr><th>Code</th><th>Name</th><th>Type</th><th>MR line</th><th>MVOI line</th><th>IFRS line</th>${pilot ? '<th>YTD Actual</th><th>vs Target</th>' : ''}</tr></thead><tbody>${rows.map(([e, d]) => { const mr = micaMR(e), ifr = micaIFRS(e), a = pilot ? micaVal(M, e.c, 'Actual', u, m) : 0, c = pilot ? micaVal(M, e.c, 'Target', u, m) : 0, open = MC.q || MC.open.has(e.c);
+    return `<tr class="${d === 0 ? 'tot' : ''}"><td class="l" style="padding-left:${8 + d * 18}px;white-space:nowrap">${e.kids.length ? `<button type="button" class="mctg" data-mct="${esc(e.c)}" aria-expanded="${!!open}" aria-label="${open ? 'Collapse' : 'Expand'} ${esc(e.c)}">${open ? '▾' : '▸'}</button>` : '<span class="mctg"></span>'}<code>${esc(e.c)}</code></td><td class="l" style="white-space:normal;min-width:min(220px,44vw)">${esc(micaDesc(e) || '—')}${e.par.length > 1 ? ' <span class="pill p-warn">' + e.par.length + ' parents</span>' : ''}</td><td>${esc(e.t)}</td><td class="l small">${mr ? esc(mr) : e.t === 'N' ? '<span class="neg">none</span>' : ''}</td><td class="l small" style="white-space:normal">${mr ? esc(mvPath(mr)) : ''}</td><td class="l small">${ifr ? esc((D.ifrsNames[ifr] || ifr)) : ''}</td>${pilot ? `<td>${f1(a)}</td>${cell(a - c)}` : ''}</tr>`; }).join('') || `<tr><td colspan="8">No element matches "${esc(MC.q)}".</td></tr>`}</tbody></table></div></div>
+  <div class="card"><div class="ch"><div><h2>MR line to MICA, MVOI and IFRS</h2><div class="small">How the ${leaves.length} MICA leaves roll up: each MR line, its MICA leaves, where it sits in MVOI and IFRS</div></div></div>
+  <div class="scroll"><table class="t"><thead><tr><th>TM1 MR line</th><th>MICA leaves</th><th>MVOI line</th><th>IFRS lines</th></tr></thead><tbody>${Object.entries(byMR).sort((a, b) => (GROUP.pbt.indexOf(a[0]) + 1 || 99) - (GROUP.pbt.indexOf(b[0]) + 1 || 99)).map(([l, es]) => `<tr><td class="l" style="white-space:normal"><b>${esc(D.tm1Names[l] || l)}</b> <span class="small">${esc(l)}</span></td><td class="l" style="white-space:normal">${es.slice(0, 8).map(e => `<code>${esc(e.c)}</code> ${esc(micaDesc(e))}`).join('<br>')}${es.length > 8 ? `<br><span class="small">and ${es.length - 8} more</span>` : ''}</td><td class="l small" style="white-space:normal">${esc(mvPath(l) || (GROUP.rev.includes(l) ? '' : 'Not in operating income'))}</td><td class="l small" style="white-space:normal">${esc([...new Set(es.map(micaIFRS).filter(Boolean).map(x => D.ifrsNames[x] || x))].join(', '))}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function micaCsv() {
+  const M = MC.src === 'file' && MC.file ? MC.file : micaPilot(), q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const path = c => { const out = []; let e = M.els.get(c), g = 0; while (e && e.par.length && g++ < 20) { e = M.els.get(e.par[0]); if (e) out.unshift(micaDesc(e) || e.c); } return out; };
+  const L = [['mica_code', 'description', 'type', 'path', 'mr_line', 'mr_line_name', 'mvoi_line', 'ifrs_line', 'fusion_accounts'].join(',')];
+  M.els.forEach(e => { if (e.t !== 'N') return; const mr = micaMR(e), ifr = micaIFRS(e); L.push([e.c, micaDesc(e), e.t, path(e.c).join(' > '), mr, D.tm1Names[mr] || '', mr ? mvPath(mr) : '', D.ifrsNames[ifr] || ifr, micaAttr(e, /fusion/i)].map(q).join(',')); });
+  return L.join('\n');
+}
+function micaDownload() {
+  const filename = 'mica-mapping.csv', data = micaCsv();
+  const plain = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type: 'text/csv'})); a.download = filename; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0); };
+  if (window.FS_OFFLINE || !HOST()) { plain(); return; }
+  hostUse('downloads').then(dl => dl ? dl.save({filename, data}) : Promise.reject(new Error('unavailable'))).catch(e => { if (e && e.message === 'unavailable') plain(); else if (!(e && /cancel|declin|abort/i.test(String(e.code || e.message)))) { MC.msg = 'The mapping could not be saved here. Open FinSight.html on your computer to download it.'; render(); } });
+}
 function products() {
   const u = S.mo, all = mks(), m = all.filter(k => D.products[k]), off = all.filter(k => !D.products[k]);
   if (!m.length) return `<div class="vh"><div><h1>${MKN[S.mk]} product P&amp;L</h1><p>Product granularity sits in HMI (Hong Kong) and BFA (Singapore and UK retail and wealth). ${esc(dsList(off.map(k => MKN[k])))} ${off.length > 1 ? 'have' : 'has'} no product feed in the pilot yet, so there is nothing to split.</p></div>${CHIP['HMI+BFA']}</div><div class="card"><p style="margin:0">Choose Hong Kong, UK, Singapore, Global IWPB or Group in the Operating segment selector to see product P&amp;L.</p></div>`;
@@ -1258,6 +1373,7 @@ function askParse(q) {
   else if (has(/ifrs|saracen|statutory|external|income statement|annual report/)) intent = has(/\bassets\b|liabilit|equity/) ? 'ifrs_bs' : 'ifrs_is';
   else if (has(/journal|\bje\b|posting/)) intent = 'journals';
   else if (has(/fusion|\bcost|opex|expense|spend|cost cent|supplier|ledger/)) { intent = 'costs'; extra.by = has(/cost cent/) ? 'cost_centre' : has(/account/) ? 'account' : 'category'; }
+  else if (has(/\bmica\b|mi_mica|account hierarchy|chart of accounts/)) intent = 'mica';
   else if (has(/\bmvoi\b|management view of (operating )?income|operating income by|income by business|revenue by business|business line (income|revenue)|wealth income|income mix/)) intent = 'mvoi';
   else if (has(/product|\bhmi\b|\bbfa\b|mortgage|credit card|\bcards?\b|casa|term deposit|personal loan|private bank/)) intent = 'products';
   else if (has(/\btm1\b|management|\bmr\b|\bp ?& ?l\b|\bpnl\b|profit|\bpbt\b|revenue|income|target|budget|plan\b|prior year|\bpy\b/)) intent = 'tm1';
@@ -1267,7 +1383,7 @@ function askParse(q) {
 }
 const ASK_INTENT = {
   ifrs_is: ['IFRS income statement', 'Saracen'], ifrs_sup: ['IFRS supplementary schedule', 'Saracen'], fr_sup: ['FINREP supplementary template', 'Saracen'], ifrs_bs: ['IFRS balance sheet', 'Saracen'], finrep: ['FINREP', 'Saracen'],
-  tm1: ['Management P&L', 'TM1'], mvoi: ['Operating income (MVOI)', 'TM1'], costs: ['Operating costs', 'Fusion'], journals: ['Journal lines', 'Fusion'], products: ['Product P&L', 'HMI+BFA'], agent: ['Pilot agent', 'Agents'], stress: ['Stress scenario', 'TM1']
+  tm1: ['Management P&L', 'TM1'], mvoi: ['Operating income (MVOI)', 'TM1'], mica: ['MICA hierarchy', 'TM1'], costs: ['Operating costs', 'Fusion'], journals: ['Journal lines', 'Fusion'], products: ['Product P&L', 'HMI+BFA'], agent: ['Pilot agent', 'Agents'], stress: ['Stress scenario', 'TM1']
 };
 function askLocal(x, r, free) {
   if (r.moErr) { x.state = 'err'; x.err = r.moErr + ' Ask for a month from January to October 2026.'; return; }
@@ -1319,6 +1435,12 @@ function askLocal(x, r, free) {
     x.text = `${fr ? sc.id + ' ' : ''}${sc.n} for ${nmSel}, ${fr ? 'at ' + ref : MONF[u] + ' 2026'}. ${o.note}${o.ties.length ? ` ${ok} of ${o.ties.length} tie-back check${o.ties.length === 1 ? '' : 's'} agree${ok < o.ties.length ? '; the difference is shown below' : ''}.` : ''}`;
     x.html = o.html + goto(fr ? 'finrep' : 'ifrs', fr ? 'Open in FINREP' : 'Open in IFRS statements');
     if (fr) S.fsup = sc.id; else S.isup = sc.id;
+  } else if (r.intent === 'mica') {
+    const M = micaPilot(), top = M.els.get(M.roots[0]), lv1 = top.kids.map(c => M.els.get(c)), lvs = [...M.els.values()].filter(e => e.t === 'N');
+    step('TM1', `Read the ${D.mica.dim} dimension: ${M.els.size} elements, ${lvs.length} leaves, each mapped to one MR line`);
+    const v = (c, ver) => micaVal(M, c, ver, u, m);
+    x.text = `The MICA account dimension (${D.mica.dim}) has ${M.els.size} elements and ${lvs.length} leaves under **${micaDesc(top)}** (${top.c}). Every leaf maps to one TM1 MR line, and through it to MVOI and IFRS. For ${nmSel}, YTD ${MON[u]}, the MICA total is $${f1(v(top.c, 'Actual'))}m, equal to TM1 profit before tax.`;
+    x.html = `<div class="scroll"><table class="t"><thead><tr><th>MICA</th><th>Code</th><th>YTD Actual</th><th>vs Target</th></tr></thead><tbody>${[top, ...lv1].map((e, i) => `<tr${tot(i === 0)}><td class="l" style="padding-left:${i ? 26 : 10}px">${esc(micaDesc(e))}</td><td class="l small">${esc(e.c)}</td><td>${f1(v(e.c, 'Actual'))}</td><td class="${v(e.c, 'Actual') - v(e.c, 'Target') < -.05 ? 'neg' : ''}">${sg(v(e.c, 'Actual') - v(e.c, 'Target'))}</td></tr>`).join('')}</tbody></table></div>${goto('mica', 'Open the MICA hierarchy')}`;
   } else if (r.intent === 'mvoi') {
     step('TM1', `Read TM1 revenue lines and grouped them by business line (MVOI) · ${nmSel} · ${D.months[u]}`);
     const Y = mvoiData(m, u, 'ytd', 'Target'), M1 = mvoiData(m, u, 'mon', 'Target'), P = mvoiData(m, u, 'ytd', 'PY'), pm = m.filter(k => D.products[k]);
@@ -2655,7 +2777,7 @@ function goalsView() {
   ${GT_GROUPS.map(([g, ts]) => `<div><b>${g}</b> ${ts.map(t => `<code>${t}</code>`).join(' ')}</div>`).join('')}
   <p style="margin-top:8px">Source systems are read-only. Actions write only to the FinSight workspace. Every tool call is logged. A run stops after 40 calls.</p></div></details></div>`;
 }
-const VIEWS = {goals: goalsView, structure: structureView, studio: studioView, 'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, mvoi: mvoiView, 'workspace-agents': agentsView, connections};
+const VIEWS = {goals: goalsView, structure: structureView, studio: studioView, 'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, mvoi: mvoiView, mica: micaView, 'workspace-agents': agentsView, connections};
 function render() {
   const h = location.hash.slice(1);
   const v = VIEWS[h] ? h : null;
@@ -2691,6 +2813,9 @@ $('#view').addEventListener('input', e => { if (e.target.id === 'asq' && TEAM.us
 $('#view').addEventListener('focusin', e => { if (e.target.id === 'asq' && TEAM.user && !e.target.value) { const k = e.target.dataset.asq; TEAM.user.search('').then(h => { if (h.length) asgPaint(k, h); }); } });
 $('#view').addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (TEAM.pendingRender && !(a && $('#view').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); }, 0));
 $('#view').addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.mvmap')) S.mvopen = e.target.open; }, true);
+$('#view').addEventListener('change', e => { if (e.target.id !== 'mcFile' || !e.target.files[0]) return; const f = e.target.files[0];
+  f.text().then(t => { try { MC.file = micaParse(t, f.name); MC.src = 'file'; MC.open = null; MC.q = ''; MC.msg = `Loaded ${f.name}: ${MC.file.els.size} elements. The file stays in this browser and is not saved.`; } catch (x) { MC.msg = `${f.name} could not be read: ${x.message}`; } render(); }); });
+$('#view').addEventListener('input', e => { if (e.target.id !== 'mcQ') return; MC.q = e.target.value; const pos = e.target.selectionStart; render(); const n = $('#mcQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } });
 $('#view').addEventListener('change', e => { const l = e.target.dataset && e.target.dataset.mvmap; if (!l) return; MV_MAP[l] = e.target.value; mvSave(); render(); const n = document.querySelector(`select[data-mvmap="${l}"]`); if (n) n.focus(); });
 $('#view').addEventListener('input', e => { if (e.target.id === 'askBox') ASK.draft = e.target.value; if (e.target.id === 'dsBox') DS.draft = e.target.value; });
 $('#view').addEventListener('keydown', e => { if (e.target.id === 'dsBox' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); dsSend(); } });
@@ -2752,6 +2877,10 @@ $('#view').addEventListener('click', e => {
   else if (b.dataset.askclear) { if (ASK.ctl) ASK.ctl.abort(); ASK.ex = []; }
   else if (b.id === 'askStop') { if (ASK.ctl) ASK.ctl.abort(); return; }
   else if (b.dataset.goto) { if (b.dataset.gst) { try { const g = JSON.parse(b.dataset.gst); ST.p = g.p; ST.from = ST_P[g.from] ? g.from : ST_P[g.p] ? g.p : ST.from; ST.v = stNorm(g.v); } catch (e) {} } S.mk = b.dataset.gmk; if (b.dataset.gent) S.ent = b.dataset.gent; S.mo = +b.dataset.gmo; if (b.dataset.gfq) S.fq = b.dataset.gfq; S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; $('#mo').value = S.mo; location.hash = b.dataset.goto; return; }
+  else if (b.dataset.mcsrc) { MC.src = b.dataset.mcsrc; MC.msg = ''; }
+  else if (b.dataset.mct) { const c = b.dataset.mct; MC.open.has(c) ? MC.open.delete(c) : MC.open.add(c); render(); const n = document.querySelector(`[data-mct="${CSS.escape(c)}"]`); if (n) n.focus(); return; }
+  else if (b.dataset.mcall) { const M = MC.src === 'file' && MC.file ? MC.file : micaPilot(); MC.open = new Set(b.dataset.mcall === '1' ? [...M.els.values()].filter(e => e.kids.length).map(e => e.c) : M.roots); }
+  else if (b.dataset.mcdl) { micaDownload(); return; }
   else if (b.dataset.mvp) S.mvp = b.dataset.mvp;
   else if (b.dataset.mvc) S.mvc = b.dataset.mvc;
   else if (b.dataset.mvl) S.mvl = b.dataset.mvl;

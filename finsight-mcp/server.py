@@ -164,6 +164,43 @@ def mvoi(scope: str = "GROUP", month: str = "2026-10", period: str = "ytd", comp
 
 
 @tool(READ)
+def mica_hierarchy(code: str = "", scope: str = "GROUP", month: str = "2026-10", compare: str = "Target") -> dict:
+    """The MICA account dimension (mi_mica) below the TM1 MR lines. Give a MICA code (or part of a description) to get
+    that element: its path to the top, its type (C consolidated, N leaf), its children with year-to-date values, and for
+    leaves the MR line, MVOI line, IFRS line and Fusion accounts it maps to. With no code, returns the top of the tree."""
+    els = {e[0]: e for e in D["mica"]["els"]}
+    kids = {}
+    for e in D["mica"]["els"]:
+        if e[3]:
+            kids.setdefault(e[3], []).append(e[0])
+    s_, ms = F.units(scope)
+    u, cv = F.month_index(month), ("PY" if str(compare).upper() == "PY" else "Target")
+
+    def val(c, ver):
+        e = els[c]
+        return e[5] * F.tm1(e[4], ver, u, ms) if e[2] == "N" else sum(val(k, ver) for k in kids.get(c, []))
+    q = str(code).strip()
+    hit = els.get(q.upper()) if q else next(e for e in els.values() if not e[3])
+    if not hit and q:
+        hit = next((e for e in els.values() if q.lower() in e[1].lower()), None)
+    if not hit:
+        raise F.ScopeError(f"No MICA element matches {q!r}. Codes look like MB10100000000.")
+    path, p_ = [], hit[3]
+    while p_:
+        path.insert(0, {"code": p_, "name": els[p_][1]})
+        p_ = els[p_][3]
+    mv = {l: x for l, x in MVOI_MAP.items()}
+    leaf_names = {lid: n for _, kids_ in MVOI_TREE for k in kids_ for lid, n in ([k] if isinstance(k[1], str) else k[1])}
+    out = {"dimension": D["mica"]["dim"], "scope": s_, "name": F.NAMES[s_], "to": F.period(u), "compare": cv,
+           "element": {"code": hit[0], "name": hit[1], "type": hit[2], "ytd_actual": r1(val(hit[0], "Actual")), "vs_" + cv.lower(): r1(val(hit[0], "Actual") - val(hit[0], cv))},
+           "path": path, "children": [{"code": c, "name": els[c][1], "type": els[c][2], "ytd_actual": r1(val(c, "Actual")), "vs_" + cv.lower(): r1(val(c, "Actual") - val(c, cv))} for c in kids.get(hit[0], [])]}
+    if hit[2] == "N":
+        out["maps_to"] = {"mr_line": hit[4], "mr_line_name": D["tm1Names"].get(hit[4], ""), "mvoi_line": leaf_names.get(mv.get(hit[4], ""), "not in operating income"),
+                          "ifrs_line": D["ifrsNames"].get(hit[6], hit[6]), "fusion_accounts": hit[7].split() if hit[7] else [], "share_of_mr_line": hit[5]}
+    return out
+
+
+@tool(READ)
 def tm1_variance_drivers(scope: str = "GROUP", month: str = "2026-10", compare: str = "Target", top: int = 6) -> dict:
     """The largest year-to-date variances against Target or PY by MR line and market, biggest first. Use it to decide
     where to dig."""
