@@ -1162,6 +1162,16 @@ function testLog(src) {
   return `<pre class="log" aria-live="polite">${L.slice(0, t).join('\n')}${t < L.length ? '\n…' : ''}</pre>`;
 }
 const DS_INFO = '23 tables, about 55,000 rows';
+// The workbook and zip are stored with the hosted FinSight; a local copy reads them from ./dataset
+const DS_BLOB = {'FinSight_synthetic_dataset.xlsx': '/_blob/3945abd47b80ae013967a6df57bc6c01', 'FinSight_synthetic_dataset_csv.zip': '/_blob/ea5ffb3e490a384be90b6d2d69f22d96'};
+function dsDownload(f) {
+  const say = t => { S.dsMsg = t; const m = $('#dsMsg'); if (m) m.textContent = t; }, hosted = !window.FS_OFFLINE && HOST();
+  const plain = bl => { const u = URL.createObjectURL(bl), a = document.createElement('a'); a.href = u; a.download = f; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); say('Downloaded ' + f + '.'); };
+  say('Preparing the download…');
+  fetch(hosted ? DS_BLOB[f] : 'dataset/' + f).then(r => { if (!r.ok) throw new Error('fetch'); return r.blob(); })
+    .then(bl => !hosted ? plain(bl) : hostUse('downloads').then(dl => dl ? dl.save({filename: f, data: bl}).then(() => say('Saved ' + f + '.')) : plain(bl)))
+    .catch(e => say(e && e.code === 'declined' ? 'Download cancelled.' : e && e.code === 'host_unavailable' ? 'This app cannot save files. Open FinSight in a browser or on a computer to download the dataset.' : hosted ? 'The dataset could not be downloaded just now. Try again in a moment.' : 'The dataset downloads from the FinSight link. In this standalone copy, use the workbook that came with it.'));
+}
 function connections() {
   return `<div class="vh"><div><h1>Five sources connected, read-only</h1><p>Each system keeps its own API. A connector per source handles login, paging, retries and field names, and hands FinSight the same layout whichever system it came from. API shapes for HMI and BFA are assumptions until the system owners confirm them.</p></div></div>
   <div class="card"><div class="ch"><div><h2 style="display:flex;gap:8px;align-items:center">Synthetic dataset <span class="pill p-warn">Synthetic</span></h2><div class="small">Everything FinSight runs on in the pilot, as flat tables: TM1, Fusion journals, HMI and BFA products, Saracen IFRS and FINREP by legal entity, MICA, MVOI, the IFRS to FINREP lineage, the checks, the planted faults and the agent findings · ${DS_INFO}</div></div></div>
@@ -3109,10 +3119,7 @@ $('#view').addEventListener('click', e => {
   else if (b.dataset.mct) { const c = b.dataset.mct; MC.open.has(c) ? MC.open.delete(c) : MC.open.add(c); render(); const n = document.querySelector(`[data-mct="${CSS.escape(c)}"]`); if (n) n.focus(); return; }
   else if (b.dataset.mcall) { const M = MC.src === 'file' && MC.file ? MC.file : micaPilot(); MC.open = new Set(b.dataset.mcall === '1' ? [...M.els.values()].filter(e => e.kids.length).map(e => e.c) : M.roots); }
   else if (b.dataset.mcdl) { micaDownload(); return; }
-  else if (b.dataset.dsdl) { const f = b.dataset.dsdl, say = t => { S.dsMsg = t; const m = $('#dsMsg'); if (m) m.textContent = t; };
-    say('Preparing the download…');
-    fetch('dataset/' + f).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(bl => { const u = URL.createObjectURL(bl), a = document.createElement('a'); a.href = u; a.download = f; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); say('Downloaded ' + f + '.'); })
-      .catch(() => say('The dataset downloads from the FinSight link. In this standalone copy, use the workbook that came with it.')); return; }
+  else if (b.dataset.dsdl) { dsDownload(b.dataset.dsdl); return; }
   else if (b.dataset.mvp) S.mvp = b.dataset.mvp;
   else if (b.dataset.mvc) S.mvc = b.dataset.mvc;
   else if (b.dataset.mvl) S.mvl = b.dataset.mvl;
