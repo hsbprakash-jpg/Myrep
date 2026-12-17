@@ -294,6 +294,36 @@ def finrep_template(entity: str = "GROUP", quarter_end: str = "2026-09-30", temp
 
 
 @tool(READ)
+def ifrs_finrep_lineage(entity: str = "GROUP", quarter_end: str = "2026-09-30", line: str = "", statement: str = "") -> dict:
+    """IFRS to FINREP lineage for an entity or consolidation level at a quarter end: each IFRS balance sheet and income
+    statement line (year to date), the FINREP template cells it is built from, the scope difference (the insurance
+    subsidiary, consolidated in IFRS and held as an investment in FINREP), any unexplained difference and a status of
+    tie, scope or break. Give part of a line name (for example 'customer accounts') to get just that line with its cells;
+    statement 'balance_sheet' or 'income_statement' narrows the list."""
+    e, of, el = F.entity_members(entity)
+    if quarter_end not in F.quarter_refs():
+        raise F.ScopeError(f"FINREP quarter ends are {', '.join(F.quarter_refs())}.")
+    L = F.lineage(of + el, quarter_end)
+    sts = {"balance_sheet": ["bs"], "income_statement": ["is"]}.get(statement, ["bs", "is"])
+    rows = [dict(x, statement="balance_sheet" if st == "bs" else "income_statement") for st in sts for x in L[st]]
+    if line:
+        rows = [x for x in rows if line.lower() in x["line"].lower()]
+        if not rows:
+            raise F.ScopeError(f"No IFRS line matches {line!r}.")
+
+    def clean(x, cells):
+        y = {k: (r1(v) if isinstance(v, float) else v) for k, v in x.items() if k not in ("cells", "id", "kind")}
+        if cells:
+            y["finrep_cells"] = [{**c, "amount": r1(c["amount"])} for c in x["cells"]]
+        return y
+    allr = L["bs"] + L["is"]
+    return {"entity": e, "name": F.entity_name(e), "quarter_end": quarter_end,
+            "summary": {"lines": len(allr), "tie": sum(x["status"] == "tie" for x in allr), "scope": sum(x["status"] == "scope" for x in allr),
+                        "breaks": [x["line"] for x in allr if x["status"] == "break"]},
+            "lines": [clean(x, bool(line)) for x in rows]}
+
+
+@tool(READ)
 def finrep_validation(entity: str = "GROUP", quarter_end: str = "2026-09-30") -> dict:
     """Saracen FINREP validation rules for an entity (or every entity in a level) at a quarter end, with any breaks and
     the FINREP agent's findings on them."""

@@ -11,7 +11,7 @@ All data is synthetic pilot data (`../finsight-app/data.json`, the same file the
 
 | File | What it is |
 |---|---|
-| `server.py` | The MCP server: 16 read-only source tools (including MVOI and MICA) and 4 workspace tools |
+| `server.py` | The MCP server: 17 read-only source tools (including MVOI, MICA and the IFRS to FINREP lineage) and 4 workspace tools |
 | `finsight_data.py` | Data access, scopes and the TM1 → IFRS mapping table |
 | `goal_runner.py` | An MCP client that works a goal through the server with a rule-based planner |
 
@@ -29,6 +29,7 @@ All data is synthetic pilot data (`../finsight-app/data.json`, the same file the
 - `ifrs_segment_note`
 - `finrep_template`
 - `finrep_validation`
+- `ifrs_finrep_lineage`: each IFRS line traced to its FINREP cells, with scope differences and breaks
 - `fusion_costs`
 - `fusion_journals`
 - `cost_drivers`

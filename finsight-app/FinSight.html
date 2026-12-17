@@ -134,6 +134,7 @@ body.in-app #landing{display:none}body.in-app #app{display:block}
 .mvl{background:none;border:0;padding:4px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;min-height:32px}.mvl:hover,.mvl[aria-pressed=true]{color:var(--red);text-decoration-color:currentColor}
 .wf{display:flex;flex-direction:column;gap:6px}.wfr{display:grid;grid-template-columns:minmax(90px,38%) 1fr 64px;gap:10px;align-items:center;font-size:13px}.wfr span{line-height:1.25}.wfr b{text-align:right;font-variant-numeric:tabular-nums}.wft{position:relative;height:18px;background:var(--soft);border-radius:4px}.wft i{position:absolute;top:2px;bottom:2px;border-radius:3px}
 .scx{padding:14px 16px}.scf{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.scl{font-weight:650;font-size:14.5px;margin-right:4px}.scf input{flex:1 1 260px;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--bg);color:var(--ink)}.scf input:focus{outline:2px solid var(--red);outline-offset:1px}
+.lnb{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;min-height:30px;display:inline-flex;align-items:center;gap:6px}.lnb::before{content:"▸";font-size:11px;color:var(--sub)}.lnb[aria-expanded=true]::before{content:"▾"}.lnb:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:4px}tr.lnd>td{background:var(--soft);white-space:normal;text-align:left}.lnd table{margin:6px 0}.lnsec td{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--sub);text-align:left;padding-top:14px}.lnsrc{white-space:normal;min-width:min(220px,45vw);text-align:left;font-size:13px;color:var(--sub)}
 .scm{display:flex;align-items:center;gap:10px;margin-top:8px}.lnkb{margin-left:auto;background:none;border:0;color:var(--sub);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;min-height:32px}.scex{margin-top:10px}.scx .askl:not(:empty){margin-top:12px;display:flex;flex-direction:column;gap:10px}.scx .ax{box-shadow:none;background:var(--soft)}
 .mctools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mcq{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--bg);color:var(--ink);min-width:min(260px,100%)}
 .mcload{position:relative;overflow:hidden;cursor:pointer}.mcload input{position:absolute;inset:0;opacity:0;cursor:pointer}.mcload:focus-within{outline:2px solid var(--red);outline-offset:2px}
@@ -381,6 +382,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
       <div class="sl" data-sec="external">External reporting<span>Saracen · by legal entity</span></div>
       <a href="#ifrs" data-v="ifrs">IFRS statements</a>
       <a href="#finrep" data-v="finrep">FINREP</a>
+      <a href="#lineage" data-v="lineage">IFRS to FINREP lineage</a>
       <a href="#structure" data-v="structure">Legal entities</a>
       <a href="#reconciliation" data-v="reconciliation">TM1 to IFRS reconciliation</a>
       <div class="sl" data-sec="packs">Packs</div>
@@ -443,7 +445,7 @@ const saveDec = () => { try { localStorage.setItem('fs-dec', JSON.stringify(S.de
 // ---------- data helpers ----------
 const mks = () => mU(S.mk);
 // Legal entities: IFRS and FINREP are reported by legal entity and consolidation level; management reporting by business line and market.
-const EXT_V = ['ifrs', 'finrep', 'structure'];
+const EXT_V = ['ifrs', 'finrep', 'lineage', 'structure'];
 const ENT_LEV = () => D.org.levels.map(l => [l.id, l.n]), ENT_ONE = () => D.org.entities.filter(e => e.live).map(e => [e.id, e.n]);
 const entName = (id = S.ent) => ([...ENT_LEV(), ...ENT_ONE()].find(x => x[0] === id) || [id, id])[1];
 const entM = (id = S.ent) => { const l = D.org.levels.find(x => x.id === id); return l ? [...l.of, l.elim] : [id]; };
@@ -767,7 +769,7 @@ function ifrsView() {
     ${row('Total assets', ia, fa, Math.abs(ia - fa) < .05 ? tie(ia, fa) : '<span class="pill p-grey">Scope</span>')}
     ${row('Total equity', ie, feq, tie(ie, feq))}
     ${row('Profit attributable to owners, YTD', ipl, fpl, tie(ipl, fpl))}</tbody></table></div>
-    <p class="small" style="margin:10px 0 0">Total assets differ by design: IFRS consolidates the insurance subsidiary line by line (its assets, and insurance contract liabilities of $${f1(bsv('BS_INSL', qi))}m), while FINREP uses the prudential scope and holds the subsidiary as an investment. Equity and profit must agree.</p>`;
+    <p class="small" style="margin:10px 0 0">Total assets differ by design: IFRS consolidates the insurance subsidiary line by line (its assets, and insurance contract liabilities of $${f1(bsv('BS_INSL', qi))}m), while FINREP uses the prudential scope and holds the subsidiary as an investment. Equity and profit must agree.</p><button type="button" class="btn line" data-goto="lineage" data-gmk="${S.mk}" data-gent="${S.ent}" data-gmo="${S.mo}" data-gfq="${qref}" style="margin-top:12px">Trace every line to FINREP</button>`;
   }
   const shown = bad.concat(chk.filter(x => x.status === 'pass' && x.market === entOnly()[0]));
   return `<div class="vh"><div><h1>IFRS statements · ${entName()}, ${MON[u]} 2026 · ${bad.length ? `<span class="neg">${bad.length} check${bad.length > 1 ? 's' : ''} break${bad.length > 1 ? '' : 's'}</span>` : 'all checks pass'}</h1><p>The primary income statement and balance sheet from Saracen IFRS, laid out as in an annual report: the income statement for the month and year to date, the balance sheet at month end. ${chk.length} checks run every month: subtotals, the balance sheet balances, agreement with the Saracen IFRS lines and, at quarter ends, with FINREP.</p></div>${CHIP.Saracen}</div>
@@ -1226,6 +1228,11 @@ const ASK_TOOLS = [
     inputSchema: {type: 'object', properties: {market: MKT_S}, required: ['market']},
     run: a => { const mk = AX.mk(a.market), ic = D.ifrsChecks.filter(x => x.market === mk), fc = D.finrepChecks.filter(x => x.market === mk);
       return {ifrs_checks: ic.length, ifrs_breaks: ic.filter(x => x.status !== 'pass'), finrep_rules: fc.length, finrep_breaks: fc.filter(x => x.status !== 'pass')}; }},
+  {src: 'Saracen', name: 'ifrs_finrep_lineage', label: a => `IFRS to FINREP lineage · ${a.entity} ${a.quarter_end}`,
+    description: 'Traces every IFRS balance sheet and income statement line for a legal entity or consolidation level to the FINREP template cells it is built from, at a quarter end: IFRS, FINREP, the scope difference (insurance subsidiary, consolidated in IFRS only), the unexplained difference and the status (tie, scope or break). Income statement amounts are year to date.',
+    inputSchema: {type: 'object', properties: {entity: {type: 'string', enum: ['GROUP', 'ASIA', 'UKH', 'HKB', 'SGB', 'MYB', 'UKRB', 'UKNB', 'GHC']}, quarter_end: {type: 'string', enum: ['2026-03-31', '2026-06-30', '2026-09-30']}}, required: ['entity', 'quarter_end']},
+    run: a => { const L = linCalc(a.entity, a.quarter_end); return ['bs', 'is'].flatMap(st => L[st].map(r => ({statement: st === 'bs' ? 'balance_sheet' : 'income_statement', line: r.n, ifrs: AX.r(r.a), finrep: AX.r(r.b), scope: AX.r(r.scope), unexplained: AX.r(r.un), status: r.status,
+      finrep_cells: r.cells.map(c => `${c.s < 0 ? '- ' : ''}${c.t} ${c.ref ? c.ref + ' ' : ''}${c.r} | ${c.c}`)}))); }},
   {src: 'Saracen', name: 'finrep_template', label: a => `FINREP ${a.template} · ${a.market} ${a.quarter_end}`,
     description: 'One FINREP template for one market at a quarter end (2026-03-31, 2026-06-30 or 2026-09-30): every row and column, $m. F 02.00 is year to date.',
     inputSchema: {type: 'object', properties: {market: MKT_S, quarter_end: {type: 'string', enum: ['2026-03-31', '2026-06-30', '2026-09-30']}, template: {type: 'string', enum: ['F 01.01', 'F 01.02', 'F 01.03', 'F 02.00', 'F 04.04.1', 'F 05.01', 'F 07.01', 'F 08.01', 'F 12.01', 'F 18.00', 'F 19.00']}}, required: ['market', 'quarter_end', 'template']},
@@ -1342,9 +1349,10 @@ const SEC = {
   mica: {n: 'the MICA hierarchy', src: ['TM1'], pre: 'mica', ok: ['mica', 'mvoi', 'tm1'], ex: ['MICA for Singapore', 'MICA hierarchy for Global CIB in June']},
   costs: {n: 'cost detail', src: ['Fusion'], pre: 'fusion costs', ok: ['costs', 'journals'], ex: ['UK costs by cost centre for October', 'Largest journals for Hong Kong in September', 'Singapore costs by account']},
   reconciliation: {n: 'the TM1 to IFRS reconciliation', src: ['TM1', 'Saracen'], pre: 'ifrs', ok: ['ifrs_is', 'ifrs_bs', 'ifrs_sup', 'tm1', 'agent'], ex: ['Run the reconciliation agent', 'IFRS P&L for the UK in June', 'Hong Kong PBT for June']},
-  ifrs: {n: 'IFRS', src: ['Saracen'], pre: 'ifrs', ok: ['ifrs_is', 'ifrs_bs', 'ifrs_sup'], ex: ['Income statement for the UK ring-fenced bank, June', 'Balance sheet for the Asia sub-group at September', 'Segment note for the Group', 'Effective tax rate reconciliation']},
-  finrep: {n: 'FINREP', src: ['Saracen'], pre: 'finrep', ok: ['finrep', 'fr_sup'], ex: ['Non-performing loans for the Group at Q3', 'Days past due for the UK at Q2', 'Loans by product for the Hong Kong bank', 'Geographical breakdown of assets']},
-  structure: {n: 'legal entities', src: ['Saracen'], pre: 'ifrs', ok: ['ifrs_is', 'ifrs_bs', 'ifrs_sup', 'finrep', 'fr_sup'], ex: ['Intragroup eliminations for the Group', 'Balance sheet for the Singapore bank at June', 'FINREP for the UK non-ring-fenced bank at Q3']}
+  ifrs: {n: 'IFRS', src: ['Saracen'], pre: 'ifrs', ok: ['ifrs_is', 'ifrs_bs', 'ifrs_sup', 'lineage'], ex: ['Income statement for the UK ring-fenced bank, June', 'Balance sheet for the Asia sub-group at September', 'Segment note for the Group', 'Effective tax rate reconciliation']},
+  finrep: {n: 'FINREP', src: ['Saracen'], pre: 'finrep', ok: ['finrep', 'fr_sup', 'lineage'], ex: ['Non-performing loans for the Group at Q3', 'Days past due for the UK at Q2', 'Loans by product for the Hong Kong bank', 'Geographical breakdown of assets']},
+  lineage: {n: 'the IFRS to FINREP lineage', src: ['Saracen'], pre: 'ifrs to finrep lineage', ok: ['lineage', 'ifrs_bs', 'ifrs_is', 'finrep'], ex: ['Where do loans to customers go in FINREP?', 'Which FINREP rows make up customer accounts?', 'Lineage for the UK holding at June']},
+  structure: {n: 'legal entities', src: ['Saracen'], pre: 'ifrs', ok: ['ifrs_is', 'ifrs_bs', 'ifrs_sup', 'finrep', 'fr_sup', 'lineage'], ex: ['Intragroup eliminations for the Group', 'Balance sheet for the Singapore bank at June', 'FINREP for the UK non-ring-fenced bank at Q3']}
 };
 const SC = {};
 const scOf = v => SC[v] = SC[v] || {ex: [], draft: '', busy: false};
@@ -1411,6 +1419,7 @@ function askParse(q) {
   const tm = t.match(/\bf ?(\d{2})\.(\d{2})(\.1)?\b/);
   if (stq) { intent = 'stress'; extra.st = stq; }
   else if (agent) { intent = 'agent'; extra.agent = agent; }
+  else if (has(LN_RE)) { intent = 'lineage'; extra.line = lnLine(t); }
   else if (tm && FR_SUP.some(x => x.id === `F ${tm[1]}.${tm[2]}`)) { intent = 'fr_sup'; extra.sup = `F ${tm[1]}.${tm[2]}`; }
   else if (has(/geographical|by country|by residence|interest (income|expenses?) by (instrument|sector)|fees? .*by activity/) && !has(/ifrs/)) { intent = 'fr_sup'; extra.sup = has(/geographical|by country|by residence/) ? (has(/liabilit|deposit/) ? 'F 20.06' : 'F 20.04') : has(/interest/) ? 'F 16.01' : 'F 22.01'; }
   else if (has(/consolidat|intragroup|intercompany|elimination|segment|tax reconciliation|effective tax|net interest margin|\bnim\b|fees? (income )?by product|operating expenses by (nature|cost type)|loss allowance|ifrs ?9 stag|deposits by type|customer accounts by type|supplementary|notes? to the/) && !(has(/finrep/) && !has(/supplementary/))) {
@@ -1436,12 +1445,12 @@ function askParse(q) {
   return {intent, mo, moErr, mk, ent, why, ...extra};
 }
 const ASK_INTENT = {
-  ifrs_is: ['IFRS income statement', 'Saracen'], ifrs_sup: ['IFRS supplementary schedule', 'Saracen'], fr_sup: ['FINREP supplementary template', 'Saracen'], ifrs_bs: ['IFRS balance sheet', 'Saracen'], finrep: ['FINREP', 'Saracen'],
+  ifrs_is: ['IFRS income statement', 'Saracen'], ifrs_sup: ['IFRS supplementary schedule', 'Saracen'], fr_sup: ['FINREP supplementary template', 'Saracen'], ifrs_bs: ['IFRS balance sheet', 'Saracen'], finrep: ['FINREP', 'Saracen'], lineage: ['IFRS to FINREP lineage', 'Saracen'],
   tm1: ['Management P&L', 'TM1'], mvoi: ['Operating income (MVOI)', 'TM1'], mica: ['MICA hierarchy', 'TM1'], costs: ['Operating costs', 'Fusion'], journals: ['Journal lines', 'Fusion'], products: ['Product P&L', 'HMI+BFA'], agent: ['Pilot agent', 'Agents'], stress: ['Stress scenario', 'TM1']
 };
 function askLocal(x, r, free) {
   if (r.moErr) { x.state = 'err'; x.err = r.moErr + ' Ask for a month from January to October 2026.'; return; }
-  const extI = ['ifrs_is', 'ifrs_bs', 'finrep', 'ifrs_sup', 'fr_sup'].includes(r.intent), entSel = extI ? (r.ent || (r.mk ? {ALL: 'GROUP', IWPB: 'GROUP', CIB: 'GROUP', HK: 'HKB', CIB_HK: 'HKB', SG: 'SGB', CIB_SG: 'SGB', MY: 'MYB', UK: 'UKH', CIB_UK: 'UKNB', CC: 'GHC'}[r.mk] : S.ent)) : null;
+  const extI = ['ifrs_is', 'ifrs_bs', 'finrep', 'ifrs_sup', 'fr_sup', 'lineage'].includes(r.intent), entSel = extI ? (r.ent || (r.mk ? {ALL: 'GROUP', IWPB: 'GROUP', CIB: 'GROUP', HK: 'HKB', CIB_HK: 'HKB', SG: 'SGB', CIB_SG: 'SGB', MY: 'MYB', UK: 'UKH', CIB_UK: 'UKNB', CC: 'GHC'}[r.mk] : S.ent)) : null;
   const u = r.mo ?? S.mo, mkSel = r.mk || S.mk, m = extI ? entM(entSel) : mU(mkSel), nmSel = extI ? entName(entSel) : MKN[mkSel], where = `${nmSel} · ${MON[u]} 2026`;
   const [what, src] = ASK_INTENT[r.intent];
   const srcOn = free || (src === 'HMI+BFA' ? ASK.on.HMI || ASK.on.BFA : src === 'Agents' || ASK.on[src]);
@@ -1489,6 +1498,21 @@ function askLocal(x, r, free) {
     x.text = `${fr ? sc.id + ' ' : ''}${sc.n} for ${nmSel}, ${fr ? 'at ' + ref : MONF[u] + ' 2026'}. ${o.note}${o.ties.length ? ` ${ok} of ${o.ties.length} tie-back check${o.ties.length === 1 ? '' : 's'} agree${ok < o.ties.length ? '; the difference is shown below' : ''}.` : ''}`;
     x.html = o.html + goto(fr ? 'finrep' : 'ifrs', fr ? 'Open in FINREP' : 'Open in IFRS statements');
     if (fr) S.fsup = sc.id; else S.isup = sc.id;
+  } else if (r.intent === 'lineage') {
+    const qs = Object.keys(QE).map(Number).filter(i => i <= u);
+    if (!qs.length) { x.state = 'err'; x.err = 'FINREP is quarterly and the first quarter end is March 2026. Ask for March or a later month.'; return; }
+    const ref = QE[Math.max(...qs)], L = linCalc(entSel, ref), all = [...L.bs, ...L.is], brk = all.filter(z => z.status === 'break'), one = r.line && all.find(z => z.codes.includes(r.line));
+    x.route = `IFRS to FINREP lineage → Saracen · ${nmSel} · ${QN[ref]} (${ref})${r.mo != null && ref.slice(0, 7) !== D.months[u] ? ' · latest quarter end' : ''}`;
+    step('Saracen', `Read the IFRS statements and FINREP ${L.tpl.join(', ')} · ${nmSel} · ${ref}`);
+    step('Saracen', `Traced ${all.length} IFRS lines to ${L.cells} FINREP cells: ${all.length - brk.length} tie or differ only by scope, ${brk.length} break${brk.length === 1 ? '' : 's'}`);
+    const btn = id => `<button type="button" class="btn line" data-goto="lineage" data-gmk="${mkSel}" data-gent="${entSel}" data-gmo="${u}" data-gfq="${ref}"${id ? ` data-glnx="${id}"` : ''} style="margin-top:12px">Open in IFRS to FINREP lineage</button>`;
+    if (one) {
+      x.text = `**${one.n}** (IFRS ${one.st === 'is' ? 'year to date' : 'at ' + ref}: $${f1(one.a)}m) is built from ${lnSrc(one)} in FINREP ($${f1(one.b)}m). ${one.note} ${lnSay(one)}`;
+      x.html = lnCells(one) + btn(one.id);
+    } else {
+      x.text = `${all.length} IFRS lines for ${nmSel} at ${ref} trace to ${L.cells} cells in FINREP ${L.tpl.join(', ')}. ${all.filter(z => z.status === 'tie').length} tie exactly; ${all.filter(z => z.status === 'scope').length} differ only by scope, because IFRS consolidates the insurance subsidiary and FINREP holds it as an investment. ${brk.length ? `${brk.length} break: ${brk.map(z => `${z.n} ${sg(z.un)}m`).join('; ')}.` : 'There are no breaks.'}`.replace(/(\d+) break:/, (a, n) => n === '1' ? '1 break:' : n + ' breaks:');
+      x.html = `<div class="scroll"><table class="t"><thead><tr><th class="l">IFRS balance sheet line</th><th class="l">FINREP source</th><th>IFRS</th><th>FINREP</th><th></th></tr></thead><tbody>${L.bs.filter(z => z.kind !== 'tot' || z.id === 'BS_TA').map(z => `<tr${z.kind === 'tot' ? ' class="tot"' : ''}><td class="l" style="white-space:normal">${esc(z.n)}</td><td class="lnsrc">${esc(lnSrc(z))}</td><td>${f1(z.a)}</td><td>${f1(z.b)}</td><td>${lnPill(z)}</td></tr>`).join('')}</tbody></table></div>${btn('')}`;
+    }
   } else if (r.intent === 'mica') {
     const M = micaPilot(), top = M.els.get(M.roots[0]), lv1 = top.kids.map(c => M.els.get(c)), lvs = [...M.els.values()].filter(e => e.t === 'N');
     step('TM1', `Read the ${D.mica.dim} dimension: ${M.els.size} elements, ${lvs.length} leaves, each mapped to one MR line`);
@@ -2674,6 +2698,150 @@ function studioView() {
   ${design ? `<div class="dsd">${chat}<div id="dsPrev"></div></div>` : `<div class="dsd start">${tpls}${chat}</div>`}`;
 }
 
+// ---------- IFRS to FINREP lineage: every IFRS line traced to the FINREP template cells it is built from ----------
+const LN_CASH = 'Cash, cash balances at central banks and other demand deposits', LN_AC = 'Financial liabilities measured at amortised cost';
+const LN_CI = ['Stage 1', 'Stage 2', 'Stage 3'].flatMap(s => [['F 04.04.1', 'Loans and advances · Credit institutions', 'Gross carrying amount · ' + s, 1], ['F 04.04.1', 'Loans and advances · Credit institutions', 'Accumulated impairment · ' + s, -1]]);
+const LN_DB = ['F 08.01', 'Deposits · Credit institutions', 'Amortised cost', 1];
+const lnC = t => (r, s = 1) => [t, r, null, s], l1 = lnC('F 01.01'), l2 = lnC('F 01.02'), l3 = lnC('F 01.03'), p2 = lnC('F 02.00');
+const LN_OPX = ['(Administrative expenses) · (Staff expenses)', '(Administrative expenses) · (Other administrative expenses)', '(Depreciation)', '(Provisions or (-) reversal of provisions)'];
+// [IFRS codes, FINREP cells [template, row, column, sign], kind, note, label]; kind: ins / inv / insl = scope lines, tot / sub = totals
+const LIN = {
+  bs: [
+    [['BS_CASH'], [l1(LN_CASH + ' · Cash on hand'), l1(LN_CASH + ' · Cash balances at central banks')], null, 'Cash on hand and balances at central banks. FINREP row 010 also holds demand deposits with other banks, which IFRS shows in loans and advances to banks.'],
+    [['BS_TRADA'], [l1('Financial assets held for trading')]],
+    [['BS_FVTPLA'], [l1('Non-trading financial assets mandatorily at fair value through profit or loss')], 'ins', 'On the accounting scope the line also holds the insurance subsidiary’s investments at fair value.'],
+    [['BS_DERA'], [l1('Derivatives – Hedge accounting')], null, 'In the pilot all derivative assets are hedging derivatives (row 240).'],
+    [['BS_LOANB'], [...LN_CI, l1(LN_CASH + ' · Other demand deposits')], null, 'Loans to credit institutions net of the IFRS 9 allowance (F 04.04.1, all three stages), plus demand deposits with other banks (F 01.01 row 040).'],
+    [['BS_LOANC'], [l1('Financial assets at amortised cost · Loans and advances'), ...LN_CI.map(([t, r, c, x]) => [t, r, c, -x])], null, 'FINREP loans and advances at amortised cost (row 183), less the loans to credit institutions that IFRS shows as loans to banks.'],
+    [['BS_FININV'], [l1('Financial assets at fair value through other comprehensive income'), l1('Financial assets at amortised cost · Debt securities')], 'ins', 'Assets at fair value through OCI and debt securities at amortised cost. On the accounting scope it also holds the insurer’s other investments.'],
+    [['BS_INTANG'], [l1('Intangible assets')]],
+    [['BS_PPE'], [l1('Tangible assets')]],
+    [['BS_TAXA'], [l1('Tax assets')]],
+    [['BS_OTHA'], [l1('Other assets'), l1('Investments in subsidiaries, joint ventures and associates')], 'inv', 'Other assets, plus investments in subsidiaries and associates (row 260). The investment in the insurer is eliminated when IFRS consolidates it.'],
+    [['BS_TA'], [l1('TOTAL ASSETS')], 'tot'],
+    [['BS_DEPB'], [LN_DB], null, 'Deposits from credit institutions, from the F 08.01 counterparty breakdown.'],
+    [['BS_CUSTAC'], [l2(LN_AC + ' · Deposits'), [...LN_DB.slice(0, 3), -1]], null, 'FINREP deposits at amortised cost (row 120), less deposits from credit institutions.'],
+    [['BS_TRADL'], [l2('Financial liabilities held for trading')]],
+    [['BS_FVL'], [l2('Financial liabilities designated at fair value through profit or loss')]],
+    [['BS_DERL'], [l2('Derivatives – Hedge accounting')]],
+    [['BS_DEBT'], [l2(LN_AC + ' · Debt securities issued')]],
+    [['BS_INSL'], [], 'insl', 'Not in FINREP: on the prudential scope the insurer is held as an investment, so its insurance contract liabilities are not reported.'],
+    [['BS_TAXL'], [l2('Tax liabilities')]],
+    [['BS_PROV'], [l2('Provisions')]],
+    [['BS_OTHL'], [l2(LN_AC + ' · Other financial liabilities'), l2('Other liabilities')], null, 'Other financial liabilities at amortised cost (row 140) and other liabilities (row 280).'],
+    [['BS_TL'], [l2('TOTAL LIABILITIES')], 'tot'],
+    [['BS_CAP'], [l3('Capital')]],
+    [['BS_SHP'], [l3('Share premium')]],
+    [['BS_OTHR'], [l3('Accumulated other comprehensive income'), l3('Other reserves')]],
+    [['BS_RE'], [l3('Retained earnings'), l3('Profit or loss attributable to owners of the parent')], null, 'IFRS retained earnings include the profit for the year so far; FINREP shows it separately in row 250.'],
+    [['BS_TE'], [l3('TOTAL EQUITY')], 'tot'],
+    [['BS_TLE'], [l3('TOTAL EQUITY AND TOTAL LIABILITIES')], 'tot']],
+  is: [
+    [['IS_INT_INC'], [p2('Interest income')]],
+    [['IS_INT_EXP'], [p2('(Interest expenses)')]],
+    [['IS_NII'], [p2('Interest income'), p2('(Interest expenses)')], 'sub'],
+    [['IS_FEE_INC'], [p2('Fee and commission income')]],
+    [['IS_FEE_EXP'], [p2('(Fee and commission expenses)')]],
+    [['IS_FEE'], [p2('Fee and commission income'), p2('(Fee and commission expenses)')], 'sub'],
+    [['IS_FVTPL'], [p2('Gains or losses on financial assets and liabilities held for trading, net')], null, 'In the pilot all fair value income is trading income.'],
+    [['IS_INS'], [p2('Insurance service result')]],
+    [['IS_OOI'], [p2('Other operating income')]],
+    [['IS_TOI'], [p2('TOTAL OPERATING INCOME, NET')], 'sub'],
+    [['IS_ECL'], [p2('(Impairment or (-) reversal of impairment on financial assets not measured at FVTPL)')]],
+    [['IS_STAFF'], [p2(LN_OPX[0])]],
+    [['IS_GA'], [p2(LN_OPX[1])]],
+    [['IS_DEP', 'IS_AMORT'], [p2(LN_OPX[2])], null, 'FINREP shows depreciation and amortisation in one row.', 'Depreciation and amortisation'],
+    [['IS_OTHX'], [p2(LN_OPX[3])], null, 'Other operating expenses are provisions in FINREP.'],
+    [['IS_OPEX'], LN_OPX.map(r => p2(r)), 'sub'],
+    [['IS_PBT'], [p2('PROFIT OR (-) LOSS BEFORE TAX FROM CONTINUING OPERATIONS')], 'sub'],
+    [['IS_PAT_OWN'], [l3('Profit or loss attributable to owners of the parent')], 'sub', 'FINREP has no tax line in F 02.00; profit after tax is in the balance sheet, F 01.03 row 250.', 'Profit attributable to owners of the parent']]
+};
+const LN_WHY = {ins: 'the insurance subsidiary’s investments, which IFRS consolidates and FINREP does not', inv: 'the investment in the insurer, eliminated when IFRS consolidates it', insl: 'the insurer’s liabilities, which IFRS consolidates and FINREP does not', tot: 'the insurance subsidiary, consolidated in IFRS only'};
+const lnRef = (t, r) => { const x = D.finrepMeta[t].rows.find(z => z[1] === r); return x && x[0] ? 'r' + x[0].replace(' (to confirm)', '') : ''; };
+const lnTail = r => r.split(' · ').slice(-1)[0];
+function linCalc(ent = S.ent, ref = S.fq) {
+  const m = entM(ent), qi = +Object.keys(QE).find(k => QE[k] === ref), g = frv(ref, m), P = D.ifrsPrimary;
+  const iv = (st, c) => m.reduce((t, k) => t + (st === 'bs' ? ((P[k].bs[c] || [])[qi] || 0) : ((P[k].is[c] || [[], []])[1][qi] || 0)), 0);
+  const nm = Object.fromEntries([...D.ifrsPrimaryMeta.bs, ...D.ifrsPrimaryMeta.is].map(x => [x[0], x[1]])), sec = Object.fromEntries(D.ifrsPrimaryMeta.bs.map(x => [x[0], x[3]]));
+  const out = {ref, ent, cells: new Set(), tpl: new Set()};
+  for (const st of ['bs', 'is']) {
+    const rows = LIN[st].map(([codes, comps, kind, note, lbl]) => {
+      const cells = comps.map(([t, r, c, x]) => { const col = c || D.finrepMeta[t].cols[0][1]; out.cells.add(t + '|' + r + '|' + col); out.tpl.add(t); return {t, r, c: col, s: x, ref: lnRef(t, r), v: g(t, r, col) * x}; });
+      const a = codes.reduce((t, c) => t + iv(st, c), 0), b = cells.reduce((t, c) => t + c.v, 0);
+      return {id: codes[0], st, codes, n: lbl || nm[codes[0]], kind: kind || null, note: note || '', cells, a, b, sec: sec[codes[0]] || '', scope: 0, un: 0};
+    });
+    if (st === 'bs') {
+      const R = id => rows.find(r => r.id === id);
+      rows.filter(r => ['ins', 'inv', 'insl'].includes(r.kind)).forEach(r => { r.scope = r.a - r.b; });
+      const ins = R('BS_FVTPLA').scope + R('BS_FININV').scope, O = R('BS_OTHA'), r260 = g('F 01.01', 'Investments in subsidiaries, joint ventures and associates');
+      if (O.scope > 0) { O.un = O.scope; O.scope = 0; } else if (O.scope < -r260) { O.un = O.scope + r260; O.scope = -r260; }
+      const L = R('BS_INSL'), add = ins + O.scope; L.un = L.scope - add; L.scope = add;
+      R('BS_TA').scope = add; R('BS_TL').scope = add; R('BS_TLE').scope = add;
+      rows.filter(r => !['ins', 'inv', 'insl'].includes(r.kind)).forEach(r => { r.un = r.a - r.b - r.scope; });
+      out.bridge = {fa: R('BS_TA').b, fv: R('BS_FVTPLA').scope, fi: R('BS_FININV').scope, inv: O.scope, ia: R('BS_TA').a, insl: L.a, r260, ie: R('BS_TE').a, fe: R('BS_TE').b};
+    } else rows.forEach(r => { r.un = r.a - r.b; });
+    rows.forEach(r => { r.status = Math.abs(r.un) >= .05 ? 'break' : Math.abs(r.scope) >= .05 ? 'scope' : 'tie'; });
+    out[st] = rows;
+  }
+  out.cells = out.cells.size; out.tpl = [...out.tpl].sort();
+  return out;
+}
+// Short source text: one entry per template row, "net" where gross and allowance both feed the line
+function lnSrc(r) {
+  if (!r.cells.length) return 'no FINREP row';
+  const G = new Map(); r.cells.forEach(c => { const k = c.t + '|' + c.r; if (!G.has(k)) G.set(k, {c, mix: false}); else if (G.get(k).c.s !== c.s) G.get(k).mix = true; });
+  return [...G.values()].map(({c, mix}, i) => `${c.s < 0 ? '− ' : i ? '+ ' : ''}${c.t} ${c.ref || lnTail(c.r)}${mix ? ' (net of allowance)' : ''}`).join(' ');
+}
+const lnPill = r => r.status === 'break' ? '<span class="pill p-red">Break</span>' : r.status === 'scope' ? '<span class="pill p-grey">Scope</span>' : '<span class="pill p-ok">Ties</span>';
+const lnSay = r => r.status === 'tie' ? 'It ties exactly.' : r.status === 'scope' ? `The ${sg(r.scope)}m difference is scope: ${LN_WHY[r.kind] || LN_WHY.tot}.` : `It does not tie: ${sg(r.un)}m is not explained by scope and goes to a checker.`;
+function lnCells(r) {
+  if (!r.cells.length) return '<p class="small" style="margin:6px 0">No FINREP cell: the line exists on the accounting scope only.</p>';
+  return `<div class="scroll"><table class="t"><thead><tr><th class="l">Template</th><th class="l">Row</th><th class="l">Column</th><th>Sign</th><th>$m</th></tr></thead><tbody>${r.cells.map(c => `<tr><td class="l">${esc(c.t)}</td><td class="l" style="white-space:normal">${c.ref ? `<b>${esc(c.ref)}</b> ` : ''}${esc(c.r)}</td><td class="l" style="white-space:normal">${esc(c.c)}</td><td>${c.s < 0 ? '−' : '+'}</td><td>${f1(c.v)}</td></tr>`).join('')}
+  <tr class="tot"><td class="l" colspan="4">FINREP total</td><td>${f1(r.b)}</td></tr></tbody></table></div>`;
+}
+const lnFt = t => (FT.find(x => x[2].includes(t)) || FT[0])[0];
+function lineageView() {
+  const refs = Object.keys(D.finrep.HK).sort(), ref = refs.includes(S.fq) ? S.fq : refs[refs.length - 1], L = linCalc(S.ent, ref), st = S.lnt === 'is' ? 'is' : 'bs', rows = L[st];
+  const all = [...L.bs, ...L.is], brk = all.filter(r => r.status === 'break'), scp = all.filter(r => r.status === 'scope'), tie = all.filter(r => r.status === 'tie');
+  const cell = v => `<td class="${v < -.05 ? 'neg' : ''}">${f1(v)}</td>`;
+  let lastSec = '';
+  const body = rows.map(r => {
+    const open = S.lnx === r.id, head = st === 'bs' && r.sec !== lastSec ? `<tr class="lnsec"><td colspan="7">${{asset: 'Assets', liability: 'Liabilities', equity: 'Equity'}[r.sec] || ''}</td></tr>` : '';
+    lastSec = r.sec;
+    const tpls = [...new Set(r.cells.map(c => c.t))];
+    return `${head}<tr${r.kind === 'tot' || r.kind === 'sub' ? ' class="tot"' : ''}><td class="l" style="white-space:normal"><button type="button" class="lnb" data-lnx="${r.id}" aria-expanded="${open}">${esc(r.n)}</button></td><td class="lnsrc">${esc(lnSrc(r))}</td>${cell(r.a)}${cell(r.b)}<td>${Math.abs(r.scope) < .05 ? '—' : sg(r.scope)}</td><td class="${Math.abs(r.un) >= .05 ? 'neg' : ''}">${Math.abs(r.un) < .05 ? '0.0' : sg(r.un)}</td><td>${lnPill(r)}</td></tr>
+    ${open ? `<tr class="lnd"><td colspan="7"><p class="small" style="margin:4px 0 6px">${esc(r.note)}${r.note ? ' ' : ''}${esc(lnSay(r))}</p>${lnCells(r)}${tpls.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px">${tpls.map(t => `<button type="button" class="btn line" data-lnft="${lnFt(t)}">Open ${esc(t)} in FINREP</button>`).join('')}</div>` : ''}</td></tr>` : ''}`;
+  }).join('');
+  const B = L.bridge, hasIns = Math.abs(B.fv) + Math.abs(B.fi) + Math.abs(B.inv) >= .05, calc = B.fa + B.fv + B.fi + B.inv;
+  const brow = (n, v, cls) => `<tr${cls ? ` class="${cls}"` : ''}><td class="l" style="white-space:normal">${n}</td>${cell(v)}</tr>`;
+  const bridge = `<div class="scroll"><table class="t"><thead><tr><th class="l">Total assets, $m at ${esc(ref)}</th><th>$m</th></tr></thead><tbody>
+    ${brow('FINREP total assets · F 01.01 r380 · prudential scope', B.fa, 'tot')}
+    ${hasIns ? brow('+ Insurer’s investments at fair value through profit or loss', B.fv) + brow('+ Insurer’s other financial investments', B.fi) + brow('− Investment in the insurer, eliminated (part of F 01.01 r260)', B.inv) : brow('No insurance subsidiary in this scope', 0)}
+    ${brow('IFRS total assets · accounting scope', calc, 'tot')}</tbody></table></div>
+    <div class="sup-ties"><div class="sup-t">${Math.abs(calc - B.ia) < .05 ? '<span class="pill p-ok">Ties</span>' : '<span class="pill p-red">Break</span>'}<span>Bridge = IFRS balance sheet total assets ${f1(B.ia)}${Math.abs(calc - B.ia) < .05 ? '' : ` · difference ${sg(B.ia - calc)}m`}</span></div>
+    <div class="sup-t">${Math.abs(B.ie - B.fe) < .05 ? '<span class="pill p-ok">Ties</span>' : '<span class="pill p-red">Break</span>'}<span>Total equity is the same on both scopes: IFRS ${f1(B.ie)}, FINREP ${f1(B.fe)}</span></div>
+    ${hasIns ? `<div class="sup-t"><span class="pill ${Math.abs(B.insl - (B.fv + B.fi + B.inv)) < .05 ? 'p-ok">Ties' : 'p-red">Break'}</span><span>Insurance contract liabilities ${f1(B.insl)} = assets added less the investment eliminated</span></div>` : ''}</div>`;
+  const K = [['Lines traced', all.length, `to ${L.cells} FINREP cells in ${L.tpl.length} templates`], ['Tie exactly', tie.length, 'IFRS = FINREP'], ['Scope differences', scp.length, 'insurance subsidiary: accounting vs prudential scope'], ['Breaks', brk.length, brk.length ? brk.map(r => r.n).join(', ') : 'none this quarter']];
+  return `<div class="vh"><div><h1>IFRS to FINREP lineage · ${entName()}, ${QN[ref]} 2026 · ${brk.length ? `<span class="neg">${brk.length} break${brk.length > 1 ? 's' : ''}</span>` : 'every line traced'}</h1><p>Each line of the Saracen IFRS balance sheet and income statement, traced to the FINREP template cells it is built from at the quarter end. The two differ only in scope: IFRS consolidates the insurance subsidiary line by line, while FINREP uses the prudential scope and holds it as an investment. Any other difference is a break for a checker. Select a line to see its cells.</p></div>
+  <div class="seg" role="group" aria-label="Quarter">${refs.map(r => `<button data-q="${r}" aria-pressed="${r === ref}">${QN[r]}</button>`).join('')}</div></div>
+  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${K.map(([n, v, d], i) => `<div class="kpi${i === 3 && v ? ' hot' : ''}"><div class="l">${n}</div><div class="v">${v}</div><div class="d">${esc(d)}</div></div>`).join('')}</div>
+  <div class="card"><div class="ch"><div><h2>${st === 'bs' ? 'Balance sheet at ' + esc(ref) : 'Income statement, year to date ' + esc(ref)}</h2><div class="small">$m · ${entName()} · IFRS primary statements to FINREP ${st === 'bs' ? 'F 01.01 to F 01.03, F 04.04.1 and F 08.01' : 'F 02.00 and F 01.03'}</div></div>${CHIP.Saracen}</div>
+  <div class="seg" role="group" aria-label="Statement" style="margin-bottom:12px">${[['bs', 'Balance sheet'], ['is', 'Income statement']].map(([k, n]) => `<button type="button" data-lnt="${k}" aria-pressed="${k === st}">${n}</button>`).join('')}</div>
+  <div class="scroll"><table class="t"><thead><tr><th class="l">IFRS line</th><th class="l">FINREP source</th><th>IFRS</th><th>FINREP</th><th>Scope</th><th>Unexplained</th><th></th></tr></thead><tbody>${body}</tbody></table></div></div>
+  <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>Scope bridge</h2><div class="small">Prudential scope (FINREP) to accounting scope (IFRS)</div></div></div>${bridge}</div>
+  <div class="card"><div class="ch"><div><h2>${brk.length ? 'Breaks to review' : 'No breaks'}</h2><div class="small">Differences that scope does not explain</div></div></div>
+  ${brk.length ? brk.map(r => `<div class="sup-t" style="margin-bottom:8px"><span class="pill p-red">Break</span><span><b>${esc(r.n)}</b> (${r.st === 'bs' ? 'balance sheet' : 'income statement'}): IFRS ${f1(r.a)}, FINREP ${f1(r.b)}${Math.abs(r.scope) >= .05 ? `, scope ${sg(r.scope)}` : ''}, unexplained ${sg(r.un)}m. <button type="button" class="lnkb" style="margin:0;min-height:24px" data-lnt="${r.st}" data-lnx="${r.id}">Show the cells</button></span></div>`).join('') : '<p class="small" style="margin:0">Every IFRS line ties to its FINREP cells, or differs only by the insurance subsidiary.</p>'}
+  <p class="small" style="margin:10px 0 0">The reconciliation agent checks the IFRS statements every month and the FINREP agent ties FINREP to IFRS at each quarter end; a break here also shows on those pages.</p></div></div>`;
+}
+const LN_ALIAS = [[/loans? (and advances )?to customers|customer loans/, 'BS_LOANC'], [/loans? (and advances )?to banks|interbank loans/, 'BS_LOANB'], [/customer (accounts|deposits)/, 'BS_CUSTAC'], [/deposits (by|from) banks/, 'BS_DEPB'],
+  [/trading assets/, 'BS_TRADA'], [/trading liabilit/, 'BS_TRADL'], [/financial investments/, 'BS_FININV'], [/insurance (contract )?liabilit/, 'BS_INSL'], [/debt securities (in )?issue/, 'BS_DEBT'], [/derivative liabilit/, 'BS_DERL'], [/derivative/, 'BS_DERA'],
+  [/other assets|prepayments/, 'BS_OTHA'], [/other liabilit|accruals/, 'BS_OTHL'], [/goodwill|intangible/, 'BS_INTANG'], [/property|\bppe\b|tangible assets/, 'BS_PPE'], [/tax assets/, 'BS_TAXA'], [/tax liabilit/, 'BS_TAXL'], [/provisions/, 'BS_PROV'],
+  [/retained earnings/, 'BS_RE'], [/share capital|\bcapital\b/, 'BS_CAP'], [/share premium/, 'BS_SHP'], [/other reserves/, 'BS_OTHR'], [/total assets/, 'BS_TA'], [/total liabilities/, 'BS_TL'], [/total equity|\bequity\b/, 'BS_TE'], [/\bcash\b/, 'BS_CASH'], [/fair value through profit|fvtpl assets/, 'BS_FVTPLA'],
+  [/net interest income|\bnii\b/, 'IS_NII'], [/interest income/, 'IS_INT_INC'], [/interest expense/, 'IS_INT_EXP'], [/fee income|net fee/, 'IS_FEE'], [/insurance (service )?(result|revenue)/, 'IS_INS'], [/expected credit loss|\becl\b|impairment charge/, 'IS_ECL'],
+  [/staff|employee/, 'IS_STAFF'], [/general and admin/, 'IS_GA'], [/depreciation|amorti/, 'IS_DEP'], [/operating expenses|\bopex\b/, 'IS_OPEX'], [/total operating income/, 'IS_TOI'], [/other operating income/, 'IS_OOI'], [/profit before tax|\bpbt\b/, 'IS_PBT'], [/profit (after tax|attributable)|net profit/, 'IS_PAT_OWN'], [/trading income/, 'IS_FVTPL']];
+const lnLine = t => (LN_ALIAS.find(([re]) => re.test(t)) || [])[1] || null;
+const LN_RE = /lineage|ifrs (to|vs|versus|against) finrep|finrep (to|vs|versus|against) ifrs|ifrs and finrep (lineage|mapping|bridge|tie)|which finrep (rows?|cells?|lines?|templates?)|finrep (rows?|cells?) (for|behind|that make)|(where|how) (does|do|is|are) .* (go|sit|map|mapped|land|appear|reported|shown) (in|to|into) finrep|(maps?|mapped|mapping|trace|traced|tracing) .*(to|in|into) finrep|(in|on) finrep\b.*\b(come|comes) from|(where|which) .*\bifrs\b.*\bfinrep\b|prudential scope|accounting scope|scope (bridge|difference)/;
+
 function structureView() {
   const O = D.org, u = S.mo, I = k => supIfrs(entM(k));
   const live = b => b === 'ent' ? '<span class="pill p-warn">Entity data live · TM1 in Release 2</span>' : b ? '<span class="pill p-ok">Live in the pilot</span>' : '<span class="pill p-grey">Release 2</span>';
@@ -2831,7 +2999,7 @@ function goalsView() {
   ${GT_GROUPS.map(([g, ts]) => `<div><b>${g}</b> ${ts.map(t => `<code>${t}</code>`).join(' ')}</div>`).join('')}
   <p style="margin-top:8px">Source systems are read-only. Actions write only to the FinSight workspace. Every tool call is logged. A run stops after 40 calls.</p></div></details></div>`;
 }
-const VIEWS = {goals: goalsView, structure: structureView, studio: studioView, 'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, mvoi: mvoiView, mica: micaView, 'workspace-agents': agentsView, connections};
+const VIEWS = {goals: goalsView, structure: structureView, studio: studioView, 'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, lineage: lineageView, costs, products, mvoi: mvoiView, mica: micaView, 'workspace-agents': agentsView, connections};
 function render() {
   const h = location.hash.slice(1);
   const v = VIEWS[h] ? h : null;
@@ -2931,7 +3099,7 @@ $('#view').addEventListener('click', e => {
   else if (b.dataset.ex) { askGo(b.dataset.ex); return; }
   else if (b.dataset.askclear) { if (ASK.ctl) ASK.ctl.abort(); ASK.ex = []; }
   else if (b.id === 'askStop') { if (ASK.ctl) ASK.ctl.abort(); return; }
-  else if (b.dataset.goto) { if (b.dataset.gst) { try { const g = JSON.parse(b.dataset.gst); ST.p = g.p; ST.from = ST_P[g.from] ? g.from : ST_P[g.p] ? g.p : ST.from; ST.v = stNorm(g.v); } catch (e) {} } S.mk = b.dataset.gmk; if (b.dataset.gent) S.ent = b.dataset.gent; S.mo = +b.dataset.gmo; if (b.dataset.gfq) S.fq = b.dataset.gfq; S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; $('#mo').value = S.mo; location.hash = b.dataset.goto; return; }
+  else if (b.dataset.goto) { if (b.dataset.gst) { try { const g = JSON.parse(b.dataset.gst); ST.p = g.p; ST.from = ST_P[g.from] ? g.from : ST_P[g.p] ? g.p : ST.from; ST.v = stNorm(g.v); } catch (e) {} } S.mk = b.dataset.gmk; if (b.dataset.gent) S.ent = b.dataset.gent; S.mo = +b.dataset.gmo; if (b.dataset.gfq) S.fq = b.dataset.gfq; if (b.dataset.glnx) { S.lnx = b.dataset.glnx; S.lnt = b.dataset.glnx.startsWith('IS_') ? 'is' : 'bs'; } S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; $('#mo').value = S.mo; if (location.hash.slice(1) === b.dataset.goto) render(); else location.hash = b.dataset.goto; return; }
   else if (b.dataset.scex) { const v = location.hash.slice(1); if (SEC[v]) scGo(v, b.dataset.scex); return; }
   else if (b.dataset.scclear) { SC[b.dataset.scclear] = {ex: [], draft: '', busy: false}; }
   else if (b.dataset.mcsrc) { MC.src = b.dataset.mcsrc; MC.msg = ''; }
@@ -2942,6 +3110,9 @@ $('#view').addEventListener('click', e => {
   else if (b.dataset.mvc) S.mvc = b.dataset.mvc;
   else if (b.dataset.mvl) S.mvl = b.dataset.mvl;
   else if (b.dataset.mvreset) { MV_MAP = {...MV_DEF}; mvSave(); }
+  else if (b.dataset.lnx) { const k = b.dataset.lnx; if (b.dataset.lnt) { S.lnt = b.dataset.lnt; S.lnx = k; } else S.lnx = S.lnx === k ? null : k; render(); const n = document.querySelector(`[data-lnx="${CSS.escape(k)}"]`); if (n) n.focus(); return; }
+  else if (b.dataset.lnft) { S.ft = b.dataset.lnft; location.hash = 'finrep'; return; }
+  else if (b.dataset.lnt) S.lnt = b.dataset.lnt;
   else if (b.dataset.q) S.fq = b.dataset.q;
   else if (b.dataset.ft) S.ft = b.dataset.ft;
   else if ('cat' in b.dataset) { S.cat = b.dataset.cat || null; S.cc = null; }
