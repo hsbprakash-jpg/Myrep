@@ -26,9 +26,14 @@ button{cursor:pointer}
 .wrap{max-width:1240px;margin:0 auto}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;font-weight:600;text-decoration:none;font-size:15px}
 .btn.red{background:var(--red);color:#fff}
-.glog{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.gstep{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow-wrap:anywhere}.gstep code,.gtools code{font-size:12.5px;background:var(--soft,#f2f2ef);padding:1px 6px;border-radius:5px}
-.gn{display:inline-flex;min-width:22px;height:22px;align-items:center;justify-content:center;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;margin-right:4px}.gnote{padding:2px 10px 2px 34px;font-size:14px}.gnote.esc{color:var(--redink,#a00);font-weight:600}
-.gesc{margin:0;padding-left:18px}.gtools{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.btn.gsm{min-height:32px;padding:0 10px;font-size:13px}
+.gwrap{max-width:860px;display:flex;flex-direction:column;gap:20px}.gwrap>.vh{margin-bottom:0}.gcard{display:flex;flex-direction:column;gap:12px}.ghead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.ghead h2{margin:0}
+.glead{margin:0;font-size:16.5px;line-height:1.55}.gneed{border-left:3px solid var(--red);padding:2px 0 2px 12px}.gneed ul{margin:4px 0 0;padding-left:18px}.gok{margin:0}
+.gfacts{margin:0;padding-left:18px;color:var(--sub);line-height:1.6}.gmore summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}.ghow{padding:0 4px}.ghow code,.glog code{font-size:12px;color:var(--sub)}
+.glog{list-style:none;margin:8px 0 0;padding:0}.glog li,.glive{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.glive{border:0;margin:0}
+.gi{display:inline-flex;min-width:22px;height:22px;align-items:center;justify-content:center;border-radius:999px;background:var(--line);font-size:12px;font-weight:700}.gw{flex:1;min-width:180px}.gch{background:var(--line)}
+.gex{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:10px}.glink{background:none;border:0;padding:4px 0;font:inherit;font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
+.gq{list-style:none;margin:8px 0 0;padding:0}.gq li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.gqt{flex:1;min-width:220px}.gqb{display:flex;gap:6px}.btn.gsm{min-height:34px;padding:0 12px;font-size:13px}
+@media (max-width:600px){.glog code{display:none}#goalBox{min-height:64px}}
 .btn.red:hover{background:#b8000e}
 .btn.ghost{border-color:#4a4a4a;color:#fff}.btn.ghost:hover{background:#2a2a2a}
 .btn.line{border-color:var(--line);background:var(--panel)}.btn.line:hover{border-color:var(--sub)}
@@ -2451,12 +2456,12 @@ async function goalRun(q) {
       const rc = await call('reconcile_tm1_to_ifrs', 'management must tie to Saracen IFRS before anything is explained', {scope: g.scope, u: g.u});
       if (!rc.br.length) note(`TM1 ties to Saracen IFRS on every line for all ${rc.n} market${rc.n > 1 ? 's' : ''}.`);
       for (const b of rc.br) {
-        if (b.nots.length && Math.abs(b.nsum - b.d) < .15) { note(`${nm(b.k)} ${b.n.toLowerCase()} ${sg(b.d)}m is an approved notable item (${b.nots.map(z => z.item.toLowerCase()).join(', ')}).`); continue; }
-        if (b.fnd.length && b.fnd.every(z => z.action === 'explained')) { note(`${nm(b.k)} ${b.n.toLowerCase()} ${sg(b.d)}m: already explained by the reconciliation agent (${b.fnd[0].type}).`); continue; }
+        if (b.nots.length && Math.abs(b.nsum - b.d) < .15) { note(`${nm(b.k)} ${b.n} ${sg(b.d)}m is an approved notable item (${b.nots.map(z => z.item.toLowerCase()).join(', ')}).`); continue; }
+        if (b.fnd.length && b.fnd.every(z => z.action === 'explained')) { note(`${nm(b.k)} ${b.n} ${sg(b.d)}m: already explained by the reconciliation agent (${b.fnd[0].type}).`); continue; }
         let ev = `Saracen minus TM1 mapped = ${sg(b.d)}m on ${b.c}`;
         if (b.c === 'IFRS_OPEX') { const fc = await call('fusion_costs', `opex break in ${nm(b.k)}: which cost centres`, {scope: b.k, u: g.u, by: 'cost_centre', top: 3}); if (fc.rows[0]) ev += `; largest cost centre ${fc.rows[0].k}`; }
         const f = await call('raise_finding', 'record the break so a person owns it', {scope: b.k, period: period(g.u), title: `${b.n} does not tie to Saracen`, amount: r1(b.d), cls: b.fnd[0] ? b.fnd[0].type : 'unexplained', evidence: ev}); R.items.push(f);
-        if (Math.abs(b.d) >= .5) note(`${nm(b.k)} ${b.n.toLowerCase()} ${sg(b.d)}m is not explained. Escalated.`, 1);
+        if (Math.abs(b.d) >= .5) note(`${nm(b.k)} ${b.n} ${sg(b.d)}m is not explained. Escalated.`, 1);
       }
     }
     const dv = await call('tm1_variance_drivers', `what drives the PBT variance against ${cw}`, {scope: g.scope, u: g.u, cv: cw, top: g.kind === 'close' ? 4 : 6});
@@ -2464,10 +2469,10 @@ async function goalRun(q) {
     for (const x of dv.rows.slice(0, g.kind === 'close' ? 3 : 6)) {
       if (g.kind === 'explain' && Math.abs(cov) >= Math.abs(dv.pv) * .8 && cov * dv.pv > 0) break;
       cov += x.v; const lab = `${nm(x.k)} · ${x.n} ${sg(x.v)}m (${x.v > 0 ? 'helps' : 'hurts'} PBT)`;
-      if (x.kind === 'cost') { const fc = await call('fusion_costs', `${nm(x.k)} ${x.n.toLowerCase()}: find the cost centres`, {scope: x.k, u: g.u, by: 'cost_centre', mr: x.l, top: 2}); const t = fc.rows[0];
+      if (x.kind === 'cost') { const fc = await call('fusion_costs', `${nm(x.k)} ${x.n}: find the cost centres`, {scope: x.k, u: g.u, by: 'cost_centre', mr: x.l, top: 2}); const t = fc.rows[0];
         note(lab + (t ? `; largest cost centre ${t.k}, $${f1(t.y)}m YTD, ${sg(t.mv)}m on last month.` : '.'));
         if (g.kind === 'explain' && D.drivers[x.k] && !R.seen.has(x.k)) { R.seen.add(x.k); const cd = await call('cost_drivers', 'did costs move beyond the planned phasing', {market: x.k}); if (cd.drivers_beyond_plan && cd.drivers_beyond_plan[0]) note(`Beyond plan from September to October: ${cd.drivers_beyond_plan[0].cost_centre_and_account}.`); } }
-      else if (x.kind === 'income' && D.products[x.k]) { const pp = await call('product_pl', `${nm(x.k)} ${x.n.toLowerCase()}: which products`, {market: x.k, u: g.u}); const p = pp.rows[0]; note(lab + (p ? `; biggest product gap ${p.p} ${sg(p.v)}m against target (${pp.src}).` : '.')); }
+      else if (x.kind === 'income' && D.products[x.k]) { const pp = await call('product_pl', `${nm(x.k)} ${x.n}: which products`, {market: x.k, u: g.u}); const p = pp.rows[0]; note(lab + (p ? `; biggest product gap ${p.p} ${sg(p.v)}m against target (${pp.src}).` : '.')); }
       else note(lab + '.');
     }
     if (g.kind === 'explain') note(`These drivers cover ${sg(cov)}m of the ${sg(dv.pv)}m PBT variance.`);
@@ -2488,27 +2493,38 @@ async function goalRun(q) {
   } catch (e) { R.err = e.message; }
   R.done = true; GOAL.busy = false; render();
 }
-const goalSrc = t => { const s = GT_SRC[t]; return CHIP[s] || `<span class="chip">${s}</span>`; };
-const goalLogHtml = R => R.log.map((x, i) => x.tool ? `<li class="gstep"><div><span class="gn">${R.log.slice(0, i + 1).filter(y => y.tool).length}</span> ${goalSrc(x.tool)} <code>${x.tool}</code><span class="small"> ${esc(goalArgs(x.args))}</span></div><div class="small">${esc(x.why)}</div></li>`
-  : `<li class="gnote${x.esc ? ' esc' : ''}">${x.esc ? '<b>Escalate:</b> ' : '→ '}${esc(x.note)}</li>`).join('');
-function goalPaint() { const el = document.getElementById('goalLog'); if (el && GOAL.run) { el.innerHTML = goalLogHtml(GOAL.run); const c = document.getElementById('goalCt'); if (c) c.textContent = `${GOAL.run.steps} tool calls`; } }
+const goalSrc = t => { const s = GT_SRC[t]; return CHIP[s] || `<span class="chip gch">${s}</span>`; };
+const goalSteps = R => R.log.filter(x => x.tool);
+const goalLogHtml = R => goalSteps(R).map((x, i) => `<li><span class="gi">${i + 1}</span>${goalSrc(x.tool)}<span class="gw">${esc(x.why[0].toUpperCase() + x.why.slice(1))}</span><code>${x.tool}</code></li>`).join('');
+function goalPaint() {
+  const R = GOAL.run, el = document.getElementById('goalLive'); if (!el || !R) return;
+  const st = goalSteps(R), last = st[st.length - 1];
+  el.innerHTML = last ? `<span class="gi">${st.length}</span>${goalSrc(last.tool)}<span class="gw">${esc(last.why[0].toUpperCase() + last.why.slice(1))}…</span>` : 'Planning…';
+}
 function goalsView() {
-  const R = GOAL.run, ex = ['Close October for Global CIB', 'Close September for the Group', 'Why is the UK ahead of target in October?', 'Explain Corporate Centre against last year', 'Close October for Malaysia', 'Why is CIB Singapore behind target?'];
-  const ws = GOAL.ws.slice().reverse().slice(0, 12), stp = {draft: ['Draft', 'p-grey'], review: ['With a checker', 'p-warn'], approved: ['Approved', 'p-ok'], returned: ['Returned', 'p-red']};
-  const run = !R ? '' : R.err && !R.g ? `<div class="card"><p class="neg" style="margin:0">${esc(R.err)}</p></div>` : `<div class="card"><div class="ch"><div><h2>${esc(R.q)}</h2><div class="small">Understood: ${R.g.kind === 'close' ? 'close the month' : 'explain the variance'} · ${MKN[R.g.scope]} · YTD ${MON[R.g.u]} 2026 · against ${R.g.cv} · <span id="goalCt">${R.steps} tool calls</span></div></div>${R.done ? '<span class="pill p-ok">Done</span>' : '<span class="pill p-warn" role="status">Working…</span>'}</div>
-    <ol class="glog" id="goalLog">${goalLogHtml(R)}</ol>${R.err ? `<p class="neg">Stopped: ${esc(R.err)}</p>` : ''}
-    ${R.done && !R.err ? `<div class="grid2" style="margin-top:14px"><div><h3 style="margin:0 0 6px">Needs a person</h3>${R.esc.length ? `<ul class="gesc">${R.esc.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="small">Nothing. Every difference was explained.</p>'}</div>
-    <div><h3 style="margin:0 0 6px">Draft commentary</h3><p style="margin:0">${esc(R.text || '')}</p><p class="small" style="margin:6px 0 0">Sent to a Finance checker with ${R.items.length - 1} finding${R.items.length === 2 ? '' : 's'}. Nothing leaves FinSight until it is approved.</p></div></div>` : ''}</div>`;
-  return `<div class="vh"><div><div class="small" style="font-weight:700;color:var(--red);letter-spacing:.06em">GOAL MODE</div><h1>Give FinSight a goal</h1><p>The agent plans the work, reads TM1, Saracen, Fusion, HMI and BFA through the same tools as the FinSight MCP server, checks that the figures tie, digs into what does not, and escalates what it cannot explain. Each next step is chosen from the last result.</p></div></div>
-  <div class="grid2" style="align-items:start"><div style="display:flex;flex-direction:column;gap:20px;min-width:0"><div class="card"><form id="goalF" class="dsf"><textarea id="goalBox" aria-label="Goal" rows="2" placeholder="For example: Close October for Global CIB">${esc(GOAL.q)}</textarea><button class="btn red" type="submit"${GOAL.busy ? ' disabled' : ''}>Run goal</button></form>
-    <div class="asex" style="margin-top:10px">${ex.map(x => `<button type="button" data-goal="${esc(x)}"${GOAL.busy ? ' disabled' : ''}>${esc(x)}</button>`).join('')}</div></div>${run}
-</div>
-  <div style="display:flex;flex-direction:column;gap:20px"><div class="card"><div class="ch"><div><h2>Tools the agent can use</h2><div class="small">The FinSight MCP server: 18 tools. Any approved AI model or agent can call the same tools.</div></div></div>
-    ${GT_GROUPS.map(([g, ts]) => `<div style="margin:0 0 10px"><div class="small" style="font-weight:600">${g}</div><div class="gtools">${ts.map(t => `<code>${t}</code>`).join(' ')}</div></div>`).join('')}</div>
-    <div class="card"><div class="ch"><div><h2>Guardrails</h2><div class="small">They sit in the tools, whoever drives them</div></div></div><ul class="small" style="margin:0;padding-left:18px;line-height:1.6">
-    <li>TM1, Saracen, Fusion, HMI and BFA are read-only.</li><li>Actions write only to the FinSight workspace.</li><li>Maker-checker: the agent drafts and asks for review; only a person approves.</li><li>Every tool call is logged with its arguments.</li><li>A step budget of 40 calls; anything unexplained of $0.5m or more is escalated.</li><li>Here the planner is rule-based, so it runs with no AI model; an approved model can plan instead through the same server.</li></ul></div></div></div>
-  <div style="margin-top:20px">${`<div class="card"><div class="ch"><div><h2>Workspace</h2><div class="small">Findings and commentary the agent drafted. A checker approves or returns them; the agent has no approve tool.</div></div></div>
-    ${ws.length ? `<div class="scroll"><table class="t"><thead><tr><th class="l">Item</th><th class="l">Scope</th><th>$m</th><th class="l">Status</th><th class="l">Checker</th></tr></thead><tbody>${ws.map(x => `<tr><td class="l" style="white-space:normal"><b>${x.kind}</b> ${esc(x.title || (x.text || '').slice(0, 90) + '…')}</td><td class="l">${esc(MKN[x.scope] || x.scope)} · ${esc(x.period)}</td><td>${x.amount != null ? sg(x.amount) : '—'}</td><td class="l"><span class="pill ${stp[x.status][1]}">${stp[x.status][0]}</span></td><td class="l">${x.status === 'review' ? `<button type="button" class="btn line gsm" data-gok="${x.id}">Approve</button> <button type="button" class="btn line gsm" data-gret="${x.id}">Return</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">Nothing yet. Run a goal.</p>'}</div>`}</div>`;
+  const R = GOAL.run, ex = ['Close October for Global CIB', 'Why is the UK ahead of target?', 'Close September for the Group'];
+  const queue = GOAL.ws.filter(x => x.status === 'review').reverse(), doneN = GOAL.ws.filter(x => ['approved', 'returned'].includes(x.status)).length;
+  let run = '';
+  if (R && R.err && !R.g) run = `<div class="card"><p class="neg" style="margin:0">${esc(R.err)}</p></div>`;
+  else if (R && !R.done) run = `<div class="card gcard"><div class="small">${esc(R.q)}</div><p class="glive" id="goalLive" role="status" aria-live="polite"></p></div>`;
+  else if (R) {
+    const facts = R.facts.slice(1).filter(x => !/^IFRS segment notes checked/.test(x)).slice(0, 4);
+    run = `<div class="card gcard"><div class="ghead"><div><h2>${esc(R.q)}</h2><div class="small">${MKN[R.g.scope]} · YTD ${MON[R.g.u]} 2026 · against ${R.g.cv} · ${goalSteps(R).length} steps</div></div><span class="pill ${R.err ? 'p-red' : 'p-ok'}">${R.err ? 'Stopped' : 'Done'}</span></div>
+    ${R.err ? `<p class="neg">${esc(R.err)}</p>` : `<p class="glead">${esc(R.facts[0] || '')}</p>`}
+    ${R.esc.length ? `<div class="gneed"><b>Needs a person</b><ul>${R.esc.map(x => `<li>${esc(x.replace(/ Escalated\.$/, ''))}</li>`).join('')}</ul></div>` : '<p class="small gok">Nothing needs a person: every difference was explained.</p>'}
+    ${facts.length ? `<ul class="gfacts">${facts.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    <details class="gmore"><summary>How it got there · ${goalSteps(R).length} steps</summary><ol class="glog">${goalLogHtml(R)}</ol></details></div>`;
+  }
+  const qHtml = queue.length ? `<div class="card"><div class="ghead"><div><h2>For a checker</h2><div class="small">The agent drafts and asks for review; only a person approves.${doneN ? ` ${doneN} already handled.` : ''}</div></div></div>
+    <ul class="gq">${queue.map(x => `<li><div class="gqt"><b>${x.kind}</b> ${esc(x.kind === 'Finding' ? x.title : MKN[x.scope] + ' commentary')}<span class="small"> · ${esc(MKN[x.scope] || x.scope)} · ${esc(x.period)}${x.amount != null ? ' · ' + sg(x.amount) + 'm' : ''}</span></div><div class="gqb"><button type="button" class="btn line gsm" data-gok="${x.id}">Approve</button><button type="button" class="btn line gsm" data-gret="${x.id}">Return</button></div></li>`).join('')}</ul></div>` : '';
+  return `<div class="gwrap"><div class="vh"><div><h1>Goal mode</h1><p>Give FinSight a goal. The agent plans the work, checks the figures tie across TM1, Saracen, Fusion, HMI and BFA, and escalates what it cannot explain.</p></div></div>
+  <div class="card"><form id="goalF" class="dsf"><textarea id="goalBox" rows="1" aria-label="Goal" placeholder="Close October for Global CIB">${esc(GOAL.q)}</textarea><button class="btn red" type="submit"${GOAL.busy ? ' disabled' : ''}>Run</button></form>
+  <div class="gex"><span class="small">Try</span>${ex.map(x => `<button type="button" class="glink" data-goal="${esc(x)}"${GOAL.busy ? ' disabled' : ''}>${esc(x)}</button>`).join('')}</div></div>
+  ${run}${qHtml}
+  <details class="gmore ghow"><summary>How it works</summary><div class="small" style="line-height:1.6">
+  <p>Each next step is chosen from the last result: a break leads to a drill-down, a tie moves on, an approved notable item explains a difference, and anything unexplained of $0.5m or more is escalated. The agent uses the same 18 tools as the FinSight MCP server, so an approved AI model can plan instead with the same guardrails.</p>
+  ${GT_GROUPS.map(([g, ts]) => `<div><b>${g}</b> ${ts.map(t => `<code>${t}</code>`).join(' ')}</div>`).join('')}
+  <p style="margin-top:8px">Source systems are read-only. Actions write only to the FinSight workspace. Every tool call is logged. A run stops after 40 calls.</p></div></details></div>`;
 }
 const VIEWS = {goals: goalsView, structure: structureView, studio: studioView, 'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
 function render() {
