@@ -124,6 +124,13 @@ body.in-app #landing{display:none}body.in-app #app{display:block}
 .side a.on{background:var(--redsoft);color:var(--redink);font-weight:600}
 .side a .ct{margin-left:auto;background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:10px;padding:0 7px}
 .side .sl{font-size:11.5px;color:var(--sub);padding:18px 12px 4px;border-top:1px solid var(--line);margin-top:6px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}.side .sl:first-child{padding-top:2px;border-top:0;margin-top:0}.mfoot .sl{border-top:0;padding-left:0;padding-right:0}.side .sl span{display:block;text-transform:none;letter-spacing:0;font-weight:500;font-size:11.5px;opacity:.8;margin-top:1px}
+.side .sl[data-sec]{position:relative;cursor:pointer;color:var(--ink);padding-right:58px;user-select:none}.side .sl[data-sec]:hover{color:var(--red)}
+.side .slt{position:absolute;right:4px;top:10px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:none;color:var(--sub);cursor:pointer;transition:transform .15s}
+.side .sl[data-sec]:first-child .slt{top:-6px}.side .slt:hover{background:var(--soft);color:var(--ink)}.side .sl.closed .slt{transform:rotate(-90deg)}
+.side .sln{position:absolute;right:38px;top:18px;font-size:11px;font-weight:700;color:var(--sub);background:var(--soft);border-radius:8px;padding:0 6px;line-height:18px;display:none}.side .sl.closed .sln{display:block}.side .sl[data-sec]:first-child .sln{top:2px}
+.side .sl[data-sec] ~ a{margin-left:12px;position:relative}.side .sl[data-sec] ~ a::after{content:'';position:absolute;left:-7px;top:6px;bottom:6px;border-left:1px solid var(--line)}.side a.on::after{border-left:2px solid var(--red)}
+.side.editing .slt,.side.editing .sln{display:none}
+@media(min-width:901px){.side a.mhide{display:none}}
 .mfoot{margin-top:auto;padding:14px 12px 0;display:flex;flex-direction:column;gap:8px}.mbtns{display:flex;gap:8px;flex-wrap:wrap}.mhint{margin:0;font-size:12.5px;color:var(--sub);line-height:1.4}.mhint:empty{display:none}
 .mbtn{min-height:36px;border:1px solid var(--line);background:var(--panel);border-radius:9px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);padding:0 12px;cursor:pointer}.mbtn:hover{border-color:var(--sub)}.mbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .side.editing a{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border:1px dashed var(--line);margin:1px 0}.side.editing a::before{content:'⠿';color:var(--sub);font-size:16px;line-height:1}
@@ -2532,7 +2539,7 @@ function render() {
   const v = VIEWS[h] ? h : null;
   document.body.classList.toggle('in-app', !!v);
   if (!v) { setPresence('home'); if (h) { const el = document.getElementById(h); if (el) el.scrollIntoView(); } return; }
-  document.querySelectorAll('.side a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  document.querySelectorAll('.side a').forEach(a => a.classList.toggle('on', a.dataset.v === v)); if (window.FS_menuSync) window.FS_menuSync();
   { const ext = EXT_V.includes(v), sel = $('#mk'), want = ext ? 'ent' : 'mk';
     if (sel.dataset.kind !== want) { sel.dataset.kind = want; $('#mkL').textContent = ext ? 'Legal entity' : 'Operating segment';
       sel.innerHTML = ext ? `<optgroup label="Consolidated">${ENT_LEV().map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</optgroup><optgroup label="Legal entities">${ENT_ONE().map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</optgroup>` : MK_OPTS(); }
@@ -2654,13 +2661,32 @@ Promise.resolve().then(async () => {
     DEF.filter(t => !order.includes(t)).forEach(t => { const i = DEF.indexOf(t); let h = null; for (let j = i - 1; j >= 0 && !h; j--) if (DEF[j].startsWith('s:')) h = byTok[DEF[j]];
       let n = h ? h.nextElementSibling : side.firstElementChild; while (n && n.tagName === 'A') n = n.nextElementSibling; side.insertBefore(byTok[t], n || foot); });
   };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items().map(tok))); } catch (e) {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items().map(tok))); } catch (e) {} sync(); };
   try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (Array.isArray(o) && String(o[0]).startsWith('s:')) apply(o); } catch (e) {}
   const btn = document.getElementById('mEdit'), reset = document.getElementById('mReset');
   const setEdit = on => { side.classList.toggle('editing', on); btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'Done' : 'Customise menu'; reset.hidden = !on;
-    say(on ? 'Drag an item to any section. With the keyboard, focus an item and use the up and down arrow keys.' : ''); };
+    say(on ? 'Drag an item to any section. With the keyboard, focus an item and use the up and down arrow keys.' : ''); sync(); };
+  // Parent and child: each section heading collapses or expands its pages. The page you are on stays visible.
+  const CKEY = 'fs-menu-c', heads = () => [...side.querySelectorAll('.sl[data-sec]')];
+  let col = new Set(); try { col = new Set(JSON.parse(localStorage.getItem(CKEY) || '[]')); } catch (e) {}
+  heads().forEach(h => h.insertAdjacentHTML('beforeend', '<button type="button" class="slt" aria-expanded="true"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b class="sln" aria-hidden="true"></b>'));
+  function sync() {
+    const ed = side.classList.contains('editing'); let cur = null;
+    [...side.children].forEach(x => {
+      if (x.matches('.sl[data-sec]')) { cur = x; const c = col.has(x.dataset.sec) && !ed, b = x.querySelector('.slt'); x.classList.toggle('closed', c); b.setAttribute('aria-expanded', String(!c)); b.setAttribute('aria-label', `${c ? 'Expand' : 'Collapse'} ${secName(x)}`); }
+      else if (x.tagName === 'A') x.classList.toggle('mhide', !!cur && cur.classList.contains('closed') && !x.classList.contains('on'));
+    });
+    heads().forEach(h => { let n = 0, y = h.nextElementSibling; while (y && y.tagName === 'A') { n++; y = y.nextElementSibling; } h.querySelector('.sln').textContent = n; });
+    const all = document.getElementById('mAll'); if (all) { const open = heads().some(h => !h.classList.contains('closed')); all.textContent = open ? 'Collapse all' : 'Expand all'; all.hidden = ed; }
+  }
+  const saveCol = () => { try { localStorage.setItem(CKEY, JSON.stringify([...col])); } catch (e) {} };
+  side.addEventListener('click', e => { const h = e.target.closest('.sl[data-sec]'); if (!h || side.classList.contains('editing')) return;
+    const k = h.dataset.sec; col.has(k) ? col.delete(k) : col.add(k); saveCol(); sync(); say(`${secName(h)} ${col.has(k) ? 'collapsed' : 'expanded'}.`); });
+  foot.querySelector('.mbtns').insertAdjacentHTML('afterbegin', '<button type="button" class="mbtn" id="mAll">Collapse all</button>');
+  document.getElementById('mAll').addEventListener('click', () => { const open = heads().some(h => !h.classList.contains('closed')); col = new Set(open ? heads().map(h => h.dataset.sec) : []); saveCol(); sync(); say(open ? 'All sections collapsed.' : 'All sections expanded.'); });
+  window.FS_menuSync = sync; sync();
   btn.addEventListener('click', () => setEdit(!side.classList.contains('editing')));
-  reset.addEventListener('click', () => { apply(DEF); try { localStorage.removeItem(KEY); } catch (e) {} say('Menu reset to the standard layout.'); });
+  reset.addEventListener('click', () => { apply(DEF); try { localStorage.removeItem(KEY); } catch (e) {} sync(); say('Menu reset to the standard layout.'); });
   side.addEventListener('click', e => { if (side.classList.contains('editing') && e.target.closest('a')) e.preventDefault(); }, true);
   let drag = null, from = null;
   const place = (x, y) => {
