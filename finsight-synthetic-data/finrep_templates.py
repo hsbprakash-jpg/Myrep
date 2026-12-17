@@ -9,6 +9,7 @@ Template codes and titles follow the EBA FINREP framework (Annex III of the ITS 
   F 02.00  Statement of profit or loss                                   (YTD; built in generate.py)
   F 04.04.1 Financial assets at amortised cost by instrument and counterparty sector, by IFRS 9 stage
   F 05.01  Loans and advances other than held for trading by product (by counterparty sector)
+  F 07.01  Financial assets subject to impairment that are past due, by stage and days past due
   F 08.01  Financial liabilities by product and counterparty sector (deposits)
   F 12.01  Movements in allowances for credit losses, by stage
   F 18.00  Performing and non-performing exposures
@@ -26,6 +27,7 @@ TEMPLATES = {
     "F 02.00": "Statement of profit or loss",
     "F 04.04.1": "Financial assets at amortised cost by instrument, counterparty sector and stage",
     "F 05.01": "Loans and advances other than held for trading by product",
+    "F 07.01": "Financial assets subject to impairment that are past due",
     "F 08.01": "Financial liabilities by product and counterparty sector",
     "F 12.01": "Movements in allowances for credit losses",
     "F 18.00": "Performing and non-performing exposures",
@@ -55,6 +57,14 @@ S2_X = {"Central banks": 0, "General governments": .15, "Credit institutions": .
 COV = {"s1": .0012, "s2": .025, "s3": {"Other financial corporations": .30, "Non-financial corporations": .40, "Households": .22}}
 DS_SHARE = {"Central banks": .10, "General governments": .55, "Credit institutions": .20, "Other financial corporations": .10,
             "Non-financial corporations": .05, "Households": 0}
+# Days past due (illustrative). Performing: share of Stage 1 / Stage 2 that is past due. Non-performing: unlikely-to-pay share
+# (not past due or <= 90 days) and the split of the rest across the F 18.00 buckets over 90 days.
+PD = {"s1_30": .004, "s2_30": .10, "s2_30_90": .20, "s3_30": .08, "s3_30_90": .12}
+UTP = .45
+NP_DPD = [("> 90 days <= 180 days", .14), ("> 180 days <= 1 year", .13), ("> 1 year <= 2 years", .11),
+          ("> 2 years <= 5 years", .10), ("> 5 years <= 7 years", .04), ("> 7 years", .03)]
+assert abs(UTP + sum(w for _, w in NP_DPD) - 1) < 1e-9 and PD["s3_30"] + PD["s3_30_90"] <= UTP
+DPD3 = ("<= 30 days", "> 30 days <= 90 days", "> 90 days")
 DEP_SHARE = {"Central banks": 0, "General governments": .02, "Credit institutions": .03, "Other financial corporations": .07,
              "Non-financial corporations": .15, "Households": .73}
 DEP_PRODUCTS = ["Current accounts / overnight deposits", "Deposits with agreed maturity", "Deposits redeemable at notice",
@@ -200,11 +210,15 @@ def disclosures(mk, net_loans, deps, y, prev_closing=None, quarter=0):
            ("140", "Accumulated impairment · performing"), ("", "Accumulated impairment · performing · of which Stage 2"),
            ("", "Accumulated impairment · non-performing"), ("", "Accumulated impairment · non-performing · of which Stage 3"),
            ("", "Collateral received on non-performing exposures")]
+    # Days past due (DPD) buckets as laid out in F 18.00: performing in two buckets, non-performing in unlikely to pay plus six
+    c18[2:3] = [("", "Performing · not past due or past due <= 30 days"), ("", "Performing · past due > 30 days <= 90 days")]
+    c18[7:8] = [("", f"Non-performing · past due {b}") for b, _ in NP_DPD]
     COLL = {"Households": .75, "Non-financial corporations": .55, "Other financial corporations": .5}
 
     def f18(b, sector):
         npe = b["s3"]
-        return [b["g"], b["s1"] + b["s2"], b["s2"] * .20, b["s2"], npe, npe * .45, npe * .55, npe, npe,
+        perf, pd30 = b["s1"] + b["s2"], b["s2"] * PD["s2_30_90"]
+        return [b["g"], perf, perf - pd30, pd30, b["s2"], npe, npe * UTP] + [npe * w for _, w in NP_DPD] + [npe, npe,
                 b["i1"] + b["i2"], b["i2"], b["i3"], b["i3"], npe * COLL.get(sector, .5)]
 
     def sub(b, share, npe_x, s2_x, sector):
@@ -227,6 +241,22 @@ def disclosures(mk, net_loans, deps, y, prev_closing=None, quarter=0):
     for label, b, s in lines:
         for (cr, cl), x in zip(c18, f18(b, s)):
             add("F 18.00", "", label, cr, cl, x)
+
+    # ---- F 07.01 financial assets subject to impairment that are past due, by stage and DPD (past-due amounts only).
+    # Ties: Stage 1 + Stage 2 > 30 <= 90 days = F 18.00 performing past due > 30 <= 90 days; Stage 3 > 90 days = F 18.00
+    # non-performing past due > 90 days (all buckets); Stage 3 <= 90 days sits inside F 18.00 unlikely to pay.
+    c07 = [(f"{(i + 1) * 10:03d}", f"{st} · {d}") for i, (st, d) in enumerate((st, d) for st in ("Stage 1", "Stage 2", "Stage 3") for d in DPD3)]
+
+    def f07(b):
+        return [b["s1"] * PD["s1_30"], 0.0, 0.0, b["s2"] * PD["s2_30"], b["s2"] * PD["s2_30_90"], 0.0,
+                b["s3"] * PD["s3_30"], b["s3"] * PD["s3_30_90"], b["s3"] * (1 - UTP)]
+    tot07 = [0.0] * 9
+    for s in SECTORS:
+        tot07 = [a + x for a, x in zip(tot07, f07(L[s]))]
+    for label, vals in ([("Debt securities", [0.0] * 9), ("Loans and advances", tot07)]
+                        + [(f"Loans and advances · {s}", f07(L[s])) for s in SECTORS] + [("TOTAL", tot07)]):
+        for (cr, cl), x in zip(c07, vals):
+            add("F 07.01", "", label, cr, cl, x)
 
     # ---- F 19.00 forborne exposures
     FP = {"Households": .004, "Non-financial corporations": .008, "Other financial corporations": .002}

@@ -770,7 +770,7 @@ function ifrsView() {
 }
 
 const FT = [['F 01', 'Balance sheet', ['F 01.01', 'F 01.02', 'F 01.03']], ['F 04.04.1', 'Amortised cost by stage', ['F 04.04.1']], ['F 05.01', 'Loans by product', ['F 05.01']],
-  ['F 08.01', 'Deposits', ['F 08.01']], ['F 18.00', 'Performing and non-performing', ['F 18.00']], ['F 19.00', 'Forborne', ['F 19.00']],
+  ['F 07.01', 'Past due by stage', ['F 07.01']], ['F 08.01', 'Deposits', ['F 08.01']], ['F 18.00', 'Performing and non-performing', ['F 18.00']], ['F 19.00', 'Forborne', ['F 19.00']],
   ['F 12.01', 'Allowance movements', ['F 12.01']], ['F 02.00', 'Profit or loss', ['F 02.00']]];
 const QN = {'2026-03-31': 'Q1', '2026-06-30': 'Q2', '2026-09-30': 'Q3'};
 const SECT = ['Central banks', 'General governments', 'Credit institutions', 'Other financial corporations', 'Non-financial corporations', 'Households'];
@@ -795,6 +795,27 @@ function frKpis(g) {
     ['Forbearance ratio', g('F 19.00', 'Loans and advances', 'Gross carrying amount of exposures with forbearance measures') / gross, pct(2), 0, 'F 19.00'],
     ['Loans to deposits (households and NFCs)', lHN / dHN, pct(0), 0, 'F 18.00, F 08.01'],
     ['Equity to assets', g('F 01.03', 'TOTAL EQUITY') / g('F 01.01', 'TOTAL ASSETS'), pct(1), 0, 'F 01.03']];
+}
+// Days past due for loans and advances: F 18.00 buckets, with the F 07.01 stage split of each past-due band
+const NPB = ['> 90 days <= 180 days', '> 180 days <= 1 year', '> 1 year <= 2 years', '> 2 years <= 5 years', '> 5 years <= 7 years', '> 7 years'];
+function dpdCard(g, pg) {
+  const L = 'Loans and advances', f = (c, gg = g) => gg('F 18.00', L, c), s7 = (st, d, gg = g) => gg('F 07.01', L, st + ' · ' + d);
+  const gross = f('Gross carrying amount');
+  const rows = [['Performing', 'Not past due or past due ≤ 30 days', 'Performing · not past due or past due <= 30 days', 0],
+    ['Performing', 'Past due > 30 days ≤ 90 days', 'Performing · past due > 30 days <= 90 days', 1],
+    ['Non-performing', 'Unlikely to pay, not past due or ≤ 90 days', 'Non-performing · unlikely to pay, not past due or <= 90 days', 0],
+    ...NPB.map(b => ['Non-performing', 'Past due ' + b.replace(/<=/g, '≤'), 'Non-performing · past due ' + b, 1])];
+  const mx = Math.max(...rows.slice(1).map(r => f(r[2])));
+  const pd = [['≤ 30 days', '<= 30 days'], ['> 30 ≤ 90 days', '> 30 days <= 90 days'], ['> 90 days', '> 90 days']];
+  const st7 = ['Stage 1', 'Stage 2', 'Stage 3'];
+  const dl = (a, b) => b == null ? '' : Math.abs(a - b) < .05 ? '0.0' : sg(a - b);
+  return `<div class="card"><div class="ch"><div><h2>Days past due · loans and advances</h2><div class="small">F 18.00 buckets and the F 07.01 split by IFRS 9 stage · $m · ${entName()} · at ${esc(S.fq)}</div></div>${CHIP.Saracen}</div>
+  <div class="grid2" style="align-items:start"><div class="scroll"><table class="t"><thead><tr><th>F 18.00 bucket</th><th>$m</th><th>Share of loans</th><th>Change ${pg ? 'vs ' + QN[Object.keys(D.finrep.HK).sort()[Object.keys(D.finrep.HK).sort().indexOf(S.fq) - 1]] : ''}</th></tr></thead><tbody>
+  ${rows.map(([grp, n, c, bar], i) => { const v = f(c); return `${i === 0 || rows[i - 1][0] !== grp ? `<tr class="tot"><td class="l">${grp}</td><td>${f1(f(grp))}</td><td>${(f(grp) / gross * 100).toFixed(2)}%</td><td>${pg ? dl(f(grp), f(grp, pg)) : ''}</td></tr>` : ''}<tr><td class="l" style="padding-left:22px">${n}${bar && mx ? `<div style="height:5px;border-radius:3px;margin-top:4px;background:${grp === 'Performing' ? 'var(--sub)' : 'var(--red)'};width:${Math.max(2, v / mx * 100)}%"></div>` : ''}</td><td>${f1(v)}</td><td>${(v / gross * 100).toFixed(2)}%</td><td>${pg ? dl(v, f(c, pg)) : ''}</td></tr>`; }).join('')}</tbody></table></div>
+  <div><div class="scroll"><table class="t"><thead><tr><th>F 07.01 past due</th>${pd.map(([n]) => `<th>${n}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+  ${st7.map(st => { const vs = pd.map(([, d]) => s7(st, d)); return `<tr><td class="l">${st}</td>${vs.map(v => `<td>${f1(v)}</td>`).join('')}<td>${f1(vs.reduce((a, b) => a + b, 0))}</td></tr>`; }).join('')}
+  <tr class="tot"><td class="l">Total past due</td>${pd.map(([, d]) => `<td>${f1(st7.reduce((a, st) => a + s7(st, d), 0))}</td>`).join('')}<td>${f1(st7.reduce((a, st) => a + pd.reduce((b, [, d]) => b + s7(st, d), 0), 0))}</td></tr></tbody></table></div>
+  <p class="small" style="margin:10px 0 0">F 07.01 shows only the amounts that are past due. Its Stage 1 and 2 amounts over 30 days agree with F 18.00 performing past due > 30 days ≤ 90 days, and its Stage 3 amount over 90 days agrees with the F 18.00 non-performing buckets over 90 days. Stage 3 amounts up to 90 days sit inside unlikely to pay.</p></div></div></div>`;
 }
 function bsBar(title, parts, total) {
   return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><b>${title}</b><span>$${(total / 1000).toFixed(1)}bn</span></div>
@@ -828,12 +849,13 @@ function finrep() {
   const sTot = st.reduce((a, x) => a + x[1], 0);
   const single = ['F 01', 'F 02.00'].includes(ft[0]);
   const byT = FT.map(([k, n, ts]) => { const c = chk.filter(x => ts.includes(x.template)); return [k, n, c.length, c.filter(x => x.status !== 'pass').length]; }).filter(x => x[2]);
-  return `<div class="vh"><div><h1>FINREP ${QN[S.fq]} 2026 · balance sheet $${(TA / 1000).toFixed(1)}bn, ${bad.length ? `<span class="neg">${bad.length} rule break${bad.length > 1 ? 's' : ''}</span>` : 'all rules pass'}</h1><p>The main EBA FINREP disclosures for ${entName()}, from Saracen: balance sheet, amortised cost by IFRS 9 stage, loans by product, deposits, performing and non-performing exposures, forbearance and allowance movements. Indicators follow the EBA risk dashboard. ${chk.length} validation rules run on every return. ${esc(entFw())}</p></div>
+  return `<div class="vh"><div><h1>FINREP ${QN[S.fq]} 2026 · balance sheet $${(TA / 1000).toFixed(1)}bn, ${bad.length ? `<span class="neg">${bad.length} rule break${bad.length > 1 ? 's' : ''}</span>` : 'all rules pass'}</h1><p>The main EBA FINREP disclosures for ${entName()}, from Saracen: balance sheet, amortised cost by IFRS 9 stage, loans by product, past due by days past due, deposits, performing and non-performing exposures, forbearance and allowance movements. Indicators follow the EBA risk dashboard. ${chk.length} validation rules run on every return. ${esc(entFw())}</p></div>
   <div class="seg" role="group" aria-label="Quarter">${refs.map(r => `<button data-q="${r}" aria-pressed="${r === S.fq}">${QN[r]}</button>`).join('')}</div></div>
   <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${K.map(([n, x, fmt, hot, src], i) => `<div class="kpi${hot ? ' hot' : ''}"><div class="l">${n}</div><div class="v">${fmt(x)}</div><div class="d">${PK ? (i === 0 ? sg(x - PK[i][1]) + 'bn' : Math.abs(x - PK[i][1]) < .00005 ? 'No change' : ((x - PK[i][1]) >= 0 ? '+' : '−') + Math.abs((x - PK[i][1]) * 100).toFixed(2) + ' pts') + ' vs ' + QN[pref] : 'First quarter shown'} · ${src}</div></div>`).join('')}</div>
   <div class="grid2"><div class="card"><div class="ch"><div><h2>Balance sheet at ${esc(S.fq)}</h2><div class="small">F 01.01 to F 01.03 · ${entName()}</div></div>${CHIP.Saracen}</div>${bsBar('Assets', assets, TA)}${bsBar('Liabilities and equity', le, g('F 01.03', 'TOTAL EQUITY AND TOTAL LIABILITIES'))}</div>
   <div class="card"><div class="ch"><div><h2>Loan book by IFRS 9 stage</h2><div class="small">F 04.04.1 · loans and advances at amortised cost</div></div></div>${bsBar('Gross carrying amount', [['Stage 1', st[0][1], I, IB], ['Stage 2', st[1][1], N, '#fff'], ['Stage 3', st[2][1], 'var(--red)', '#fff']], sTot)}
   <div class="scroll"><table class="t"><thead><tr><th>Stage</th><th>Gross $m</th><th>Share</th><th>Impairment $m</th><th>Coverage</th></tr></thead><tbody>${st.map(([n, gr, im]) => `<tr><td>${n}</td><td>${f1(gr)}</td><td>${(gr / sTot * 100).toFixed(1)}%</td><td>${f1(im)}</td><td>${(im / gr * 100).toFixed(2)}%</td></tr>`).join('')}</tbody></table></div></div></div>
+  ${dpdCard(g, pg)}
   <div class="seg" role="group" aria-label="Template" style="align-self:start;flex-wrap:wrap">${FT.map(([k, n]) => `<button data-ft="${k}" aria-pressed="${k === ft[0]}">${n}</button>`).join('')}</div>
   <div class="card"><div class="ch"><div><h2>${ft[2].map(t => esc(t) + ' ' + esc(D.finrepMeta[t].name)).join(' · ')}</h2><div class="small">$m · ${entName()} · ${ft[0] === 'F 02.00' ? 'year to date' : ft[0] === 'F 12.01' ? 'quarter to date' : 'at ' + esc(S.fq)}</div></div>${CHIP.Saracen}</div>
   <div class="scroll">${ft[2].map(t => frTable(t, g, pg, single)).join('<div style="height:14px"></div>')}</div>
@@ -1006,7 +1028,7 @@ const ASK_TOOLS = [
       return {ifrs_checks: ic.length, ifrs_breaks: ic.filter(x => x.status !== 'pass'), finrep_rules: fc.length, finrep_breaks: fc.filter(x => x.status !== 'pass')}; }},
   {src: 'Saracen', name: 'finrep_template', label: a => `FINREP ${a.template} · ${a.market} ${a.quarter_end}`,
     description: 'One FINREP template for one market at a quarter end (2026-03-31, 2026-06-30 or 2026-09-30): every row and column, $m. F 02.00 is year to date.',
-    inputSchema: {type: 'object', properties: {market: MKT_S, quarter_end: {type: 'string', enum: ['2026-03-31', '2026-06-30', '2026-09-30']}, template: {type: 'string', enum: ['F 01.01', 'F 01.02', 'F 01.03', 'F 02.00', 'F 04.04.1', 'F 05.01', 'F 08.01', 'F 12.01', 'F 18.00', 'F 19.00']}}, required: ['market', 'quarter_end', 'template']},
+    inputSchema: {type: 'object', properties: {market: MKT_S, quarter_end: {type: 'string', enum: ['2026-03-31', '2026-06-30', '2026-09-30']}, template: {type: 'string', enum: ['F 01.01', 'F 01.02', 'F 01.03', 'F 02.00', 'F 04.04.1', 'F 05.01', 'F 07.01', 'F 08.01', 'F 12.01', 'F 18.00', 'F 19.00']}}, required: ['market', 'quarter_end', 'template']},
     run: a => { const mk = AX.mk(a.market), M = D.finrepMeta[a.template]; if (!M) throw new Error('unknown template'); const cells = (D.finrep[mk][a.quarter_end] || {})[a.template]; if (!cells) throw new Error('no return for that quarter end');
       const out = {}; cells.forEach(([ri, ci, v]) => { const r = M.rows[ri][1]; (out[r] = out[r] || {})[M.cols[ci][1]] = AX.r(v); }); return {template: a.template, name: M.name, rows: out}; }},
   {src: 'Fusion', name: 'fusion_costs', label: a => `Fusion costs by ${String(a.by || '').replace('_', ' ')} · ${a.market} ${a.period}`,
@@ -1145,10 +1167,10 @@ function askParse(q) {
     if (has(/finrep/)) { intent = 'fr_sup'; extra.sup = 'F 20.04'; }
     else { intent = 'ifrs_sup'; extra.sup = has(/intragroup|intercompany|elimination/) ? 'ic' : has(/consolidat/) ? 'cons' : has(/segment/) ? 'seg' : has(/tax/) ? 'tax' : has(/margin|\bnim\b/) ? 'nii' : has(/fee/) ? 'fee' : has(/operating expenses/) ? 'opex' : has(/allowance|stag/) ? 'credit' : has(/deposit|customer accounts/) ? 'dep' : 'seg'; }
   }
-  else if (has(/finrep|\bcorep\b|regulatory return/) || tm) {
+  else if (has(/finrep|\bcorep\b|regulatory return|past.?due|\bdpd\b|arrears|delinquen|non.?performing|\bnpl|\bnpe\b|forborne|forbearance/) || tm) {
     intent = 'finrep';
     extra.tmpl = tm ? (`F ${tm[1]}.${tm[2]}${tm[3] || ''}` === 'F 04.04' ? 'F 04.04.1' : `F ${tm[1]}.${tm[2]}${tm[3] || ''}`)
-      : has(/stage/) ? 'F 04.04.1' : has(/non.?perform|\bnpl|\bnpe/) ? 'F 18.00' : has(/forb/) ? 'F 19.00' : has(/deposit/) ? 'F 08.01' : has(/product|mortgage|loan type/) ? 'F 05.01'
+      : has(/past.?due|\bdpd\b|arrears|delinquen|days overdue/) ? 'F 07.01' : has(/stage/) ? 'F 04.04.1' : has(/non.?perform|\bnpl|\bnpe/) ? 'F 18.00' : has(/forb/) ? 'F 19.00' : has(/deposit/) ? 'F 08.01' : has(/product|mortgage|loan type/) ? 'F 05.01'
       : has(/allowance|impairment movement|provision movement/) ? 'F 12.01' : has(/\bp ?& ?l\b|\bpnl\b|profit|income/) ? 'F 02.00' : has(/liabilit/) ? 'F 01.02' : has(/equity/) ? 'F 01.03' : 'F 01.01';
   }
   else if (has(/balance sheet|\bbs\b|total assets|statement of financial position/)) intent = 'ifrs_bs';

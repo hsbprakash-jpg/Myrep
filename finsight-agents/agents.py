@@ -47,10 +47,10 @@ TOOLS = {
                              {}, [], lambda d, a: T.notable_register(d)),
     "reconcile_mr_to_ifrs": tool("reconcile_mr_to_ifrs", "Ties TM1 to Saracen IFRS for every market and month using the owned mapping table, and classifies each difference as notable, mapping, timing or unexplained.",
                                  {}, [], lambda d, a: T.reconcile_mr_to_ifrs(d)),
-    "finrep_validate": tool("finrep_validate", "Runs 30 FINREP validation rules for every entity and quarter end: balance sheet (F 01), amortised cost by stage (F 04.04.1), loans by product (F 05.01), deposits (F 08.01), allowance movements (F 12.01), performing and non-performing exposures (F 18.00), forborne exposures (F 19.00), profit or loss (F 02.00), and the ties of net loans and PBT to Saracen IFRS.",
+    "finrep_validate": tool("finrep_validate", "Runs 36 FINREP validation rules for every entity and quarter end: balance sheet (F 01), amortised cost by stage (F 04.04.1), loans by product (F 05.01), past due by stage and days past due (F 07.01), deposits (F 08.01), allowance movements (F 12.01), performing and non-performing exposures (F 18.00), forborne exposures (F 19.00), profit or loss (F 02.00), and the ties of net loans and PBT to Saracen IFRS.",
                             {}, [], lambda d, a: T.finrep_validate(d)),
     "finrep_qoq": tool("finrep_qoq", "Quarter-on-quarter movement of every cell in one FINREP template for one entity: balances as quarter ends, F 02.00 as each quarter's own amount.",
-                       {"market": MKT, "template": {"type": "string", "enum": ["F 01.01", "F 01.02", "F 01.03", "F 02.00", "F 04.04.1", "F 05.01", "F 08.01", "F 12.01", "F 18.00", "F 19.00"]}},
+                       {"market": MKT, "template": {"type": "string", "enum": ["F 01.01", "F 01.02", "F 01.03", "F 02.00", "F 04.04.1", "F 05.01", "F 07.01", "F 08.01", "F 12.01", "F 18.00", "F 19.00"]}},
                        ["market", "template"], lambda d, a: T.finrep_qoq(d, **a)),
     "ifrs_statement_checks": tool("ifrs_statement_checks", "Checks the IFRS primary statements (income statement and balance sheet) for every entity and month: subtotals, that the balance sheet balances, that the income statement agrees with the Saracen IFRS summary lines, and at quarter ends that loans, equity and profit agree with FINREP.",
                                   {}, [], lambda d, a: T.ifrs_statement_checks(d)),
@@ -114,7 +114,7 @@ statement and each rule (use ifrs_statement to find the line), and route it with
     "finrep": {"owner": "Regulatory reporting lead", "tools": ["finrep_validate", "finrep_qoq", "saracen_lines"], "route": True,
                "brief": """You are the FINREP agent. FINREP here covers the main EBA balance sheet and asset quality disclosures:
 balance sheet (F 01.01-01.03), financial assets at amortised cost by stage (F 04.04.1), loans by product (F 05.01),
-deposits (F 08.01), movements in allowances (F 12.01), performing and non-performing exposures (F 18.00) and forborne
+financial assets past due by stage and days past due (F 07.01), deposits (F 08.01), movements in allowances (F 12.01), performing and non-performing exposures (F 18.00) and forborne
 exposures (F 19.00), plus profit or loss (F 02.00). Run finrep_validate. Rules that break at the same entity and
 quarter end usually share one cause: report them as one validation_break finding whose reference lists each template
 and rule, and route it to a person with route_to_checker. Then use finrep_qoq to draft short commentary on each entity's

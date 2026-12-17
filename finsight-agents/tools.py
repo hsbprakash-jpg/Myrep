@@ -223,6 +223,8 @@ def ifrs_statement_checks(d, markets=("HK", "SG", "UK"), periods=MONTHS):
 SECTORS = ["Central banks", "General governments", "Credit institutions", "Other financial corporations",
            "Non-financial corporations", "Households"]
 STAGES = ("Stage 1", "Stage 2", "Stage 3")
+DPD3 = ("<= 30 days", "> 30 days <= 90 days", "> 90 days")
+NP_DPD = ['> 90 days <= 180 days', '> 180 days <= 1 year', '> 1 year <= 2 years', '> 2 years <= 5 years', '> 5 years <= 7 years', '> 7 years']
 
 
 def finrep_rules(v, ifrs_pbt_ytd, ifrs_loans):
@@ -233,6 +235,8 @@ def finrep_rules(v, ifrs_pbt_ytd, ifrs_loans):
     A = lambda *r: sum(V("F 01.01", x) for x in r)
     f04 = lambda row, kind: sum(V("F 04.04.1", row, f"{kind} · {st}") for st in STAGES)
     f18s = lambda col: sum(V("F 18.00", f"Loans and advances · {s}", col) for s in SECTORS)
+    np90 = lambda row: sum(V("F 18.00", row, f"Non-performing · past due {b}") for b in NP_DPD)
+    f07 = lambda row, st, *ds: sum(V("F 07.01", row, f"{st} · {d}") for d in ds)
     pbt = "PROFIT OR (-) LOSS BEFORE TAX FROM CONTINUING OPERATIONS"
     return [
         ("F 01.01", "Total assets = sum of asset rows", V("F 01.01", "TOTAL ASSETS"),
@@ -276,9 +280,23 @@ def finrep_rules(v, ifrs_pbt_ytd, ifrs_loans):
         ("F 08.01", "F 08.01 deposits = F 01.02 deposits", V("F 08.01", "DEPOSITS", "Amortised cost"), V("F 01.02", "Financial liabilities measured at amortised cost · Deposits")),
         ("F 18.00", "Gross = performing + non-performing (loans)", V("F 18.00", "Loans and advances", "Gross carrying amount"),
          V("F 18.00", "Loans and advances", "Performing") + V("F 18.00", "Loans and advances", "Non-performing")),
-        ("F 18.00", "Non-performing = unlikely to pay + past due > 90 days", V("F 18.00", "Loans and advances", "Non-performing"),
-         V("F 18.00", "Loans and advances", "Non-performing · unlikely to pay, not past due or <= 90 days")
-         + V("F 18.00", "Loans and advances", "Non-performing · past due > 90 days")),
+        ("F 18.00", "Performing = not past due or <= 30 days + past due > 30 <= 90 days", V("F 18.00", "Loans and advances", "Performing"),
+         V("F 18.00", "Loans and advances", "Performing · not past due or past due <= 30 days")
+         + V("F 18.00", "Loans and advances", "Performing · past due > 30 days <= 90 days")),
+        ("F 18.00", "Non-performing = unlikely to pay + every past-due bucket over 90 days", V("F 18.00", "Loans and advances", "Non-performing"),
+         V("F 18.00", "Loans and advances", "Non-performing · unlikely to pay, not past due or <= 90 days") + np90("Loans and advances")),
+        ("F 07.01", "Loans and advances = sum of counterparty sectors (every stage and bucket)",
+         sum(f07("Loans and advances", st, *DPD3) for st in STAGES), sum(f07(f"Loans and advances · {s}", st, *DPD3) for s in SECTORS for st in STAGES)),
+        ("F 07.01", "Past due > 30 <= 90 days (Stage 1 and 2) = F 18.00 performing past due > 30 <= 90 days",
+         f07("Loans and advances", "Stage 1", "> 30 days <= 90 days") + f07("Loans and advances", "Stage 2", "> 30 days <= 90 days"),
+         V("F 18.00", "Loans and advances", "Performing · past due > 30 days <= 90 days")),
+        ("F 07.01", "Stage 3 past due > 90 days = F 18.00 non-performing past due > 90 days", f07("Loans and advances", "Stage 3", "> 90 days"),
+         np90("Loans and advances")),
+        ("F 07.01", "Stage 3 past due <= 90 days within F 18.00 unlikely to pay",
+         max(0.0, f07("Loans and advances", "Stage 3", "<= 30 days", "> 30 days <= 90 days")
+             - V("F 18.00", "Loans and advances", "Non-performing · unlikely to pay, not past due or <= 90 days")), 0.0),
+        ("F 07.01", "Stage 2 past due within F 04.04.1 Stage 2",
+         max(0.0, f07("Loans and advances", "Stage 2", *DPD3) - V("F 04.04.1", "Loans and advances", "Gross carrying amount · Stage 2")), 0.0),
         ("F 18.00", "F 18.00 gross loans = F 04.04.1 gross loans", V("F 18.00", "Loans and advances", "Gross carrying amount"),
          f04("Loans and advances", "Gross carrying amount")),
         ("F 18.00", "Stage 2 loans by sector = F 04.04.1 Stage 2", f18s("Performing · of which Stage 2"),
@@ -320,7 +338,7 @@ def finrep_cells(d):
 
 def finrep_validate(d):
     """Runs every FINREP rule for every entity and quarter end: balance sheet (F 01), amortised cost by stage (F 04.04.1),
-    loans by product (F 05.01), deposits (F 08.01), allowance movements (F 12.01), performing and non-performing (F 18.00),
+    loans by product (F 05.01), past due by stage (F 07.01), deposits (F 08.01), allowance movements (F 12.01), performing and non-performing (F 18.00),
     forborne (F 19.00), profit or loss (F 02.00), and the ties of net loans and PBT to Saracen IFRS."""
     out = []
     for (mk, ref), v in sorted(finrep_cells(d).items()):

@@ -84,7 +84,7 @@ Which markets each system covers is an assumption: change `SOURCE_FOR_MARKET` if
 
 Template codes and titles follow the EBA FINREP framework (Annex III of the ITS on supervisory reporting). Row and
 column codes confirmed from public EBA sources are shown plainly; the rest carry "(to confirm)" until Regulatory
-Reporting checks them against the current taxonomy. The data passes all 30 FINREP validation rules in
+Reporting checks them against the current taxonomy. The data passes all 36 FINREP validation rules in
 `../finsight-agents/tools.py` (balance sheet balances; F 04.04.1, F 05.01, F 18.00, F 12.01 and F 01.01 agree on
-loans, stages and impairment; F 08.01 agrees with F 01.02; net loans and PBT tie to Saracen IFRS). Ratios and their
+loans, stages and impairment; F 07.01 past-due amounts tie to the F 18.00 days-past-due buckets; F 08.01 agrees with F 01.02; net loans and PBT tie to Saracen IFRS). Ratios and their
 quarterly drift are illustrative, set in `PARAMS` and `TREND`.
