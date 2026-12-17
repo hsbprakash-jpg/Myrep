@@ -1,7 +1,7 @@
 """Score the pilot agents against the planted faults (data/answer_key.json).
 
     python3 evaluate.py            # offline playbook: the agents' checks, no API call
-    python3 evaluate.py --llm      # Claude runs each agent (needs credentials; approvals auto-accepted)
+    python3 evaluate.py --llm      # the model runs each agent (needs credentials; approvals auto-accepted)
 
 Each agent is scored on the faulted data (caught / missed / false alarms) and on the clean data
 (where any finding beyond the known notable items is a false alarm).

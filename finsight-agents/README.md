@@ -18,11 +18,11 @@ to read through the API instead of files; `../finsight-connectors/test_connector
 
 - **`tools.py`**: read-only tools and checks. These are narrow queries (Saracen lines for one entity and month,
   Fusion journals for one cost centre, and so on) plus the checks each agent relies on. Nothing writes data.
-- **`agents.py`**: each agent is Claude with a short brief and only the tools it needs. It finishes by calling
+- **`agents.py`**: each agent is an AI model with a short brief and only the tools it needs. It finishes by calling
   `submit_findings` with structured findings. Routing to a person is a tool (`route_to_checker`) that waits for
   human approval, so maker-checker is enforced in code, not left to the prompt.
   The loop runs on your own infrastructure, so the data stays where it is; only tool results are sent to the model.
-- **`ask.py`**: Ask FinSight. Type a question or an instruction; Claude picks the tools it needs from the sources
+- **`ask.py`**: Ask FinSight. Type a question or an instruction; the AI model picks the tools it needs from the sources
   you allow (`--sources tm1,saracen,fusion,hmi,bfa`), runs them read-only, and answers with the figures and their
   source. It can also run any of the five pilot agents. With no question it opens a chat.
 - **`faults.py`**: plants known faults, plus decoys that must not be flagged, into a copy of the data, and writes the answer key.
@@ -40,9 +40,10 @@ python3 evaluate.py                     # score the agents' checks (no API call)
 
 pip install anthropic
 ant auth login   # or set ANTHROPIC_API_KEY
-python3 agents.py reconciliation        # Claude runs the agent on the faulted data; you approve each routing
+export FINSIGHT_MODEL=<approved model ID>
+python3 agents.py reconciliation        # the model runs the agent on the faulted data; you approve each routing
 python3 agents.py cost_driver --question "Why did UK opex move from September to October 2026?"
-python3 evaluate.py --llm               # score the Claude-run agents (routings auto-approved)
+python3 evaluate.py --llm               # score the model-run agents (routings auto-approved)
 
 python3 ask.py "Why did UK operating expenses rise in October?"
 python3 ask.py "Show the Singapore balance sheet at September" --sources saracen
@@ -50,10 +51,10 @@ python3 ask.py "Run the FINREP agent and summarise the breaks"
 python3 ask.py                          # chat with follow-up questions
 ```
 
-The same Ask FinSight agent is in the FinSight app (Ask FinSight screen). There it runs on the viewer's own Claude
+The same Ask FinSight agent is in the FinSight app (Ask FinSight screen). There it runs on the viewer's own AI assistant
 account, with the same tools working on the app's pilot data.
 
-The agents use Claude Opus 5.5 with adaptive thinking at high effort. If a request is declined by a safety
+The agents use the model set in `FINSIGHT_MODEL` (the deployment's approved model) with adaptive thinking at high effort. If a request is declined by a safety
 check, the API's server-side fallback reruns it on another model.
 
 ## Planted faults and results
@@ -83,7 +84,7 @@ Offline playbook results (`python3 evaluate.py`):
 | Cost anomaly | F1, F2, F3, F4, F5 | none | n/a | 0 / 0 | n/a |
 | Product | F9 | none | n/a | 0 / 0 | yes |
 
-The Claude-run version (`evaluate.py --llm`) has not been scored yet: it needs Anthropic API credentials, which
+The model-run version (`evaluate.py --llm`) has not been scored yet: it needs Anthropic API credentials, which
 this build environment did not have.
 
 ## Limits to know

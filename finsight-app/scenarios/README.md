@@ -1,6 +1,6 @@
 # FinSight scenario files
 
-Load these in **Stress scenarios → Load scenario file**. Everything runs inside FinSight, with no Claude and no internet.
+Load these in **Stress scenarios → Load scenario file**. Everything runs inside FinSight, with no AI model and no internet.
 
 CSV: one row per shock, with the columns `market,shock,value`. `market` is `HK`, `SG`, `UK` or `ALL`.
 

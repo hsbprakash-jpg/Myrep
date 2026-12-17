@@ -1,6 +1,6 @@
 """Ask FinSight: run TM1, Saracen, Fusion, HMI and BFA in an agentic way by prompting.
 
-Type a question or an instruction in plain English. Claude picks the tools it needs from the sources you allow,
+Type a question or an instruction in plain English. the AI model picks the tools it needs from the sources you allow,
 calls them (read-only), and answers with figures, the source of each, and what to look at next. It can also run
 any of the five pilot agents and report what they found.
 
@@ -78,11 +78,13 @@ def call_tool(d, name, args, allowed):
 
 
 def ask(messages, sources, dataset="faulted", verbose=True):
-    """One turn: runs Claude with the allowed tools until it answers. Appends to messages; returns the answer text."""
+    """One turn: runs the model with the allowed tools until it answers. Appends to messages; returns the answer text."""
     import anthropic
 
     d = T.Data(dataset)
     allowed, defs = build_tools(sources)
+    if not A.MODEL:
+        sys.exit("Set FINSIGHT_MODEL to the approved model ID.")
     client = anthropic.Anthropic()
     system = BRIEF.format(sources=", ".join(SOURCE_NAMES[s] for s in sources))
     for _ in range(20):
@@ -104,7 +106,7 @@ def ask(messages, sources, dataset="faulted", verbose=True):
             try:
                 out = json.dumps(call_tool(d, c.name, c.input, allowed))
                 results.append({"type": "tool_result", "tool_use_id": c.id, "content": out})
-            except Exception as e:  # a failed tool goes back to Claude as an error, not a crash
+            except Exception as e:  # a failed tool goes back to the model as an error, not a crash
                 results.append({"type": "tool_result", "tool_use_id": c.id, "content": f"Error: {e}", "is_error": True})
         messages.append({"role": "user", "content": results})
     raise RuntimeError("Stopped after 20 rounds without an answer")

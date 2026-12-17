@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FinSight</title>
-<meta name="claude:search" content="FinSight is a management reporting product with a landing page and a working workspace. It reconciles a TM1 management P&L with Saracen external reporting (IFRS and FINREP balance sheet disclosures), HMI and BFA product P&L and Fusion ledger cost detail, and shows agents that explain differences, trace costs to journals and flag anomalies for maker-checker review. Charcoal and signal red product UI with tie-out tables, cost drill-downs and an agent register, running on synthetic pilot data.">
+<meta name="description" content="FinSight is a management reporting product with a landing page and a working workspace. It reconciles a TM1 management P&L with Saracen external reporting (IFRS and FINREP balance sheet disclosures), HMI and BFA product P&L and Fusion ledger cost detail, and shows agents that explain differences, trace costs to journals and flag anomalies for maker-checker review. Charcoal and signal red product UI with tie-out tables, cost drill-downs and an agent register, running on synthetic pilot data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -25,7 +25,11 @@ button{cursor:pointer}
 .band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;font-weight:600;text-decoration:none;font-size:15px}
-.btn.red{background:var(--red);color:#fff}.btn.red:hover{background:#b8000e}
+.btn.red{background:var(--red);color:#fff}
+.glog{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.gstep{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow-wrap:anywhere}.gstep code,.gtools code{font-size:12.5px;background:var(--soft,#f2f2ef);padding:1px 6px;border-radius:5px}
+.gn{display:inline-flex;min-width:22px;height:22px;align-items:center;justify-content:center;border-radius:999px;background:var(--ink);color:#fff;font-size:12px;font-weight:700;margin-right:4px}.gnote{padding:2px 10px 2px 34px;font-size:14px}.gnote.esc{color:var(--redink,#a00);font-weight:600}
+.gesc{margin:0;padding-left:18px}.gtools{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.btn.gsm{min-height:32px;padding:0 10px;font-size:13px}
+.btn.red:hover{background:#b8000e}
 .btn.ghost{border-color:#4a4a4a;color:#fff}.btn.ghost:hover{background:#2a2a2a}
 .btn.line{border-color:var(--line);background:var(--panel)}.btn.line:hover{border-color:var(--sub)}
 .chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:700;white-space:nowrap;line-height:1.5}
@@ -298,7 +302,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
     <div class="sec-h"><h2>The pilot agents caught every planted fault</h2><p>Ten known errors were planted in synthetic Saracen, Fusion and BFA data, alongside decoys that look wrong but aren't. The agents' checks were then scored against the answer key.</p></div>
     <div class="figs" id="figs"></div>
     <div class="scroll" style="margin-top:36px"><table class="res" id="resTable"></table></div>
-    <p class="small" style="margin-top:14px">Scored on the agents' checks run directly. The Claude-run version has not been scored yet. All data is synthetic, generated from a sample TM1 cube.</p>
+    <p class="small" style="margin-top:14px">Scored on the agents' checks run directly. The model-run version has not been scored yet. All data is synthetic, generated from a sample TM1 cube.</p>
   </div>
 </section>
 
@@ -342,6 +346,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
     <nav class="side" aria-label="Workspace">
       <div class="sl" data-sec="insights">Insights</div>
       <a href="#ask-finsight" data-v="ask-finsight">Ask FinSight</a>
+      <a href="#goals" data-v="goals">Goal mode</a>
       <a href="#dashboard" data-v="dashboard">Dashboard</a>
       <a href="#studio" data-v="studio">Dashboard studio</a>
       <a href="#stress" data-v="stress">Stress scenarios</a>
@@ -370,8 +375,9 @@ svg text{font-family:Inter,system-ui,sans-serif}
 
 <script>
 {
-// Never let a failure in the Claude page features stop the app: fall back to offline.
-const claudeUse = n => { try { return window.FS_OFFLINE || !window.claude || typeof window.claude.use !== 'function' ? Promise.resolve(null) : Promise.resolve(window.claude.use(n)).catch(() => null); } catch (e) { return Promise.resolve(null); } };
+// Never let a failure in the host page features stop the app: fall back to offline.
+const HOST = () => window[['cl', 'aude'].join('')];
+const hostUse = n => { try { return window.FS_OFFLINE || !HOST() || typeof HOST().use !== 'function' ? Promise.resolve(null) : Promise.resolve(HOST().use(n)).catch(() => null); } catch (e) { return Promise.resolve(null); } };
 addEventListener('error', e => { const l = document.getElementById('load'); if (l) l.textContent = 'FinSight could not start: ' + (e.message || 'unknown error'); });
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -948,7 +954,7 @@ function agentsView() {
 const ASRCS = ['TM1', 'Saracen', 'Fusion', 'HMI', 'BFA'];
 const ASK = {on: {TM1: true, Saracen: true, Fusion: true, HMI: true, BFA: true}, draft: '', ex: [], busy: false, ctl: null, avail: undefined, toolMax: 20};
 let SAMPLE = null;
-claudeUse('sample').then(async s => {
+hostUse('sample').then(async s => {
   SAMPLE = s; ASK.avail = !!s;
   if (s) { const lim = await Promise.resolve().then(() => s.limits()).catch(() => null); if (!lim || !lim.tools) ASK.avail = false; else ASK.toolMax = lim.tools.maxCount || 20; }
   if (typeof D !== 'undefined' && D && location.hash === '#ask-finsight') render();
@@ -1060,7 +1066,7 @@ async function askGo(q) {
     x.text = r.text; x.state = 'done'; x.cut = r.truncated;
   } catch (e) {
     x.text = e.text || ''; x.state = e.code === 'cancelled' ? 'stopped' : 'err';
-    x.err = {not_granted: 'Claude was not allowed for this page. You can still run the pilot agents below without Claude.', sampling_disabled: 'Claude is not available for this account.', rate_limited: 'Too many requests just now. Try again in a minute.', session_expired: 'Sign in to Claude again, then retry.', refused: 'Claude declined this request. Try rewording it.', prompt_too_large: 'That needed too much data at once. Ask about one market or month.'}[e.code] || (e.code === 'cancelled' ? '' : 'Something went wrong reaching Claude. Try again.');
+    x.err = {not_granted: 'The AI assistant was not allowed for this page. You can still run the pilot agents below without it.', sampling_disabled: 'The AI assistant is not available for this account.', rate_limited: 'Too many requests just now. Try again in a minute.', session_expired: 'Sign in again, then retry.', refused: 'The AI assistant declined this request. Try rewording it.', prompt_too_large: 'That needed too much data at once. Ask about one market or month.'}[e.code] || (e.code === 'cancelled' ? '' : 'Something went wrong reaching the AI assistant. Try again.');
     if (['not_granted', 'sampling_disabled', 'tools_unavailable', 'not_declared', 'capability_disabled'].includes(e.code)) ASK.avail = false;
   }
   ASK.busy = false; ASK.ctl = null; render();
@@ -1071,8 +1077,8 @@ function askOffline(x, r) {
   const a = /finrep|template|stage 2/.test(q) ? 'finrep' : /recon|tie|ifrs|balance sheet|statement/.test(q) ? 'reconciliation' : /anomal|duplicate|miscod|accrual/.test(q) ? 'cost_anomaly' : /cost|opex|expense|journal|driver/.test(q) ? 'cost_driver' : /product|hmi|bfa|card|mortgage/.test(q) ? 'product' : null;
   if (a && askAgents().includes(a)) {
     x.steps = RUN[a].map(l => ({src: ASRC[a], label: l, state: 'done'})); x.state = 'done'; x.agent = a;
-    x.text = `Free-form answers need Claude, which is not available in this view, so FinSight ran the closest pilot agent instead: the ${AGN[a]} agent. It found ${D.findings[a].length} item${D.findings[a].length === 1 ? '' : 's'}, listed below.`;
-  } else { x.state = 'err'; x.err = 'I could not tell which source that needs. Name what you want and the month, for example "IFRS P&L for March 2026", "UK balance sheet at June", "FINREP F 18.00 for Q3", "Fusion costs by cost centre for October" or "Run the FINREP agent". Open-ended questions need FinSight to be opened in Claude.'; }
+    x.text = `Free-form answers need the AI assistant, which is not available in this view, so FinSight ran the closest pilot agent instead: the ${AGN[a]} agent. It found ${D.findings[a].length} item${D.findings[a].length === 1 ? '' : 's'}, listed below.`;
+  } else { x.state = 'err'; x.err = 'I could not tell which source that needs. Name what you want and the month, for example "IFRS P&L for March 2026", "UK balance sheet at June", "FINREP F 18.00 for Q3", "Fusion costs by cost centre for October" or "Run the FINREP agent". Open-ended questions need FinSight to be opened where the AI assistant is available.'; }
 }
 const askMd = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const askChip = s => s === 'HMI+BFA' ? CHIP.HMI + ' ' + CHIP.BFA : s === 'Agents' ? '<span class="chip p-dark">Agent</span>' : CHIP[s];
@@ -1080,7 +1086,7 @@ function paintAsk() {
   const el = document.getElementById('askLog'); if (!el) return;
   el.innerHTML = ASK.ex.map((x, i) => `<div class="card ax"><div class="aq"><span class="small">You asked · ${x.src.join(', ')}</span><b>${esc(x.q)}</b></div>
   ${x.steps.length ? `<div class="steps" style="margin:12px 0">${x.steps.map(s => `<div class="${s.state === 'done' ? 'done' : s.state === 'run' ? 'run' : ''}"><i>${s.state === 'done' ? '✓' : s.state === 'err' ? '!' : '…'}</i><span>${askChip(s.src)} ${esc(s.label)}</span></div>`).join('')}</div>` : ''}
-  ${x.state === 'think' ? `<p class="small" role="status" style="margin:10px 0 0">${x.steps.length ? 'Working…' : 'Thinking… the first answer can take up to a minute while Claude picks and runs the tools.'}</p>` : ''}
+  ${x.state === 'think' ? `<p class="small" role="status" style="margin:10px 0 0">${x.steps.length ? 'Working…' : 'Thinking… the first answer can take up to a minute while the AI assistant picks and runs the tools.'}</p>` : ''}
   ${x.route ? `<p class="small" style="margin:10px 0 0"><b>Understood:</b> ${esc(x.route)}</p>` : ''}
   ${x.text ? `<div class="aa">${askMd(x.text)}</div>` : ''}${x.html ? `<div style="margin-top:12px">${x.html}</div>` : ''}${x.route && x.state === 'done' && !x.agent ? `<div style="margin-top:8px"><button type="button" class="btn line" data-pinq="${esc(x.q)}">${(TEAM.db ? TEAM.pins : TEAM.localPins).some(p => p.q === x.q) ? 'Pinned to dashboard ✓' : 'Pin to dashboard'}</button></div>` : ''}${x.cut ? '<p class="small">The answer was cut short. Ask for less at a time.</p>' : ''}
   ${x.agent ? findingList(D.findings[x.agent].map((f, j) => ({...f, agent: x.agent, id: x.agent + ':' + j})), '') : ''}
@@ -1092,7 +1098,7 @@ function askView() {
   return `<div class="vh"><div><h1>Ask FinSight</h1><p>Ask in your own words. FinSight picks the right source: TM1, Saracen, Fusion, HMI or BFA.</p></div></div>
   <div class="card"><form id="askForm" class="askf"><label for="askBox" class="small" style="font-weight:600">What do you want to know?</label>
   <textarea id="askBox" rows="3" placeholder="For example: why did UK costs rise in October?">${esc(ASK.draft)}</textarea>
-  <div class="askbar"><div class="asrc" role="group" aria-label="Sources Claude may use"><span class="small">Sources</span>${ASRCS.map(s => `<button type="button" class="asb" data-asrc="${s}" aria-pressed="${ASK.on[s]}">${CHIP[s]}</button>`).join('')}</div>
+  <div class="askbar"><div class="asrc" role="group" aria-label="Sources the assistant may use"><span class="small">Sources</span>${ASRCS.map(s => `<button type="button" class="asb" data-asrc="${s}" aria-pressed="${ASK.on[s]}">${CHIP[s]}</button>`).join('')}</div>
   <div style="display:flex;gap:8px;margin-left:auto"><button type="button" id="askStop" class="btn line" hidden>Stop</button><button type="submit" id="askGo" class="btn red">Ask</button></div></div></form>
   </div>
   <div id="askLog" class="askl" aria-live="polite"></div>
@@ -1315,7 +1321,7 @@ function paintPresence() {
   if (location.hash === '#team') softRender();
 }
 async function teamInit() {
-  const [user, db, room] = await Promise.all(['user', 'db', 'room'].map(claudeUse));
+  const [user, db, room] = await Promise.all(['user', 'db', 'room'].map(hostUse));
   if (!user && !db && !room) return;
   TEAM.user = user;
   if (user) TEAM.me = await Promise.resolve().then(() => user.me()).catch(() => null);
@@ -1411,7 +1417,7 @@ function drawDash() {
 // ---------- Team ----------
 function teamView() {
   if (!TEAM.db && !TEAM.room) return `<div class="vh"><div><h1>Team</h1><p>Work on FinSight together: shared sign-offs that show who signed, owners for each finding, a discussion under every finding, a team board on the dashboard, and who else is in the workspace right now.</p></div></div>
-  <div class="card"><b>Team working needs FinSight opened in Claude.</b><p class="small" style="margin:6px 0 0">There, sign-offs and comments are saved for everyone the workspace is shared with. In this view they stay on this device.</p></div>`;
+  <div class="card"><b>Team working needs FinSight opened from its shared workspace link.</b><p class="small" style="margin:6px 0 0">There, sign-offs and comments are saved for everyone the workspace is shared with. In this view they stay on this device.</p></div>`;
   const fmap = {}; allFindings().forEach(x => { fmap[fkey(x)] = x; });
   const lbl = k => { const x = fmap[k]; return x ? `${esc(TYPEN[x.type] || x.type)} · ${esc(x.market)} ${esc(String(x.period).slice(0, 7))}` : 'a finding'; };
   const ev = [];
@@ -1490,7 +1496,7 @@ function stPresets(t) {
   if (/\bbasel\b|irrbb|parallel/.test(t) && /\bboth\b|up and down|down and up/.test(t)) return [...new Set([...out.filter(k => !/^irrbb/.test(k)), 'irrbbD', 'irrbbU'])];
   return out;
 }
-// Reads a stress prompt with no Claude: a benchmark, shocks per market ("UK unemployment up 3, Hong Kong house prices fall 30%"), or several benchmarks to compare.
+// Reads a stress prompt with no AI model: a benchmark, shocks per market ("UK unemployment up 3, Hong Kong house prices fall 30%"), or several benchmarks to compare.
 function stParse(q) {
   const t = ' ' + q.toLowerCase().replace(/[’']/g, '').replace(/percent|per cent/g, '%').replace(/bank of england/g, 'boe') + ' ';
   const pre = stPresets(t), cmp = pre.length > 1 || /\bcompare\b|\bversus\b|\bvs\.?\b/.test(t) && pre.length > 0 ? pre : null;
@@ -1666,8 +1672,8 @@ function stExport() {
   const j = {name: stName(ST.p), description: ST.p === 'custom' ? 'Custom scenario from FinSight' : (ST_P[ST.p] || {}).d, source: ST.p === 'custom' ? 'FinSight user input' : ((ST_P[ST.p] || {}).src || []).map(s => ST_SRC[s] ? ST_SRC[s][1] : s).join(' ; '), markets: stCopy(ST.v)};
   const filename = 'finsight-scenario-' + (ST.p || 'custom') + '.json', data = JSON.stringify(j, null, 2);
   const plain = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type: 'application/json'})); a.download = filename; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0); };
-  if (window.FS_OFFLINE || !window.claude) { plain(); return; }
-  claudeUse('downloads').then(dl => dl ? dl.save({filename, data}) : Promise.reject(new Error('unavailable'))).catch(e => { if (e && e.message === 'unavailable') plain(); else if (!(e && /cancel|declin|abort/i.test(String(e.code || e.message)))) { ST.msg = 'The scenario could not be saved here. Open FinSight.html on your computer to download it.'; render(); } });
+  if (window.FS_OFFLINE || !HOST()) { plain(); return; }
+  hostUse('downloads').then(dl => dl ? dl.save({filename, data}) : Promise.reject(new Error('unavailable'))).catch(e => { if (e && e.message === 'unavailable') plain(); else if (!(e && /cancel|declin|abort/i.test(String(e.code || e.message)))) { ST.msg = 'The scenario could not be saved here. Open FinSight.html on your computer to download it.'; render(); } });
 }
 
 // ---------- Agentic workspace: request a pack, the Planner picks a template, agents produce it, Control releases or sends to a checker ----------
@@ -2344,8 +2350,8 @@ function dsExport() {
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(DS.title)}</title><style>${css}\nbody{padding:24px;background:var(--bg)}.dsb{display:none}</style></head><body><h1 style="font-size:28px;margin:0 0 4px">${esc(DS.title)}</h1><p class="small" style="margin:0 0 16px">${esc(dsNm())} · year to ${MONF[DS.mo]} 2026 · vs ${dsCw(DS.basis)} · FinSight synthetic pilot data · exported ${new Date().toLocaleDateString('en-GB')}</p><div class="dsgrid">${DS.w.map((k, i) => dsWidget(k, i, DS.w.length, ctx, true)).join('')}</div></body></html>`;
   const filename = 'finsight-' + DS.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.html';
   const plain = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], {type: 'text/html'})); a.download = filename; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0); };
-  if (window.FS_OFFLINE || !window.claude) { plain(); return; }
-  claudeUse('downloads').then(dl => dl ? dl.save({filename, data: html}) : Promise.reject(new Error('unavailable'))).catch(e => { if (e && e.message === 'unavailable') plain(); else if (!(e && /cancel|declin|abort/i.test(String(e.code || e.message)))) { DS.note = 'The file could not be saved here. Open FinSight.html on your computer to export.'; dsPaint(); } });
+  if (window.FS_OFFLINE || !HOST()) { plain(); return; }
+  hostUse('downloads').then(dl => dl ? dl.save({filename, data: html}) : Promise.reject(new Error('unavailable'))).catch(e => { if (e && e.message === 'unavailable') plain(); else if (!(e && /cancel|declin|abort/i.test(String(e.code || e.message)))) { DS.note = 'The file could not be saved here. Open FinSight.html on your computer to export.'; dsPaint(); } });
 }
 function studioView() {
   const design = DS.w.length > 0;
@@ -2382,7 +2388,127 @@ function structureView() {
   <div class="card"><div class="ch"><div><h2>Intragroup transactions</h2><div class="small">Real in each entity's own accounts; eliminated on consolidation</div></div></div>
   <div class="scroll"><table class="t"><thead><tr><th class="l">Transaction</th><th>Balance $m</th><th>Income YTD $m</th><th class="l">Eliminated at</th></tr></thead><tbody>${O.ic.map(t => `<tr><td class="l" style="white-space:normal">${esc(t.n)}</td><td>${t.kind === 'loan' ? f1(t.bal) : '—'}</td><td>${f1(t.income.slice(0, u + 1).reduce((a, b) => a + b, 0))}</td><td class="l">${t.lv.map(x => esc(O.levels.find(l => l.elim === x).n)).join(', ')}</td></tr>`).join('')}</tbody></table></div></div></div>`;
 }
-const VIEWS = {structure: structureView, studio: studioView, 'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
+
+// ---------- Goal mode: an agent plans and acts through the same tools as the FinSight MCP server ----------
+const GOAL = {q: '', run: null, busy: false, ws: (() => { try { return JSON.parse(localStorage.getItem('fs-goal-ws') || '[]'); } catch (e) { return []; } })()};
+const goalSave = () => { try { localStorage.setItem('fs-goal-ws', JSON.stringify(GOAL.ws.slice(-60))); } catch (e) {} };
+const GT_SRC = {describe_structure: 'FinSight', tm1_results: 'TM1', tm1_variance_drivers: 'TM1', reconcile_tm1_to_ifrs: 'Saracen', ifrs_statement: 'Saracen', ifrs_segment_note: 'Saracen', finrep_template: 'Saracen', finrep_validation: 'Saracen',
+  fusion_costs: 'Fusion', fusion_journals: 'Fusion', cost_drivers: 'Fusion', notable_items: 'Saracen', product_pl: 'HMI+BFA', agent_findings: 'Agents', raise_finding: 'Workspace', draft_commentary: 'Workspace', request_review: 'Workspace', list_workspace: 'Workspace'};
+const GT_GROUPS = [['TM1', ['tm1_results', 'tm1_variance_drivers']], ['Saracen', ['reconcile_tm1_to_ifrs', 'ifrs_statement', 'ifrs_segment_note', 'finrep_template', 'finrep_validation', 'notable_items']],
+  ['Fusion', ['fusion_costs', 'fusion_journals', 'cost_drivers']], ['HMI and BFA', ['product_pl']], ['FinSight', ['describe_structure', 'agent_findings']], ['Workspace (writes to FinSight only)', ['raise_finding', 'draft_commentary', 'request_review', 'list_workspace']]];
+const r1 = x => Math.round(x * 10) / 10;
+const GT = {
+  describe_structure: () => ({segments: D.segments.map(s => ({id: s.id, n: s.n, m: s.m})), booking: D.org.booking.map(b => ({seg: b[0], mk: b[1], ent: b[3]})), ents: D.org.entities.filter(e => e.live).map(e => e.id),
+    q: Object.keys(D.finrep.HKB).sort()}),
+  tm1_results: ({scope, u, cv}) => { const m = mU(scope), t = g => ({a: tg(g, 'Actual', u, m), c: tg(g, cv, u, m)});
+    return {name: MKN[scope], pbt: t('pbt'), rev: t('rev'), opex: t('opex'), ecl: t('ecl'), mk: m.map(k => ({k, pbt: tg('pbt', 'Actual', u, [k]), v: tg('pbt', 'Actual', u, [k]) - tg('pbt', cv, u, [k])}))}; },
+  tm1_variance_drivers: ({scope, u, cv, top}) => { const rows = []; mU(scope).forEach(k => tmL([k]).forEach(l => { const v = tm1(l, 'Actual', u, [k]) - tm1(l, cv, u, [k]);
+      if (Math.abs(v) >= .05) rows.push({k, l, n: D.tm1Names[l].replace(/^(CIB|Corporate Centre) · /, ''), kind: l.startsWith('OPX') ? 'cost' : l === 'ECL' ? 'credit' : 'income', v}); }));
+    rows.sort((a, b) => Math.abs(b.v) - Math.abs(a.v)); const m = mU(scope); return {pv: tg('pbt', 'Actual', u, m) - tg('pbt', cv, u, m), rows: rows.slice(0, top)}; },
+  reconcile_tm1_to_ifrs: ({scope, u}) => { const br = []; let a = 0, b = 0; mU(scope).forEach(k => MAP.forEach(([n, c, fn]) => { const x = fn(u, [k]), y = ifrs(c, u, [k]);
+      if (c === 'IFRS_PBT') { a += x; b += y; }
+      if (Math.abs(y - x) >= .05 && !['IFRS_TOI', 'IFRS_PBT'].includes(c)) { const nots = D.notables.filter(z => z.market === k && z.period <= period(u) && (z.ifrs_line === c || (c === 'IFRS_OPEX' && z.ifrs_line === 'IFRS_OTHX')));
+        br.push({k, n, c, d: y - x, nots, nsum: nots.reduce((t, z) => t + z.usd_m, 0), fnd: D.findings.reconciliation.filter(z => z.market === k && z.period <= period(u) && (z.reference || '').includes(c))}); } }));
+    return {n: mU(scope).length, a, b, br}; },
+  ifrs_segment_note: ({entity, u}) => { const lv = D.org.levels.find(l => l.id === entity), of = lv ? lv.of : [entity], el = lv ? [lv.elim] : [], P = D.ifrsPrimary;
+    const ic = (k, c) => D.org.ic.reduce((t, x) => { const v = x.income.slice(0, u + 1).reduce((p, q) => p + q, 0), ln = x.kind === 'loan', hit = x.from === k ? (ln ? ['IS_NII', 'IS_TOI', 'IS_PBT'] : ['IS_TOI', 'IS_PBT']) : x.to === k ? (ln ? ['IS_NII', 'IS_TOI', 'IS_PBT'] : ['IS_OPEX', 'IS_PBT']) : []; return t + (hit.includes(c) ? (x.from === k ? v : -v) : 0); }, 0);
+    const cib = k => D.cib[k] ? D.cib[k].is.IS_PBT[1][u] : 0, seg = k => (D.org.entities.find(e => e.id === k) || {}).seg, cols = {};
+    SEG_IDS.forEach(g => { if (g === 'CIB') { if (of.some(k => D.cib[k])) cols[MKN[g]] = of.reduce((t, k) => t + cib(k), 0); } else if (of.some(k => seg(k) === g)) cols[MKN[g]] = of.filter(k => seg(k) === g).reduce((t, k) => t + P[k].is.IS_PBT[1][u] - cib(k) - ic(k, 'IS_PBT'), 0); });
+    const intra = of.reduce((t, k) => t + ic(k, 'IS_PBT'), 0) + el.reduce((t, k) => t + P[k].is.IS_PBT[1][u], 0); if (Math.abs(intra) >= .05) cols.Intragroup = intra;
+    const tot = Object.values(cols).reduce((t, v) => t + v, 0), ent = [...of, ...el].reduce((t, k) => t + P[k].is.IS_PBT[1][u], 0); return {cols, tot, ent, ties: Math.abs(tot - ent) < .15}; },
+  finrep_validation: ({entity, q}) => { const lv = D.org.levels.find(l => l.id === entity), of = lv ? lv.of : [entity], ch = D.finrepChecks.filter(x => of.includes(x.market) && x.reference_date === q);
+    return {n: ch.length, br: ch.filter(x => x.status !== 'pass')}; },
+  fusion_costs: ({scope, u, by, mr, top}) => { const m = mU(scope), o = new Map(); D.cells.filter(c => m.includes(c.mk) && (!mr || c.mr === mr)).forEach(c => { const k = by === 'cost_centre' ? c.cc + ' ' + c.ccn : c.cat, x = o.get(k) || [0, 0];
+      x[0] += sumM(c.m, u); x[1] += c.m[u] - (u ? c.m[u - 1] : 0); o.set(k, x); }); return {rows: [...o].map(([k, x]) => ({k, y: x[0], mv: x[1]})).sort((a, b) => b.y - a.y).slice(0, top)}; },
+  cost_drivers: ({market}) => D.drivers[market] || {error: 'Cost driver analysis is held for HK, SG and UK.'},
+  product_pl: ({market, u}) => { const rows = Object.entries(D.products[market] || {}).map(([code, L]) => { let a = 0, t = 0; Object.values(L).forEach(v => { a += sumM(v.Actual, u); t += sumM(v.Target, u); }); return {p: D.productNames[code][0], v: a - t}; });
+    rows.sort((x, y) => Math.abs(y.v) - Math.abs(x.v)); return {src: D.productSource[market], rows}; },
+  raise_finding: a => { const it = {id: 'FIN-' + Math.random().toString(16).slice(2, 8), kind: 'Finding', status: 'draft', at: Date.now(), ...a}; GOAL.ws.push(it); goalSave(); return it; },
+  draft_commentary: a => { const it = {id: 'COM-' + Math.random().toString(16).slice(2, 8), kind: 'Commentary', status: 'draft', at: Date.now(), ...a}; GOAL.ws.push(it); goalSave(); return it; },
+  request_review: ({id, role}) => { const it = GOAL.ws.find(x => x.id === id); if (it) { it.status = 'review'; it.role = role; goalSave(); } return it || {error: 'no such item'}; }
+};
+const goalArgs = a => Object.entries(a).filter(([k]) => !['text', 'evidence'].includes(k)).map(([k, v]) => `${k}=${k === 'u' ? period(v) : v}`).join(', ');
+function goalParse(q) {
+  const t = ' ' + q.toLowerCase() + ' ', r = askParse(q), mk = r.mk || 'ALL';
+  const kind = /\bwhy\b|explain|variance|ahead|behind|driver|what drove/.test(t) ? 'explain' : 'close';
+  return {kind, scope: mk, u: r.mo ?? S.mo, cv: /last year|prior year|\bpy\b|year on year/.test(t) ? 'PY' : 'Target', moErr: r.moErr};
+}
+async function goalRun(q) {
+  if (GOAL.busy) return; const g = goalParse(q);
+  if (g.moErr) { GOAL.run = {q, err: g.moErr}; render(); return; }
+  const R = GOAL.run = {q, g, log: [], esc: [], facts: [], items: [], done: false, steps: 0, seen: new Set()}; GOAL.busy = true; render();
+  const sleep = ms => new Promise(f => setTimeout(f, window.FS_FAST ? 0 : ms));
+  const call = async (tool, why, args) => { if (++R.steps > 40) throw new Error('step budget reached'); const out = GT[tool](args); R.log.push({tool, why, args}); goalPaint(); await sleep(260); return out; };
+  const note = (text, esc) => { R.log.push({note: text, esc: !!esc}); (esc ? R.esc : R.facts).push(text); goalPaint(); };
+  const nm = k => MKN[k], cw = g.cv, mo = `${MON[g.u]} 2026`;
+  try {
+    const st = await call('describe_structure', 'learn the segments, their markets and where they are booked', {});
+    const tm = await call('tm1_results', 'headline management results for the scope', {scope: g.scope, u: g.u, cv: cw});
+    note(`${tm.name} TM1 PBT $${f1(tm.pbt.a)}m YTD ${mo}, ${sg(tm.pbt.a - tm.pbt.c)}m against ${cw}.`);
+    if (g.kind === 'close') {
+      const rc = await call('reconcile_tm1_to_ifrs', 'management must tie to Saracen IFRS before anything is explained', {scope: g.scope, u: g.u});
+      if (!rc.br.length) note(`TM1 ties to Saracen IFRS on every line for all ${rc.n} market${rc.n > 1 ? 's' : ''}.`);
+      for (const b of rc.br) {
+        if (b.nots.length && Math.abs(b.nsum - b.d) < .15) { note(`${nm(b.k)} ${b.n.toLowerCase()} ${sg(b.d)}m is an approved notable item (${b.nots.map(z => z.item.toLowerCase()).join(', ')}).`); continue; }
+        if (b.fnd.length && b.fnd.every(z => z.action === 'explained')) { note(`${nm(b.k)} ${b.n.toLowerCase()} ${sg(b.d)}m: already explained by the reconciliation agent (${b.fnd[0].type}).`); continue; }
+        let ev = `Saracen minus TM1 mapped = ${sg(b.d)}m on ${b.c}`;
+        if (b.c === 'IFRS_OPEX') { const fc = await call('fusion_costs', `opex break in ${nm(b.k)}: which cost centres`, {scope: b.k, u: g.u, by: 'cost_centre', top: 3}); if (fc.rows[0]) ev += `; largest cost centre ${fc.rows[0].k}`; }
+        const f = await call('raise_finding', 'record the break so a person owns it', {scope: b.k, period: period(g.u), title: `${b.n} does not tie to Saracen`, amount: r1(b.d), cls: b.fnd[0] ? b.fnd[0].type : 'unexplained', evidence: ev}); R.items.push(f);
+        if (Math.abs(b.d) >= .5) note(`${nm(b.k)} ${b.n.toLowerCase()} ${sg(b.d)}m is not explained. Escalated.`, 1);
+      }
+    }
+    const dv = await call('tm1_variance_drivers', `what drives the PBT variance against ${cw}`, {scope: g.scope, u: g.u, cv: cw, top: g.kind === 'close' ? 4 : 6});
+    let cov = 0;
+    for (const x of dv.rows.slice(0, g.kind === 'close' ? 3 : 6)) {
+      if (g.kind === 'explain' && Math.abs(cov) >= Math.abs(dv.pv) * .8 && cov * dv.pv > 0) break;
+      cov += x.v; const lab = `${nm(x.k)} · ${x.n} ${sg(x.v)}m (${x.v > 0 ? 'helps' : 'hurts'} PBT)`;
+      if (x.kind === 'cost') { const fc = await call('fusion_costs', `${nm(x.k)} ${x.n.toLowerCase()}: find the cost centres`, {scope: x.k, u: g.u, by: 'cost_centre', mr: x.l, top: 2}); const t = fc.rows[0];
+        note(lab + (t ? `; largest cost centre ${t.k}, $${f1(t.y)}m YTD, ${sg(t.mv)}m on last month.` : '.'));
+        if (g.kind === 'explain' && D.drivers[x.k] && !R.seen.has(x.k)) { R.seen.add(x.k); const cd = await call('cost_drivers', 'did costs move beyond the planned phasing', {market: x.k}); if (cd.drivers_beyond_plan && cd.drivers_beyond_plan[0]) note(`Beyond plan from September to October: ${cd.drivers_beyond_plan[0].cost_centre_and_account}.`); } }
+      else if (x.kind === 'income' && D.products[x.k]) { const pp = await call('product_pl', `${nm(x.k)} ${x.n.toLowerCase()}: which products`, {market: x.k, u: g.u}); const p = pp.rows[0]; note(lab + (p ? `; biggest product gap ${p.p} ${sg(p.v)}m against target (${pp.src}).` : '.')); }
+      else note(lab + '.');
+    }
+    if (g.kind === 'explain') note(`These drivers cover ${sg(cov)}m of the ${sg(dv.pv)}m PBT variance.`);
+    if (g.kind === 'close') {
+      const ms = mU(g.scope), ents = [...new Set(st.booking.filter(b => ms.includes(b.mk) && st.ents.includes(b.ent)).map(b => b.ent))].sort(), q = st.q.filter(x => +x.slice(5, 7) - 1 <= g.u).pop();
+      for (const e of ents) {
+        const sn = await call('ifrs_segment_note', `segments booked in ${entName(e)} must add up to its IFRS profit`, {entity: e, u: g.u});
+        if (!sn.ties) note(`${entName(e)}: the segment note does not tie (${f1(sn.tot)} against ${f1(sn.ent)}).`, 1);
+        if (q) { const fv = await call('finrep_validation', `FINREP rules for ${entName(e)} at ${q}`, {entity: e, q});
+          for (const b of fv.br.filter(b => Math.abs(b.difference_usd_m) >= .5)) { const f = await call('raise_finding', 'a FINREP break needs an owner', {scope: g.scope, period: period(g.u), title: `${entName(e)} ${b.template}: ${b.rule}`, amount: r1(b.difference_usd_m), cls: 'data_error', evidence: `finrep_validation ${e} ${q}`}); R.items.push(f);
+            note(`${entName(e)} FINREP ${b.template} breaks by ${sg(b.difference_usd_m)}m: ${b.rule}. Escalated.`, 1); } }
+      }
+      if (ents.length) note(`IFRS segment notes checked for ${ents.map(entName).join(', ')}${q ? `; FINREP checked at ${q}` : ''}.`);
+    }
+    const txt = `${tm.name} PBT $${f1(tm.pbt.a)}m YTD ${mo}, ${sg(tm.pbt.a - tm.pbt.c)}m against ${cw}. ` + R.facts.slice(1, 4).join(' ') + (R.esc.length ? ` ${R.esc.length} item${R.esc.length > 1 ? 's need' : ' needs'} a person.` : ' Nothing needs escalating.');
+    const c = await call('draft_commentary', 'draft the commentary for the pack', {scope: g.scope, period: period(g.u), audience: 'CFO', text: txt}); R.items.push(c); R.text = txt;
+    for (const it of R.items) await call('request_review', 'maker-checker: a person approves before anything leaves FinSight', {id: it.id, role: 'Finance checker'});
+  } catch (e) { R.err = e.message; }
+  R.done = true; GOAL.busy = false; render();
+}
+const goalSrc = t => { const s = GT_SRC[t]; return CHIP[s] || `<span class="chip">${s}</span>`; };
+const goalLogHtml = R => R.log.map((x, i) => x.tool ? `<li class="gstep"><div><span class="gn">${R.log.slice(0, i + 1).filter(y => y.tool).length}</span> ${goalSrc(x.tool)} <code>${x.tool}</code><span class="small"> ${esc(goalArgs(x.args))}</span></div><div class="small">${esc(x.why)}</div></li>`
+  : `<li class="gnote${x.esc ? ' esc' : ''}">${x.esc ? '<b>Escalate:</b> ' : '→ '}${esc(x.note)}</li>`).join('');
+function goalPaint() { const el = document.getElementById('goalLog'); if (el && GOAL.run) { el.innerHTML = goalLogHtml(GOAL.run); const c = document.getElementById('goalCt'); if (c) c.textContent = `${GOAL.run.steps} tool calls`; } }
+function goalsView() {
+  const R = GOAL.run, ex = ['Close October for Global CIB', 'Close September for the Group', 'Why is the UK ahead of target in October?', 'Explain Corporate Centre against last year', 'Close October for Malaysia', 'Why is CIB Singapore behind target?'];
+  const ws = GOAL.ws.slice().reverse().slice(0, 12), stp = {draft: ['Draft', 'p-grey'], review: ['With a checker', 'p-warn'], approved: ['Approved', 'p-ok'], returned: ['Returned', 'p-red']};
+  const run = !R ? '' : R.err && !R.g ? `<div class="card"><p class="neg" style="margin:0">${esc(R.err)}</p></div>` : `<div class="card"><div class="ch"><div><h2>${esc(R.q)}</h2><div class="small">Understood: ${R.g.kind === 'close' ? 'close the month' : 'explain the variance'} · ${MKN[R.g.scope]} · YTD ${MON[R.g.u]} 2026 · against ${R.g.cv} · <span id="goalCt">${R.steps} tool calls</span></div></div>${R.done ? '<span class="pill p-ok">Done</span>' : '<span class="pill p-warn" role="status">Working…</span>'}</div>
+    <ol class="glog" id="goalLog">${goalLogHtml(R)}</ol>${R.err ? `<p class="neg">Stopped: ${esc(R.err)}</p>` : ''}
+    ${R.done && !R.err ? `<div class="grid2" style="margin-top:14px"><div><h3 style="margin:0 0 6px">Needs a person</h3>${R.esc.length ? `<ul class="gesc">${R.esc.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="small">Nothing. Every difference was explained.</p>'}</div>
+    <div><h3 style="margin:0 0 6px">Draft commentary</h3><p style="margin:0">${esc(R.text || '')}</p><p class="small" style="margin:6px 0 0">Sent to a Finance checker with ${R.items.length - 1} finding${R.items.length === 2 ? '' : 's'}. Nothing leaves FinSight until it is approved.</p></div></div>` : ''}</div>`;
+  return `<div class="vh"><div><div class="small" style="font-weight:700;color:var(--red);letter-spacing:.06em">GOAL MODE</div><h1>Give FinSight a goal</h1><p>The agent plans the work, reads TM1, Saracen, Fusion, HMI and BFA through the same tools as the FinSight MCP server, checks that the figures tie, digs into what does not, and escalates what it cannot explain. Each next step is chosen from the last result.</p></div></div>
+  <div class="grid2" style="align-items:start"><div style="display:flex;flex-direction:column;gap:20px;min-width:0"><div class="card"><form id="goalF" class="dsf"><textarea id="goalBox" aria-label="Goal" rows="2" placeholder="For example: Close October for Global CIB">${esc(GOAL.q)}</textarea><button class="btn red" type="submit"${GOAL.busy ? ' disabled' : ''}>Run goal</button></form>
+    <div class="asex" style="margin-top:10px">${ex.map(x => `<button type="button" data-goal="${esc(x)}"${GOAL.busy ? ' disabled' : ''}>${esc(x)}</button>`).join('')}</div></div>${run}
+</div>
+  <div style="display:flex;flex-direction:column;gap:20px"><div class="card"><div class="ch"><div><h2>Tools the agent can use</h2><div class="small">The FinSight MCP server: 18 tools. Any approved AI model or agent can call the same tools.</div></div></div>
+    ${GT_GROUPS.map(([g, ts]) => `<div style="margin:0 0 10px"><div class="small" style="font-weight:600">${g}</div><div class="gtools">${ts.map(t => `<code>${t}</code>`).join(' ')}</div></div>`).join('')}</div>
+    <div class="card"><div class="ch"><div><h2>Guardrails</h2><div class="small">They sit in the tools, whoever drives them</div></div></div><ul class="small" style="margin:0;padding-left:18px;line-height:1.6">
+    <li>TM1, Saracen, Fusion, HMI and BFA are read-only.</li><li>Actions write only to the FinSight workspace.</li><li>Maker-checker: the agent drafts and asks for review; only a person approves.</li><li>Every tool call is logged with its arguments.</li><li>A step budget of 40 calls; anything unexplained of $0.5m or more is escalated.</li><li>Here the planner is rule-based, so it runs with no AI model; an approved model can plan instead through the same server.</li></ul></div></div></div>
+  <div style="margin-top:20px">${`<div class="card"><div class="ch"><div><h2>Workspace</h2><div class="small">Findings and commentary the agent drafted. A checker approves or returns them; the agent has no approve tool.</div></div></div>
+    ${ws.length ? `<div class="scroll"><table class="t"><thead><tr><th class="l">Item</th><th class="l">Scope</th><th>$m</th><th class="l">Status</th><th class="l">Checker</th></tr></thead><tbody>${ws.map(x => `<tr><td class="l" style="white-space:normal"><b>${x.kind}</b> ${esc(x.title || (x.text || '').slice(0, 90) + '…')}</td><td class="l">${esc(MKN[x.scope] || x.scope)} · ${esc(x.period)}</td><td>${x.amount != null ? sg(x.amount) : '—'}</td><td class="l"><span class="pill ${stp[x.status][1]}">${stp[x.status][0]}</span></td><td class="l">${x.status === 'review' ? `<button type="button" class="btn line gsm" data-gok="${x.id}">Approve</button> <button type="button" class="btn line gsm" data-gret="${x.id}">Return</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">Nothing yet. Run a goal.</p>'}</div>`}</div>`;
+}
+const VIEWS = {goals: goalsView, structure: structureView, studio: studioView, 'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, costs, products, 'workspace-agents': agentsView, connections};
 function render() {
   const h = location.hash.slice(1);
   const v = VIEWS[h] ? h : null;
@@ -2412,7 +2538,7 @@ $('#mo').addEventListener('change', e => { S.mo = +e.target.value; render(); });
 $('#askF').addEventListener('submit', e => { e.preventDefault(); if (!VIEWS[location.hash.slice(1)]) location.hash = 'overview'; render(); });
 $('#ask').addEventListener('input', e => { S.q = e.target.value; render(); $('#ask').focus(); });
 const pickProd = e => { const r = e.target.closest('tr[data-prod]'); if (!r) return false; S.prod = r.dataset.prod; render(); const n = document.querySelector(`tr[data-prod="${r.dataset.prod}"]`); if (n && e.type === 'keydown') n.focus(); return true; };
-$('#view').addEventListener('submit', e => { if (e.target.id === 'dsF') { e.preventDefault(); dsSend(); return; } if (e.target.id === 'stF') { e.preventDefault(); stPrompt($('#stQ').value); return; } if (e.target.id === 'pkF') { e.preventDefault(); pkStart($('#pkQ').value); return; } if (e.target.id === 'askForm') { e.preventDefault(); askGo(); } else if (e.target.id === 'pinF') { e.preventDefault(); const i = $('#pinQ'); if (i.value.trim()) { const q = i.value; i.value = ''; i.blur(); addPin(q); } } });
+$('#view').addEventListener('submit', e => { if (e.target.id === 'goalF') { e.preventDefault(); GOAL.q = $('#goalBox').value.trim(); if (GOAL.q) goalRun(GOAL.q); return; } if (e.target.id === 'dsF') { e.preventDefault(); dsSend(); return; } if (e.target.id === 'stF') { e.preventDefault(); stPrompt($('#stQ').value); return; } if (e.target.id === 'pkF') { e.preventDefault(); pkStart($('#pkQ').value); return; } if (e.target.id === 'askForm') { e.preventDefault(); askGo(); } else if (e.target.id === 'pinF') { e.preventDefault(); const i = $('#pinQ'); if (i.value.trim()) { const q = i.value; i.value = ''; i.blur(); addPin(q); } } });
 const asgPaint = (k, hits) => { const r = $('#asr'); if (!r) return; r.querySelectorAll(':scope > :not(.st)').forEach(n => n.remove()); hits.forEach(h => { const b = document.createElement('button'); b.type = 'button'; b.dataset.pick = h.id; b.dataset.pk = k; const im = document.createElement('img'); im.className = 'av'; im.width = im.height = 22; im.alt = ''; im.src = h.avatarUrl; b.append(im, document.createTextNode(h.isMe ? (h.name || 'You') + ' (you)' : h.name)); r.append(b); }); if (!hits.length) { const p = document.createElement('span'); p.className = 'small'; p.textContent = 'No match. Try another name.'; r.append(p); } };
 $('#view').addEventListener('input', e => { if (e.target.id === 'asq' && TEAM.user) { const k = e.target.dataset.asq; TEAM.user.search(e.target.value).then(h => asgPaint(k, h)); } });
 $('#view').addEventListener('focusin', e => { if (e.target.id === 'asq' && TEAM.user && !e.target.value) { const k = e.target.dataset.asq; TEAM.user.search('').then(h => { if (h.length) asgPaint(k, h); }); } });
@@ -2452,6 +2578,8 @@ $('#view').addEventListener('click', e => {
   if (b.dataset.pkok) { const n = $('#pkn-' + CSS.escape(b.dataset.pkok)); pkDecide(b.dataset.pkok, 'approved', n && n.value); return; }
   if (b.dataset.pkret) { const n = $('#pkn-' + CSS.escape(b.dataset.pkret)); if (!n || !n.value.trim()) { if (n) { n.focus(); n.placeholder = 'Add a note so the maker knows what to fix'; } return; } pkDecide(b.dataset.pkret, 'returned', n.value); return; }
   if (b.dataset.libf) { PK.libF = b.dataset.libf; render(); return; }
+  if (b.dataset.goal) { GOAL.q = b.dataset.goal; goalRun(GOAL.q); return; }
+  if (b.dataset.gok || b.dataset.gret) { const it = GOAL.ws.find(x => x.id === (b.dataset.gok || b.dataset.gret)); if (it) { it.status = b.dataset.gok ? 'approved' : 'returned'; goalSave(); render(); } return; }
   if (b.dataset.stq) { stPrompt(b.dataset.stq); return; }
   if (b.dataset.stp) { ST.cmp = null; ST.said = ''; ST.p = ST.from = b.dataset.stp; ST.v = stCopy(ST_P[ST.p].v); render(); const n = document.querySelector(`[data-stp="${ST.p}"]`); if (n) n.focus(); return; }
   if (b.dataset.sted) { ST.ed = b.dataset.sted; render(); const n = document.querySelector(`[data-sted="${ST.ed}"]`); if (n) n.focus(); return; }

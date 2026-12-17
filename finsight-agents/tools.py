@@ -1,7 +1,7 @@
 """Read-only tools and checks for the Saracen and Fusion agents.
 
 Every function here only reads data. Each returns plain JSON-able dicts, so the same
-functions serve as Claude tools (agents.py) and as the offline playbook (evaluate.py).
+functions serve as model tools (agents.py) and as the offline playbook (evaluate.py).
 """
 
 import csv

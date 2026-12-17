@@ -1,11 +1,11 @@
 """The five pilot agents for Saracen, Fusion, HMI and BFA.
 
-Each agent is Claude with a short brief and a narrow set of read-only tools from tools.py.
+Each agent is an AI model with a short brief and a narrow set of read-only tools from tools.py.
 It finishes by calling submit_findings, whose input is what gets scored and sent on.
 Routing a difference to a person (maker-checker) is a tool that asks for human approval
 before anything is recorded.
 
-    python3 agents.py reconciliation --dataset faulted          # Claude runs the agent
+    python3 agents.py reconciliation --dataset faulted          # the model runs the agent
     python3 agents.py cost_driver --dataset faulted --question "Why did UK opex move from Sep to Oct 2026?"
     python3 agents.py cost_anomaly --dataset faulted --offline  # no API call: run the checks directly
 
@@ -13,6 +13,7 @@ Needs:  pip install anthropic   and   ant auth login   # or set ANTHROPIC_API_KE
 """
 
 import argparse
+import os
 import json
 import sys
 
@@ -20,7 +21,7 @@ from collections import defaultdict
 
 import tools as T
 
-MODEL = "claude-opus-5-5"
+MODEL = os.environ.get("FINSIGHT_MODEL", "")  # the approved model ID, set by the deployment
 
 # ---------------------------------------------------------------------------
 # Tool definitions (JSON schema) -> implementations
@@ -142,7 +143,7 @@ person with route_to_checker. Then use product_pl to name the products furthest 
 
 
 # ---------------------------------------------------------------------------
-# Claude loop (manual, so routing to a person can wait for approval)
+# Model loop (manual, so routing to a person can wait for approval)
 # ---------------------------------------------------------------------------
 def approve(args, auto):
     print(f"\n[maker-checker] Route to a person: {args['market']} {args['period']} {args['reference']} "
@@ -158,6 +159,8 @@ def run_agent(name, dataset="faulted", question=None, auto_approve=None, verbose
 
     spec, d = AGENTS[name], T.Data(dataset)
     tools = [TOOLS[t]["def"] for t in spec["tools"]] + ([ROUTE] if spec["route"] else []) + [SUBMIT]
+    if not MODEL:
+        sys.exit("Set FINSIGHT_MODEL to the approved model ID, or use --offline.")
     client = anthropic.Anthropic()
     messages = [{"role": "user", "content": question or spec["task"]}]
     routed, submitted = [], None
@@ -193,7 +196,7 @@ def run_agent(name, dataset="faulted", question=None, auto_approve=None, verbose
                         print(f"  · {c.name}({json.dumps(c.input)})")
                     out = json.dumps(TOOLS[c.name]["fn"](d, c.input))
                 results.append({"type": "tool_result", "tool_use_id": c.id, "content": out})
-            except Exception as e:  # a failed tool goes back to Claude as an error, not a crash
+            except Exception as e:  # a failed tool goes back to the model as an error, not a crash
                 results.append({"type": "tool_result", "tool_use_id": c.id, "content": f"Error: {e}", "is_error": True})
         messages.append({"role": "user", "content": results})
         if submitted:
@@ -258,7 +261,7 @@ def main():
     ap.add_argument("agent", choices=AGENTS)
     ap.add_argument("--dataset", choices=["clean", "faulted"], default="faulted")
     ap.add_argument("--question")
-    ap.add_argument("--offline", action="store_true", help="run the checks without calling Claude")
+    ap.add_argument("--offline", action="store_true", help="run the checks without calling the model")
     ap.add_argument("--yes", action="store_true", help="approve every routing without asking (demo only)")
     a = ap.parse_args()
     out = run_offline(a.agent, a.dataset) if a.offline else run_agent(a.agent, a.dataset, a.question, True if a.yes else None)
