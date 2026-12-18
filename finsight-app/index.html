@@ -254,7 +254,7 @@ table.t td.l{text-align:left}
 
 .stf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 24px;margin-top:16px}
 .sl1{display:flex;flex-direction:column;gap:4px}.slh{display:flex;justify-content:space-between;gap:8px;font-size:14px}.slh output{font-weight:700;font-variant-numeric:tabular-nums}
-.sl1 input[type=range]{width:100%;min-height:32px;accent-color:var(--red)}
+.sl1 input[type=range]{width:100%;min-height:32px;accent-color:var(--ink)}
 .stdrv{display:flex;flex-direction:column;gap:10px}.sdr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px}.sdr b{text-align:right;font-variant-numeric:tabular-nums}
 .sbar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden}.sbar i{display:block;height:100%;border-radius:5px}
 .dsh,.dsr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(60px,1fr) 80px 64px 64px;gap:10px;align-items:center}
@@ -284,6 +284,17 @@ svg text{font-family:Inter,system-ui,sans-serif}
 @media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero h1{max-width:16ch}.shell{grid-template-columns:minmax(0,1fr)}.side{min-height:0;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}.side .sl,.side .srcst{display:none}.side.editing{flex-direction:column;flex-wrap:nowrap}.side.editing .sl{display:block}.side.editing .mfoot{flex-basis:auto}.mfoot{flex-basis:100%;padding-top:8px}.mfoot .sl{display:none}.wbody{grid-template-columns:minmax(0,1fr)}.wside{display:none}}
 @media(max-width:600px){.float{display:none}.find{grid-template-columns:minmax(0,1fr)}.find .acts{grid-row:auto;grid-column:1;justify-content:start}.bar{grid-template-columns:minmax(0,110px) minmax(0,1fr) 60px}}
 @media(prefers-reduced-motion:no-preference){.fade{animation:fade .5s ease both}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+/* Calm pass: quieter tags, menu, headings and ask boxes */
+.chip{font-weight:600;font-size:11.5px;padding:1px 7px}
+.c-tm1,.c-hmi,.c-bfa,.c-sar,.c-fus{background:transparent;color:var(--sub);box-shadow:inset 0 0 0 1px var(--line)}
+.kpi.hot .chip,.tile.hot .chip,.dark .chip{color:#cfcfcf;box-shadow:inset 0 0 0 1px #555}
+.side .sl span{display:none}.side a{min-height:38px}.side .sl{padding-top:14px}
+.mbtn{min-height:32px;border:0;background:none;color:var(--sub);font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:0 4px}.mbtn:hover{color:var(--ink)}
+.vh h1{font-size:clamp(24px,2.4vw,30px);max-width:44ch;line-height:1.15}.vh p{font-size:15px;max-width:50em}
+.scx{padding:10px 14px}.scl{font-size:13.5px;color:var(--sub);font-weight:600}.scx .scm .small{display:none}.scx .scm:not(:has(.lnkb)){display:none}
+.scex{margin-top:6px;gap:2px 16px}.scex button{border:0;background:none;min-height:32px;padding:0;font-size:13px;color:var(--sub);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.scex button:hover{color:var(--ink);border:0}
+.calm-d>summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;color:var(--sub)}.calm-d[open]>summary{margin-bottom:10px}
+.asex button{background:var(--soft);border-color:transparent;font-size:13.5px;min-height:38px}
 </style>
 </head>
 <body>
@@ -539,7 +550,7 @@ function landing() {
 function chip(src) { return CHIP[src] || ''; }
 function findingRow(x) {
   const k = fkey(x), d = S.dec[k];
-  const st = x.action === 'explained' ? '<span class="pill p-ok">Explained</span>' : d === 'approved' ? '<span class="pill p-dark">Signed off</span>' : d === 'returned' ? '<span class="pill p-grey">Returned to agent</span>' : x.action === 'routed_to_checker' ? '<span class="pill p-red">Awaiting checker</span>' : '<span class="pill p-warn">For review</span>';
+  const st = x.action === 'explained' ? '<span class="pill p-ok">Explained</span>' : d === 'approved' ? '<span class="pill p-dark">Signed off</span>' : d === 'returned' ? '<span class="pill p-grey">Returned to agent</span>' : x.action === 'routed_to_checker' ? '<span class="pill p-red">Awaiting checker</span>' : '';
   const acts = x.action === 'explained' || d ? (d ? `<button data-undo="${esc(k)}">Undo</button>` : '') : `<button class="ok" data-ok="${esc(k)}">Sign off</button><button data-ret="${esc(k)}">Return</button>`;
   return `<div class="find"><div class="h">${chipFor(x)}<span>${esc(TYPEN[x.type] || x.type)}</span><span class="small">${esc(x.market)} · ${esc(x.period.slice(0, 7))} · ${esc(x.reference)}</span>${st}</div><p>${esc(x.explanation)}${x.amount_usd_m ? ` · ${esc(sg(x.amount_usd_m))}m` : ''} <span class="small">· ${AGN[x.agent]} agent</span></p><div class="acts">${acts}</div>${x.action === 'explained' ? '' : findingTeam(x, k)}</div>`;
 }
@@ -550,10 +561,10 @@ function overview() {
   const u = S.mo, rev = tg('rev','Actual',u), opx = tg('opex','Actual',u), pbt = tg('pbt','Actual',u), pT = tg('pbt','Target',u), rT = tg('rev','Target',u), oT = tg('opex','Target',u);
   const fs = filt(allFindings().filter(x => BIZ_AG.includes(x.agent) && inScope(x))), open = fs.filter(needsAction);
   const k = (l, v, t, hot) => `<div class="kpi${hot ? ' hot' : ''}"><div class="l">${l}</div><div class="v">$${f0(v)}m</div><div class="d">${sg(v - t)}m vs target</div></div>`;
-  return `<div class="vh"><div><h1>${MKN[S.mk]} PBT $${f0(pbt)}m YTD ${MON[u]}, ${pbt >= pT ? sg(pbt - pT) + 'm ahead of' : sg(pbt - pT) + 'm behind'} target</h1><p>Management view from TM1, with costs checked against Fusion and products against HMI and BFA by the pilot agents. ${open.length} finding${open.length === 1 ? '' : 's'} need a person.</p></div><a class="btn line" href="#products">Open product reporting</a></div>
+  return `<div class="vh"><div><h1>${MKN[S.mk]} PBT $${f0(pbt)}m YTD ${MON[u]}, ${pbt >= pT ? sg(pbt - pT) + 'm ahead of' : sg(pbt - pT) + 'm behind'} target</h1><p>TM1 management view. Costs are checked against Fusion, products against HMI and BFA.</p></div><a class="btn line" href="#products">Open product reporting</a></div>
   <div class="kpis">${k('Profit before tax', pbt, pT, 1)}${k('Revenue', rev, rT)}${k('Operating expenses', opx, oT)}<div class="kpi"><div class="l">Agent findings in scope</div><div class="v">${fs.length}</div><div class="d">${open.length} awaiting sign-off</div></div></div>
   <div class="grid2"><div class="card"><div class="ch"><div><h2>Monthly PBT against target</h2><div class="small">$m, ${MKN[S.mk]}, TM1</div></div><span class="small"><b style="color:var(--ink)">■</b> Actual &nbsp;<b style="color:var(--red)">—</b> Target</span></div><svg id="ch" width="100%" height="220" role="img" aria-label="Monthly profit before tax, actual bars and target line"></svg></div>
-  <div class="card"><div class="ch"><div><h2>Needs a person</h2><div class="small">Maker-checker queue from the cost and product agents</div></div></div>${findingList(open.slice(0, 6), 'Nothing waiting. Every finding in scope is explained or signed off.')}</div></div>`;
+  <div class="card"><div class="ch"><div><h2>Needs a person</h2><div class="small">Maker-checker queue from the cost and product agents</div></div></div>${findingList(S.ovAll ? open : open.slice(0, 3), 'Nothing waiting. Every finding in scope is explained or signed off.')}${open.length > 3 ? `<button type="button" class="lnkb" style="margin:8px 0 0" data-ovall="1">${S.ovAll ? 'Show fewer' : `Show all ${open.length}`}</button>` : ''}</div></div>`;
 }
 function drawChart() {
   const svg = $('#ch'); if (!svg) return;
@@ -779,8 +790,8 @@ function ifrsView() {
   ${supCard('is', IS_SUP, S.isup, x => x.f(m, u), `Notes to the primary statements · ${entName()} · ${MON[u]} 2026 · each schedule ties back to the statements`)}
   <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>IFRS to FINREP${qref ? ' · ' + QN[qref] : ''}</h2><div class="small">Latest quarter end up to the selected month · ${entName()}</div></div></div>${bridge}</div>
   <div class="card"><div class="ch"><div><h2>Statement checks</h2><div class="small">${chk.length - bad.length} of ${chk.length} pass · ${entName()}, ${MON[u]}</div></div></div>
-  <div class="scroll"><table class="t"><thead><tr><th>Check</th><th>Entity</th><th>Diff</th><th>Result</th></tr></thead><tbody>${shown.map(x => `<tr class="${x.status !== 'pass' ? 'flag' : ''}"><td class="l" style="white-space:normal">${esc(x.rule)} <span class="small">${esc(x.statement)}</span></td><td>${esc(x.market)}</td><td>${Math.abs(x.difference_usd_m) < .05 ? '0.0' : sg(x.difference_usd_m)}</td><td>${x.status === 'pass' ? '<span class="pill p-ok">Pass</span>' : '<span class="pill p-red">Break</span>'}</td></tr>`).join('')}</tbody></table></div>
-  ${entOnly().length > 1 ? `<p class="small" style="margin:10px 0 0">Passing checks shown for ${esc(entName(entOnly()[0]))}; breaks shown for every entity.</p>` : ''}</div></div>
+  <div class="scroll"><table class="t"><thead><tr><th>Check</th><th>Entity</th><th>Diff</th><th>Result</th></tr></thead><tbody>${shown.filter(x => S.allChk || x.status !== 'pass').map(x => `<tr class="${x.status !== 'pass' ? 'flag' : ''}"><td class="l" style="white-space:normal">${esc(x.rule)} <span class="small">${esc(x.statement)}</span></td><td>${esc(x.market)}</td><td>${Math.abs(x.difference_usd_m) < .05 ? '0.0' : sg(x.difference_usd_m)}</td><td>${x.status === 'pass' ? '<span class="pill p-ok">Pass</span>' : '<span class="pill p-red">Break</span>'}</td></tr>`).join('') || '<tr><td colspan="4" class="l small">No breaks. Every check passes.</td></tr>'}</tbody></table></div>
+  ${shown.filter(x => x.status === 'pass').length ? `<button type="button" class="lnkb" style="margin:8px 0 0" data-allchk="1">${S.allChk ? 'Hide passing checks' : `Show ${shown.filter(x => x.status === 'pass').length} passing check${shown.filter(x => x.status === 'pass').length === 1 ? '' : 's'}`}</button>` : ''}${S.allChk && entOnly().length > 1 ? `<p class="small" style="margin:10px 0 0">Passing checks shown for ${esc(entName(entOnly()[0]))}; breaks for every entity.</p>` : ''}</div></div>
   <div class="card"><div class="ch"><div><h2>Statement breaks found by the Reconciliation agent</h2><div class="small">All months · each break goes to a person</div></div></div>${findingList(fs, 'No statement breaks found.')}</div>`;
 }
 
@@ -877,8 +888,8 @@ function finrep() {
   <p class="small" style="margin:10px 0 0">Codes in bold are confirmed from public EBA sources; codes marked ? are to confirm against the current EBA taxonomy with Regulatory Reporting.${ft[0] === 'F 02.00' ? ' Profit or loss is year to date, so quarters are not compared.' : ''}</p></div>
   ${supCard('fr', FR_SUP, S.fsup, x => x.f(entM(), S.fq), `Supporting FINREP templates · ${entName()} · ${QN[S.fq]} 2026 · each ties back to the core templates`)}
   <div class="grid2"><div class="card"><div class="ch"><div><h2>Validation rules</h2><div class="small">${chk.length - bad.length} of ${chk.length} pass · ${entName()}, ${QN[S.fq]}</div></div></div>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${byT.map(([k, n, c, b]) => `<button class="pill ${b ? 'p-red' : 'p-ok'}" data-ft="${k}" style="border:0;min-height:32px">${n} · ${b ? b + ' break' + (b > 1 ? 's' : '') : c + ' pass'}</button>`).join('')}</div>
-  <div class="scroll"><table class="t"><thead><tr><th>Rule</th><th>Entity</th><th>Diff</th><th>Result</th></tr></thead><tbody>${chk.filter(x => ft[2].includes(x.template) || x.status !== 'pass').map(x => `<tr class="${x.status !== 'pass' ? 'flag' : ''}"><td>${esc(x.rule)} <span class="small">${esc(x.template)}</span></td><td>${esc(x.market)}</td><td>${Math.abs(x.difference_usd_m) < .05 ? '0.0' : sg(x.difference_usd_m)}</td><td>${x.status === 'pass' ? '<span class="pill p-ok">Pass</span>' : '<span class="pill p-red">Break</span>'}</td></tr>`).join('')}</tbody></table></div></div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${byT.filter(z => z[3]).map(([k, n, c, b]) => `<button class="pill ${b ? 'p-red' : 'p-ok'}" data-ft="${k}" style="border:0;min-height:32px">${n} · ${b ? b + ' break' + (b > 1 ? 's' : '') : c + ' pass'}</button>`).join('')}</div>
+  <div class="scroll"><table class="t"><thead><tr><th>Rule</th><th>Entity</th><th>Diff</th><th>Result</th></tr></thead><tbody>${chk.filter(x => x.status !== 'pass' || (S.allChk && ft[2].includes(x.template))).map(x => `<tr class="${x.status !== 'pass' ? 'flag' : ''}"><td>${esc(x.rule)} <span class="small">${esc(x.template)}</span></td><td>${esc(x.market)}</td><td>${Math.abs(x.difference_usd_m) < .05 ? '0.0' : sg(x.difference_usd_m)}</td><td>${x.status === 'pass' ? '<span class="pill p-ok">Pass</span>' : '<span class="pill p-red">Break</span>'}</td></tr>`).join('') || '<tr><td colspan="4" class="l small">No breaks. Every check passes.</td></tr>'}</tbody></table></div>${chk.filter(x => x.status === 'pass' && ft[2].includes(x.template)).length ? `<button type="button" class="lnkb" style="margin:8px 0 0" data-allchk="1">${S.allChk ? 'Hide passing checks' : `Show ${chk.filter(x => x.status === 'pass' && ft[2].includes(x.template)).length} passing check${chk.filter(x => x.status === 'pass' && ft[2].includes(x.template)).length === 1 ? '' : 's'}`}</button>` : ''}</div>
   <div class="card"><div class="ch"><div><h2>FINREP agent findings</h2><div class="small">All quarters · breaks go to a person</div></div></div>${findingList(fs, 'No breaks found.')}</div></div>`;
 }
 
@@ -1087,7 +1098,8 @@ function micaView() {
   <button type="button" class="btn line" data-mcall="1">Expand all</button><button type="button" class="btn line" data-mcall="0">Collapse all</button>
   <button type="button" class="btn line" data-mcdl="1">Download the mapping</button></div>
   ${MC.msg ? `<p class="small" role="status" style="margin:0">${esc(MC.msg)}</p>` : ''}
-  <div class="mcchk">${chk.map(([ok, h, d]) => `<div class="mcc"><span class="pill ${ok ? 'p-ok' : 'p-warn'}">${ok ? 'Pass' : 'Check'}</span><div><b>${esc(h)}</b><div class="small">${esc(d)}</div></div></div>`).join('')}</div>
+  ${(() => { const cc = xs => `<div class="mcchk">${xs.map(([ok, h, d]) => `<div class="mcc"><span class="pill ${ok ? 'p-ok' : 'p-warn'}">${ok ? 'Pass' : 'Check'}</span><div><b>${esc(h)}</b><div class="small">${esc(d)}</div></div></div>`).join('')}</div>`, bad = chk.filter(c => !c[0]), ok = chk.filter(c => c[0]);
+    return `${bad.length ? cc(bad) : ''}<details class="calm-d"><summary><span class="pill p-ok">Pass</span> ${bad.length ? `${ok.length} other checks pass` : `All ${chk.length} checks pass`}</summary>${cc(ok)}</details>`; })()}
   <div class="card"><div class="ch"><div><h2>${esc(M.name)}</h2><div class="small">${M.derived ? 'No EDGES rows in the file, so parents were read from the code pattern. ' : ''}${pilot ? `$m · ${MKN[S.mk]} · YTD ${MON[u]} 2026. ` : ''}${rows.length > 800 ? 'Showing the first 800 rows; search to narrow. ' : ''}</div></div></div>
   <div class="scroll"><table class="t mct"><thead><tr><th>Code</th><th>Name</th><th>Type</th><th>MR line</th><th>MVOI line</th><th>IFRS line</th>${pilot ? '<th>YTD Actual</th><th>vs Target</th>' : ''}</tr></thead><tbody>${rows.map(([e, d]) => { const mr = micaMR(e), ifr = micaIFRS(e), a = pilot ? micaVal(M, e.c, 'Actual', u, m) : 0, c = pilot ? micaVal(M, e.c, 'Target', u, m) : 0, open = MC.q || MC.open.has(e.c);
     return `<tr class="${d === 0 ? 'tot' : ''}"><td class="l" style="padding-left:${8 + d * 18}px;white-space:nowrap">${e.kids.length ? `<button type="button" class="mctg" data-mct="${esc(e.c)}" aria-expanded="${!!open}" aria-label="${open ? 'Collapse' : 'Expand'} ${esc(e.c)}">${open ? '▾' : '▸'}</button>` : '<span class="mctg"></span>'}<code>${esc(e.c)}</code></td><td class="l" style="white-space:normal;min-width:min(220px,44vw)">${esc(micaDesc(e) || '—')}${e.par.length > 1 ? ' <span class="pill p-warn">' + e.par.length + ' parents</span>' : ''}</td><td>${esc(e.t)}</td><td class="l small">${mr ? esc(mr) : e.t === 'N' ? '<span class="neg">none</span>' : ''}</td><td class="l small" style="white-space:normal">${mr ? esc(mvPath(mr)) : ''}</td><td class="l small">${ifr ? esc((D.ifrsNames[ifr] || ifr)) : ''}</td>${pilot ? `<td>${f1(a)}</td>${cell(a - c)}` : ''}</tr>`; }).join('') || `<tr><td colspan="8">No element matches "${esc(MC.q)}".</td></tr>`}</tbody></table></div></div>
@@ -1912,7 +1924,7 @@ function stTables(R, compact) {
   const prod = `<table class="t"><thead><tr><th>Product · ${[...new Set(Object.values(R.mk).map(x => x.src))].join(' and ')}</th><th>Base PBT</th><th>Stressed</th><th>Impact</th></tr></thead><tbody>${pr.map(([p, o]) => `<tr><td class="l">${esc(D.productNames[p][0])}</td><td>${f1(o[0])}</td><td>${f1(o[1])}</td><td${neg(o[1] - o[0])}>${sg(o[1] - o[0])}</td></tr>`).join('')}</tbody></table>`;
   return {drv, lines, mkt, prod};
 }
-const ST_TAG = {P: ['Published', 'p-dark'], D: ['Derived', 'p-grey'], X: ['Proxy', 'p-warn'], G: ['Gap', 'p-grey'], U: ['Your input', 'p-red'], F: ['From file', 'p-ok']};
+const ST_TAG = {P: ['Published', 'p-grey'], D: ['Derived', 'p-grey'], X: ['Proxy', 'p-grey'], G: ['Gap', 'p-grey'], U: ['Your input', 'p-red'], F: ['From file', 'p-ok']};
 function stProv() {
   const P = ST_P[ST.p] || ST_P[ST.from], cell = (m, k) => { const val = ST.v[m][k], pv = P && P.v[m] ? P.v[m][k] : undefined, note = P && P.t && P.t[m] && P.t[m][k];
     const tag = !P || val !== pv ? 'U' : ST.from === 'file' ? 'F' : note ? note[0] : val ? 'P' : '';
@@ -2260,7 +2272,7 @@ function libraryView() {
 }
 const AG_REG = [['Planner', 'Understands requests and picks the template', 'TM1', 'FinSight product owner', 'R1', 'Live'], ['Context', 'Maps TM1, Saracen, Fusion, HMI and BFA codes to finance terms', 'All', 'MR data lead', 'R1', 'Live'], ['Ingestion', 'Reads DBRW templates into the library', 'TM1', 'MR template owner', 'R1', 'Live'], ['Execution', 'Runs templates against TM1 and the other sources', 'TM1', 'IWPB MR lead', 'R1', 'Live'], ['Control', 'Checks, certifies and releases; tighter access to journal and supplier detail', 'All', 'MR controls lead', 'R1', 'Live'], ['Commentary', 'Drafts drivers and headlines', 'TM1', 'IWPB FP&A lead', 'R1', 'In review'], ['Narrative', 'Answers follow-up questions (Ask FinSight)', 'All', 'FP&A insights lead', 'R1–5', 'Live'], ['Reconciliation', 'Ties TM1 to Saracen IFRS and checks the IFRS statements', 'Saracen', 'External reporting lead', 'R6', 'Pilot'], ['FINREP', 'Validates FINREP returns and drafts commentary', 'Saracen', 'Regulatory reporting lead', 'R6', 'Pilot'], ['Cost driver', 'Explains cost moves down to journal', 'Fusion', 'Cost controller', 'R4', 'Pilot'], ['Cost anomaly', 'Flags duplicate, miscoded and unreversed journals', 'Fusion', 'Cost controller', 'R4', 'Pilot'], ['Product', 'Ties HMI and BFA product P&L to TM1', 'HMI+BFA', 'Product finance lead', 'R5', 'Pilot'], ['Stress', 'Runs what-if scenarios across TM1, FINREP and product P&L', 'All', 'Stress testing lead', 'R7', 'Pilot']];
 function agentRegister() {
-  return `<div class="card"><div class="ch"><div><h2>Agent register · ${AG_REG.length} agents, one owner each</h2><div class="small">The agentic workspace: Planner to Commentary produce packs; the pilot agents check Saracen, Fusion, HMI and BFA</div></div></div><div class="scroll"><table class="t"><thead><tr><th>Agent</th><th style="text-align:left">What it does</th><th style="text-align:left">Source</th><th style="text-align:left">Owner</th><th>Release</th><th>Status</th></tr></thead><tbody>${AG_REG.map(([n, d, s, o, r, st]) => `<tr><td class="l"><b>${n}</b></td><td class="l" style="white-space:normal;min-width:220px">${d}</td><td class="l">${s === 'All' ? '<span class="chip p-grey">All</span>' : s === 'HMI+BFA' ? CHIP.HMI + ' ' + CHIP.BFA : CHIP[s]}</td><td class="l">${o}</td><td>${r}</td><td><span class="pill ${st === 'Live' ? 'p-dark' : st === 'Pilot' ? 'p-red' : 'p-warn'}">${st}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+  return `<div class="card"><div class="ch"><div><h2>Agent register · ${AG_REG.length} agents, one owner each</h2><div class="small">The agentic workspace: Planner to Commentary produce packs; the pilot agents check Saracen, Fusion, HMI and BFA</div></div></div><div class="scroll"><table class="t"><thead><tr><th>Agent</th><th style="text-align:left">What it does</th><th style="text-align:left">Source</th><th style="text-align:left">Owner</th><th>Release</th><th>Status</th></tr></thead><tbody>${AG_REG.map(([n, d, s, o, r, st]) => `<tr><td class="l"><b>${n}</b></td><td class="l" style="white-space:normal;min-width:220px">${d}</td><td class="l">${s === 'All' ? '<span class="chip p-grey">All</span>' : s === 'HMI+BFA' ? CHIP.HMI + ' ' + CHIP.BFA : CHIP[s]}</td><td class="l">${o}</td><td>${r}</td><td><span class="pill ${st === 'Live' ? 'p-ok' : 'p-grey'}">${st}</span></td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
 // ---------- Stress results on the dashboard ----------
@@ -2852,7 +2864,7 @@ const LN_RE = /lineage|ifrs (to|vs|versus|against) finrep|finrep (to|vs|versus|a
 
 function structureView() {
   const O = D.org, u = S.mo, I = k => supIfrs(entM(k));
-  const live = b => b === 'ent' ? '<span class="pill p-warn">Entity data live · TM1 in Release 2</span>' : b ? '<span class="pill p-ok">Live in the pilot</span>' : '<span class="pill p-grey">Release 2</span>';
+  const live = b => b === 'ent' ? '<span class="pill p-warn">Entity data live · TM1 in Release 2</span>' : b ? '' : '<span class="pill p-grey">Release 2</span>';
   const node = (lbl, sub, kids, b) => `<li><div class="tn"><b>${lbl}</b>${sub ? ` <span class="small">${sub}</span>` : ''}${b == null ? '' : ' ' + live(b)}</div>${kids ? `<ul>${kids.join('')}</ul>` : ''}</li>`;
   const pb = ks => tg('pbt', 'Actual', u, ks), segN = (g, ks) => `${esc(g.full)} · PBT ${f1(pb(ks))}`;
   const mgmt = node('Group', `management view · PBT ${f1(pb(D.markets))} = sum of the five segments`, O.businesses.map(b => node(esc(b.n), segN(b, b.m), [...(b.m.length > 1 || b.id === 'CIB' ? b.m.map(k => node(SUBN(k), 'PBT ' + f1(pb([k])))) : []), ...(b.id === 'CIB' ? [node('United States', '', null, false)] : []), ...(b.id === 'IWPB' ? [node('Other international markets', '', null, false)] : [])], true)));
@@ -3114,7 +3126,9 @@ $('#view').addEventListener('click', e => {
   else if (b.dataset.mct) { const c = b.dataset.mct; MC.open.has(c) ? MC.open.delete(c) : MC.open.add(c); render(); const n = document.querySelector(`[data-mct="${CSS.escape(c)}"]`); if (n) n.focus(); return; }
   else if (b.dataset.mcall) { const M = MC.src === 'file' && MC.file ? MC.file : micaPilot(); MC.open = new Set(b.dataset.mcall === '1' ? [...M.els.values()].filter(e => e.kids.length).map(e => e.c) : M.roots); }
   else if (b.dataset.mcdl) { micaDownload(); return; }
-  else if (b.dataset.dsdl) { dsDownload(b.dataset.dsdl); return; }
+  else if (b.dataset.allchk) { S.allChk = !S.allChk; render(); return; }
+    else if (b.dataset.ovall) { S.ovAll = !S.ovAll; render(); return; }
+    else if (b.dataset.dsdl) { dsDownload(b.dataset.dsdl); return; }
   else if (b.dataset.mvp) S.mvp = b.dataset.mvp;
   else if (b.dataset.mvc) S.mvc = b.dataset.mvc;
   else if (b.dataset.mvl) S.mvl = b.dataset.mvl;
