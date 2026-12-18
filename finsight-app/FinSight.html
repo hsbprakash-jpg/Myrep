@@ -299,6 +299,79 @@ svg text{font-family:Inter,system-ui,sans-serif}
 .src,.src.s2,.src.s3,.src.s4,.src.s5{border-top:3px solid var(--ink)}.src h3{font-size:22px}
 .dash .tile{font:inherit;text-align:left;cursor:pointer;width:100%}.dash .tile:focus-visible{outline:2px solid var(--red);outline-offset:2px}.tile .tent{font-size:12px;color:var(--sub);margin-top:2px}.tile.hot .tent{color:#cfcfcf}
 .dseg{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.dseg .seg{flex-wrap:wrap}.dsub button{font-size:13.5px}
+
+/* ===== Corporate theme: slate and navy, red kept for the mark and adverse figures ===== */
+:root{--ink:light-dark(#1c2633,#e8ecf1);--sub:light-dark(#5a6472,#a3adb9);--line:light-dark(#dfe3e8,#2c3440);--soft:light-dark(#f3f5f7,#1d242d);
+--app:light-dark(#f4f6f8,#0f141a);--panel:light-dark(#ffffff,#161c23);--bg:light-dark(#ffffff,#121820);--char:#16202b;--char2:#1e2a37;
+--navy:light-dark(#1f3a5f,#8fb0d8);--navysoft:light-dark(#eaf0f7,#1c2a3b);--redink:light-dark(#b42318,#ff7a6e);--redsoft:light-dark(#fdf0ee,#3a1a17);
+--good:light-dark(#1d6b45,#6fd3a2);--warn:light-dark(#8a5a00,#f2c063)}
+body{font-size:14.5px;line-height:1.5}
+h1,h2,h3,.vh h1,.kpi .v,.tile .tv,.logo{font-family:Inter,system-ui,sans-serif;letter-spacing:-.005em}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+/* shape: small radius, hairlines, no shadows */
+.card,.kpi,.tile,.mcc,.ag,.window,.float{border-radius:6px}
+.btn,.seg,.mbtn,.find .acts button,.asex button,.crumbs button,.pinf input,.scf input,.mcq,.abar input,.abar select,.asb,textarea,select,input{border-radius:5px}
+.card,.kpi,.tile{box-shadow:none}
+.card{padding:16px 18px}.card h2{font-size:16px;font-weight:600}.card .ch{margin-bottom:10px}
+/* page header */
+.vh h1{font-size:clamp(21px,2vw,24px);font-weight:600;line-height:1.25;max-width:60ch}
+.vh p{font-size:14px;margin-top:4px}
+.bc{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--sub);margin-bottom:6px}.bc span+span::before{content:"›";margin-right:6px;color:var(--line)}.bc span:last-child{color:var(--ink);font-weight:500}
+.ctx{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:12.5px;color:var(--sub)}.ctx b{font-weight:600;color:var(--ink)}
+/* buttons */
+.btn{min-height:38px;padding:0 14px;font-size:14px;font-weight:600}
+.btn.red{background:var(--navy);color:#fff}.btn.red:hover{background:light-dark(#16304f,#a7c3e6)}
+:root .btn.red{color:light-dark(#fff,#0f141a)}
+.btn.line{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.seg{background:var(--panel)}.seg button{min-height:34px;padding:0 12px;font-size:13.5px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--navy);color:light-dark(#fff,#0f141a)}
+.find .acts button{min-height:34px;font-size:13px}.find .acts button.ok{background:var(--navy);border-color:var(--navy);color:light-dark(#fff,#0f141a)}
+/* KPI and tiles: white with a thin navy rule instead of black blocks */
+.kpi,.tile{border-top:3px solid var(--line)}
+.kpi.hot,.tile.hot{background:var(--panel);color:var(--ink);border-color:var(--line);border-top-color:var(--navy)}
+.kpi.hot .l,.kpi.hot .d,.tile.hot .th,.tile.hot .td,.tile.hot .tent{color:var(--sub)}
+.tile.hot .spk polyline:last-of-type{stroke:var(--navy)}.tile.hot .spk circle{fill:var(--navy)}
+.kpi .l,.tile .th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.kpi .v{font-size:26px;font-weight:600}.tile .tv{font-size:26px;font-weight:600}.kpi .d,.tile .td{font-size:13px}
+.kpi.hot .chip,.tile.hot .chip{color:var(--sub);box-shadow:inset 0 0 0 1px var(--line)}
+/* tables */
+table.t{font-size:13.5px}
+table.t th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;background:light-dark(#f7f8fa,#1a212a);padding:8px 10px;border-bottom:1px solid var(--line);border-top:1px solid var(--line)}
+table.t td{padding:7px 10px;border-bottom:1px solid light-dark(#eceff2,#232b35)}
+table.t tr.tot td{font-weight:600;background:light-dark(#f3f5f7,#1d242d);border-top:1px solid var(--line)}
+table.t tr.flag td{background:light-dark(#fdf3f1,#2e1a18)}
+table.t tbody tr:hover td{background:light-dark(#f8fafc,#1a212a)}
+/* status: dot and word instead of filled badges */
+.pill{background:none!important;padding:0 2px;border-radius:0;font-weight:500;font-size:12.5px;align-items:center;gap:6px;color:var(--ink)}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sub);flex:none}
+.p-ok{color:var(--good)}.p-ok::before{background:var(--good)}
+.p-warn{color:var(--warn)}.p-warn::before{background:#d08a00}
+.p-red{color:var(--redink)}.p-red::before{background:var(--redink)}
+.p-grey{color:var(--sub)}.p-dark{color:var(--ink)}.p-dark::before{background:var(--ink)}
+button.pill{border:1px solid var(--line)!important;padding:0 10px;border-radius:5px;background:var(--panel)!important}
+.neg{color:var(--redink)}
+/* top bar and menu */
+.abar{background:var(--char);border-bottom:1px solid #0b1118;padding-block:8px}
+.abar input,.abar select{height:36px;background:#1f2b38;border-color:#2e3c4c;font-size:14px}
+.side{background:var(--panel)}
+.side a{min-height:34px;font-size:14px;color:light-dark(#3b4654,#b9c2cd);gap:10px;border-radius:4px}
+.side a:hover{background:var(--soft)}
+.side a.on{background:var(--navysoft);color:var(--navy);font-weight:600}
+.side .sl[data-sec] ~ a::after{display:none}
+.side .sl[data-sec] ~ a{margin-left:0}
+.side a.on{box-shadow:inset 3px 0 0 var(--navy)}
+.side .sl{font-size:11px;letter-spacing:.08em;color:var(--sub)}.side .sl[data-sec]{color:var(--sub)}.side .sl[data-sec]:hover{color:var(--ink)}
+.side a .ct{background:light-dark(#e4e8ee,#2c3440);color:var(--ink);font-weight:600}
+.nic{width:16px;height:16px;flex:none;opacity:.75}.side a.on .nic{opacity:1}
+/* section ask box */
+.scx{border-top:3px solid var(--line)}.scf input:focus{outline:2px solid var(--navy)}
+/* landing */
+.hero,.band.dark,footer{background:var(--char)}
+.kicker{color:#9fb6d3}.figs strong em{color:var(--navy)}.figs{border-top-color:var(--navy)}
+.flow div:nth-child(5){background:var(--navy)}
+.src,.src.s2,.src.s3,.src.s4,.src.s5{border-top-color:var(--navy)}
+.ag{background:var(--char)}
+.btn.ghost{border-color:#3a4a5c}.btn.ghost:hover{background:#1f2b38}
 </style>
 </head>
 <body>
@@ -873,10 +946,10 @@ function finrep() {
   const N = '#8c8c88', L = 'light-dark(#d9d9d5,#444)', I = 'var(--ink)', IB = 'var(--bg)';
   const A = r => g('F 01.01', r), TA = A('TOTAL ASSETS');
   const LN = 'Financial assets at amortised cost · Loans and advances', sec = A('Financial assets held for trading') + A('Non-trading financial assets mandatorily at fair value through profit or loss') + A('Financial assets at fair value through other comprehensive income') + A('Financial assets at amortised cost · Debt securities');
-  const assets = [['Loans and advances', A(LN), 'var(--red)', '#fff'], ['Securities', sec, I, IB],
+  const assets = [['Loans and advances', A(LN), 'var(--navy)', '#fff'], ['Securities', sec, I, IB],
     ['Cash and central banks', A('Cash, cash balances at central banks and other demand deposits'), N, '#fff'], ['Other assets', TA - sec - A(LN) - A('Cash, cash balances at central banks and other demand deposits'), L, I]];
   const dep = g('F 01.02', 'Financial liabilities measured at amortised cost · Deposits');
-  const le = [['Deposits', dep, 'var(--red)', '#fff'], ['Other liabilities', g('F 01.02', 'TOTAL LIABILITIES') - dep, L, I], ['Equity', g('F 01.03', 'TOTAL EQUITY'), I, IB]];
+  const le = [['Deposits', dep, 'var(--navy)', '#fff'], ['Other liabilities', g('F 01.02', 'TOTAL LIABILITIES') - dep, L, I], ['Equity', g('F 01.03', 'TOTAL EQUITY'), I, IB]];
   const st = ['Stage 1', 'Stage 2', 'Stage 3'].map(x => [x, g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · ' + x), g('F 04.04.1', 'Loans and advances', 'Accumulated impairment · ' + x)]);
   const sTot = st.reduce((a, x) => a + x[1], 0);
   const single = ['F 01', 'F 02.00'].includes(ft[0]);
@@ -2521,7 +2594,7 @@ function dsGen(cl) {
   const s = {src, ms, dim: d, chart: chartEx || gDefChart(d), per: /for the month|in the month|month only|this month only|monthly value/.test(t) ? 'month' : 'ytd', top: top ? +top[1] : null};
   return {...s, t: gTitle(s), srcEx: !!srcEx, msEx: !!pick.ms, dimEx: !!dim && !warn, chartEx: !!chartEx, warn};
 }
-const G_PAL = ['var(--ink)', 'var(--red)', '#8c8c88', '#c4c4bf', '#5c5c59', '#e8959b', '#a9a9a4'];
+const G_PAL = ['var(--navy)', '#7f9cc0', '#8c95a1', '#c3cad3', '#4f5b69', '#b9c9de', '#a7afb9'];
 function gRender(s, c) {
   let r; try { r = GS[s.src].q(s, c); } catch (e) { return '<p class="small neg">This widget could not be built for this selection.</p>'; }
   const note = [r.note, c.scope === 'ent' && ['tm1', 'fusion', 'prod'].includes(s.src) ? `Business reporting is by operating segment and market: this shows ${dsList(c.m.map(k => MKN[k]))}.` : ''].filter(Boolean).join(' ');
@@ -3030,6 +3103,31 @@ function goalsView() {
   <p style="margin-top:8px">Source systems are read-only. Actions write only to the FinSight workspace. Every tool call is logged. A run stops after 40 calls.</p></div></details></div>`;
 }
 const VIEWS = {goals: goalsView, structure: structureView, studio: studioView, 'ask-finsight': askView, dashboard, team: teamView, stress: stressView, packs: packsView, review: reviewView, library: libraryView, overview, reconciliation, ifrs: ifrsView, finrep, lineage: lineageView, costs, products, mvoi: mvoiView, mica: micaView, 'workspace-agents': agentsView, connections};
+
+// ---------- Corporate chrome: breadcrumb, context line and menu icons ----------
+const NIC = {'ask-finsight': 'M4 5h16v11H8l-4 4z', goals: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', dashboard: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',
+  studio: 'M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6', stress: 'M3 12h4l3-8 4 16 3-8h4', overview: 'M5 20V10M12 20V4M19 20v-7', products: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8',
+  mvoi: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', mica: 'M6 4v6M6 10h12v4M18 14v6M6 10v10', costs: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', ifrs: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7',
+  finrep: 'M4 5h16v14H4zM4 10h16M10 5v14', lineage: 'M9 15l6-6M10 6l2-2a4 4 0 0 1 6 6l-2 2M14 18l-2 2a4 4 0 0 1-6-6l2-2', structure: 'M4 21V8l8-5 8 5v13M9 21v-6h6v6',
+  reconciliation: 'M4 12l5 5L20 6', packs: 'M4 7l8-4 8 4-8 4zM4 7v10l8 4 8-4V7', review: 'M9 4h6v3H9zM6 5h3M15 5h3v16H6V5M9 13l2 2 4-4', library: 'M5 4h5v16H5zM10 4h4v16h-4zM15 5l4 1-3 14-4-1',
+  connections: 'M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5', 'workspace-agents': 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4'};
+function navIcons() {
+  document.querySelectorAll('.side a[data-v]').forEach(a => { if (a.querySelector('.nic') || !NIC[a.dataset.v]) return;
+    a.insertAdjacentHTML('afterbegin', `<svg class="nic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${NIC[a.dataset.v]}"/></svg>`); });
+}
+const CTX_SRC = {overview: 'TM1', products: 'HMI · BFA', mvoi: 'TM1', mica: 'TM1', costs: 'Fusion', ifrs: 'Saracen IFRS', finrep: 'Saracen FINREP', lineage: 'Saracen IFRS · FINREP', structure: 'Saracen', reconciliation: 'TM1 · Saracen', dashboard: 'All sources', stress: 'TM1 · Saracen · HMI · BFA'};
+function pageChrome(v) {
+  const head = document.querySelector('#view .vh > div'); if (!head) return;
+  const a = document.querySelector(`.side a[data-v="${v}"]`); let sec = '', n = a && a.previousElementSibling;
+  while (n && !n.classList.contains('sl')) n = n.previousElementSibling;
+  if (n) sec = (n.firstChild && n.firstChild.nodeType === 3 ? n.firstChild.textContent : n.textContent).trim();
+  const page = a ? [...a.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim() : '';
+  head.insertAdjacentHTML('afterbegin', `<nav class="bc" aria-label="Breadcrumb"><span>FinSight</span>${sec ? `<span>${esc(sec.charAt(0) + sec.slice(1).toLowerCase())}</span>` : ''}<span>${esc(page)}</span></nav>`);
+  if (!CTX_SRC[v]) return;
+  const ext = EXT_V.includes(v), refs = Object.keys(D.finrep.HK).sort(), q = refs.includes(S.fq) ? S.fq : refs[refs.length - 1];
+  const per = ['finrep', 'lineage'].includes(v) ? `${QN[q]} 2026 · ${q}` : v === 'ifrs' ? `${MON[S.mo]} 2026` : `Year to date ${MON[S.mo]} 2026`;
+  head.insertAdjacentHTML('beforeend', `<div class="ctx"><span>${ext ? 'Legal entity' : 'Operating segment'} <b>${esc(ext ? entName() : MKN[S.mk])}</b></span><span>Period <b>${per}</b></span><span>Source <b>${CTX_SRC[v]}</b></span><span>Data <b>Synthetic pilot, Jan–Oct 2026</b></span></div>`);
+}
 function render() {
   const h = location.hash.slice(1);
   const v = VIEWS[h] ? h : null;
@@ -3042,7 +3140,7 @@ function render() {
     sel.value = ext ? S.ent : S.mk; }
   $('#ctAll').textContent = allFindings().filter(needsAction).length || '';
   $('#ctRev').textContent = pkPacks().filter(p => p.status === 'review').length || '';
-  $('#view').innerHTML = VIEWS[v]();
+  $('#view').innerHTML = VIEWS[v](); navIcons(); pageChrome(v);
   if (v === 'overview') drawChart();
   if (SEC[v]) { const h = $('#view > .vh'); if (h) h.insertAdjacentHTML('afterend', secChat(v)); }
   if (v === 'ask-finsight') paintAsk();
