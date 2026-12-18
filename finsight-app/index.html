@@ -481,7 +481,7 @@ table.rs-t td.neg{color:var(--redink,#b00010)}table.rs-v td:nth-child(3),table.r
       <a href="#ask-finsight" data-v="ask-finsight">Ask FinSight</a>
       <a href="#goals" data-v="goals">Goal mode</a>
       <a href="#dashboard" data-v="dashboard">Agentic Workspace</a>
-      <a href="#studio" data-v="studio">Dashboard studio</a>
+      <a href="#studio" data-v="studio">Agentic Studio</a>
       <a href="#stress" data-v="stress">Stress scenarios</a>
       <div class="sl" data-sec="business">Business reporting<span>TM1 · HMI · BFA · by operating segment and market</span></div>
       <a href="#overview" data-v="overview">TM1 reporting<span class="ct" id="ctAll"></span></a>
@@ -2491,7 +2491,7 @@ function stPinPrompt() {
 }
 
 // STUDIO
-// ---------- Dashboard studio: describe a dashboard, the designer agent builds it from certified metrics, refine it in words or by dragging ----------
+// ---------- Agentic Studio: describe a dashboard, the designer agent builds it from certified metrics, refine it in words or by dragging ----------
 const DS_C = c => { const T = pkTm(c.m, c.u), g = k => ({a: T.y(MR_GROUP[k], 'Actual'), c: T.y(MR_GROUP[k], c.basis)}); return {T, g}; };
 const dsCw = b => b === 'PY' ? 'last year' : 'Target';
 const dsVar = (a, c) => `<span class="${a - c < -.05 ? 'neg' : ''}">${sg(a - c)}m</span>`;
@@ -2908,7 +2908,7 @@ function studioView() {
     <div class="small">Built from certified FinSight metrics only; you see a preview before anything is saved. Enter to send · Shift+Enter for a new line.</div></div>`;
   const tpls = `<div class="card"><div class="small" style="font-weight:700;color:var(--red);letter-spacing:.06em">GET STARTED</div><h2>Start from a template</h2><div class="dst">${DT.map(d => `<button type="button" class="dstc" data-dst="${d.id}">${dsThumb(d.id)}<b>${esc(d.n)}</b><span class="small">${esc(d.d)}</span><span class="pill ${d.tag === 'Pack' ? 'p-red' : 'p-grey'}">${d.tag}</span></button>`).join('')}</div>
     ${DS.saved.length ? `<h2 style="margin-top:18px">My dashboards</h2><div class="dsv">${DS.saved.slice().reverse().map(d => `<div><button type="button" class="btn line" data-dsopen="${esc(d.id)}">${esc(d.title)}</button><span class="small">${esc(d.ent ? entName(d.ent) : MKN[d.mk])} · ${MON[d.mo]} 2026 · ${d.w.length} widgets</span><button type="button" class="pin-x" data-dsdel="${esc(d.id)}" aria-label="Delete ${esc(d.title)}">✕</button></div>`).join('')}</div>` : ''}</div>`;
-  return `<div class="vh"><div><div class="small" style="font-weight:700;color:var(--red);letter-spacing:.06em">DASHBOARD STUDIO</div><h1>My workspace</h1><p>Describe a dashboard and the designer agent builds it from certified metrics. Refine it in words or by dragging, then save or export.</p></div>${design ? '<button type="button" class="btn line" data-dsreset="1">Back to templates</button>' : ''}</div>
+  return `<div class="vh"><div><div class="small" style="font-weight:700;color:var(--red);letter-spacing:.06em">AGENTIC STUDIO</div><h1>My workspace</h1><p>Describe a dashboard and the designer agent builds it from certified metrics. Refine it in words or by dragging, then save or export.</p></div>${design ? '<button type="button" class="btn line" data-dsreset="1">Back to templates</button>' : ''}</div>
   ${design ? `<div class="dsd">${chat}<div id="dsPrev"></div></div>` : `<div class="dsd start">${tpls}${chat}</div>`}`;
 }
 
