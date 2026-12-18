@@ -1406,8 +1406,7 @@ async function scGo(v, q) {
 function secChat(v) {
   const sec = SEC[v], C = scOf(v), open = C.ex.length > 0;
   return `<section class="card scx" aria-label="Ask about ${esc(sec.n)}"><form id="scF" data-sec="${v}" class="scf"><label for="scBox" class="scl">Ask about ${esc(sec.n)}</label>
-  <input id="scBox" type="text" autocomplete="off" placeholder="${esc('For example: ' + sec.ex[0])}" value="${esc(C.draft)}"><button type="submit" id="scGo" class="btn red"${C.busy ? ' disabled' : ''}>${C.busy ? 'Working…' : 'Ask'}</button></form>
-  <div class="scm"><span class="small">${sec.src.map(s => CHIP[s]).join(' ')} · uses the selections above · read-only</span>${open ? `<button type="button" class="lnkb" data-scclear="${v}">Clear</button>` : ''}</div>
+  <input id="scBox" type="text" autocomplete="off" placeholder="${esc('For example: ' + sec.ex[0])}" value="${esc(C.draft)}"><button type="submit" id="scGo" class="btn red"${C.busy ? ' disabled' : ''}>${C.busy ? 'Working…' : 'Ask'}</button>${open ? `<button type="button" class="btn line" data-scclear="${v}">Clear</button>` : ''}</form>
   ${open ? '' : `<div class="asex scex">${sec.ex.map(q => `<button type="button" data-scex="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
   <div id="scLog" data-sec="${v}" class="askl" aria-live="polite">${C.ex.map(x => axCard(x)).join('')}</div></section>`;
 }
@@ -1416,10 +1415,9 @@ function askView() {
   <div class="card"><form id="askForm" class="askf"><label for="askBox" class="small" style="font-weight:600">What do you want to know?</label>
   <textarea id="askBox" rows="3" placeholder="For example: why did UK costs rise in October?">${esc(ASK.draft)}</textarea>
   <div class="askbar"><div class="asrc" role="group" aria-label="Sources the assistant may use"><span class="small">Sources</span>${ASRCS.map(s => `<button type="button" class="asb" data-asrc="${s}" aria-pressed="${ASK.on[s]}">${CHIP[s]}</button>`).join('')}</div>
-  <div style="display:flex;gap:8px;margin-left:auto"><button type="button" id="askStop" class="btn line" hidden>Stop</button><button type="submit" id="askGo" class="btn red">Ask</button></div></div></form>
+  <div style="display:flex;gap:8px;margin-left:auto">${ASK.ex.length ? '<button type="button" class="btn line" data-askclear="1">Clear</button>' : ''}<button type="button" id="askStop" class="btn line" hidden>Stop</button><button type="submit" id="askGo" class="btn red">Ask</button></div></div></form>
   </div>
   <div id="askLog" class="askl" aria-live="polite"></div>
-  ${ASK.ex.length ? '<div><button type="button" class="btn line" data-askclear="1">Clear answer</button></div>' : ''}
   <div class="card"><div class="small" style="margin:0 0 6px;font-weight:600">Try</div><div class="asex">${ASK_EX.map(([s, q]) => `<button type="button" data-ex="${esc(q)}">${CHIP[s]} ${esc(q)}</button>`).join('')}</div></div>
   `;
 }
