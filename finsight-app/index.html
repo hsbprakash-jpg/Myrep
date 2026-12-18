@@ -397,10 +397,10 @@ table.rs-2 td:not(.l),table.rs-2 th:not(:first-child){width:130px}table.rs-w th.
 table.rs-t tr.rs-tot td{font-weight:600;border-top:1px solid var(--ink)}table.rs-t tr.rs-sec td{font-weight:600;padding-top:16px;border-bottom:0}
 table.rs-t td.neg{color:var(--redink,#b00010)}table.rs-v td:nth-child(3),table.rs-v td:nth-child(5),table.rs-v td:nth-child(7),table.rs-v th:nth-child(3),table.rs-v th:nth-child(5),table.rs-v th:nth-child(7){border-right:1px solid var(--line)}
 @media (max-width:640px){.rs{padding:18px 14px}table.rs-t{font-size:12.5px}table.rs-2 td:not(.l),table.rs-2 th:not(:first-child){width:auto}}
-.pk-t td{white-space:nowrap}.pk-t .pkr{display:block;font-size:10.5px;color:var(--sub);line-height:1.1}.pk-t td.pk-top{font-weight:600}.pk-t sup{color:var(--sub);margin-left:1px;cursor:help}
+.pk-t td{white-space:nowrap}.pk-t .pkr{display:block;font-size:10.5px;color:var(--navy);line-height:1.1;font-weight:500}.pk-t td.pk-top{font-weight:600}.pk-t sup{color:var(--sub);margin-left:1px;cursor:help}
 .pk-t tr.pk-me td{background:var(--navysoft)}.pk-t tr.pk-me td.l .pkb{font-weight:700}.pk-p{display:block;line-height:1.2}
 .pkb{border:0;background:none;font:inherit;color:var(--ink);padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;min-height:24px}.pkb:hover,.pkb[aria-pressed=true]{text-decoration-color:var(--navy)}
-.pk-prov{text-decoration:underline dotted;text-decoration-color:var(--sub);text-underline-offset:3px}.pk-warn{border-left:3px solid var(--navy);font-size:14px}
+.pk-prov{text-decoration:underline dotted;text-decoration-color:var(--sub);text-underline-offset:3px}.pk-note{margin:0 0 14px;color:var(--sub)}.pk-na{color:var(--sub);font-size:12px}.pk-fn{margin:10px 0 0;color:var(--sub)}.pk-sc{max-width:720px}
 .pksel{min-height:36px;border:1px solid var(--line);border-radius:5px;padding:0 8px;font:inherit;background:var(--panel);color:var(--ink)}
 table.pk-d td{white-space:normal;vertical-align:top}table.pk-d td:nth-child(2){white-space:nowrap}.pk-src{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13.5px}
 </style>
@@ -993,16 +993,20 @@ function peersView() {
   const rank = (k, b) => { const dir = PM.find(m => m[0] === k)[3], vals = B.map(x => pkV(x, k)).filter(v => v != null), v = pkV(b, k); if (v == null || vals.length < 3) return ''; return 1 + vals.filter(x => dir > 0 ? x > v : x < v).length; };
   const med = k => { const a = B.map(x => pkV(x, k)).filter(v => v != null).sort((x, y) => x - y); if (a.length < 3) return null; const h = a.length >> 1; return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2; };
   const nm = b => `<button type="button" class="pkb" data-pbank="${b.id}" aria-pressed="${S.pbank === b.id}">${esc(b.n)}</button>`;
+  const ord = r => r + (r % 100 > 10 && r % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][r % 10] || 'th');
   const cell = (b, k) => { const v = pkV(b, k), r = rank(k, b), n = B.filter(x => pkV(x, k) != null).length, alt = pkFlag(b, k);
-    const pv = v != null && (b.m[k] || {}).st !== 'v';
-    return `<td class="${r === 1 ? 'pk-top' : ''}">${v == null ? '<span class="small">n/p</span>' : `<span class="${pv ? 'pk-prov' : ''}"${pv ? ' title="Provisional: not yet checked against the bank document"' : ''}>${pf(v, pdp(k))}</span>`}${alt ? `<sup title="${esc(alt)}">${esc(alt.split(':')[0])}</sup>` : ''}${r ? `<span class="pkr">${r}/${n}</span>` : ''}</td>`; };
-  const t1 = `<table class="rs-t pk-t"><thead><tr><th></th>${PM.map(([k, n, u, d, w]) => `<th class="rs-hd">${n}<br><span>${u === 'bps' ? 'bps' : '%'} · ${d > 0 ? 'higher is better' : 'lower is better'}</span></th>`).join('')}</tr></thead><tbody>
-    ${B.map(b => `<tr class="${b.id === focus ? 'pk-me' : ''}"><td class="l">${nm(b)}<span class="small pk-p">${esc(b.period)} · ${esc(b.ccy)}</span></td>${PM.map(([k]) => cell(b, k)).join('')}</tr>`).join('')}
-    <tr class="rs-tot"><td class="l">Median of ${B.length}</td>${PM.map(([k]) => `<td>${med(k) == null ? '—' : pf(med(k), pdp(k))}</td>`).join('')}</tr></tbody></table>`;
-  const t2 = `<table class="rs-t pk-t"><thead><tr><th></th><th class="rs-hd">Revenue<br><span>quarter, bn</span></th><th class="rs-hd">vs same<br>quarter 2025</th><th class="rs-hd">Profit before tax<br><span>quarter, bn</span></th><th class="rs-hd">vs same<br>quarter 2025</th><th class="rs-hd">Customer loans<br><span>bn</span></th><th class="rs-hd">Customer deposits<br><span>bn</span></th><th class="rs-hd">Loans to deposits<br><span>%</span></th></tr></thead><tbody>
-    ${B.map(b => { const rv = pkV(b, 'rev'), rp = pkV(b, 'revpy'), pb = pkV(b, 'pbt'), pp = pkV(b, 'pbtpy'), ln = pkV(b, 'loans'), dp = pkV(b, 'dep'), g1 = pgr(rv, rp), g2 = pgr(pb, pp);
-      const gc = x => `<td class="${x != null && x < 0 ? 'neg' : ''}">${x == null ? '—' : (x >= 0 ? '+' : '−') + pf(Math.abs(x)) + '%'}</td>`;
-      return `<tr class="${b.id === focus ? 'pk-me' : ''}"><td class="l">${nm(b)}<span class="small pk-p">${esc(b.ccy)}</span></td><td>${pf(rv)}</td>${gc(g1)}<td>${pb == null ? `<span class="small">${pkV(b, 'np') != null ? 'net profit ' + pf(pkV(b, 'np')) : 'n/p'}</span>` : pf(pb)}</td>${gc(g2)}<td>${pf(ln, 0)}</td><td>${pf(dp, 0)}</td><td>${ln && dp ? pf(ln / dp * 100) : '—'}</td></tr>`; }).join('')}</tbody></table>`;
+    return `<td class="${r === 1 ? 'pk-top' : ''}">${v == null ? '<span class="pk-na" title="Not published for the quarter">–</span>' : pf(v, pdp(k))}${alt ? `<sup title="${esc(alt)}">${esc(alt.split(':')[0])}</sup>` : ''}${r && b.id === focus ? `<span class="pkr">${ord(r)} of ${n}</span>` : ''}</td>`; };
+  const PC = PM.filter(([k]) => B.filter(x => pkV(x, k) != null).length >= 3);
+  const t1 = `<table class="rs-t pk-t"><thead><tr><th></th>${PC.map(([k, n, u, d]) => `<th class="rs-hd" title="${d > 0 ? 'Higher' : 'Lower'} is better">${n}<br><span>${u} ${d > 0 ? '↑' : '↓'}</span></th>`).join('')}</tr></thead><tbody>
+    ${B.map(b => `<tr class="${b.id === focus ? 'pk-me' : ''}"><td class="l">${nm(b)}</td>${PC.map(([k]) => cell(b, k)).join('')}</tr>`).join('')}
+    <tr class="rs-tot"><td class="l">Median</td>${PC.map(([k]) => `<td>${med(k) == null ? '–' : pf(med(k), pdp(k))}</td>`).join('')}</tr></tbody></table>`;
+  const NA = '<span class="pk-na">–</span>', gfmt = x => x == null ? NA : `<span class="${x < 0 ? 'neg' : ''}">${(x >= 0 ? '+' : '−') + pf(Math.abs(x))}%</span>`;
+  const SZ = [['Revenue', 'bn', b => pkV(b, 'rev'), v => pf(v)], ['Change', 'vs 3Q25', b => pgr(pkV(b, 'rev'), pkV(b, 'revpy')), gfmt],
+    ['Profit before tax', 'bn', b => pkV(b, 'pbt') != null ? pkV(b, 'pbt') : pkV(b, 'np'), (v, b) => pkV(b, 'pbt') == null ? `<span class="small">net profit ${pf(v)}</span>` : pf(v)],
+    ['Change', 'vs 3Q25', b => pgr(pkV(b, 'pbt'), pkV(b, 'pbtpy')), gfmt], ['Loans', 'bn', b => pkV(b, 'loans'), v => pf(v, 0)], ['Deposits', 'bn', b => pkV(b, 'dep'), v => pf(v, 0)],
+    ['Loans to deposits', '%', b => pkV(b, 'loans') && pkV(b, 'dep') ? pkV(b, 'loans') / pkV(b, 'dep') * 100 : null, v => pf(v)]].filter(c => B.filter(b => c[2](b) != null).length >= 3);
+  const t2 = `<table class="rs-t pk-t"><thead><tr><th></th>${SZ.map(c => `<th class="rs-hd">${c[0]}<br><span>${c[1]}</span></th>`).join('')}</tr></thead><tbody>
+    ${B.map(b => `<tr class="${b.id === focus ? 'pk-me' : ''}"><td class="l">${nm(b)} <span class="pk-na">${esc(b.ccy)}</span></td>${SZ.map(c => { const v = c[2](b); return `<td>${v == null ? NA : c[3](v, b)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
   // Return on tangible equity against CET1: who earns most for the capital they hold
   const pts = B.map(b => ({b, x: pkV(b, 'cet1'), y: pkV(b, 'rote')})).filter(p => p.x != null && p.y != null);
   let sc = '';
@@ -1016,24 +1020,21 @@ function peersView() {
   }
   const sel = PEERS.banks.find(b => b.id === S.pbank);
   const ML = {rev: 'Revenue, quarter', revpy: 'Revenue, same quarter 2025', pbt: 'Profit before tax, quarter', pbtpy: 'Profit before tax, same quarter 2025', np: 'Net profit, quarter', rote: 'Return on tangible equity, quarter', roteytd: 'Return on tangible equity, year to date', ci: 'Cost to income', nim: 'Net interest margin', cor: 'Cost of risk', cet1: 'CET1 ratio', lev: 'Leverage ratio', lcr: 'Liquidity coverage ratio', loans: 'Customer loans', dep: 'Customer deposits'};
-  const detail = sel ? `<section class="card"><div class="ch"><div><h2>${esc(sel.n)} · ${esc(sel.period)}</h2><div class="small">Published ${esc(sel.rel || 'date to be confirmed')} · ${esc(sel.ccy)}</div></div><button type="button" class="lnkb" data-pbank="">Close</button></div>
+  const detail = sel ? `<section class="card"><div class="ch"><div><h2>${esc(sel.n)} · ${esc(sel.period)}</h2><div class="small">Published ${esc(sel.rel || 'date to be confirmed')} · ${esc(sel.ccy)}${sel.url ? ` · <a href="${esc(sel.url)}" target="_blank" rel="noopener">results document</a>` : ''}</div></div><button type="button" class="lnkb" data-pbank="">Close</button></div>
     <div class="scroll"><table class="rs-t pk-d"><thead><tr><th>Measure</th><th class="rs-hd">Value</th><th>Basis</th><th>Checked</th><th>Source text</th></tr></thead><tbody>${Object.entries(ML).filter(([k]) => (sel.m || {})[k]).map(([k, n]) => { const x = sel.m[k];
       return `<tr><td class="l">${n}</td><td>${x.v == null ? 'n/p' : pf(x.v, x.u === 'bps' ? 0 : x.u === 'bn' ? 2 : k === 'nim' ? 2 : 1) + (x.u === 'bn' ? ' bn' : x.u === 'bps' ? ' bps' : '%')}</td><td class="l small">${esc(x.b || '')}</td><td class="l small">${x.v == null ? '' : x.st === 'v' ? 'Against the bank document' : '<span class="pk-prov">Provisional</span>'}</td><td class="l small">${x.q ? '“' + esc(x.q) + '”' : ''}${x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">source</a>` : ''}</td></tr>`; }).join('')}</tbody></table></div>
     ${sel.notes ? `<p class="small" style="margin:10px 0 0">${esc(sel.notes)}</p>` : ''}</section>` : '';
-  const alts = [...new Set(PEERS.banks.flatMap(b => PM.map(([k]) => pkFlag(b, k)).filter(Boolean)))];
-  return `<div class="vh"><div><h1>Peer banks · ${esc(PEERS.period || 'latest published quarter')}</h1><p>Key metrics for ${PEERS.banks.length} banks, each taken from the bank's own published results and linked to its source. These are real, public figures; the rest of FinSight is synthetic pilot data.</p>
-  <div class="ctx"><span>Peers <b>${PEERS.banks.length}</b></span><span>Period <b>${esc(PEERS.period || '')}</b></span><span>Source <b>Bank results releases and filings</b></span><span>Collected <b>${esc(PEERS.asof)}</b></span></div></div></div>
-  ${(() => { const all = PEERS.banks.flatMap(b => Object.values(b.m || {}).filter(x => x.v != null)), pv = all.filter(x => x.st !== 'v').length;
-    return pv ? `<div class="card pk-warn"><b>Provisional figures.</b> ${pv} of ${all.length} figures come from search summaries and news reports of the banks' releases, not from the banks' own documents, which could not be opened from this workspace. They are shown <span class="pk-prov">like this</span> and must be checked against each bank's release before any use. Gaps are marked n/p.</div>` : ''; })()}
-  <div class="cmpb"><span class="small">Peer group</span><div class="seg" role="group" aria-label="Peer group">${PG.map(([k, n]) => `<button type="button" data-pgrp="${k}" aria-pressed="${k === g}">${n}</button>`).join('')}</div>
+  const alts = [...new Set(B.flatMap(b => PM.map(([k]) => pkFlag(b, k)).filter(Boolean)))];
+  const nAll = PEERS.banks.flatMap(b => Object.values(b.m || {}).filter(x => x.v != null)), nPv = nAll.filter(x => x.st !== 'v').length;
+  return `<div class="vh"><div><h1>Peer banks</h1><p>${esc(PEERS.period || 'Latest quarter')} · ${PEERS.banks.length} banks · from each bank's published results · collected ${esc(PEERS.asof)}</p></div></div>
+  ${nPv ? `<p class="small pk-note"><b>Provisional.</b> ${nPv === nAll.length ? 'All' : nPv + ' of ' + nAll.length} figures still need checking against each bank's own release. Not investment advice.</p>` : ''}
+  <div class="cmpb"><div class="seg" role="group" aria-label="Peer group">${PG.map(([k, n]) => `<button type="button" data-pgrp="${k}" aria-pressed="${k === g}">${n}</button>`).join('')}</div>
   <label class="small" for="pfocus" style="margin-left:auto">Highlight</label><select id="pfocus" class="pksel">${PEERS.banks.map(b => `<option value="${b.id}"${b.id === focus ? ' selected' : ''}>${esc(b.n)}</option>`).join('')}</select></div>
-  <div class="card rs"><section class="rs-s"><div class="rs-h"><div><h2>Returns, efficiency, risk and capital</h2><div class="small">The small figure is the rank among the banks shown · n/p not published for the quarter · select a bank for its sources</div></div></div><div class="scroll">${t1}</div>
-  ${alts.length ? `<p class="small" style="margin:10px 0 0">${alts.map(a => esc(a)).join(' · ')}</p>` : ''}</section>
-  <section class="rs-s"><div class="rs-h"><div><h2>Size and growth</h2><div class="small">In each bank's reporting currency · growth and loans to deposits are worked out from the published figures</div></div></div><div class="scroll">${t2}</div></section></div>
+  <div class="card rs"><section class="rs-s"><div class="rs-h"><div><h2>Key ratios</h2><div class="small">Bold is best in each column · ↑ higher is better, ↓ lower is better · select a bank for its sources</div></div></div><div class="scroll">${t1}</div>
+  ${alts.length ? `<p class="small pk-fn">${alts.map(a => esc(a)).join(' · ')}</p>` : ''}</section>
+  <section class="rs-s"><div class="rs-h"><div><h2>Size and growth</h2><div class="small">Third quarter, in each bank's own currency</div></div></div><div class="scroll">${t2}</div></section></div>
   ${detail}
-  <div class="grid2" style="align-items:start"><div class="card"><div class="ch"><div><h2>Returns against capital</h2><div class="small">Return on tangible equity (or the bank's nearest measure) against CET1 · ${B.length} banks</div></div></div>${sc || '<p class="small">Not enough published figures to plot.</p>'}</div>
-  <div class="card"><div class="ch"><div><h2>Sources</h2><div class="small">Each bank's results for ${esc(PEERS.period || 'the quarter')}</div></div></div><ul class="pk-src">${PEERS.banks.map(b => `<li><b>${esc(b.n)}</b> · ${esc(b.period)}${b.rel ? ', published ' + esc(b.rel) : ''} · ${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">results</a>` : 'document to be located'}</li>`).join('')}</ul>
-  <p class="small" style="margin:10px 0 0">Measures are defined differently from bank to bank (for example underlying against statutory profit, or return on equity where return on tangible equity is not published), so read close rankings with care. Not investment advice.</p></div></div>`;
+  <div class="card pk-sc"><div class="ch"><div><h2>Returns against capital</h2><div class="small">Return on tangible equity (or nearest measure) against CET1</div></div></div>${sc || '<p class="small">Not enough published figures to plot.</p>'}</div>`;
 }
 
 const FT = [['F 01', 'Balance sheet', ['F 01.01', 'F 01.02', 'F 01.03']], ['F 04.04.1', 'Amortised cost by stage', ['F 04.04.1']], ['F 05.01', 'Loans by product', ['F 05.01']],
