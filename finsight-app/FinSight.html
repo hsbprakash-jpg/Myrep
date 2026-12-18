@@ -553,7 +553,7 @@ function mkParse(t, ext) {
   if (/all (markets|segments)|\btotal\b|\bgroup\b|\bconsolidated\b|every (market|segment)/.test(t)) return 'ALL';
   return null;
 }
-const CHIP = {TM1: '<span class="chip c-tm1">TM1</span>', Saracen: '<span class="chip c-sar">Saracen</span>', Fusion: '<span class="chip c-fus">Fusion</span>', HMI: '<span class="chip c-hmi">HMI</span>', BFA: '<span class="chip c-bfa">BFA</span>'};
+const CHIP = {Peers: '<span class="chip p-grey">Published</span>', TM1: '<span class="chip c-tm1">TM1</span>', Saracen: '<span class="chip c-sar">Saracen</span>', Fusion: '<span class="chip c-fus">Fusion</span>', HMI: '<span class="chip c-hmi">HMI</span>', BFA: '<span class="chip c-bfa">BFA</span>'};
 CHIP['HMI+BFA'] = CHIP.HMI + ' ' + CHIP.BFA;
 let D;
 const S = {mk: 'ALL', ent: 'GROUP', mo: 9, fq: '2026-09-30', ft: 'F 01', isup: 'cons', fsup: 'F 20.04', cat: null, cc: null, prod: null, q: '', dec: {}, runs: {}, tests: {}};
@@ -1560,7 +1560,7 @@ async function askGo(q, v) {
   const x = {q, steps: [], text: '', state: 'think', src: ASRCS.filter(s => ASK.on[s])}; if (ASK.ctl) ASK.ctl.abort(); ASK.ex = [x]; ASK.draft = ''; ASK.busy = true;
   render();
   const r = SEC[v] ? scParse(v, q) : askParse(q);
-  if (r.intent && (!r.why || !ASK.avail)) { askLocal(x, r); ASK.busy = false; render(); return; }
+  if (r.intent && (!r.why || !ASK.avail || r.intent === 'peers')) { askLocal(x, r); ASK.busy = false; render(); return; }
   if (!ASK.avail) { askOffline(x, r); ASK.busy = false; render(); return; }
   await askModel(x, q, ASK.ex.slice(0, -1), askToolOn, '', paintAsk);
   ASK.busy = false; ASK.ctl = null; render();
@@ -1619,16 +1619,18 @@ const SEC = {
   ifrs: {n: 'IFRS', src: ['Saracen'], pre: 'ifrs', ok: ['ifrs_is', 'ifrs_bs', 'ifrs_sup', 'lineage'], ex: ['Income statement for the UK ring-fenced bank, June', 'Balance sheet for the Asia sub-group at September', 'Segment note for the Group', 'Effective tax rate reconciliation']},
   finrep: {n: 'FINREP', src: ['Saracen'], pre: 'finrep', ok: ['finrep', 'fr_sup', 'lineage'], ex: ['Non-performing loans for the Group at Q3', 'Days past due for the UK at Q2', 'Loans by product for the Hong Kong bank', 'Geographical breakdown of assets']},
   lineage: {n: 'the IFRS to FINREP lineage', src: ['Saracen'], pre: 'ifrs to finrep lineage', ok: ['lineage', 'ifrs_bs', 'ifrs_is', 'finrep'], ex: ['Where do loans to customers go in FINREP?', 'Which FINREP rows make up customer accounts?', 'Lineage for the UK holding at June']},
+  peers: {n: 'peer banks', src: ['Peers'], pre: 'peers', ok: ['peers'], ex: ['How does HSBC rank on return on tangible equity?', 'Compare HSBC with Standard Chartered', 'Which bank has the highest CET1 ratio?']},
   structure: {n: 'legal entities', src: ['Saracen'], pre: 'ifrs', ok: ['ifrs_is', 'ifrs_bs', 'ifrs_sup', 'finrep', 'fr_sup', 'lineage'], ex: ['Intragroup eliminations for the Group', 'Balance sheet for the Singapore bank at June', 'FINREP for the UK non-ring-fenced bank at Q3']}
 };
 const SEC_PQ = {"overview": [["Results",["Group PBT for October","Hong Kong PBT for September","Global CIB results against last year","Revenue for Global IWPB in June","UK operating expenses year to date","Corporate Centre results for October","Malaysia PBT against Target"]],["Variances",["Why is the UK ahead of Target?","What is driving Hong Kong revenue against Target?","Singapore PBT against last year","Expected credit losses for the Group year to date"]]],"products": [["Product P&L",["Product P&L for Singapore in August","Hong Kong mortgages year to date","Credit cards for the UK","Life insurance for Hong Kong year to date","Product P&L for the UK in October"]],["Against Target",["Which UK products are behind Target?","Which Hong Kong products are furthest behind Target?","Which Singapore products are ahead of Target?"]]],"mvoi": [["Operating income",["MVOI for Hong Kong in September","Operating income for the Group year to date","MVOI for Global CIB in October","Wealth income for the UK"]],["Mix and movement",["Income mix for Global CIB vs last year","MVOI for Singapore against Target","Personal banking income for Hong Kong"]]],"mica": [["Hierarchy",["MICA for Singapore","MICA hierarchy for Global CIB in June","MICA for the Group","MICA for Hong Kong in October"]]],"costs": [["Cost detail",["UK costs by cost centre for October","Singapore costs by account","Hong Kong costs by cost centre for September","Malaysia costs by account for October"]],["Journals and drivers",["Largest journals for Hong Kong in September","Why did UK costs rise in October?","Largest journals for the UK in October","Why did Singapore costs change in September?"]]],"reconciliation": [["TM1 to IFRS",["Run the reconciliation agent","IFRS P&L for the UK in June","Hong Kong PBT for June","IFRS P&L for the Group in October"]]],"ifrs": [["Primary statements",["IFRS P&L for March 2026","Income statement for the UK ring-fenced bank, June","Balance sheet for the Asia sub-group at September","Group balance sheet at October","Income statement for the Hong Kong bank, October"]],["Notes and schedules",["Segment note for the Group","Effective tax rate reconciliation","Loss allowance by IFRS 9 stage for the Group","Net interest margin for the Group","Fee income by product","Intragroup eliminations for the Group","Deposits by type for the UK holding"]]],"finrep": [["Core templates",["FINREP F 01.01 for the Group at Q3","Balance sheet liabilities F 01.02 for the UK holding at Q3","FINREP P&L F 02.00 for the Group at Q3","Loans by stage F 04.04.1 for the Hong Kong bank at Q3"]],["Asset quality",["Non-performing loans for the Group at Q3","Days past due for the UK at Q2","Forbearance for the Group at Q3","Impairment movements for the Group at Q3"]],["Breakdowns",["Loans by product for the Hong Kong bank","Geographical breakdown of assets","Deposits by counterparty for the Group at Q3"]]],"lineage": [["Lineage",["Where do loans to customers go in FINREP?","Which FINREP rows make up customer accounts?","Lineage for the UK holding at June","IFRS to FINREP lineage for the Group at Q3","Where does profit before tax go in FINREP?","Scope difference for the Group at Q3"]]],"structure": [["Legal entities",["Intragroup eliminations for the Group","Balance sheet for the Singapore bank at June","FINREP for the UK non-ring-fenced bank at Q3","Income statement for the UK holding, October","Balance sheet for the Malaysia bank at September"]]]};
 // Ask page: presets grouped by area. Each entry is [area label, section that answers it, chip source]
 const ASK_PQ = [
   ['TM1', 'overview', 'TM1'], ['Products', 'products', 'HMI'], ['Operating income', 'mvoi', 'TM1'], ['Costs', 'costs', 'Fusion'],
-  ['IFRS', 'ifrs', 'Saracen'], ['FINREP', 'finrep', 'Saracen'], ['Lineage', 'lineage', 'Saracen'], ['Legal entities', 'structure', 'Saracen'], ['Stress and agents', 'stress', 'TM1']
+  ['IFRS', 'ifrs', 'Saracen'], ['FINREP', 'finrep', 'Saracen'], ['Lineage', 'lineage', 'Saracen'], ['Legal entities', 'structure', 'Saracen'], ['Peer banks', 'peers', 'Peers'], ['Stress and agents', 'stress', 'TM1']
 ];
 SEC_PQ.stress = [['Stress scenarios', ['Run the Bank of England 2025 stress for the UK', 'Fed severely adverse for Hong Kong', 'UK unemployment up 3, Hong Kong house prices fall 30%, equities down 25%', 'Compare Bank of England, Fed and EBA']], ['Pilot agents', ['Run the reconciliation agent', 'Run the FINREP agent', 'Run the cost anomaly agent', 'Run the cost driver agent', 'Run the product agent']]];
 const pqCount = v => (SEC_PQ[v] || []).reduce((n, g) => n + g[1].length, 0);
+SEC_PQ.peers = [["Rankings", ["How does HSBC rank on return on tangible equity?", "Which bank has the highest CET1 ratio?", "Which peer has the lowest cost to income?", "Net interest margin across peers", "Cost of risk across Asian peers", "Leverage ratios of the peer banks"]], ["Comparisons", ["Compare HSBC with Standard Chartered", "Compare HSBC, DBS and OCBC on returns", "HSBC against the peer median", "UK peers on return on tangible equity", "US banks on capital"]], ["Banks and data", ["HSBC key metrics", "Barclays key metrics", "Which figures are still provisional?", "What is missing for HSBC?"]]];
 const SC = {};
 const scOf = v => SC[v] = SC[v] || {ex: [], draft: '', busy: false, pq: false};
 // Read the question as if it were asked in this section: try it as written, then with the section's own words in front
@@ -1646,7 +1648,7 @@ async function scGo(v, q) {
   const x = {q, steps: [], text: '', state: 'think', src: sec.src.slice()}; C.ex.push(x); C.ex = C.ex.slice(-5); C.draft = ''; C.busy = true; render();
   const r = scParse(v, q);
   try {
-    if (r.intent && (!r.why || !ASK.avail)) askLocal(x, r);
+    if (r.intent && (!r.why || !ASK.avail || r.intent === 'peers')) askLocal(x, r);
     else if (ASK.avail) { await askModel(x, q, C.ex.slice(0, -1), t => scSrcOk(v, t), `The person is asking from the ${sec.n} section. Answer from ${sec.src.join(', ')} only; if the question belongs to another section, say which one.`, () => scPaint(v)); ASK.ctl = null; }
     else { x.state = 'err'; x.err = `I could not place that in ${sec.n}. Try one of the suggestions, or name the figure and the month, for example "${sec.ex[0]}". Open-ended questions need the AI assistant.`; }
     if (x.state === 'think') x.state = 'done';
@@ -1696,7 +1698,9 @@ function askParse(q) {
   if (stq) { moErr = null; mo = null; }
   const agent = !stq && has(/\bagent\b|\brun\b.*\b(check|scan|reconcil)/) && (has(/finrep/) ? 'finrep' : has(/reconcil|tie/) ? 'reconciliation' : has(/anomal|duplicate|scan/) ? 'cost_anomaly' : has(/driver/) ? 'cost_driver' : has(/product/) ? 'product' : null);
   const tm = t.match(/\bf ?(\d{2})\.(\d{2})(\.1)?\b/);
-  if (stq) { intent = 'stress'; extra.st = stq; }
+  const pkq = peerParse(t);
+  if (!stq && (pkq.banks.length || has(PK_RE))) { intent = 'peers'; extra.pk = pkq; mo = null; moErr = null; }
+  else if (stq) { intent = 'stress'; extra.st = stq; }
   else if (agent) { intent = 'agent'; extra.agent = agent; }
   else if (has(LN_RE)) { intent = 'lineage'; extra.line = lnLine(t); }
   else if (tm && FR_SUP.some(x => x.id === `F ${tm[1]}.${tm[2]}`)) { intent = 'fr_sup'; extra.sup = `F ${tm[1]}.${tm[2]}`; }
@@ -1724,10 +1728,73 @@ function askParse(q) {
   return {intent, mo, moErr, mk, ent, why, ...extra};
 }
 const ASK_INTENT = {
-  ifrs_is: ['IFRS income statement', 'Saracen'], ifrs_sup: ['IFRS supplementary schedule', 'Saracen'], fr_sup: ['FINREP supplementary template', 'Saracen'], ifrs_bs: ['IFRS balance sheet', 'Saracen'], finrep: ['FINREP', 'Saracen'], lineage: ['IFRS to FINREP lineage', 'Saracen'],
+  peers: ['Peer banks', 'Peers'], ifrs_is: ['IFRS income statement', 'Saracen'], ifrs_sup: ['IFRS supplementary schedule', 'Saracen'], fr_sup: ['FINREP supplementary template', 'Saracen'], ifrs_bs: ['IFRS balance sheet', 'Saracen'], finrep: ['FINREP', 'Saracen'], lineage: ['IFRS to FINREP lineage', 'Saracen'],
   tm1: ['Management P&L', 'TM1'], mvoi: ['Operating income (MVOI)', 'TM1'], mica: ['MICA hierarchy', 'TM1'], costs: ['Operating costs', 'Fusion'], journals: ['Journal lines', 'Fusion'], products: ['Product P&L', 'HMI+BFA'], agent: ['Pilot agent', 'Agents'], stress: ['Stress scenario', 'TM1']
 };
+
+// ---------- Ask about peer banks: answered from the published figures on the Peer banks page ----------
+const PK_BANK = [['hsbc', /\bhsbc\b/], ['stan', /standard chartered|stanchart|\bstan ?c\b|\bscb\b/], ['barc', /barclays/], ['lloyds', /lloyds/], ['natwest', /natwest/], ['dbs', /\bdbs\b/], ['ocbc', /\bocbc\b/], ['jpm', /j\.? ?p\.? ?morgan|jpmorgan|\bjpm\b|\bchase\b/], ['citi', /\bciti(group|bank)?\b/]];
+const PK_MET = [['ci', /cost.?(to.?)?income|efficien|cost ratio|overhead/], ['nim', /net interest margin|\bnim\b|\bmargins?\b/], ['cor', /cost of risk|credit (loss|cost)|impairment|\becl\b|loan loss|charge.?off/], ['lev', /leverage/], ['lcr', /liquidity|\blcr\b/],
+  ['cet1', /\bcet ?1\b|capital ratio|\bcapital\b/], ['rote', /return on (tangible )?(common )?equity|\brote\b|\broe\b|\brotce\b|\breturns?\b|profitab/], ['rev', /revenue|total income|\bincome\b/], ['pbt', /profit before tax|\bpbt\b|\bprofit\b|earnings/]];
+const PK_RE = /\bpeers?\b|peer banks?|other banks|competitors?|\b(us|uk|asian|global|british|american) banks\b/;
+function peerParse(t) {
+  const banks = PK_BANK.filter(([, re]) => re.test(t)).map(([id]) => id), met = (PK_MET.find(([, re]) => re.test(t)) || [])[0] || null;
+  const grp = /\buk\b|british/.test(t) ? 'UK' : /\basia|asian|singapore/.test(t) ? 'Asia' : /\bus\b|\bu\.s\.|american|wall street/.test(t) ? 'US' : 'all';
+  const kind = /provisional|checked|verified|missing|gaps?\b|not published|sources?\b|n\/p/.test(t) ? 'data' : /highest|best|top|strongest|leads?\b|most\b/.test(t) ? 'hi' : /lowest|worst|weakest|bottom|least\b/.test(t) ? 'lo' : banks.length > 1 ? 'cmp' : null;
+  return {banks, met, grp, kind};
+}
+const lcm = n => /^CET1/.test(n) ? n : n.charAt(0).toLowerCase() + n.slice(1);
+function peerAnswer(x, r) {
+  const P = r.pk, step = l => x.steps.push({src: 'Peers', label: l, state: 'done'});
+  const B = PEERS.banks.filter(b => P.grp === 'all' || [].concat(b.grp).includes(P.grp)), gN = P.grp === 'all' ? 'all peers' : P.grp === 'Asia' ? 'Asian peers' : P.grp + ' peers';
+  const byId = id => PEERS.banks.find(b => b.id === id), nm = id => (byId(id) || {}).n || id;
+  const ALL = [...PM.map(([k, n, u, d]) => [k, n, u, d]), ['rev', 'Revenue, quarter', 'bn', 1], ['pbt', 'Profit before tax, quarter', 'bn', 1]], def = k => ALL.find(a => a[0] === k);
+  const val = (b, k) => pkV(b, k), fmt = (b, k) => { const v = val(b, k); if (v == null) return 'n/p'; const d = def(k); return d[2] === 'bn' ? `${b.ccy} ${pf(v, 1)}bn` : pf(v, pdp(k)) + (d[2] === 'bps' ? ' bps' : '%'); };
+  const ranked = k => { const d = def(k)[3]; return B.filter(b => val(b, k) != null).sort((a, b) => d > 0 ? val(b, k) - val(a, k) : val(a, k) - val(b, k)); };
+  const median = k => { const a = B.map(b => val(b, k)).filter(v => v != null).sort((p, q) => p - q); if (a.length < 3) return null; const h = a.length >> 1; return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2; };
+  const alt = (b, k) => pkFlag(b, k) ? ` <span class="small">(${esc(pkFlag(b, k).split(': ')[1].split(';')[0])})</span>` : '';
+  const prov = '<p class="small" style="margin:10px 0 0">Provisional: taken from search extracts of each bank\'s published results for the third quarter of 2026, not yet checked against the documents. Definitions differ between banks.</p>';
+  const go = `<button type="button" class="btn line" data-goto="peers" style="margin-top:12px">Open Peer banks</button>`;
+  x.route = `Peer banks → published results · ${PEERS.period} · ${gN}`;
+  step(`Read ${B.length} banks from the published results`);
+  const one = P.banks.length === 1 ? byId(P.banks[0]) : null;
+  if (P.kind === 'data') {
+    const L = (one ? [one] : B).map(b => { const miss = PM.filter(([k]) => val(b, k) == null).map(([, n]) => n.toLowerCase()); return `<tr><td class="l">${esc(b.n)}</td><td>${Object.values(b.m).filter(v => v.v != null).length}</td><td class="l small" style="white-space:normal">${miss.length ? esc(miss.join(', ')) : 'none'}</td></tr>`; }).join('');
+    const pv = PEERS.banks.flatMap(b => Object.values(b.m).filter(v => v.v != null && v.st !== 'v')).length;
+    x.text = `${pv} of the ${PEERS.banks.flatMap(b => Object.values(b.m).filter(v => v.v != null)).length} figures on the Peer banks page are provisional: they come from search extracts of each bank's published results and have not yet been checked against the documents. The table shows, for ${one ? esc(one.n) : gN}, how many figures were found and which key metrics were not published or not found.`;
+    x.html = `<div class="scroll"><table class="t"><thead><tr><th>Bank</th><th>Figures</th><th>Not found</th></tr></thead><tbody>${L}</tbody></table></div>${go}`;
+    return;
+  }
+  if (P.kind === 'cmp' || (P.banks.length > 1)) {
+    const bs = P.banks.map(byId).filter(Boolean), ks = P.met ? [P.met] : PM.map(m => m[0]);
+    step(`Compared ${bs.map(b => b.n).join(', ')}`);
+    x.html = `<div class="scroll"><table class="t"><thead><tr><th>${PEERS.period}</th>${bs.map(b => `<th>${esc(b.s || b.n)}</th>`).join('')}<th>Peer median</th></tr></thead><tbody>${ks.map(k => `<tr><td class="l">${def(k)[1]}</td>${bs.map(b => `<td>${fmt(b, k)}${alt(b, k)}</td>`).join('')}<td>${def(k)[2] === 'bn' || median(k) == null ? '—' : pf(median(k), pdp(k))}</td></tr>`).join('')}</tbody></table></div>${prov}${go}`;
+    const k0 = P.met || 'rote', have = bs.filter(b => val(b, k0) != null).sort((a, b) => (def(k0)[3] > 0 ? val(b, k0) - val(a, k0) : val(a, k0) - val(b, k0)));
+    x.text = have.length > 1 ? `On ${lcm(def(k0)[1])}, ${have.map(b => `${b.n} ${fmt(b, k0)}`).join(', ')}${def(k0)[2] === 'bn' ? ' (each in its own currency, so not directly comparable)' : ''}. ${have[0].n} is ${def(k0)[3] > 0 ? 'highest' : 'lowest, which is best on this measure'} of the banks you named.${have.filter(b => pkFlag(b, k0)).length ? ` Note: ${have.filter(b => pkFlag(b, k0)).map(b => b.n).join(' and ')} report${have.filter(b => pkFlag(b, k0)).length > 1 ? '' : 's'} ${pkFlag(have.find(b => pkFlag(b, k0)), k0).split(': ')[1].split(';')[0]} instead, so the comparison is not exact.` : ''}` : `${bs.map(b => b.n).join(' and ')} side by side; some figures were not published or not found for the quarter.`;
+    return;
+  }
+  if (one && !P.met) {
+    step(`Ranked ${one.n} on each key metric`);
+    const rows = PM.map(([k, n]) => { const rk = ranked(k), i = rk.indexOf(one); return `<tr><td class="l">${n}</td><td>${fmt(one, k)}${alt(one, k)}</td><td>${i < 0 ? '—' : (i + 1) + ' of ' + rk.length}</td><td>${median(k) == null ? '—' : pf(median(k), pdp(k))}</td></tr>`; }).join('');
+        const vsM = PM.filter(([k]) => val(one, k) != null && median(k) != null).map(([k, n, , d]) => [lcm(n), (val(one, k) - median(k)) * d]), better = vsM.filter(z => z[1] > .005).map(z => z[0]), worse = vsM.filter(z => z[1] < -.005).map(z => z[0]);
+    x.text = `${one.n}, ${one.period}: revenue ${fmt(one, 'rev')}, profit before tax ${fmt(one, 'pbt')}, return on tangible equity ${fmt(one, 'rote')}, CET1 ${fmt(one, 'cet1')}.${better.length ? ` Better than the peer median on ${better.join(', ')}.` : ''}${worse.length ? ` Weaker than the median on ${worse.join(', ')}.` : ''}`;
+    x.html = `<div class="scroll"><table class="t"><thead><tr><th>${esc(one.n)}</th><th>${PEERS.period}</th><th>Rank</th><th>Peer median</th></tr></thead><tbody>${rows}</tbody></table></div>${one.notes ? `<p class="small" style="margin:10px 0 0">${esc(one.notes)}</p>` : ''}${prov}<button type="button" class="btn line" data-goto="peers" data-gpbank="${one.id}" style="margin-top:12px">Open ${esc(one.n)} on Peer banks</button>`;
+    return;
+  }
+  const k = P.met || 'rote', d = def(k), rk = ranked(k), md = median(k);
+  if (!rk.length) { x.state = 'err'; x.err = `No ${d[1].toLowerCase()} figures were found for ${gN}.`; return; }
+  step(`Ranked ${rk.length} banks on ${d[1].toLowerCase()}`);
+  const hiV = d[3] > 0 ? rk[0] : rk[rk.length - 1], loV = d[3] > 0 ? rk[rk.length - 1] : rk[0], pick = P.kind === 'lo' ? loV : P.kind === 'hi' ? hiV : null;
+  const focus = one || byId(S.pfocus) || byId('hsbc');
+  const cur = d[2] === 'bn';
+  x.html = `<div class="scroll"><table class="t"><thead><tr><th>#</th><th>Bank</th><th>${d[1]}${cur ? '' : d[3] > 0 ? ' · higher is better' : ' · lower is better'}</th><th>vs median</th></tr></thead><tbody>${rk.map((b, i) => `<tr${b === focus ? ' class="tot"' : ''}><td>${i + 1}</td><td class="l">${esc(b.n)}</td><td>${fmt(b, k)}${alt(b, k)}</td><td>${md == null || cur ? '—' : (val(b, k) - md >= 0 ? '+' : '−') + pf(Math.abs(val(b, k) - md), pdp(k))}</td></tr>`).join('')}</tbody></table></div>${cur ? '<p class="small" style="margin:10px 0 0">Ordered by size within each reporting currency is not meaningful across currencies; shown largest first as reported.</p>' : ''}${prov}${go}`;
+  const fi = rk.indexOf(focus);
+  const best = cur ? 'largest' : d[3] > 0 ? 'highest' : 'lowest';
+  const lead = pick ? `${pick.n} has the ${P.kind === 'hi' ? 'highest' : 'lowest'} ${lcm(d[1])} of ${gN}: ${fmt(pick, k)}${cur ? '' : pick === rk[0] ? ', the strongest on this measure' : ', the weakest on this measure'}.` : `${d[1]} across ${gN}: ${rk[0].n} has the ${best}${cur ? '' : ', the strongest on this measure'}, at ${fmt(rk[0], k)}.`;
+  x.text = `${lead}${fi >= 0 && pick !== focus && rk[0] !== focus || (fi >= 0 && one) ? ` ${focus.n} is ${fi + 1} of ${rk.length} at ${fmt(focus, k)}` + (md != null && !cur ? `, against a peer median of ${pf(md, pdp(k))}${d[2] === 'bps' ? ' bps' : '%'}.` : '.') : md != null && !cur ? ` The peer median is ${pf(md, pdp(k))}${d[2] === 'bps' ? ' bps' : '%'}.` : ''}${rk.length < B.length ? ` ${B.length - rk.length} bank${B.length - rk.length > 1 ? 's' : ''} did not publish it or it was not found.` : ''}`;
+}
 function askLocal(x, r, free) {
+  if (r.intent === 'peers') { peerAnswer(x, r); if (x.state !== 'err') x.state = 'done'; return; }
   if (r.moErr) { x.state = 'err'; x.err = r.moErr + ' Ask for a month from January to October 2026.'; return; }
   const extI = ['ifrs_is', 'ifrs_bs', 'finrep', 'ifrs_sup', 'fr_sup', 'lineage'].includes(r.intent), entSel = extI ? (r.ent || (r.mk ? {ALL: 'GROUP', IWPB: 'GROUP', CIB: 'GROUP', HK: 'HKB', CIB_HK: 'HKB', SG: 'SGB', CIB_SG: 'SGB', MY: 'MYB', UK: 'UKH', CIB_UK: 'UKNB', CC: 'GHC'}[r.mk] : S.ent)) : null;
   const u = r.mo ?? S.mo, mkSel = r.mk || S.mk, m = extI ? entM(entSel) : mU(mkSel), nmSel = extI ? entName(entSel) : MKN[mkSel], where = `${nmSel} · ${MON[u]} 2026`;
@@ -3409,7 +3476,7 @@ $('#view').addEventListener('click', e => {
   else if (b.dataset.pqv) { ASK.pqv = b.dataset.pqv; }
   else if (b.dataset.askclear) { if (ASK.ctl) ASK.ctl.abort(); ASK.ex = []; }
   else if (b.id === 'askStop') { if (ASK.ctl) ASK.ctl.abort(); return; }
-  else if (b.dataset.goto) { if (b.dataset.gst) { try { const g = JSON.parse(b.dataset.gst); ST.p = g.p; ST.from = ST_P[g.from] ? g.from : ST_P[g.p] ? g.p : ST.from; ST.v = stNorm(g.v); } catch (e) {} } S.mk = b.dataset.gmk; if (b.dataset.gent) S.ent = b.dataset.gent; S.mo = +b.dataset.gmo; if (b.dataset.gfq) S.fq = b.dataset.gfq; if (b.dataset.glnx) { S.lnx = b.dataset.glnx; S.lnt = b.dataset.glnx.startsWith('IS_') ? 'is' : 'bs'; } S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; $('#mo').value = S.mo; if (location.hash.slice(1) === b.dataset.goto) render(); else location.hash = b.dataset.goto; return; }
+  else if (b.dataset.goto) { if (b.dataset.gpbank) S.pbank = b.dataset.gpbank; if (b.dataset.gst) { try { const g = JSON.parse(b.dataset.gst); ST.p = g.p; ST.from = ST_P[g.from] ? g.from : ST_P[g.p] ? g.p : ST.from; ST.v = stNorm(g.v); } catch (e) {} } S.mk = b.dataset.gmk; if (b.dataset.gent) S.ent = b.dataset.gent; S.mo = +b.dataset.gmo; if (b.dataset.gfq) S.fq = b.dataset.gfq; if (b.dataset.glnx) { S.lnx = b.dataset.glnx; S.lnt = b.dataset.glnx.startsWith('IS_') ? 'is' : 'bs'; } S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; $('#mo').value = S.mo; if (location.hash.slice(1) === b.dataset.goto) render(); else location.hash = b.dataset.goto; return; }
   else if (b.dataset.scex) { const v = location.hash.slice(1); if (SEC[v]) scGo(v, b.dataset.scex); return; }
   else if (b.dataset.scclear) { SC[b.dataset.scclear] = {ex: [], draft: '', busy: false, pq: false}; }
   else if (b.dataset.scpq) { const C = scOf(b.dataset.scpq); C.pq = !C.pq; }
