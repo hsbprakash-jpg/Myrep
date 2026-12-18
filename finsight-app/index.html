@@ -377,6 +377,12 @@ td.mvb{font-weight:600}td.mvb::before,.mvk::before{content:"";display:inline-blo
 td.pc{color:var(--sub);font-size:12.5px}
 .grid2.stk{grid-template-columns:minmax(0,1fr)}.stk table.t td:first-child{min-width:260px}
 table.t td.lnsrc,table.t th.l{text-align:left}
+.pqt{margin-left:auto;white-space:nowrap}.scm .scex{margin-top:0}.pql{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:10px}
+.pql .scex button{text-decoration:none;color:var(--ink);background:var(--soft);padding:0 10px;border-radius:5px}.pql .scex button:hover{background:var(--line)}.pql .pqg+.pqg{margin-top:0}.pqg+.pqg{margin-top:10px}.pqh{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--sub);margin:0 0 6px}
+.pqtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}.pqtt{font-size:15px;margin:0}
+.pqtabs{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto}.pqtabs button{border:0;background:none;font:inherit;font-size:13px;color:var(--sub);min-height:36px;padding:0 10px;border-bottom:2px solid transparent;cursor:pointer}
+.pqtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--navy);font-weight:600}.pqtabs button:hover{color:var(--ink)}
+@media (max-width:640px){.pqtabs{margin-left:0;overflow-x:auto;flex-wrap:nowrap;width:100%}.pqtabs button{flex:none}.scm{flex-wrap:wrap}.pqt{margin-left:0}}
 </style>
 </head>
 <body>
@@ -1395,14 +1401,6 @@ const ASK_TOOLS = [
 ];
 const askAgents = () => Object.keys(AGENT_NEEDS).filter(a => AGENT_NEEDS[a].every(s => ASK.on[s]) && (a !== 'product' || ASK.on.HMI || ASK.on.BFA));
 const askToolOn = t => t.src === 'HMI+BFA' ? ASK.on.HMI || ASK.on.BFA : t.src === 'Agents' ? askAgents().length > 0 : ASK.on[t.src];
-const ASK_EX = [
-  ['Saracen', 'Give me the IFRS P&L for March 2026'],
-  ['Saracen', 'Show the UK balance sheet at September 2026'],
-  ['Fusion', 'Why did UK operating expenses rise from September to October? Name the journals'],
-  ['TM1', 'How is Hong Kong PBT tracking against Target this year?'],
-  ['HMI', 'Which Hong Kong products are furthest behind Target, January to October?'],
-  ['TM1', 'Run the Bank of England 2025 stress for the UK']
-];
 function askRules() {
   const on = ASRCS.filter(s => ASK.on[s]);
   return `You are Ask FinSight, an agent inside a bank's management reporting workspace. You reach these sources only through the tools you were given: ${on.join(', ')}.
@@ -1411,11 +1409,11 @@ Data: January to October 2026; operating segments Global IWPB (SG, MY), Global C
 Call the tools you need; never estimate a figure a tool can give you. If the request needs a source you were not given, say which one and stop. To run a pilot agent, call run_pilot_agent.
 Answer for a finance reader in plain text: lead with the answer, then the key figures with market, month and source, then one line on what to look at next. Under 180 words. No tables, no headings, no markdown except **bold** for the one key figure. Use "- " for any list.`;
 }
-async function askGo(q) {
+async function askGo(q, v) {
   q = (q || ASK.draft).trim(); if (!q || ASK.busy) return;
   const x = {q, steps: [], text: '', state: 'think', src: ASRCS.filter(s => ASK.on[s])}; if (ASK.ctl) ASK.ctl.abort(); ASK.ex = [x]; ASK.draft = ''; ASK.busy = true;
   render();
-  const r = askParse(q);
+  const r = SEC[v] ? scParse(v, q) : askParse(q);
   if (r.intent && (!r.why || !ASK.avail)) { askLocal(x, r); ASK.busy = false; render(); return; }
   if (!ASK.avail) { askOffline(x, r); ASK.busy = false; render(); return; }
   await askModel(x, q, ASK.ex.slice(0, -1), askToolOn, '', paintAsk);
@@ -1477,8 +1475,16 @@ const SEC = {
   lineage: {n: 'the IFRS to FINREP lineage', src: ['Saracen'], pre: 'ifrs to finrep lineage', ok: ['lineage', 'ifrs_bs', 'ifrs_is', 'finrep'], ex: ['Where do loans to customers go in FINREP?', 'Which FINREP rows make up customer accounts?', 'Lineage for the UK holding at June']},
   structure: {n: 'legal entities', src: ['Saracen'], pre: 'ifrs', ok: ['ifrs_is', 'ifrs_bs', 'ifrs_sup', 'finrep', 'fr_sup', 'lineage'], ex: ['Intragroup eliminations for the Group', 'Balance sheet for the Singapore bank at June', 'FINREP for the UK non-ring-fenced bank at Q3']}
 };
+const SEC_PQ = {"overview": [["Results",["Group PBT for October","Hong Kong PBT for September","Global CIB results against last year","Revenue for Global IWPB in June","UK operating expenses year to date","Corporate Centre results for October","Malaysia PBT against Target"]],["Variances",["Why is the UK ahead of Target?","What is driving Hong Kong revenue against Target?","Singapore PBT against last year","Expected credit losses for the Group year to date"]]],"products": [["Product P&L",["Product P&L for Singapore in August","Hong Kong mortgages year to date","Credit cards for the UK","Life insurance for Hong Kong year to date","Product P&L for the UK in October"]],["Against Target",["Which UK products are behind Target?","Which Hong Kong products are furthest behind Target?","Which Singapore products are ahead of Target?"]]],"mvoi": [["Operating income",["MVOI for Hong Kong in September","Operating income for the Group year to date","MVOI for Global CIB in October","Wealth income for the UK"]],["Mix and movement",["Income mix for Global CIB vs last year","MVOI for Singapore against Target","Personal banking income for Hong Kong"]]],"mica": [["Hierarchy",["MICA for Singapore","MICA hierarchy for Global CIB in June","MICA for the Group","MICA for Hong Kong in October"]]],"costs": [["Cost detail",["UK costs by cost centre for October","Singapore costs by account","Hong Kong costs by cost centre for September","Malaysia costs by account for October"]],["Journals and drivers",["Largest journals for Hong Kong in September","Why did UK costs rise in October?","Largest journals for the UK in October","Why did Singapore costs change in September?"]]],"reconciliation": [["TM1 to IFRS",["Run the reconciliation agent","IFRS P&L for the UK in June","Hong Kong PBT for June","IFRS P&L for the Group in October"]]],"ifrs": [["Primary statements",["IFRS P&L for March 2026","Income statement for the UK ring-fenced bank, June","Balance sheet for the Asia sub-group at September","Group balance sheet at October","Income statement for the Hong Kong bank, October"]],["Notes and schedules",["Segment note for the Group","Effective tax rate reconciliation","Loss allowance by IFRS 9 stage for the Group","Net interest margin for the Group","Fee income by product","Intragroup eliminations for the Group","Deposits by type for the UK holding"]]],"finrep": [["Core templates",["FINREP F 01.01 for the Group at Q3","Balance sheet liabilities F 01.02 for the UK holding at Q3","FINREP P&L F 02.00 for the Group at Q3","Loans by stage F 04.04.1 for the Hong Kong bank at Q3"]],["Asset quality",["Non-performing loans for the Group at Q3","Days past due for the UK at Q2","Forbearance for the Group at Q3","Impairment movements for the Group at Q3"]],["Breakdowns",["Loans by product for the Hong Kong bank","Geographical breakdown of assets","Deposits by counterparty for the Group at Q3"]]],"lineage": [["Lineage",["Where do loans to customers go in FINREP?","Which FINREP rows make up customer accounts?","Lineage for the UK holding at June","IFRS to FINREP lineage for the Group at Q3","Where does profit before tax go in FINREP?","Scope difference for the Group at Q3"]]],"structure": [["Legal entities",["Intragroup eliminations for the Group","Balance sheet for the Singapore bank at June","FINREP for the UK non-ring-fenced bank at Q3","Income statement for the UK holding, October","Balance sheet for the Malaysia bank at September"]]]};
+// Ask page: presets grouped by area. Each entry is [area label, section that answers it, chip source]
+const ASK_PQ = [
+  ['TM1', 'overview', 'TM1'], ['Products', 'products', 'HMI'], ['Operating income', 'mvoi', 'TM1'], ['Costs', 'costs', 'Fusion'],
+  ['IFRS', 'ifrs', 'Saracen'], ['FINREP', 'finrep', 'Saracen'], ['Lineage', 'lineage', 'Saracen'], ['Legal entities', 'structure', 'Saracen'], ['Stress and agents', 'stress', 'TM1']
+];
+SEC_PQ.stress = [['Stress scenarios', ['Run the Bank of England 2025 stress for the UK', 'Fed severely adverse for Hong Kong', 'UK unemployment up 3, Hong Kong house prices fall 30%, equities down 25%', 'Compare Bank of England, Fed and EBA']], ['Pilot agents', ['Run the reconciliation agent', 'Run the FINREP agent', 'Run the cost anomaly agent', 'Run the cost driver agent', 'Run the product agent']]];
+const pqCount = v => (SEC_PQ[v] || []).reduce((n, g) => n + g[1].length, 0);
 const SC = {};
-const scOf = v => SC[v] = SC[v] || {ex: [], draft: '', busy: false};
+const scOf = v => SC[v] = SC[v] || {ex: [], draft: '', busy: false, pq: false};
 // Read the question as if it were asked in this section: try it as written, then with the section's own words in front
 function scParse(v, q) {
   const sec = SEC[v], a = askParse(q);
@@ -1505,8 +1511,14 @@ function secChat(v) {
   const sec = SEC[v], C = scOf(v), open = C.ex.length > 0;
   return `<section class="card scx" aria-label="Ask about ${esc(sec.n)}"><form id="scF" data-sec="${v}" class="scf"><label for="scBox" class="scl">Ask about ${esc(sec.n)}</label>
   <input id="scBox" type="text" autocomplete="off" placeholder="${esc('For example: ' + sec.ex[0])}" value="${esc(C.draft)}"><button type="submit" id="scGo" class="btn red"${C.busy ? ' disabled' : ''}>${C.busy ? 'Working…' : 'Ask'}</button>${open ? `<button type="button" class="btn line" data-scclear="${v}">Clear</button>` : ''}</form>
-  ${open ? '' : `<div class="asex scex">${sec.ex.map(q => `<button type="button" data-scex="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
+  <div class="scm">${open || C.pq ? '' : `<div class="asex scex">${sec.ex.slice(0, 3).map(q => `<button type="button" data-scex="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}${pqCount(v) ? `<button type="button" class="lnkb pqt" data-scpq="${v}" aria-expanded="${!!C.pq}">${C.pq ? 'Hide preset questions' : 'Preset questions (' + pqCount(v) + ')'}</button>` : ''}</div>
+  ${C.pq ? `<div class="pql">${SEC_PQ[v].map(([g, qs]) => `<div class="pqg"><div class="pqh">${esc(g)}</div><div class="asex scex">${qs.map(q => `<button type="button" data-scex="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`).join('')}</div>` : ''}
   <div id="scLog" data-sec="${v}" class="askl" aria-live="polite">${C.ex.map(x => axCard(x)).join('')}</div></section>`;
+}
+function askPresets() {
+  const k = ASK_PQ.some(a => a[1] === ASK.pqv) ? ASK.pqv : ASK_PQ[0][1], a = ASK_PQ.find(x => x[1] === k);
+  return `<div class="card pqc"><div class="pqtop"><h2 class="pqtt">Preset questions</h2><div class="pqtabs" role="tablist" aria-label="Preset question areas">${ASK_PQ.map(([n, v]) => `<button type="button" role="tab" aria-selected="${v === k}" data-pqv="${v}">${esc(n)}</button>`).join('')}</div></div>
+  ${SEC_PQ[k].map(([g, qs]) => `<div class="pqg"><div class="pqh">${esc(g)}</div><div class="asex">${qs.map(q => `<button type="button" data-ex="${esc(q)}" data-exv="${k}">${CHIP[a[2]] || ''} ${esc(q)}</button>`).join('')}</div></div>`).join('')}</div>`;
 }
 function askView() {
   return `<div class="vh"><div><h1>Ask FinSight</h1><p>Ask in your own words. FinSight picks the right source: TM1, Saracen, Fusion, HMI or BFA.</p></div></div>
@@ -1516,7 +1528,7 @@ function askView() {
   <div style="display:flex;gap:8px;margin-left:auto">${ASK.ex.length ? '<button type="button" class="btn line" data-askclear="1">Clear</button>' : ''}<button type="button" id="askStop" class="btn line" hidden>Stop</button><button type="submit" id="askGo" class="btn red">Ask</button></div></div></form>
   </div>
   <div id="askLog" class="askl" aria-live="polite"></div>
-  <div class="card"><div class="small" style="margin:0 0 6px;font-weight:600">Try</div><div class="asex">${ASK_EX.map(([s, q]) => `<button type="button" data-ex="${esc(q)}">${CHIP[s]} ${esc(q)}</button>`).join('')}</div></div>
+  ${askPresets()}
   `;
 }
 
@@ -3245,12 +3257,14 @@ $('#view').addEventListener('click', e => {
   else if (b.dataset.unpin) { dropPin(b.dataset.unpin); return; }
   else if (b.dataset.pinq) { if (!(TEAM.db ? TEAM.pins : TEAM.localPins).some(p => p.q === b.dataset.pinq)) addPin(b.dataset.pinq); b.textContent = 'Pinned to dashboard ✓'; return; }
   else if (b.dataset.asrc) { if (!ASK.busy) ASK.on[b.dataset.asrc] = !ASK.on[b.dataset.asrc]; }
-  else if (b.dataset.ex) { askGo(b.dataset.ex); return; }
+  else if (b.dataset.ex) { askGo(b.dataset.ex, b.dataset.exv); return; }
+  else if (b.dataset.pqv) { ASK.pqv = b.dataset.pqv; }
   else if (b.dataset.askclear) { if (ASK.ctl) ASK.ctl.abort(); ASK.ex = []; }
   else if (b.id === 'askStop') { if (ASK.ctl) ASK.ctl.abort(); return; }
   else if (b.dataset.goto) { if (b.dataset.gst) { try { const g = JSON.parse(b.dataset.gst); ST.p = g.p; ST.from = ST_P[g.from] ? g.from : ST_P[g.p] ? g.p : ST.from; ST.v = stNorm(g.v); } catch (e) {} } S.mk = b.dataset.gmk; if (b.dataset.gent) S.ent = b.dataset.gent; S.mo = +b.dataset.gmo; if (b.dataset.gfq) S.fq = b.dataset.gfq; if (b.dataset.glnx) { S.lnx = b.dataset.glnx; S.lnt = b.dataset.glnx.startsWith('IS_') ? 'is' : 'bs'; } S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; $('#mo').value = S.mo; if (location.hash.slice(1) === b.dataset.goto) render(); else location.hash = b.dataset.goto; return; }
   else if (b.dataset.scex) { const v = location.hash.slice(1); if (SEC[v]) scGo(v, b.dataset.scex); return; }
-  else if (b.dataset.scclear) { SC[b.dataset.scclear] = {ex: [], draft: '', busy: false}; }
+  else if (b.dataset.scclear) { SC[b.dataset.scclear] = {ex: [], draft: '', busy: false, pq: false}; }
+  else if (b.dataset.scpq) { const C = scOf(b.dataset.scpq); C.pq = !C.pq; }
   else if (b.dataset.mcsrc) { MC.src = b.dataset.mcsrc; MC.msg = ''; }
   else if (b.dataset.mct) { const c = b.dataset.mct; MC.open.has(c) ? MC.open.delete(c) : MC.open.add(c); render(); const n = document.querySelector(`[data-mct="${CSS.escape(c)}"]`); if (n) n.focus(); return; }
   else if (b.dataset.mcall) { const M = MC.src === 'file' && MC.file ? MC.file : micaPilot(); MC.open = new Set(b.dataset.mcall === '1' ? [...M.els.values()].filter(e => e.kids.length).map(e => e.c) : M.roots); }
