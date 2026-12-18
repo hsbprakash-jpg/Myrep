@@ -125,5 +125,8 @@ import mica as MICA
 out["mica"] = {"dim": MICA.DIM, "els": MICA.build()}
 MICA.write_export(HERE.parent / "finsight-synthetic-data" / "output" / "mi_mica_export.csv")
 out["counts"] = {"journals": len(d.table("fusion_cost_detail")), "ifrsLines": len(d.table("saracen_ifrs")), "finrepRows": len(d.table("saracen_finrep")), "ifrsPrimaryRows": len(d.table("saracen_ifrs_primary")), "hmiRows": len(d.table("hmi_product_pl")), "bfaRows": len(d.table("bfa_product_pl"))}
+# Mock 2025 prior year: IFRS statements and FINREP factors for the comparatives
+import prior_year as PYR
+PYR.build(out)
 (HERE / "data.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
 print("data.json", (HERE / "data.json").stat().st_size, "bytes;", len(J), "journals;", len(cells), "cells")

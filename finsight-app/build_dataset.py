@@ -168,10 +168,21 @@ for k, st in D["ifrsPrimary"].items():
         bal = st["bs"].get(c, [0.0] * 10)
         for i in range(10):
             rows2.append([ut, k, un, M[i], o, c, n, sec, lvl, bal[i]])
-table("IFRS_income_statement", "Saracen IFRS consolidated income statement by reporting unit and month: the month and year to date, $m. Consolidation levels = their entities + their elimination unit.",
+    py = D.get("ifrsPY", {}).get(k)
+    if py:
+        for o, (c, n, lvl, _) in enumerate(D["ifrsPrimaryMeta"]["is"], 1):
+            mon, ytd = py["is"].get(c, [[0.0] * 12, [0.0] * 12])
+            for i in range(12):
+                rows.append([ut, k, un, f"2025-{i + 1:02d}", o, c, n, lvl, mon[i], ytd[i]])
+        for o, (c, n, lvl, sec) in enumerate(D["ifrsPrimaryMeta"]["bs"], 1):
+            bal = py["bs"].get(c, [0.0] * 12)
+            for i in range(12):
+                rows2.append([ut, k, un, f"2025-{i + 1:02d}", o, c, n, sec, lvl, bal[i]])
+rows.sort(key=lambda r: (r[1], r[3], r[4])); rows2.sort(key=lambda r: (r[1], r[3], r[4]))
+table("IFRS_income_statement", "Saracen IFRS consolidated income statement by reporting unit and month, January 2025 to October 2026: the month and year to date, $m. 2025 is the mock prior year. Consolidation levels = their entities + their elimination unit.",
       [("unit_type", "Legal entity, consolidation elimination or market"), ("unit", "Unit code"), ("unit_name", "Unit"), ("period", "Month"), ("line_order", "Order"), ("line_code", "Line code"),
        ("line_name", "Line"), ("line_level", "0 line, 1 component, 2 subtotal"), ("month_usd_m", "Month, $m"), ("ytd_usd_m", "Year to date, $m")], rows)
-table("IFRS_balance_sheet", "Saracen IFRS consolidated balance sheet by reporting unit at each month end, $m.",
+table("IFRS_balance_sheet", "Saracen IFRS consolidated balance sheet by reporting unit at each month end, January 2025 to October 2026, $m. 2025 is the mock prior year; December 2025 is the 2026 opening position.",
       [("unit_type", "Legal entity, consolidation elimination or market"), ("unit", "Unit code"), ("unit_name", "Unit"), ("period", "Month end"), ("line_order", "Order"), ("line_code", "Line code"),
        ("line_name", "Line"), ("section", "asset, liability or equity"), ("line_level", "0 line, 2 total"), ("balance_usd_m", "Balance, $m")], rows2)
 
@@ -183,7 +194,13 @@ for k, refs in D["finrep"].items():
             Mt = D["finrepMeta"][t]
             for ri, ci, a in cells:
                 rows.append([ut, k, un, ref, t, Mt["name"], Mt["rows"][ri][0], Mt["rows"][ri][1], Mt["cols"][ci][0], Mt["cols"][ci][1], a])
-table("FINREP", "Saracen FINREP cells by reporting unit and quarter end: one row per template, row and column, $m. F 02.00 is year to date; F 12.01 quarter to date. Row references marked 'to confirm' are illustrative.",
+    for ref, (bref, kb, kp) in D.get("finrepPY", {}).get(k, {}).items():
+        for t, cells in refs[bref].items():
+            Mt, f = D["finrepMeta"][t], kp if t == "F 02.00" else kb
+            for ri, ci, a in cells:
+                rows.append([ut, k, un, ref, t, Mt["name"], Mt["rows"][ri][0], Mt["rows"][ri][1], Mt["cols"][ci][0], Mt["cols"][ci][1], round(a * f, 2)])
+rows.sort(key=lambda r: (r[1], r[3], r[4]))
+table("FINREP", "Saracen FINREP cells by reporting unit and quarter end, March 2025 to September 2026: one row per template, row and column, $m. 2025 quarter ends are the mock prior year. F 02.00 is year to date; F 12.01 quarter to date. Row references marked 'to confirm' are illustrative.",
       [("unit_type", "Legal entity, consolidation elimination or market"), ("unit", "Unit code"), ("unit_name", "Unit"), ("reference_date", "Quarter end"), ("template", "Template"),
        ("template_name", "Template name"), ("row_ref", "Row reference"), ("row", "Row label"), ("column_ref", "Column reference"), ("column", "Column label"), ("amount_usd_m", "Amount, $m")], rows)
 
@@ -244,6 +261,7 @@ README = [
     ("6. HMI and BFA split each TM1 line across 11 products; products add up to TM1.", ""),
     ("7. Markets are booked into legal entities, with intragroup loans and recharges eliminated at each consolidation level.", ""),
     ("8. A fixed seed makes every rebuild identical. A few faults are then planted on purpose (sheet Planted_faults); they are the only breaks.", ""),
+    ("9. A mock 2025 prior year is added for the IFRS statements and FINREP, for comparatives. The income statement follows the TM1 prior-year version against Actual by market; balance sheets grow into the January 2026 position, with retained earnings rolling with 2025 profit; FINREP 2025 is each 2026 return scaled to the 2025 IFRS balance sheet and profit, so it balances but ties to IFRS only approximately. 2025 has no planted faults.", ""),
     ("", ""),
     ("How the sources tie", "h"),
     ("Fusion opex ex notables = TM1 opex · TM1 PBT ex notables + notable items = IFRS PBT · IFRS opex = Fusion opex incl. notables · FINREP PBT = IFRS PBT · FINREP loans = IFRS loans · IFRS equity = FINREP equity · products = TM1 · MICA total = TM1 PBT · segments add up to Group.", ""),

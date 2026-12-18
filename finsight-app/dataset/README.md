@@ -24,6 +24,8 @@ January to October 2026, USD $m. Five operating segments (Global IWPB, Global CI
 
 8. A fixed seed makes every rebuild identical. A few faults are then planted on purpose (sheet Planted_faults); they are the only breaks.
 
+9. A mock 2025 prior year is added for the IFRS statements and FINREP, for comparatives. The income statement follows the TM1 prior-year version against Actual by market; balance sheets grow into the January 2026 position, with retained earnings rolling with 2025 profit; FINREP 2025 is each 2026 return scaled to the 2025 IFRS balance sheet and profit, so it balances but ties to IFRS only approximately. 2025 has no planted faults.
+
 ## How the sources tie
 
 Fusion opex ex notables = TM1 opex · TM1 PBT ex notables + notable items = IFRS PBT · IFRS opex = Fusion opex incl. notables · FINREP PBT = IFRS PBT · FINREP loans = IFRS loans · IFRS equity = FINREP equity · products = TM1 · MICA total = TM1 PBT · segments add up to Group.
@@ -46,9 +48,9 @@ TM1 and Saracen show income positive and costs negative; Fusion shows costs as p
 - `product_master.csv` (11 rows): Products used by HMI (Hong Kong) and BFA (Singapore, UK).
 - `product_pl.csv` (3,240 rows): Product P&L from HMI and BFA, by market, product, MR line, version and month ($m). Products add up to TM1 by MR line.
 - `ifrs_summary.csv` (1,200 rows): Saracen IFRS summary lines by market and month (periodic $m; loans and customer accounts are month-end balances in $bn).
-- `ifrs_income_statement.csv` (4,590 rows): Saracen IFRS consolidated income statement by reporting unit and month: the month and year to date, $m. Consolidation levels = their entities + their elimination unit.
-- `ifrs_balance_sheet.csv` (5,270 rows): Saracen IFRS consolidated balance sheet by reporting unit at each month end, $m.
-- `finrep.csv` (26,097 rows): Saracen FINREP cells by reporting unit and quarter end: one row per template, row and column, $m. F 02.00 is year to date; F 12.01 quarter to date. Row references marked 'to confirm' are illustrative.
+- `ifrs_income_statement.csv` (10,098 rows): Saracen IFRS consolidated income statement by reporting unit and month, January 2025 to October 2026: the month and year to date, $m. 2025 is the mock prior year. Consolidation levels = their entities + their elimination unit.
+- `ifrs_balance_sheet.csv` (11,594 rows): Saracen IFRS consolidated balance sheet by reporting unit at each month end, January 2025 to October 2026, $m. 2025 is the mock prior year; December 2025 is the 2026 opening position.
+- `finrep.csv` (60,893 rows): Saracen FINREP cells by reporting unit and quarter end, March 2025 to September 2026: one row per template, row and column, $m. 2025 quarter ends are the mock prior year. F 02.00 is year to date; F 12.01 quarter to date. Row references marked 'to confirm' are illustrative.
 - `ifrs_finrep_lineage.csv` (1,269 rows): Each IFRS line traced to the FINREP cells it is built from, by entity or level and quarter end. Scope = the insurance subsidiary (consolidated in IFRS, an investment in FINREP).
 - `checks_ifrs.csv` (1,161 rows): IFRS statement checks by unit and month: subtotals, balancing, agreement with the IFRS lines and, at quarter ends, with FINREP.
 - `checks_finrep.csv` (972 rows): FINREP validation rules by unit and quarter end.
