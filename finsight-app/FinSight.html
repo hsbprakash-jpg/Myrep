@@ -480,7 +480,7 @@ table.rs-t td.neg{color:var(--redink,#b00010)}table.rs-v td:nth-child(3),table.r
       <div class="sl" data-sec="insights">Insights</div>
       <a href="#ask-finsight" data-v="ask-finsight">Ask FinSight</a>
       <a href="#goals" data-v="goals">Goal mode</a>
-      <a href="#dashboard" data-v="dashboard">Dashboard</a>
+      <a href="#dashboard" data-v="dashboard">Agentic Workspace</a>
       <a href="#studio" data-v="studio">Dashboard studio</a>
       <a href="#stress" data-v="stress">Stress scenarios</a>
       <div class="sl" data-sec="business">Business reporting<span>TM1 · HMI · BFA · by operating segment and market</span></div>
@@ -1529,7 +1529,7 @@ function axCard(x) {
   ${x.steps.length ? `<div class="steps" style="margin:12px 0">${x.steps.map(s => `<div class="${s.state === 'done' ? 'done' : s.state === 'run' ? 'run' : ''}"><i>${s.state === 'done' ? '✓' : s.state === 'err' ? '!' : '…'}</i><span>${askChip(s.src)} ${esc(s.label)}</span></div>`).join('')}</div>` : ''}
   ${x.state === 'think' ? `<p class="small" role="status" style="margin:10px 0 0">${x.steps.length ? 'Working…' : 'Thinking… the first answer can take up to a minute while the AI assistant picks and runs the tools.'}</p>` : ''}
   ${x.route ? `<p class="small" style="margin:10px 0 0"><b>Understood:</b> ${esc(x.route)}</p>` : ''}
-  ${x.text ? `<div class="aa">${askMd(x.text)}</div>` : ''}${x.html ? `<div style="margin-top:12px">${x.html}</div>` : ''}${x.route && x.state === 'done' && !x.agent ? `<div style="margin-top:8px"><button type="button" class="btn line" data-pinq="${esc(x.q)}">${(TEAM.db ? TEAM.pins : TEAM.localPins).some(p => p.q === x.q) ? 'Pinned to dashboard ✓' : 'Pin to dashboard'}</button></div>` : ''}${x.cut ? '<p class="small">The answer was cut short. Ask for less at a time.</p>' : ''}
+  ${x.text ? `<div class="aa">${askMd(x.text)}</div>` : ''}${x.html ? `<div style="margin-top:12px">${x.html}</div>` : ''}${x.route && x.state === 'done' && !x.agent ? `<div style="margin-top:8px"><button type="button" class="btn line" data-pinq="${esc(x.q)}">${(TEAM.db ? TEAM.pins : TEAM.localPins).some(p => p.q === x.q) ? 'Pinned to Agentic Workspace ✓' : 'Pin to Agentic Workspace'}</button></div>` : ''}${x.cut ? '<p class="small">The answer was cut short. Ask for less at a time.</p>' : ''}
   ${x.agent ? findingList(D.findings[x.agent].map((f, j) => ({...f, agent: x.agent, id: x.agent + ':' + j})), '') : ''}
   ${x.err ? `<p class="small neg" style="margin:10px 0 0">${esc(x.err)}</p>` : ''}${x.state === 'stopped' ? '<p class="small">Stopped.</p>' : ''}</div>`;
 }
@@ -1927,7 +1927,7 @@ function dashboard() {
   const pinHtml = pins.map(p => { const r = askParse(p.q), x = {q: p.q, steps: []}; if (r.intent) askLocal(x, r, true); else { x.state = 'err'; x.err = 'FinSight could not tell which source this tile needs.'; }
     return `<div class="card ptile"><div class="ch"><div><h2>${esc(p.q)}</h2><div class="small">${x.route ? esc(x.route) : ''}${TEAM.db && p.by ? ` · pinned by ${who(p.by)} ${ago(p.at)}` : ''}</div></div><button type="button" class="pin-x" data-unpin="${esc(p.id)}" aria-label="Remove tile">✕</button></div>
     ${x.err ? `<p class="small neg">${esc(x.err)}</p>` : `<div class="aa" style="margin-top:0;padding-top:0;border:0">${askMd(x.text || '')}</div><div class="pbody">${(x.html || '').replace(/<button[^>]*data-goto[^>]*>.*?<\/button>/, '')}</div>`}</div>`; }).join('');
-  return `<div class="vh"><div><h1>Dashboard</h1><p>${MKN[S.mk]} · ${MON[u]} 2026. Every tile reruns for the segment you pick and opens in the same context.</p></div></div>
+  return `<div class="vh"><div><h1>Agentic Workspace</h1><p>${MKN[S.mk]} · ${MON[u]} 2026. Every tile reruns for the segment you pick and opens in the same context.</p></div></div>
   ${(() => { const top = SEG_IDS.find(g => g === S.mk || SEGM[g].includes(S.mk)), subs = top && SEGM[top].length > 1 ? SEGM[top] : [];
     const b = (k, n, on) => `<button type="button" data-dmk="${k}" aria-pressed="${on}">${esc(n)}</button>`;
     return `<div class="dseg"><div class="seg" role="group" aria-label="Operating segment">${b('ALL', 'Group', S.mk === 'ALL')}${SEG_IDS.map(g => b(g, MKN[g], g === top)).join('')}</div>
@@ -1956,7 +1956,7 @@ function drawDash() {
 
 // ---------- Team ----------
 function teamView() {
-  if (!TEAM.db && !TEAM.room) return `<div class="vh"><div><h1>Team</h1><p>Work on FinSight together: shared sign-offs that show who signed, owners for each finding, a discussion under every finding, a team board on the dashboard, and who else is in the workspace right now.</p></div></div>
+  if (!TEAM.db && !TEAM.room) return `<div class="vh"><div><h1>Team</h1><p>Work on FinSight together: shared sign-offs that show who signed, owners for each finding, a discussion under every finding, a team board on the Agentic Workspace, and who else is in the workspace right now.</p></div></div>
   <div class="card"><b>Team working needs FinSight opened from its shared workspace link.</b><p class="small" style="margin:6px 0 0">There, sign-offs and comments are saved for everyone the workspace is shared with. In this view they stay on this device.</p></div>`;
   const fmap = {}; allFindings().forEach(x => { fmap[fkey(x)] = x; });
   const lbl = k => { const x = fmap[k]; return x ? `${esc(TYPEN[x.type] || x.type)} · ${esc(x.market)} ${esc(String(x.period).slice(0, 7))}` : 'a finding'; };
@@ -1965,7 +1965,7 @@ function teamView() {
   TEAM.comments.forEach(c => ev.push({at: c.at, by: c.by, t: `commented on ${lbl(c.fk)}: “${esc(c.text.slice(0, 120))}${c.text.length > 120 ? '…' : ''}”`, k: c.fk}));
   TEAM.pins.forEach(p => ev.push({at: p.at, by: p.by, t: `pinned “${esc(p.q)}” to the team board`}));
   ev.sort((a, b) => (b.at || 0) - (a.at || 0));
-  const VN = {'ask-finsight': 'Ask FinSight', dashboard: 'Dashboard', team: 'Team', overview: 'Overview', reconciliation: 'Reconciliation', ifrs: 'IFRS statements', finrep: 'FINREP', costs: 'Cost detail', products: 'Products', stress: 'Stress scenarios', 'workspace-agents': 'Agent register', connections: 'Connections', packs: 'Request a pack', review: 'Pack review', library: 'Template library', home: 'Home page'};
+  const VN = {'ask-finsight': 'Ask FinSight', dashboard: 'Agentic Workspace', team: 'Team', overview: 'Overview', reconciliation: 'Reconciliation', ifrs: 'IFRS statements', finrep: 'FINREP', costs: 'Cost detail', products: 'Products', stress: 'Stress scenarios', 'workspace-agents': 'Agent register', connections: 'Connections', packs: 'Request a pack', review: 'Pack review', library: 'Template library', home: 'Home page'};
   const here = TEAM.peers.filter(p => p.kind === 'viewer' && p.by), mineQ = allFindings().filter(x => { const v = TEAM.f[fkey(x)]; return v && v.assignee && isMe(v.assignee) && !v.state; });
   return `<div class="vh"><div><h1>Team</h1><p>Who is in the workspace now, what is waiting for you, and everything the team has signed off, assigned and discussed. Sign-offs and comments are shared with everyone this workspace is shared with.</p></div></div>
   ${TEAM.err ? `<div class="card" style="border-color:var(--warn)"><span class="small">${esc(TEAM.err)}</span></div>` : ''}
@@ -2141,7 +2141,7 @@ function stressView() {
   <h3 style="font-size:16px;margin:18px 0 8px">Shocks by market</h3><div id="stProv">${stProv()}</div>
   <div class="small" style="margin:16px 0 6px;font-weight:600">Adjust shocks for</div><div class="seg" role="group" aria-label="Market to adjust">${['ALL', ...ST_MK].map(m => `<button type="button" data-sted="${m}" aria-pressed="${ed === m}">${m === 'ALL' ? 'All markets' : MKN[m]}</button>`).join('')}</div>
   <div class="stf">${ST_F.map(f => `<label class="sl1"><span class="slh"><b>${f.n}</b><output id="sto-${f.k}">${varies(f.k) ? 'varies by market' : f.fmt(sv(f.k))}</output></span><input type="range" id="st-${f.k}" data-stk="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${sv(f.k)}"><span class="small">${f.hint}</span></label>`).join('')}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn red" data-stpack="1">Produce a stress pack for a checker</button><button type="button" class="btn line" data-stpin="1">Pin to dashboard</button></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn red" data-stpack="1">Produce a stress pack for a checker</button><button type="button" class="btn line" data-stpin="1">Pin to Agentic Workspace</button></div></div>
   <div id="stOut"></div>`;
 }
 function stPaint() {
@@ -3319,7 +3319,7 @@ $('#view').addEventListener('click', e => {
   if (b.dataset.stp) { ST.cmp = null; ST.said = ''; ST.p = ST.from = b.dataset.stp; ST.v = stCopy(ST_P[ST.p].v); render(); const n = document.querySelector(`[data-stp="${ST.p}"]`); if (n) n.focus(); return; }
   if (b.dataset.sted) { ST.ed = b.dataset.sted; render(); const n = document.querySelector(`[data-sted="${ST.ed}"]`); if (n) n.focus(); return; }
   if (b.dataset.stexp) { stExport(); return; }
-  if (b.dataset.stpin) { const q = stPinPrompt(); addPin(q); b.textContent = 'Pinned to dashboard ✓'; return; }
+  if (b.dataset.stpin) { const q = stPinPrompt(); addPin(q); b.textContent = 'Pinned to Agentic Workspace ✓'; return; }
   if (b.dataset.stpack) { const n = stName(ST.p); PK.stNext = {p: ST.p, n, v: stCopy(ST.v)}; PK.q = `Stress test pack · ${n} · ${MKN[S.mk]}`; location.hash = 'packs'; pkStart(PK.q); window.scrollTo(0, 0); return; }
   if (b.dataset.cert) { pkSetTpl(b.dataset.cert, {cert: 'ok'}); return; }
   if (b.dataset.lvl) { pkSetTpl(b.dataset.lid, {level: b.dataset.lvl}); return; }
@@ -3332,7 +3332,7 @@ $('#view').addEventListener('click', e => {
   else if ('pick' in b.dataset && b.dataset.pk) { S.asg = null; fwrite(b.dataset.pk, {assignee: b.dataset.pick || null, assignedBy: me, assignedAt: Date.now()}); return; }
   else if (b.dataset.post) { const t = document.getElementById('cm-' + b.dataset.post); if (t && t.value.trim()) { const v = t.value; t.value = ''; postComment(b.dataset.post, v); } return; }
   else if (b.dataset.unpin) { dropPin(b.dataset.unpin); return; }
-  else if (b.dataset.pinq) { if (!(TEAM.db ? TEAM.pins : TEAM.localPins).some(p => p.q === b.dataset.pinq)) addPin(b.dataset.pinq); b.textContent = 'Pinned to dashboard ✓'; return; }
+  else if (b.dataset.pinq) { if (!(TEAM.db ? TEAM.pins : TEAM.localPins).some(p => p.q === b.dataset.pinq)) addPin(b.dataset.pinq); b.textContent = 'Pinned to Agentic Workspace ✓'; return; }
   else if (b.dataset.asrc) { if (!ASK.busy) ASK.on[b.dataset.asrc] = !ASK.on[b.dataset.asrc]; }
   else if (b.dataset.ex) { askGo(b.dataset.ex, b.dataset.exv); return; }
   else if (b.dataset.pqv) { ASK.pqv = b.dataset.pqv; }
