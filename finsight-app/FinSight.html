@@ -297,6 +297,8 @@ svg text{font-family:Inter,system-ui,sans-serif}
 .asex button{background:var(--soft);border-color:transparent;font-size:13.5px;min-height:38px}
 .lmore{margin-top:28px}.lmore>summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;gap:8px}.lmore[open]>summary{margin-bottom:8px}.lmore>summary::before{content:"▸";font-size:12px;color:var(--sub)}.lmore[open]>summary::before{content:"▾"}
 .src,.src.s2,.src.s3,.src.s4,.src.s5{border-top:3px solid var(--ink)}.src h3{font-size:22px}
+.dash .tile{font:inherit;text-align:left;cursor:pointer;width:100%}.dash .tile:focus-visible{outline:2px solid var(--red);outline-offset:2px}.tile .tent{font-size:12px;color:var(--sub);margin-top:2px}.tile.hot .tent{color:#cfcfcf}
+.dseg{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.dseg .seg{flex-wrap:wrap}.dsub button{font-size:13.5px}
 </style>
 </head>
 <body>
@@ -455,6 +457,8 @@ const saveDec = () => { try { localStorage.setItem('fs-dec', JSON.stringify(S.de
 
 // ---------- data helpers ----------
 const mks = () => mU(S.mk);
+const SEG_ENT = {ALL: 'GROUP', IWPB: 'GROUP', CIB: 'GROUP', HK: 'HKB', UK: 'UKH', CC: 'GHC', SG: 'SGB', MY: 'MYB', CIB_HK: 'HKB', CIB_SG: 'SGB', CIB_UK: 'UKNB'};
+const segEnt = (mk = S.mk) => SEG_ENT[mk] || 'GROUP';
 // Legal entities: IFRS and FINREP are reported by legal entity and consolidation level; management reporting by business line and market.
 const EXT_V = ['ifrs', 'finrep', 'lineage', 'structure'];
 const ENT_LEV = () => D.org.levels.map(l => [l.id, l.n]), ENT_ONE = () => D.org.entities.filter(e => e.live).map(e => [e.id, e.n]);
@@ -1712,9 +1716,10 @@ function dashboard() {
   const u = S.mo, m = mks(), sum = (f) => m.reduce((s, k) => s + f(k), 0);
   const tm = (ver, i) => sum(k => Object.values(D.tm1[k][ver]).reduce((s, a) => s + a[i], 0));
   const pA = MON.map((_, i) => tm('Actual', i)), pT = MON.map((_, i) => tm('Target', i)), cum = a => a.map((_, i) => sumM(a, i));
-  const P = D.ifrsPrimary, isv = (c, k2, i) => sum(k => P[k].is[c][k2][i]), bsv = (c, i) => sum(k => P[k].bs[c][i]);
+  const ent = segEnt(), em = entM(ent), en = entName(ent), esum = f => em.reduce((t, k) => t + f(k), 0);
+  const P = D.ifrsPrimary, isv = (c, k2, i) => esum(k => P[k].is[c][k2][i]), bsv = (c, i) => esum(k => P[k].bs[c][i]);
   const ifrsPat = MON.map((_, i) => isv('IS_PAT', 0, i)), ta = MON.map((_, i) => bsv('BS_TA', i));
-  const ref = Object.keys(D.finrep.HK).sort().filter(q => +q.slice(5, 7) - 1 <= u).pop(), g = ref && frv(ref, m);
+  const ref = Object.keys(D.finrep.HK).sort().filter(q => +q.slice(5, 7) - 1 <= u).pop(), g = ref && frv(ref, em);
   const npl = g ? g('F 18.00', 'Loans and advances', 'Non-performing') / g('F 18.00', 'Loans and advances', 'Gross carrying amount') : null;
   const s2 = g ? g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · Stage 2') / ['Stage 1', 'Stage 2', 'Stage 3'].reduce((t, x) => t + g('F 04.04.1', 'Loans and advances', 'Gross carrying amount · ' + x), 0) : null;
   const cs = D.cells.filter(c => m.includes(c.mk)), opx = MON.map((_, i) => cs.reduce((s, c) => s + c.m[i], 0));
@@ -1723,7 +1728,8 @@ function dashboard() {
   const fs = allFindings().filter(inScope), open = fs.filter(needsAction);
   const chk = D.ifrsChecks.filter(x => m.includes(x.market) && x.period === period(u)).concat(ref ? D.finrepChecks.filter(x => m.includes(x.market) && x.reference_date === ref) : []), bad = chk.filter(x => x.status !== 'pass');
   const mine = TEAM.db ? Object.entries(TEAM.f).filter(([, v]) => v.assignee && isMe(v.assignee) && !v.state).length : null;
-  const tile = (src, l, v, d, viz, href, hot) => `<a class="tile${hot ? ' hot' : ''}" href="#${href}"><div class="th"><span>${l}</span></div><div class="tv">${v}</div><div class="td">${d}</div>${viz || ''}</a>`;
+  const tile = (src, l, v, d, viz, href, hot) => { const ext = ['ifrs', 'finrep'].includes(href);
+    return `<button type="button" class="tile${hot ? ' hot' : ''}" data-goto="${href}" data-gmk="${S.mk}" data-gmo="${u}"${ext ? ` data-gent="${ent}"` : ''}${ext && ref && href === 'finrep' ? ` data-gfq="${ref}"` : ''} aria-label="${esc(l)}: open ${ext ? esc(en) : esc(MKN[S.mk])}"><div class="th"><span>${l}</span></div><div class="tv">${v}</div><div class="td">${d}</div>${ext ? `<div class="tent">${esc(en)}</div>` : ''}${viz || ''}</button>`; };
   const yA = sumM(pA, u), yT = sumM(pT, u);
   const tiles = [
     tile(CHIP.TM1, 'PBT, year to date', '$' + f1(yA) + 'm', `${sg(yA - yT)}m vs Target`, spark(cum(pA), u, 'var(--ink)', cum(pT)), 'overview', 1),
@@ -1738,7 +1744,11 @@ function dashboard() {
   const pinHtml = pins.map(p => { const r = askParse(p.q), x = {q: p.q, steps: []}; if (r.intent) askLocal(x, r, true); else { x.state = 'err'; x.err = 'FinSight could not tell which source this tile needs.'; }
     return `<div class="card ptile"><div class="ch"><div><h2>${esc(p.q)}</h2><div class="small">${x.route ? esc(x.route) : ''}${TEAM.db && p.by ? ` · pinned by ${who(p.by)} ${ago(p.at)}` : ''}</div></div><button type="button" class="pin-x" data-unpin="${esc(p.id)}" aria-label="Remove tile">✕</button></div>
     ${x.err ? `<p class="small neg">${esc(x.err)}</p>` : `<div class="aa" style="margin-top:0;padding-top:0;border:0">${askMd(x.text || '')}</div><div class="pbody">${(x.html || '').replace(/<button[^>]*data-goto[^>]*>.*?<\/button>/, '')}</div>`}</div>`; }).join('');
-  return `<div class="vh"><div><h1>Dashboard</h1><p>${MKN[S.mk]} · ${MON[u]} 2026. Every source in one view; select a tile to open it.</p></div></div>
+  return `<div class="vh"><div><h1>Dashboard</h1><p>${MKN[S.mk]} · ${MON[u]} 2026. Every tile reruns for the segment you pick and opens in the same context.</p></div></div>
+  ${(() => { const top = SEG_IDS.find(g => g === S.mk || SEGM[g].includes(S.mk)), subs = top && SEGM[top].length > 1 ? SEGM[top] : [];
+    const b = (k, n, on) => `<button type="button" data-dmk="${k}" aria-pressed="${on}">${esc(n)}</button>`;
+    return `<div class="dseg"><div class="seg" role="group" aria-label="Operating segment">${b('ALL', 'Group', S.mk === 'ALL')}${SEG_IDS.map(g => b(g, MKN[g], g === top)).join('')}</div>
+    ${subs.length ? `<div class="seg dsub" role="group" aria-label="Market in ${esc(MKN[top])}">${b(top, 'All markets', S.mk === top)}${subs.map(k => b(k, SUBN(k), S.mk === k)).join('')}</div>` : ''}</div>`; })()}
   ${TEAM.err ? `<div class="card" style="border-color:var(--warn)"><span class="small">${esc(TEAM.err)}</span></div>` : ''}
   <div class="dash">${tiles.join('')}</div>
   ${stDash(S.mk)}
@@ -3126,7 +3136,8 @@ $('#view').addEventListener('click', e => {
   else if (b.dataset.mct) { const c = b.dataset.mct; MC.open.has(c) ? MC.open.delete(c) : MC.open.add(c); render(); const n = document.querySelector(`[data-mct="${CSS.escape(c)}"]`); if (n) n.focus(); return; }
   else if (b.dataset.mcall) { const M = MC.src === 'file' && MC.file ? MC.file : micaPilot(); MC.open = new Set(b.dataset.mcall === '1' ? [...M.els.values()].filter(e => e.kids.length).map(e => e.c) : M.roots); }
   else if (b.dataset.mcdl) { micaDownload(); return; }
-  else if (b.dataset.allchk) { S.allChk = !S.allChk; render(); return; }
+  else if (b.dataset.dmk) { S.mk = b.dataset.dmk; S.cat = S.cc = S.prod = null; $('#mk').value = S.mk; render(); const f = document.querySelector(`[data-dmk="${S.mk}"]`); if (f) f.focus(); return; }
+    else if (b.dataset.allchk) { S.allChk = !S.allChk; render(); return; }
     else if (b.dataset.ovall) { S.ovAll = !S.ovAll; render(); return; }
     else if (b.dataset.dsdl) { dsDownload(b.dataset.dsdl); return; }
   else if (b.dataset.mvp) S.mvp = b.dataset.mvp;
