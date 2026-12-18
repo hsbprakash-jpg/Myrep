@@ -301,9 +301,9 @@ svg text{font-family:Inter,system-ui,sans-serif}
 .dseg{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.dseg .seg{flex-wrap:wrap}.dsub button{font-size:13.5px}
 
 /* ===== Corporate theme: slate and navy, red kept for the mark and adverse figures ===== */
-:root{--ink:light-dark(#1c2633,#e8ecf1);--sub:light-dark(#5a6472,#a3adb9);--line:light-dark(#dfe3e8,#2c3440);--soft:light-dark(#f3f5f7,#1d242d);
---app:light-dark(#f4f6f8,#0f141a);--panel:light-dark(#ffffff,#161c23);--bg:light-dark(#ffffff,#121820);--char:#16202b;--char2:#1e2a37;
---navy:light-dark(#1f3a5f,#8fb0d8);--navysoft:light-dark(#eaf0f7,#1c2a3b);--redink:light-dark(#b42318,#ff7a6e);--redsoft:light-dark(#fdf0ee,#3a1a17);
+:root{--ink:light-dark(#1d1e20,#eceded);--sub:light-dark(#5e6166,#a8abb0);--line:light-dark(#e2e3e5,#2e3034);--soft:light-dark(#f4f4f5,#202124);
+--app:light-dark(#f5f5f6,#111214);--panel:light-dark(#ffffff,#18191b);--bg:light-dark(#ffffff,#141517);--char:#1b1c1f;--char2:#26272b;
+--navy:light-dark(#db0011,#ff5a64);--navysoft:light-dark(#fdecee,#3a1215);--redink:light-dark(#b42318,#ff7a6e);--redsoft:light-dark(#fdf0ee,#3a1a17);
 --good:light-dark(#1d6b45,#6fd3a2);--warn:light-dark(#8a5a00,#f2c063)}
 body{font-size:14.5px;line-height:1.5}
 h1,h2,h3,.vh h1,.kpi .v,.tile .tv,.logo{font-family:Inter,system-ui,sans-serif;letter-spacing:-.005em}
@@ -320,7 +320,7 @@ h1,h2,h3,.vh h1,.kpi .v,.tile .tv,.logo{font-family:Inter,system-ui,sans-serif;l
 .ctx{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:12.5px;color:var(--sub)}.ctx b{font-weight:600;color:var(--ink)}
 /* buttons */
 .btn{min-height:38px;padding:0 14px;font-size:14px;font-weight:600}
-.btn.red{background:var(--navy);color:#fff}.btn.red:hover{background:light-dark(#16304f,#a7c3e6)}
+.btn.red{background:var(--navy);color:#fff}.btn.red:hover{background:light-dark(#b8000e,#ff7a82)}
 :root .btn.red{color:light-dark(#fff,#0f141a)}
 .btn.line{background:var(--panel);border-color:var(--line);color:var(--ink)}
 .seg{background:var(--panel)}.seg button{min-height:34px;padding:0 12px;font-size:13.5px;font-weight:500}
@@ -336,11 +336,11 @@ h1,h2,h3,.vh h1,.kpi .v,.tile .tv,.logo{font-family:Inter,system-ui,sans-serif;l
 .kpi.hot .chip,.tile.hot .chip{color:var(--sub);box-shadow:inset 0 0 0 1px var(--line)}
 /* tables */
 table.t{font-size:13.5px}
-table.t th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;background:light-dark(#f7f8fa,#1a212a);padding:8px 10px;border-bottom:1px solid var(--line);border-top:1px solid var(--line)}
-table.t td{padding:7px 10px;border-bottom:1px solid light-dark(#eceff2,#232b35)}
-table.t tr.tot td{font-weight:600;background:light-dark(#f3f5f7,#1d242d);border-top:1px solid var(--line)}
+table.t th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;background:light-dark(#f7f7f8,#1c1d20);padding:8px 10px;border-bottom:1px solid var(--line);border-top:1px solid var(--line)}
+table.t td{padding:7px 10px;border-bottom:1px solid light-dark(#eceff2,#26272b)}
+table.t tr.tot td{font-weight:600;background:light-dark(#f4f4f5,#202124);border-top:1px solid var(--line)}
 table.t tr.flag td{background:light-dark(#fdf3f1,#2e1a18)}
-table.t tbody tr:hover td{background:light-dark(#f8fafc,#1a212a)}
+table.t tbody tr:hover td{background:light-dark(#fafafa,#1c1d20)}
 /* status: dot and word instead of filled badges */
 .pill{background:none!important;padding:0 2px;border-radius:0;font-weight:500;font-size:12.5px;align-items:center;gap:6px;color:var(--ink)}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sub);flex:none}
@@ -351,8 +351,8 @@ table.t tbody tr:hover td{background:light-dark(#f8fafc,#1a212a)}
 button.pill{border:1px solid var(--line)!important;padding:0 10px;border-radius:5px;background:var(--panel)!important}
 .neg{color:var(--redink)}
 /* top bar and menu */
-.abar{background:var(--char);border-bottom:1px solid #0b1118;padding-block:8px}
-.abar input,.abar select{height:36px;background:#1f2b38;border-color:#2e3c4c;font-size:14px}
+.abar{background:var(--char);border-bottom:1px solid #000;padding-block:8px}
+.abar input,.abar select{height:36px;background:#26272b;border-color:#3a3b40;font-size:14px}
 .side{background:var(--panel)}
 .side a{min-height:34px;font-size:14px;color:light-dark(#3b4654,#b9c2cd);gap:10px;border-radius:4px}
 .side a:hover{background:var(--soft)}
@@ -367,13 +367,13 @@ button.pill{border:1px solid var(--line)!important;padding:0 10px;border-radius:
 .scx{border-top:3px solid var(--line)}.scf input:focus{outline:2px solid var(--navy)}
 /* landing */
 .hero,.band.dark,footer{background:var(--char)}
-.kicker{color:#9fb6d3}.figs strong em{color:var(--navy)}.figs{border-top-color:var(--navy)}
+.kicker{color:#ff8a92}.figs strong em{color:var(--navy)}.figs{border-top-color:var(--navy)}
 .flow div:nth-child(5){background:var(--navy)}
 .src,.src.s2,.src.s3,.src.s4,.src.s5{border-top-color:var(--navy)}
 .ag{background:var(--char)}
-.btn.ghost{border-color:#3a4a5c}.btn.ghost:hover{background:#1f2b38}
+.btn.ghost{border-color:#4a4b50}.btn.ghost:hover{background:#2a2b2f}
 .cmpb{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.cmpb .seg{flex-wrap:wrap}
-td.mvb{font-weight:600}td.mvb::before,.mvk::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--navy);margin-right:6px;vertical-align:middle}
+td.mvb{font-weight:600}td.mvb::before,.mvk::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ink);margin-right:6px;vertical-align:middle}
 td.pc{color:var(--sub);font-size:12.5px}
 .grid2.stk{grid-template-columns:minmax(0,1fr)}.stk table.t td:first-child{min-width:260px}
 </style>
@@ -2614,7 +2614,7 @@ function dsGen(cl) {
   const s = {src, ms, dim: d, chart: chartEx || gDefChart(d), per: /for the month|in the month|month only|this month only|monthly value/.test(t) ? 'month' : 'ytd', top: top ? +top[1] : null};
   return {...s, t: gTitle(s), srcEx: !!srcEx, msEx: !!pick.ms, dimEx: !!dim && !warn, chartEx: !!chartEx, warn};
 }
-const G_PAL = ['var(--navy)', '#7f9cc0', '#8c95a1', '#c3cad3', '#4f5b69', '#b9c9de', '#a7afb9'];
+const G_PAL = ['var(--navy)', '#4f5b69', '#e8959b', '#8c95a1', '#c3cad3', '#a3141f', '#a7afb9'];
 function gRender(s, c) {
   let r; try { r = GS[s.src].q(s, c); } catch (e) { return '<p class="small neg">This widget could not be built for this selection.</p>'; }
   const note = [r.note, c.scope === 'ent' && ['tm1', 'fusion', 'prod'].includes(s.src) ? `Business reporting is by operating segment and market: this shows ${dsList(c.m.map(k => MKN[k]))}.` : ''].filter(Boolean).join(' ');
