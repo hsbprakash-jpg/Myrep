@@ -295,6 +295,8 @@ svg text{font-family:Inter,system-ui,sans-serif}
 .scex{margin-top:6px;gap:2px 16px}.scex button{border:0;background:none;min-height:32px;padding:0;font-size:13px;color:var(--sub);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.scex button:hover{color:var(--ink);border:0}
 .calm-d>summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;color:var(--sub)}.calm-d[open]>summary{margin-bottom:10px}
 .asex button{background:var(--soft);border-color:transparent;font-size:13.5px;min-height:38px}
+.lmore{margin-top:28px}.lmore>summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center;gap:8px}.lmore[open]>summary{margin-bottom:8px}.lmore>summary::before{content:"▸";font-size:12px;color:var(--sub)}.lmore[open]>summary::before{content:"▾"}
+.src,.src.s2,.src.s3,.src.s4,.src.s5{border-top:3px solid var(--ink)}.src h3{font-size:22px}
 </style>
 </head>
 <body>
@@ -312,7 +314,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
     <div>
       <div class="kicker">Management reporting, with agents</div>
       <h1>One reconciled view, from external reporting down to product and journal</h1>
-      <p class="lead">FinSight connects to TM1, Saracen, Fusion, HMI and BFA. It ties the management P&amp;L to external reporting and to product P&amp;L, traces every cost to its journal, and sends anything it can't explain to a person before a pack goes out.</p>
+      <p class="lead">FinSight ties TM1, Saracen, Fusion, HMI and BFA together, and sends anything it can't explain to a person before a pack goes out.</p>
       <div class="ctas"><a class="btn red" href="#overview">Open the workspace</a><a class="btn ghost" href="#results">See the pilot results</a></div>
     </div>
     <div class="window" aria-label="FinSight workspace preview">
@@ -332,32 +334,30 @@ svg text{font-family:Inter,system-ui,sans-serif}
 
 <section class="band" id="results">
   <div class="wrap">
-    <div class="sec-h"><h2>The pilot agents caught every planted fault</h2><p>Ten known errors were planted in synthetic Saracen, Fusion and BFA data, alongside decoys that look wrong but aren't. The agents' checks were then scored against the answer key.</p></div>
+    <div class="sec-h"><h2>The pilot agents caught every planted fault</h2><p>Known errors and decoys were planted in synthetic data, then the agents were scored against the answer key.</p></div>
     <div class="figs" id="figs"></div>
-    <div class="scroll" style="margin-top:36px"><table class="res" id="resTable"></table></div>
-    <p class="small" style="margin-top:14px">Scored on the agents' checks run directly. The model-run version has not been scored yet. All data is synthetic, generated from a sample TM1 cube.</p>
+    <details class="lmore"><summary>Results by agent</summary><div class="scroll"><table class="res" id="resTable"></table></div>
+    <p class="small" style="margin-top:14px">Scored on the agents' checks run directly. The model-run version has not been scored yet. All data is synthetic, generated from a sample TM1 cube.</p></details>
   </div>
 </section>
 
 <section class="band" id="sources" style="background:var(--app)">
   <div class="wrap">
-    <div class="sec-h"><h2>Five systems, one set of finance terms</h2><p>FinSight reads each system through its own API, read-only. The Context agent maps every system's codes to the same hierarchy, so "operating expenses" means one thing whichever source it came from.</p></div>
+    <div class="sec-h"><h2>Five systems, one set of finance terms</h2><p>Each system is read through its own API, read-only, and mapped to one set of finance terms.</p></div>
     <div class="srcs" id="srcs"></div>
-    <div class="flow" style="margin-top:40px" id="flow"></div>
   </div>
 </section>
 
 <section class="band dark" id="agents">
   <div class="wrap">
-    <div class="sec-h"><h2>Twelve agents, each with an owner</h2><p>Seven run today on TM1. Five new agents for Saracen, Fusion, HMI and BFA are in pilot on synthetic data, and every output goes through maker-checker.</p></div>
+    <div class="sec-h"><h2>Twelve agents, each with an owner</h2><p>Seven run today on TM1; five are in pilot for the new sources. Every output goes through maker-checker.</p></div>
     <div class="agrid" id="agrid"></div>
-    <p class="small" style="margin-top:14px">Runs and acceptance rates for live agents are illustrative.</p>
   </div>
 </section>
 
 <section class="band" id="roadmap">
   <div class="wrap">
-    <div class="sec-h"><h2>Each new source arrives with a release</h2><p>HMI comes with R3, Fusion with R4, BFA with R5 and Saracen with R6. Each pilot agent goes live with the source it depends on.</p></div>
+    <div class="sec-h"><h2>Each new source arrives with a release</h2><p>Each pilot agent goes live with the source it depends on.</p></div>
     <div class="scroll"><div style="min-width:640px"><div class="months" id="rmonths"></div><div class="road" id="road"></div></div></div>
   </div>
 </section>
@@ -521,10 +521,10 @@ function landing() {
     ['HMI', 's4', 'Product P&L · Hong Kong', 'Splits each TM1 MR line across products, so Hong Kong results can be read by product.', [['Grain', 'Product × MR line × month'], ['Connects', 'REST API, OAuth'], ['Status', 'R3 · Mar 2027']]],
     ['Fusion', 's3', 'Granular cost detail', 'The ledger below the MR line: cost centres, accounts, suppliers and journals.', [['Grain', 'Journal line'], ['Connects', 'Ledger API'], ['Status', 'R4 · Apr 2027']]],
     ['BFA', 's5', 'Product P&L · SG and UK', 'The same product split for Singapore and the UK, read through its own API.', [['Grain', 'Product × MR line × month'], ['Connects', 'REST API, OAuth'], ['Status', 'R5 · May 2027']]],
-    ['Saracen', 's2', 'External reporting', 'IFRS results with the primary income statement and balance sheet, and FINREP balance sheet disclosures, so every management view ties back to what is reported externally.', [['Scenarios', 'IFRS, FINREP'], ['Connects', 'Reporting API'], ['Status', 'R6 · Jun 2027']]]
+    ['Saracen', 's2', 'External reporting', 'IFRS statements and FINREP disclosures, so every management view ties back to what is reported externally.', [['Scenarios', 'IFRS, FINREP'], ['Connects', 'Reporting API'], ['Status', 'R6 · Jun 2027']]]
   ];
-  $('#srcs').innerHTML = SRC.map(([n, c, role, p, dl]) => `<div class="src ${c}"><h3>${n} ${CHIP[n]}</h3><div style="font-weight:600;margin-top:6px">${role}</div><p>${p}</p><dl>${dl.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`).join('');
-  $('#flow').innerHTML = [['Connect', 'Read-only APIs to five systems'], ['Context', 'Maps codes to one hierarchy'], ['Planner', 'Picks sources and template'], ['Agents', 'Tie out, explain, scan'], ['Maker-checker', 'A person signs off'], ['Pack', 'Released with lineage']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+  $('#srcs').innerHTML = SRC.map(([n, c, role, p, dl]) => `<div class="src ${c}"><h3>${n}</h3><div style="font-weight:600;margin-top:6px">${role}</div><p>${p}</p><div class="small">${dl.find(z => z[0] === 'Status')[1]}</div></div>`).join('');
+  if ($('#flow')) $('#flow').innerHTML = [['Connect', 'Read-only APIs to five systems'], ['Context', 'Maps codes to one hierarchy'], ['Planner', 'Picks sources and template'], ['Agents', 'Tie out, explain, scan'], ['Maker-checker', 'A person signs off'], ['Pack', 'Released with lineage']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
   const AG = [
     ['Context', 'Maps TM1, Saracen and Fusion codes to finance terms', 'MR data lead', 'TM1', 'Live', '412 runs'],
     ['Planner', 'Breaks a request into steps and picks sources', 'FinSight product owner', 'TM1', 'Live', '388 runs'],
@@ -539,11 +539,11 @@ function landing() {
     ['Cost anomaly', 'Flags duplicate, miscoded and unreversed journals', 'Cost controller', 'Fusion', 'Pilot', 'R4'],
     ['Product', 'Ties HMI and BFA product P&L to TM1 and explains product performance', 'Product finance lead', 'HMI+BFA', 'Pilot', 'R3, R5']
   ];
-  $('#agrid').innerHTML = AG.map(([n, d, o, s, st, x]) => `<div class="ag"><div class="t"><h3>${n}</h3>${CHIP[s]}</div><p>${d}</p><div class="o">${o} · <span style="color:${st === 'Pilot' ? '#ff8a92' : st === 'Live' ? '#fff' : '#f2c063'}">${st}</span> · ${x}</div></div>`).join('');
+  $('#agrid').innerHTML = AG.map(([n, d, o, s, st, x]) => `<div class="ag"><div class="t"><h3>${n}</h3>${CHIP[s]}</div><p>${d}</p><div class="o">${o} · ${st}</div></div>`).join('');
   const RM = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
   $('#rmonths').innerHTML = '<span></span>' + RM.map(m => `<span>${m}</span>`).join('');
   const RR = [['R1', 'IWPB on TM1', 0, 1, 'dark'], ['R2', 'CIB · 3,000 users', 1, 1], ['R3', 'HMI · HK product P&L', 2, 1, 'hmi'], ['R4', 'Fusion · UK cost detail', 3, 1, 'fus'], ['R5', 'BFA · SG, UK product P&L', 4, 1, 'bfa'], ['R6', 'Saracen · external reporting', 5, 1, 'sar'], ['R7', 'APEX, OMNIBASE', 6, 3]];
-  $('#road').innerHTML = RR.map(([r, w, s, l, k]) => { const bg = k === 'dark' ? 'background:#262626;color:#fff' : k === 'sar' ? 'background:var(--red);color:#fff' : k === 'fus' ? 'background:var(--redsoft);color:var(--redink);box-shadow:inset 0 0 0 1px #f4a6ad' : k === 'hmi' ? 'background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)' : k === 'bfa' ? 'background:light-dark(#c9c9c4,#555);color:var(--ink)' : 'background:light-dark(#dededa,#333);color:var(--ink)'; return `<div class="rrow"><b>${r}</b><div class="rtrack"><div class="rbar" style="left:${s / 9 * 100}%;width:${Math.max(l / 9 * 100, 22)}%;${bg}">${w}</div></div></div>`; }).join('') + '<p class="small" style="margin:10px 0 0">2027. R7 lands in Q3.</p>';
+  $('#road').innerHTML = RR.map(([r, w, s, l, k]) => { const bg = k === 'dark' ? 'background:#262626;color:#fff' : k ? 'background:light-dark(#dcdcd8,#3a3a3a);color:var(--ink)' : k === 'sar' ? 'background:var(--red);color:#fff' : k === 'fus' ? 'background:var(--redsoft);color:var(--redink);box-shadow:inset 0 0 0 1px #f4a6ad' : k === 'hmi' ? 'background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)' : k === 'bfa' ? 'background:light-dark(#c9c9c4,#555);color:var(--ink)' : 'background:light-dark(#dededa,#333);color:var(--ink)'; return `<div class="rrow"><b>${r}</b><div class="rtrack"><div class="rbar" style="left:${s / 9 * 100}%;width:${Math.max(l / 9 * 100, 22)}%;${bg}">${w}</div></div></div>`; }).join('') + '<p class="small" style="margin:10px 0 0">2027. R7 lands in Q3.</p>';
 }
 
 // ---------- workspace views ----------
