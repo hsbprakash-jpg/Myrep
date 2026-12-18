@@ -105,7 +105,7 @@ for k, vs in D["tm1"].items():
             for i, v in enumerate(vals):
                 rows.append([SEG_OF.get(k, ""), k, D["unitNames"].get(k, k), ver, M[i], line, D["tm1Names"].get(line, line), v])
 table("TM1_MR", "TM1 management P&L by market, version, month and MR line. Periodic (month) amounts in $m; revenue positive, costs negative.",
-      [("segment", "Operating segment"), ("market", "Market code"), ("market_name", "Market"), ("version", "Actual, Target or PY (prior year)"), ("period", "Month, YYYY-MM"),
+      [("segment", "Operating segment"), ("market", "Market code"), ("market_name", "Market"), ("version", "Actual, Target (the plan), Forecast (the latest outlook) or PY (prior year)"), ("period", "Month, YYYY-MM"),
        ("mr_line", "MR line code"), ("mr_line_name", "MR line"), ("amount_usd_m", "Amount for the month, $m")], rows)
 
 leaf, mp = mvoi_map()
@@ -262,6 +262,7 @@ README = [
     ("7. Markets are booked into legal entities, with intragroup loans and recharges eliminated at each consolidation level.", ""),
     ("8. A fixed seed makes every rebuild identical. A few faults are then planted on purpose (sheet Planted_faults); they are the only breaks.", ""),
     ("9. A mock 2025 prior year is added for the IFRS statements and FINREP, for comparatives. The income statement follows the TM1 prior-year version against Actual by market; balance sheets grow into the January 2026 position, with retained earnings rolling with 2025 profit; FINREP 2025 is each 2026 return scaled to the 2025 IFRS balance sheet and profit, so it balances but ties to IFRS only approximately. 2025 has no planted faults.", ""),
+    ("10. A mock TM1 Forecast version is added: the latest outlook for each month, close to Actual (about 2% on income, 1.5% on costs, 12% on credit losses), unlike Target, which is the plan set at the start of the year.", ""),
     ("", ""),
     ("How the sources tie", "h"),
     ("Fusion opex ex notables = TM1 opex · TM1 PBT ex notables + notable items = IFRS PBT · IFRS opex = Fusion opex incl. notables · FINREP PBT = IFRS PBT · FINREP loans = IFRS loans · IFRS equity = FINREP equity · products = TM1 · MICA total = TM1 PBT · segments add up to Group.", ""),

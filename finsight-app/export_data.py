@@ -128,5 +128,8 @@ out["counts"] = {"journals": len(d.table("fusion_cost_detail")), "ifrsLines": le
 # Mock 2025 prior year: IFRS statements and FINREP factors for the comparatives
 import prior_year as PYR
 PYR.build(out)
+# Mock TM1 Forecast version: the latest outlook, close to Actual
+import forecast as FC
+FC.build(out)
 (HERE / "data.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False))
 print("data.json", (HERE / "data.json").stat().st_size, "bytes;", len(J), "journals;", len(cells), "cells")

@@ -26,6 +26,8 @@ January to October 2026, USD $m. Five operating segments (Global IWPB, Global CI
 
 9. A mock 2025 prior year is added for the IFRS statements and FINREP, for comparatives. The income statement follows the TM1 prior-year version against Actual by market; balance sheets grow into the January 2026 position, with retained earnings rolling with 2025 profit; FINREP 2025 is each 2026 return scaled to the 2025 IFRS balance sheet and profit, so it balances but ties to IFRS only approximately. 2025 has no planted faults.
 
+10. A mock TM1 Forecast version is added: the latest outlook for each month, close to Actual (about 2% on income, 1.5% on costs, 12% on credit losses), unlike Target, which is the plan set at the start of the year.
+
 ## How the sources tie
 
 Fusion opex ex notables = TM1 opex · TM1 PBT ex notables + notable items = IFRS PBT · IFRS opex = Fusion opex incl. notables · FINREP PBT = IFRS PBT · FINREP loans = IFRS loans · IFRS equity = FINREP equity · products = TM1 · MICA total = TM1 PBT · segments add up to Group.
@@ -40,7 +42,7 @@ TM1 and Saracen show income positive and costs negative; Fusion shows costs as p
 - `booking.csv` (10 rows): Where each operating segment's market is booked (management view to legal entity).
 - `intragroup.csv` (4 rows): Intragroup transactions: real in each entity's own accounts and eliminated on consolidation. Income is monthly, $m.
 - `tm1_lines.csv` (15 rows): TM1 MR lines (management P&L lines).
-- `tm1_mr.csv` (2,070 rows): TM1 management P&L by market, version, month and MR line. Periodic (month) amounts in $m; revenue positive, costs negative.
+- `tm1_mr.csv` (2,760 rows): TM1 management P&L by market, version, month and MR line. Periodic (month) amounts in $m; revenue positive, costs negative.
 - `mvoi_mapping.csv` (11 rows): Management view of operating income: each TM1 revenue line mapped to a business line (the app's default mapping).
 - `mica.csv` (61 rows): The mi_mica account dimension below the TM1 MR lines. C = consolidated element, N = leaf. Leaves map to one MR line (with a share), an IFRS line and Fusion accounts.
 - `fusion_journals.csv` (5,727 rows): Fusion general ledger journal lines for Hong Kong, Singapore and the UK (pilot markets). Costs are debits (positive). Notable items are flagged.
