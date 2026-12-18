@@ -261,7 +261,7 @@ table.t td.l{text-align:left}
 .dsh{font-size:12.5px;color:var(--sub);margin:16px 0 4px;padding:0 10px}.dsh span:nth-child(n+3){text-align:right}
 .dsl{display:flex;flex-direction:column;gap:4px}
 .dsr{width:100%;min-height:44px;border:1px solid transparent;border-radius:10px;background:none;padding:6px 10px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
-.dsr:hover{border-color:var(--line);background:var(--soft)}.dsr.on{border-color:var(--red)}
+.dsr:hover{border-color:var(--line);background:var(--soft)}.dsr.on{border-color:var(--line);background:var(--soft)}
 .dsr b,.dsr .dse{text-align:right;font-variant-numeric:tabular-nums}.dsn{font-weight:600;font-size:14px}
 @media (max-width:600px){.dsh,.dsr{grid-template-columns:minmax(0,1fr) 70px 60px}.dsh span:nth-child(2),.dsr .sbar,.dsh span:nth-child(5),.dsr .dse:last-child{display:none}}
 .pack .ptag{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--sub);margin-bottom:6px}
@@ -1723,29 +1723,29 @@ function dashboard() {
   const fs = allFindings().filter(inScope), open = fs.filter(needsAction);
   const chk = D.ifrsChecks.filter(x => m.includes(x.market) && x.period === period(u)).concat(ref ? D.finrepChecks.filter(x => m.includes(x.market) && x.reference_date === ref) : []), bad = chk.filter(x => x.status !== 'pass');
   const mine = TEAM.db ? Object.entries(TEAM.f).filter(([, v]) => v.assignee && isMe(v.assignee) && !v.state).length : null;
-  const tile = (src, l, v, d, viz, href, hot) => `<a class="tile${hot ? ' hot' : ''}" href="#${href}"><div class="th">${src}<span>${l}</span></div><div class="tv">${v}</div><div class="td">${d}</div>${viz || ''}</a>`;
+  const tile = (src, l, v, d, viz, href, hot) => `<a class="tile${hot ? ' hot' : ''}" href="#${href}"><div class="th"><span>${l}</span></div><div class="tv">${v}</div><div class="td">${d}</div>${viz || ''}</a>`;
   const yA = sumM(pA, u), yT = sumM(pT, u);
   const tiles = [
-    tile(CHIP.TM1, 'PBT, year to date', '$' + f1(yA) + 'm', `${sg(yA - yT)}m vs Target · ${MON[u]} ${sg(pA[u] - pT[u])}m`, spark(cum(pA), u, 'var(--ink)', cum(pT)), 'overview', 1),
-    tile(CHIP.Saracen, 'IFRS profit for the period, YTD', '$' + f1(sumM(ifrsPat, u)) + 'm', `Month ${f1(ifrsPat[u])}m · income statement`, spark(ifrsPat, u), 'ifrs'),
-    tile(CHIP.Saracen, 'IFRS total assets', '$' + (ta[u] / 1000).toFixed(1) + 'bn', `Equity ${(bsv('BS_TE', u) / ta[u] * 100).toFixed(1)}% of assets · ${MON[u]} month end`, spark(ta, u), 'ifrs'),
-    tile(CHIP.Saracen, `FINREP ${ref ? QN[ref] : ''} asset quality`, npl == null ? '—' : (npl * 100).toFixed(2) + '%', npl == null ? 'First quarter end is March' : `Non-performing loan ratio · Stage 2 ${(s2 * 100).toFixed(1)}% of loans`, '', 'finrep'),
-    tile(CHIP.Fusion, `Operating costs, ${MON[u]}`, '$' + f1(opx[u]) + 'm', u ? `${sg(opx[u] - opx[u - 1])}m on ${MON[u - 1]}${mover ? ' · biggest mover ' + esc(mover[0]) + ' ' + sg(mover[1]) + 'm' : ''}` : 'First month', spark(opx, u, 'var(--redink)'), 'costs'),
-    tile(CHIP.HMI + ' ' + CHIP.BFA, 'Products tie to TM1', tie.length ? tie.length + ' gap' + (tie.length > 1 ? 's' : '') : 'All tie', tie.length ? tie.map(x => `${esc(x.market)} ${esc(x.period)} ${esc(x.mr_line)} ${sg(x.difference_usd_m)}m`).join(' · ') : 'Every MR line splits fully to products', '', 'products'),
-    tile('<span class="chip p-dark">Agents</span>', 'Waiting for a person', String(open.length), `${fs.length} findings in scope · ${chk.length - bad.length} of ${chk.length} checks pass`, '', 'overview')
+    tile(CHIP.TM1, 'PBT, year to date', '$' + f1(yA) + 'm', `${sg(yA - yT)}m vs Target`, spark(cum(pA), u, 'var(--ink)', cum(pT)), 'overview', 1),
+    tile(CHIP.Saracen, 'IFRS profit, year to date', '$' + f1(sumM(ifrsPat, u)) + 'm', `${MON[u]} ${f1(ifrsPat[u])}m`, spark(ifrsPat, u), 'ifrs'),
+    tile(CHIP.Saracen, 'IFRS total assets', '$' + (ta[u] / 1000).toFixed(1) + 'bn', `Equity ${(bsv('BS_TE', u) / ta[u] * 100).toFixed(1)}% of assets`, spark(ta, u), 'ifrs'),
+    tile(CHIP.Saracen, `Non-performing loans${ref ? ', ' + QN[ref] : ''}`, npl == null ? '—' : (npl * 100).toFixed(2) + '%', npl == null ? 'First quarter end is March' : `Stage 2 ${(s2 * 100).toFixed(1)}% of loans`, '', 'finrep'),
+    tile(CHIP.Fusion, `Operating costs, ${MON[u]}`, '$' + f1(opx[u]) + 'm', u ? `${sg(opx[u] - opx[u - 1])}m on ${MON[u - 1]}` : 'First month', spark(opx, u), 'costs'),
+    tile(CHIP.HMI + ' ' + CHIP.BFA, 'Products tie to TM1', tie.length ? tie.length + ' gap' + (tie.length > 1 ? 's' : '') : 'All tie', tie.length ? `${esc(tie[0].market)} ${esc(tie[0].period)} ${sg(tie[0].difference_usd_m)}m${tie.length > 1 ? ' and others' : ''}` : 'Every line splits fully', '', 'products'),
+    tile('', 'Waiting for a person', String(open.length), `of ${fs.length} agent findings`, '', 'overview')
   ];
   const pins = TEAM.db ? TEAM.pins : TEAM.localPins;
   const pinHtml = pins.map(p => { const r = askParse(p.q), x = {q: p.q, steps: []}; if (r.intent) askLocal(x, r, true); else { x.state = 'err'; x.err = 'FinSight could not tell which source this tile needs.'; }
     return `<div class="card ptile"><div class="ch"><div><h2>${esc(p.q)}</h2><div class="small">${x.route ? esc(x.route) : ''}${TEAM.db && p.by ? ` · pinned by ${who(p.by)} ${ago(p.at)}` : ''}</div></div><button type="button" class="pin-x" data-unpin="${esc(p.id)}" aria-label="Remove tile">✕</button></div>
     ${x.err ? `<p class="small neg">${esc(x.err)}</p>` : `<div class="aa" style="margin-top:0;padding-top:0;border:0">${askMd(x.text || '')}</div><div class="pbody">${(x.html || '').replace(/<button[^>]*data-goto[^>]*>.*?<\/button>/, '')}</div>`}</div>`; }).join('');
-  return `<div class="vh"><div><h1>Dashboard · ${MKN[S.mk]}, ${MON[u]} 2026</h1><p>TM1, Saracen, Fusion, HMI and BFA in one view. Tiles follow the market and month above.</p></div></div>
+  return `<div class="vh"><div><h1>Dashboard</h1><p>${MKN[S.mk]} · ${MON[u]} 2026. Every source in one view; select a tile to open it.</p></div></div>
   ${TEAM.err ? `<div class="card" style="border-color:var(--warn)"><span class="small">${esc(TEAM.err)}</span></div>` : ''}
   <div class="dash">${tiles.join('')}</div>
   ${stDash(S.mk)}
-  <div class="card"><div class="ch"><div><h2>Profit before tax by month: management against statutory</h2><div class="small">$m · ${MKN[S.mk]} · TM1 Actual and Target, Saracen IFRS</div></div><span class="small"><b style="color:var(--ink)">■</b> TM1 Actual &nbsp;<b style="color:var(--red)">—</b> TM1 Target &nbsp;<b style="color:#8c8c88">●</b> Saracen IFRS</span></div><svg id="dch" width="100%" height="230" role="img" aria-label="Monthly profit before tax, TM1 against Saracen IFRS"></svg></div>
+  <div class="card"><div class="ch"><div><h2>Profit before tax by month</h2><div class="small">$m · TM1 against Saracen IFRS</div></div><span class="small"><b style="color:var(--ink)">■</b> TM1 Actual &nbsp;<b style="color:var(--red)">—</b> TM1 Target &nbsp;<b style="color:#8c8c88">●</b> Saracen IFRS</span></div><svg id="dch" width="100%" height="230" role="img" aria-label="Monthly profit before tax, TM1 against Saracen IFRS"></svg></div>
   <div class="vh" style="margin-top:6px"><div><h2 style="font-size:22px;margin:0">${TEAM.db ? 'Team board' : 'My board'}</h2><p class="small" style="margin:4px 0 0">${TEAM.db ? 'Pinned by anyone on the workspace.' : 'Saved on this device.'}</p></div></div>
   <form id="pinF" class="pinf"><label for="pinQ" class="small" style="font-weight:600">Pin a tile</label><input id="pinQ" placeholder='For example: "FINREP stage 2 for UK" or "Fusion costs by cost centre"' autocomplete="off"><button class="btn red" type="submit">Pin</button></form>
-  <div class="pins">${pinHtml || '<p class="small">No tiles pinned yet. Pin a request above, or use "Pin to dashboard" on an Ask FinSight answer.</p>'}</div>`;
+  <div class="pins">${pinHtml || '<p class="small">No tiles pinned yet.</p>'}</div>`;
 }
 function drawDash() {
   const svg = $('#dch'); if (!svg) return;
@@ -2282,9 +2282,9 @@ function stDash(mk) {
   const rows = ST_BM.map(k => ({k, R: stCalc(mk, ST_P[k].v)})).sort((a, b) => (a.R.str - a.R.base) - (b.R.str - b.R.base));
   const mx = Math.max(.01, ...rows.map(r => Math.abs(r.R.str - r.R.base)), Math.abs(d0));
   const go = (p, v) => `data-goto="stress" data-gmk="${mk}" data-gmo="${S.mo}" data-gst="${esc(JSON.stringify({p, from: ST_P[p] ? p : ST.from, v}))}"`;
-  const row = (label, R, attrs, mine) => { const d = R.str - R.base; return `<button type="button" class="dsr${mine ? ' on' : ''}" ${attrs}><span class="dsn">${esc(label)}${mine ? ' <span class="pill p-red" style="font-size:11px;padding:1px 6px">On the stress page</span>' : ''}</span><span class="sbar"><i style="width:${Math.abs(d) / mx * 100}%;background:${d < 0 ? 'var(--red)' : 'var(--ink)'}"></i></span><b class="${d < -.05 ? 'neg' : ''}">${sg(d)}m</b><span class="dse ${R.deq < -.05 ? 'neg' : ''}">${pcs(R.deq / R.eqty)}</span><span class="dse">${pc(R.nplS, 2)}</span></button>`; };
+  const row = (label, R, attrs, mine) => { const d = R.str - R.base; return `<button type="button" class="dsr${mine ? ' on' : ''}" ${attrs}><span class="dsn">${esc(label)}</span><span class="sbar"><i style="width:${Math.abs(d) / mx * 100}%;background:${d < 0 ? '#8c8c88' : 'var(--ink)'}"></i></span><b class="${d < -.05 ? 'neg' : ''}">${sg(d)}m</b><span class="dse ${R.deq < -.05 ? 'neg' : ''}">${pcs(R.deq / R.eqty)}</span><span class="dse">${pc(R.nplS, 2)}</span></button>`; };
   const onPage = ST_BM.includes(ST.p);
-  return `<div class="card"><div class="ch"><div><h2>Stress results · next 12 months</h2><div class="small">${MKN[mk]} · baseline PBT $${f1(cur.base)}m · select a scenario to open it</div></div><a class="btn line" href="#stress">Stress scenarios</a></div>
+  return `<div class="card"><div class="ch"><div><h2>Stress results</h2><div class="small">PBT impact over the next 12 months · baseline $${f1(cur.base)}m</div></div><a class="btn line" href="#stress">Stress scenarios</a></div>
   <div class="dsh" aria-hidden="true"><span>Scenario, most severe first</span><span></span><span>PBT impact</span><span>Equity</span><span>NPL</span></div>
   <div class="dsl">${onPage ? '' : row(cn, cur, go(ST.p, ST.v), true)}${rows.map(r => row(ST_P[r.k].n, r.R, go(r.k, ST_P[r.k].v), r.k === ST.p)).join('')}</div>
   </div>`;
