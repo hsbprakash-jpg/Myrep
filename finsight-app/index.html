@@ -383,6 +383,20 @@ table.t td.lnsrc,table.t th.l{text-align:left}
 .pqtabs{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto}.pqtabs button{border:0;background:none;font:inherit;font-size:13px;color:var(--sub);min-height:36px;padding:0 10px;border-bottom:2px solid transparent;cursor:pointer}
 .pqtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--navy);font-weight:600}.pqtabs button:hover{color:var(--ink)}
 @media (max-width:640px){.pqtabs{margin-left:0;overflow-x:auto;flex-wrap:nowrap;width:100%}.pqtabs button{flex:none}.scm{flex-wrap:wrap}.pqt{margin-left:0}}
+.vtabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 16px}.vtabs button{border:0;background:none;font:inherit;font-size:14px;color:var(--sub);min-height:40px;padding:0 14px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.vtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--navy);font-weight:600}.vtabs button:hover{color:var(--ink)}
+.rs{padding:28px 32px}.rs-s+.rs-s{margin-top:36px}.rs-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.rs-h h2{color:var(--navy);font-size:16px;font-weight:600;margin:0 0 2px}.rs-note{margin:28px 0 0}
+table.rs-t{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+table.rs-t td,table.rs-t th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;color:var(--ink);font-weight:400}
+table.rs-t td.l{text-align:left;white-space:normal;padding-left:0}table.rs-t td.rs-sub{padding-left:16px;color:var(--sub)}
+table.rs-t th{border-bottom:1px solid var(--ink);vertical-align:bottom;font-size:12.5px;line-height:1.35}table.rs-t th span{color:var(--sub);font-size:11.5px}
+table.rs-t th.rs-grp{text-align:center;border-bottom:1px solid var(--line);font-weight:600}
+table.rs-t .rs-cy{background:var(--soft)}table.rs-2 th.rs-hd:nth-child(2),table.rs-w:not(.rs-v) th:last-child{background:var(--soft)}
+table.rs-2 td:not(.l),table.rs-2 th:not(:first-child){width:130px}table.rs-w th.rs-biz{white-space:normal;min-width:96px;max-width:130px}
+table.rs-t tr.rs-tot td{font-weight:600;border-top:1px solid var(--ink)}table.rs-t tr.rs-sec td{font-weight:600;padding-top:16px;border-bottom:0}
+table.rs-t td.neg{color:var(--redink,#b00010)}table.rs-v td:nth-child(3),table.rs-v td:nth-child(5),table.rs-v td:nth-child(7),table.rs-v th:nth-child(3),table.rs-v th:nth-child(5),table.rs-v th:nth-child(7){border-right:1px solid var(--line)}
+@media (max-width:640px){.rs{padding:18px 14px}table.rs-t{font-size:12.5px}table.rs-2 td:not(.l),table.rs-2 th:not(:first-child){width:auto}}
 </style>
 </head>
 <body>
@@ -833,6 +847,7 @@ function supCard(kind, list, sel, build, sub) {
 
 const QE = {2: '2026-03-31', 5: '2026-06-30', 8: '2026-09-30'};
 function ifrsView() {
+  if (S.ifv === 'res') return ifrsResults();
   const u = S.mo, m = entM(), mm = entMk(), P = D.ifrsPrimary, MT = D.ifrsPrimaryMeta;
   const isv = (c, k, i) => i < 0 ? null : m.reduce((t, x) => t + ((P[x].is[c] || [[], []])[k][i] || 0), 0);
   const bsv = (c, i) => i < 0 ? null : m.reduce((t, x) => t + ((P[x].bs[c] || [])[i] || 0), 0);
@@ -878,6 +893,7 @@ function ifrsView() {
   }
   const shown = bad.concat(chk.filter(x => x.status === 'pass' && x.market === entOnly()[0]));
   return `<div class="vh"><div><h1>IFRS statements · ${entName()}, ${MON[u]} 2026 · ${bad.length ? `<span class="neg">${bad.length} check${bad.length > 1 ? 's' : ''} break${bad.length > 1 ? '' : 's'}</span>` : 'all checks pass'}</h1><p>The primary income statement and balance sheet from Saracen IFRS, laid out as in an annual report: the income statement for the month and year to date, the balance sheet at month end. ${chk.length} checks run every month: subtotals, the balance sheet balances, agreement with the Saracen IFRS lines and, at quarter ends, with FINREP.</p></div>${CHIP.Saracen}</div>
+  ${ifrsTabs('st')}
   <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${K.map(([n, v, d], i) => `<div class="kpi${i === 0 ? ' hot' : ''}"><div class="l">${n}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('')}</div>
   ${cmpBar('icmp', [['pm', 'Previous month'], ['lq', 'Last quarter'], ['py', 'Same period last year'], ['ye', 'Last year end']], cm)}
   <div class="grid2 stk" style="align-items:start"><div class="card"><div class="ch"><div><h2>Consolidated income statement</h2><div class="small">$m · ${entName()} · costs and charges negative</div></div>${CHIP.Saracen}</div>
@@ -890,6 +906,65 @@ function ifrsView() {
   <div class="scroll"><table class="t"><thead><tr><th>Check</th><th>Entity</th><th>Diff</th><th>Result</th></tr></thead><tbody>${shown.filter(x => S.allChk || x.status !== 'pass').map(x => `<tr class="${x.status !== 'pass' ? 'flag' : ''}"><td class="l" style="white-space:normal">${esc(x.rule)} <span class="small">${esc(x.statement)}</span></td><td>${esc(x.market)}</td><td>${Math.abs(x.difference_usd_m) < .05 ? '0.0' : sg(x.difference_usd_m)}</td><td>${x.status === 'pass' ? '<span class="pill p-ok">Pass</span>' : '<span class="pill p-red">Break</span>'}</td></tr>`).join('') || '<tr><td colspan="4" class="l small">No breaks. Every check passes.</td></tr>'}</tbody></table></div>
   ${shown.filter(x => x.status === 'pass').length ? `<button type="button" class="lnkb" style="margin:8px 0 0" data-allchk="1">${S.allChk ? 'Hide passing checks' : `Show ${shown.filter(x => x.status === 'pass').length} passing check${shown.filter(x => x.status === 'pass').length === 1 ? '' : 's'}`}</button>` : ''}${S.allChk && entOnly().length > 1 ? `<p class="small" style="margin:10px 0 0">Passing checks shown for ${esc(entName(entOnly()[0]))}; breaks for every entity.</p>` : ''}</div></div>
   <div class="card"><div class="ch"><div><h2>Statement breaks found by the Reconciliation agent</h2><div class="small">All months · each break goes to a person</div></div></div>${findingList(fs, 'No statement breaks found.')}</div>`;
+}
+
+// ---------- IFRS results summary: a results-pack view, four plain tables, no checks or charts ----------
+const ifrsTabs = cur => `<div class="vtabs" role="tablist" aria-label="IFRS view">${[['st', 'Statements'], ['res', 'Results summary']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === cur}" data-ifv="${k}">${n}</button>`).join('')}</div>`;
+const RS_BIZ = [['HK', 'Hong Kong'], ['UK', 'UK'], ['IWPB', 'International Wealth and Premier Banking'], ['CIB', 'Corporate and Institutional Banking'], ['CC', 'Corporate Centre']];
+const RS_IS = [['IS_NII', 'Net interest income'], ['IS_FEE', 'Net fee income'], ['IS_FVTPL', 'Net income from financial instruments measured at fair value through profit or loss'],
+  ['IS_INS', 'Insurance service result'], ['IS_INS_REV', 'insurance service revenue', 1], ['IS_INS_EXP', 'insurance service expense', 1], ['IS_OOI', 'Other operating income'],
+  ['IS_TOI', 'Net operating income before change in expected credit losses and other credit impairment charges', 2], ['IS_ECL', 'Change in expected credit losses and other credit impairment charges'],
+  ['IS_NOI', 'Net operating income', 2], ['IS_STAFF', 'Employee compensation and benefits'], ['IS_GA', 'General and administrative expenses'],
+  ['IS_DEP', 'Depreciation and impairment of property, plant and equipment and right-of-use assets'], ['IS_AMORT', 'Amortisation and impairment of intangible assets'], ['IS_OTHX', 'Other operating expenses'],
+  ['IS_OPEX', 'Total operating expenses', 2], ['IS_OP', 'Operating profit', 2], ['IS_ASSOC', 'Share of profit in associates and joint ventures'], ['IS_PBT', 'Profit before tax', 2], ['IS_TAX', 'Tax expense'], ['IS_PAT', 'Profit after tax', 2]];
+const rsN = v => { if (v == null) return ''; const r = Math.round(v * 10) / 10; return Math.abs(r) < .05 ? '–' : f1(r); };
+function ifrsResults() {
+  const u = S.mo, m = entM(), P = D.ifrsPrimary, Y = D.ifrsPY || {}, grp = S.ent === 'GROUP', py = S.rsy === 'py';
+  const isA = (c, mk = m) => mk.reduce((t, x) => t + (((P[x] || {}).is || {})[c] || [[], []])[1][u] || 0, 0);
+  const isP = (c, mk = m) => mk.reduce((t, x) => t + (((Y[x] || {}).is || {})[c] || [[], []])[1][u] || 0, 0);
+  const bsA = c => m.reduce((t, x) => t + ((((P[x] || {}).bs || {})[c] || [])[u] || 0), 0), bsY = c => m.reduce((t, x) => t + ((((Y[x] || {}).bs || {})[c] || [])[11] || 0), 0);
+  const L = (n, lv) => `<td class="l${lv === 1 ? ' rs-sub' : ''}">${lv === 1 ? '– ' : ''}${esc(n)}</td>`;
+  const th2 = (a, b) => `<thead><tr><th></th><th class="rs-hd">${a}</th><th class="rs-hd">${b}</th></tr></thead>`;
+  // 1. Summary income statement, year to date against the same months last year
+  const isRows = RS_IS.filter(([c]) => Math.abs(isA(c)) > .05 || Math.abs(isP(c)) > .05)
+    .map(([c, n, lv]) => `<tr class="${lv === 2 ? 'rs-tot' : ''}">${L(n, lv)}<td class="rs-cy">${rsN(isA(c))}</td><td>${rsN(isP(c))}</td></tr>`).join('');
+  const yh = `Year to<br>${MON[u]} 2026<br><span>YTD $m</span>`, ph = `Year to<br>${MON[u]} 2025<br><span>YTD $m</span>`;
+  // 2. Results by global business, reported
+  const bm = RS_BIZ.map(([k]) => mU(k)), f = py ? isP : isA, tot = mk => f('IS_TOI', mk);
+  const notes = (D.notables || []).filter(x => +x.period.slice(5) - 1 <= u && !py), segOf = mk => RS_BIZ.findIndex(([k]) => mU(k).includes(mk));
+  const BR = [['Revenue', 'IS_TOI'], ['ECL', 'IS_ECL'], ['Operating expenses', 'IS_OPEX'], ['Share of profit in associates and joint ventures', 'IS_ASSOC'], ['Profit before tax', 'IS_PBT', 2]]
+    .filter(([, c]) => bm.some(mk => Math.abs(f(c, mk)) > .05));
+  const bizHead = `<thead><tr><th></th>${RS_BIZ.map(([, n]) => `<th class="rs-hd rs-biz">${esc(n)}<br><span>$m</span></th>`).join('')}<th class="rs-hd rs-biz">Total<br><span>$m</span></th></tr></thead>`;
+  const bizRow = (n, vals, lv) => `<tr class="${lv === 2 ? 'rs-tot' : ''}">${L(n, lv)}${vals.map(v => `<td>${rsN(v)}</td>`).join('')}<td class="rs-cy">${rsN(vals.reduce((a, b) => a + b, 0))}</td></tr>`;
+  const bizRows = BR.map(([n, c, lv]) => bizRow(n, bm.map(mk => f(c, mk)), lv)).join('')
+    + (notes.length ? bizRow('Profit before tax excluding notable items', bm.map((mk, i) => f('IS_PBT', mk) - notes.filter(x => segOf(x.market) === i).reduce((t, x) => t + x.usd_m, 0)), 1) : '');
+  // 3. Notable items in the year to date, by business
+  const nGrp = [['Revenue', x => !/OTHX|STAFF|GA|DEP|AMORT/.test(x.ifrs_line)], ['Operating expenses', x => /OTHX|STAFF|GA|DEP|AMORT/.test(x.ifrs_line)]];
+  const nByBiz = xs => RS_BIZ.map((_, i) => xs.filter(x => segOf(x.market) === i).reduce((t, x) => t + x.usd_m, 0));
+  const nRows = nGrp.map(([g, ok]) => { const xs = notes.filter(ok); if (!xs.length) return ''; const items = [...new Set(xs.map(x => x.item))];
+    return bizRow(g, nByBiz(xs), 2) + items.map(it => bizRow(it, nByBiz(xs.filter(x => x.item === it)), 1)).join(''); }).join('');
+  // 4. Actual against Target, management view from TM1
+  const tRows = [['Group', 'ALL'], ...RS_BIZ.map(([k, n]) => [n, k])].map(([n, k], i) => {
+    const mk = mU(k), a = g => tg(g, 'Actual', u, mk), t = g => tg(g, 'Target', u, mk), vr = (x, y) => `<td class="${x - y < -.05 ? 'neg' : ''}">${rsN(x - y)}</td>`;
+    return `<tr class="${i === 0 ? 'rs-tot rs-top' : ''}">${L(n, 0)}<td>${rsN(a('rev'))}</td>${vr(a('rev'), t('rev'))}<td>${rsN(a('ecl'))}</td>${vr(a('ecl'), t('ecl'))}<td>${rsN(a('opex'))}</td>${vr(a('opex'), t('opex'))}<td>${rsN(t('pbt'))}</td><td class="rs-cy">${rsN(a('pbt'))}</td>${vr(a('pbt'), t('pbt'))}</tr>`; }).join('');
+  // 5. Summary balance sheet against the last year end
+  const SN = {asset: 'Assets', liability: 'Liabilities', equity: 'Equity'}; let last = '';
+  const bsRows = D.ifrsPrimaryMeta.bs.filter(([c]) => Math.abs(bsA(c)) > .05 || Math.abs(bsY(c)) > .05).map(([c, n, lv, sec]) => {
+    const h = sec !== last ? `<tr class="rs-sec"><td class="l" colspan="3">${SN[sec]}</td></tr>` : ''; last = sec;
+    return `${h}<tr class="${lv === 2 ? 'rs-tot' : ''}">${L(n, lv === 2 ? 2 : 0)}<td class="rs-cy">${rsN(bsA(c))}</td><td>${rsN(bsY(c))}</td></tr>`; }).join('');
+  const sec = (t, sub, body, extra = '') => `<section class="rs-s"><div class="rs-h"><div><h2>${t}</h2>${sub ? `<div class="small">${sub}</div>` : ''}</div>${extra}</div>${body}</section>`;
+  const yr = `<div class="seg" role="group" aria-label="Year">${[['cy', MON[u] + ' 2026 YTD'], ['py', MON[u] + ' 2025 YTD']].map(([k, n]) => `<button type="button" data-rsy="${k}" aria-pressed="${(py ? 'py' : 'cy') === k}">${n}</button>`).join('')}</div>`;
+  return `<div class="vh"><div><h1>Results summary · ${entName()}, year to ${MON[u]} 2026</h1><p>The results pack in four tables: the income statement and balance sheet from Saracen IFRS, results by global business, and actual against Target from TM1.</p></div>${CHIP.Saracen}</div>
+  ${ifrsTabs('res')}
+  <div class="card rs">
+  ${sec('Summary consolidated income statement', `${entName()} · costs and charges in brackets`, `<div class="scroll"><table class="rs-t rs-2">${th2(yh, ph)}<tbody>${isRows}</tbody></table></div>`)}
+  ${grp ? sec('Global business results · reported', `${py ? MON[u] + ' 2025' : MON[u] + ' 2026'} year to date · revenue is net operating income before credit losses`, `<div class="scroll"><table class="rs-t rs-w">${bizHead}<tbody>${bizRows}</tbody></table></div>`, yr)
+    + (py ? '' : sec('Global business results · notable items', `${MON[u]} 2026 year to date · included in the reported results above`, nRows ? `<div class="scroll"><table class="rs-t rs-w">${bizHead}<tbody>${nRows}</tbody></table></div>` : '<p class="small" style="margin:0">No notable items in the year to date.</p>'))
+    + sec('Actual against Target · management view', `TM1 · ${MON[u]} 2026 year to date · $m · a negative variance is adverse`, `<div class="scroll"><table class="rs-t rs-w rs-v"><thead><tr><th></th><th colspan="2" class="rs-grp">Revenue</th><th colspan="2" class="rs-grp">ECL</th><th colspan="2" class="rs-grp">Operating expenses</th><th colspan="3" class="rs-grp">Profit before tax</th></tr>
+      <tr><th></th><th class="rs-hd">Actual</th><th class="rs-hd">vs Target</th><th class="rs-hd">Actual</th><th class="rs-hd">vs Target</th><th class="rs-hd">Actual</th><th class="rs-hd">vs Target</th><th class="rs-hd">Target</th><th class="rs-hd">Actual</th><th class="rs-hd">vs Target</th></tr></thead><tbody>${tRows}</tbody></table></div>`)
+    : `<p class="small rs-note">Global business results and the Target comparison are shown for Group consolidated. Choose Group consolidated in the legal entity selector to see them.</p>`}
+  ${sec('Summary consolidated balance sheet', `${entName()} · $m`, `<div class="scroll"><table class="rs-t rs-2">${th2(`At<br>${MON[u]} 2026<br><span>$m</span>`, 'At<br>31 Dec 2025<br><span>$m</span>')}<tbody>${bsRows}</tbody></table></div>`)}
+  </div>`;
 }
 
 const FT = [['F 01', 'Balance sheet', ['F 01.01', 'F 01.02', 'F 01.03']], ['F 04.04.1', 'Amortised cost by stage', ['F 04.04.1']], ['F 05.01', 'Loans by product', ['F 05.01']],
@@ -1279,7 +1354,7 @@ function testLog(src) {
 }
 const DS_INFO = '23 tables, about 100,000 rows, January 2025 to October 2026';
 // The workbook and zip are stored with the hosted FinSight; a local copy reads them from ./dataset
-const DS_BLOB = {'FinSight_synthetic_dataset.xlsx': '/_blob/ca64ab4940c0909acb3982d33216c884', 'FinSight_synthetic_dataset_csv.zip': '/_blob/657da4913d5f68477df26e12c46f5862'};
+const DS_BLOB = {'FinSight_synthetic_dataset.xlsx': '/_blob/abfbc81770d0dc353f80a61b76e516a6', 'FinSight_synthetic_dataset_csv.zip': '/_blob/1e4afa8c27327c2002b87bf0d29230c8'};
 function dsDownload(f) {
   const say = t => { S.dsMsg = t; const m = $('#dsMsg'); if (m) m.textContent = t; }, hosted = !window.FS_OFFLINE && HOST();
   const plain = bl => { const u = URL.createObjectURL(bl), a = document.createElement('a'); a.href = u; a.download = f; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); say('Downloaded ' + f + '.'); };
@@ -3273,6 +3348,8 @@ $('#view').addEventListener('click', e => {
     else if (b.dataset.icmp) { S.icmp = b.dataset.icmp; render(); const f = document.querySelector(`[data-icmp="${S.icmp}"]`); if (f) f.focus(); return; }
     else if (b.dataset.fcmp) { S.fcmp = b.dataset.fcmp; render(); const f = document.querySelector(`[data-fcmp="${S.fcmp}"]`); if (f) f.focus(); return; }
     else if (b.dataset.allchk) { S.allChk = !S.allChk; render(); return; }
+    else if (b.dataset.ifv) { S.ifv = b.dataset.ifv; render(); const f = document.querySelector(`[data-ifv="${S.ifv}"]`); if (f) f.focus(); return; }
+    else if (b.dataset.rsy) { S.rsy = b.dataset.rsy; render(); const f = document.querySelector(`[data-rsy="${S.rsy}"]`); if (f) f.focus(); return; }
     else if (b.dataset.ovall) { S.ovAll = !S.ovAll; render(); return; }
     else if (b.dataset.dsdl) { dsDownload(b.dataset.dsdl); return; }
   else if (b.dataset.mvp) S.mvp = b.dataset.mvp;

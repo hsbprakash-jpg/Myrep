@@ -9,6 +9,8 @@ Synthetic and clean (no planted faults). How the figures are built:
   small shift in the mix of lines. Capital, share premium and non-controlling interests are held; retained
   earnings roll back with the 2025 profit, so December 2025 plus January 2026 profit gives the January 2026
   figure. Loans to customers and customer accounts take up the rounding, so the balance sheet balances.
+- Operating segments (market keys): each 2025 income statement line is aligned across the markets so the
+  segments add up to the 2025 Group, as they do in 2026.
 - Eliminations: income statement scaled uniformly (intragroup income and expense still cancel); balance sheet
   held at the January 2026 position.
 - FINREP 2025 quarter ends: each template is the same quarter's 2026 return (Q3 2026 for December) scaled to the
@@ -48,6 +50,64 @@ def _ratios(tm1):
         a, p = tot("Actual", pick), tot("PY", pick)
         out.append(_clip(p / a, lo, hi) if abs(a) > 1e-6 else 1.0)
     return out
+
+
+def _subtotals(m, i):
+    """Recompute the income statement subtotals of one month from its component lines."""
+    g = lambda c: m[c][0][i]
+    def put(c, v):
+        m.setdefault(c, [[0.0] * 12, [0.0] * 12])[0][i] = v
+    put("IS_NII", g("IS_INT_INC") + g("IS_INT_EXP"))
+    put("IS_FEE", g("IS_FEE_INC") + g("IS_FEE_EXP"))
+    put("IS_INS", g("IS_INS_REV") + g("IS_INS_EXP"))
+    put("IS_TOI", sum(g(c) for c in ("IS_NII", "IS_FEE", "IS_FVTPL", "IS_INS", "IS_OOI")))
+    put("IS_NOI", g("IS_TOI") + g("IS_ECL"))
+    put("IS_OPEX", sum(g(c) for c in IS_COST))
+    put("IS_OP", g("IS_NOI") + g("IS_OPEX"))
+    put("IS_PBT", g("IS_OP") + g("IS_ASSOC"))
+
+
+def _align_markets(ipy, markets, group):
+    """Make the 2025 market (operating segment) income statements add up to the 2025 Group, line by line.
+
+    Entities and markets are generated separately, so their small random variations differ. Each component
+    line of each month is scaled across the markets to the Group total (or, where scaling is unsafe, the
+    difference goes to the largest market); subtotals, tax and profit are then recomputed for every market.
+    """
+    mk = [k for k in markets if k in ipy]
+    gk = [k for k in group if k in ipy]
+    if not mk or not gk:
+        return
+
+    def fit(c, i):
+        G = sum(ipy[k]["is"].get(c, [[0.0] * 12])[0][i] for k in gk)
+        vals = {k: ipy[k]["is"].setdefault(c, [[0.0] * 12, [0.0] * 12])[0][i] for k in mk}
+        M = sum(vals.values())
+        if abs(M) > 1e-6 and 0.5 < G / M < 2:
+            for k in mk:
+                ipy[k]["is"][c][0][i] = vals[k] * G / M
+        elif abs(G - M) > 1e-9:
+            big = max(mk, key=lambda k: abs(vals[k]))
+            ipy[big]["is"][c][0][i] = vals[big] + G - M
+
+    for i in range(12):
+        for c in IS_INC + IS_COST + ["IS_ECL"]:
+            fit(c, i)
+        for k in mk:
+            _subtotals(ipy[k]["is"], i)
+        for c in ("IS_TAX", "IS_PAT_NCI"):
+            fit(c, i)
+        for k in mk:
+            m = ipy[k]["is"]
+            m["IS_PAT"][0][i] = m["IS_PBT"][0][i] + m["IS_TAX"][0][i]
+            m["IS_PAT_OWN"][0][i] = m["IS_PAT"][0][i] - m["IS_PAT_NCI"][0][i]
+    for k in mk:
+        for c, (mon, _) in ipy[k]["is"].items():
+            run, ytd = 0.0, []
+            for x in mon:
+                run += x
+                ytd.append(round(run, 3))
+            ipy[k]["is"][c] = [[round(x, 3) for x in mon], ytd]
 
 
 def build(out):
@@ -159,6 +219,9 @@ def build(out):
                 p25 = isy["IS_PAT_OWN"][1][mi]
                 kp = p25 / p26 if not elim and abs(p26) > 1 and 0.2 < p25 / p26 < 4 else fr * (mi + 1) / (bm + 1)
                 fpy[key][ref] = [bref, round(kb, 6), round(kp, 6)]
+    lv = next((x for x in out.get("org", {}).get("levels", []) if x["id"] == "GROUP"), None)
+    group = lv["of"] + [lv["elim"]] if lv else list(GEO) + ["E_GRP"]
+    _align_markets(ipy, list(out["tm1"]), group)
     out["ifrsPY"] = ipy
     out["finrepPY"] = fpy
     return out
