@@ -394,6 +394,10 @@ TRACKER_HIRING_FLG_ONLY_FIELDS = ["Comments_RD"]
 # Tracker fields are normally added to MR_Weekly automatically - except
 # these (they appear in MR_Weekly only if listed in MR_HIRING_UPDATE_COLUMNS)
 TRACKER_FIELDS_NOT_IN_MR_WEEKLY = ["Comments_RD"]
+# True -> Comments_RD = OFFERED sets Committed Offer = YES only where
+#         Committed Offer is BLANK; a value already there (e.g. ADV,
+#         typed in the Reference) is kept. False = always overwritten.
+COMMITTED_OFFER_KEEP_EXISTING = True
 # A tracker row is matched to a position on Position Number ONLY - the
 # first of these tracker columns found
 TRACKER_POSITION_COLUMNS = ["Position Number", "Position ID", "Position No", "Position"]
@@ -3237,10 +3241,17 @@ if committed_offer_col is None:
     print("Note: 'Committed Offer' column not found - OFFERED rule skipped.")
 else:
     offered = clean_text_series(updated_ref_df[comments_col]).eq(OFFERED_COMMENT)
-    newly_set = offered & clean_text_series(updated_ref_df[committed_offer_col]).ne("YES")
-    updated_ref_df.loc[offered, committed_offer_col] = "YES"
+    _co_blank = is_blank_series(updated_ref_df[committed_offer_col])
+    # a value already there (e.g. ADV) is kept - only blanks get YES
+    _co_kept = offered & ~_co_blank & clean_text_series(updated_ref_df[committed_offer_col]).ne("YES")
+    _co_set = (offered & _co_blank) if COMMITTED_OFFER_KEEP_EXISTING else offered
+    newly_set = _co_set & clean_text_series(updated_ref_df[committed_offer_col]).ne("YES")
+    updated_ref_df[committed_offer_col] = updated_ref_df[committed_offer_col].astype(object)
+    updated_ref_df.loc[_co_set, committed_offer_col] = "YES"
     print(f"'{committed_offer_col}' set to YES where {comments_col} = {OFFERED_COMMENT}: "
-          f"{int(offered.sum())} position(s), {int(newly_set.sum())} newly set")
+          f"{int(offered.sum())} position(s), {int(newly_set.sum())} newly set"
+          + (f", {int(_co_kept.sum())} kept their existing value (e.g. ADV)"
+             if COMMITTED_OFFER_KEEP_EXISTING else ""))
 
     has_offer = clean_text_series(updated_ref_df[committed_offer_col]).eq("YES")
     offer_cols = [
