@@ -402,6 +402,10 @@ TRACKER_FIELDS_NOT_IN_MR_WEEKLY = ["Comments_RD"]
 #         Committed Offer is BLANK; a value already there (e.g. ADV,
 #         typed in the Reference) is kept. False = always overwritten.
 COMMITTED_OFFER_KEEP_EXISTING = True
+# True (with KEEP_EXISTING) -> an existing value gets "-YES" added:
+#         ADV -> ADV-YES (a value already ending in -YES is left alone,
+#         so running twice never gives ADV-YES-YES)
+COMMITTED_OFFER_APPEND_YES = True
 # A tracker row is matched to a position on Position Number ONLY - the
 # first of these tracker columns found
 TRACKER_POSITION_COLUMNS = ["Position Number", "Position ID", "Position No", "Position"]
@@ -3247,12 +3251,23 @@ else:
     newly_set = _co_set & clean_text_series(updated_ref_df[committed_offer_col]).ne("YES")
     updated_ref_df[committed_offer_col] = updated_ref_df[committed_offer_col].astype(object)
     updated_ref_df.loc[_co_set, committed_offer_col] = "YES"
+    # existing value (e.g. ADV) -> ADV-YES; already "...-YES" -> left alone
+    _co_appended = 0
+    if COMMITTED_OFFER_KEEP_EXISTING and COMMITTED_OFFER_APPEND_YES:
+        for _i in updated_ref_df.index[_co_kept]:
+            _v = str(clean_compare_value(updated_ref_df.at[_i, committed_offer_col])).strip()
+            if not _v.upper().replace(" ", "").endswith("-YES"):
+                updated_ref_df.at[_i, committed_offer_col] = f"{_v}-YES"
+                _co_appended += 1
     print(f"'{committed_offer_col}' set to YES where {comments_col} = {OFFERED_COMMENT}: "
           f"{int(offered.sum())} position(s), {int(newly_set.sum())} newly set"
-          + (f", {int(_co_kept.sum())} kept their existing value (e.g. ADV)"
+          + ((f", {_co_appended} existing value(s) given -YES (e.g. ADV -> ADV-YES)"
+              if COMMITTED_OFFER_APPEND_YES else
+              f", {int(_co_kept.sum())} kept their existing value (e.g. ADV)")
              if COMMITTED_OFFER_KEEP_EXISTING else ""))
 
-    has_offer = clean_text_series(updated_ref_df[committed_offer_col]).eq("YES")
+    _co_txt = clean_text_series(updated_ref_df[committed_offer_col]).str.replace(" ", "", regex=False)
+    has_offer = _co_txt.eq("YES") | _co_txt.str.endswith("-YES")   # YES or e.g. ADV-YES
     offer_cols = [
         (KEY_COL, KEY_COL),
         ("Position Title", find_column_loose(updated_ref_df, ["Position Title", "Job Title"])),
