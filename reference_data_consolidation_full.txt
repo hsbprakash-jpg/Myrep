@@ -427,6 +427,13 @@ EXCEL_DATE_FORMAT = "mm/dd/yyyy"
 MR_WEEKLY_AS_TABLE = True
 # File name of the MR Weekly output (fixed name - replaced on every run)
 MR_WEEKLY_FILE_NAME = "MR_Weekly.xlsx"
+# FRC RECONCILIATION REPORT - historic FRC Codes left out of the
+# reconciliation (both the Reference and Appian side). An FRC is left
+# out when it CONTAINS one of these texts (case and spaces ignored,
+# e.g. "REP/2025" matches "REP/2025/0012", "Rep/2025/7" and "WORK REP/2025/3").
+# The rows left out are listed on the "Excluded_Historic_FRC" sheet.
+# Empty list [] = nothing left out.
+FRC_RECON_EXCLUDE_PATTERNS = ["REP/2025"]
 MR_WEEKLY_TABLE_NAME = "Positions"
 EXCEL_TABLE_STYLE = "TableStyleMedium2"
 
@@ -965,7 +972,7 @@ DEFAULT_JOB_SUMMARY_EXCLUSIONS = [
 ]
 
 # Printed at the top of the run log - shows which copy of the script ran
-SCRIPT_VERSION = "2026-12-11 (R23 Comments_RD defaults only where HIRING_FLG = YES)"
+SCRIPT_VERSION = "2026-12-29 (FRC reconciliation: historic REP/2025 FRCs left out)"
 
 # ------------------------------------------------------------
 # RULES CONFIGURATION FILE - section 2 settings (see section 1), then
@@ -4809,6 +4816,29 @@ if FRC_COL in updated_ref_df.columns and FRC_COL in appian_df.columns:
     ref_frc = clean_frc_series(updated_ref_df[FRC_COL])
     appian_frc = clean_frc_series(appian_df[FRC_COL])
 
+    # Historic FRCs (FRC_RECON_EXCLUDE_PATTERNS, e.g. REP/2025) left
+    # out on both sides - compared ignoring case and spaces
+    _frc_pats = [re.sub(r"\s+", "", str(p)).upper() for p in FRC_RECON_EXCLUDE_PATTERNS
+                 if str(p).strip()]
+
+    def _frc_historic(s):
+        _s = s.str.replace(r"\s+", "", regex=True)
+        return _s.apply(lambda v: bool(v) and any(p in v for p in _frc_pats))
+
+    ref_hist = _frc_historic(ref_frc)
+    appian_hist = _frc_historic(appian_frc)
+    excluded_frc_df = pd.concat([
+        updated_ref_df[ref_hist].astype(object).assign(**{"Source": "Reference"}),
+        appian_df[appian_hist].astype(object).assign(**{"Source": "Appian"}),
+    ], ignore_index=True)
+    if not excluded_frc_df.empty:
+        excluded_frc_df = excluded_frc_df[["Source"] + [c for c in excluded_frc_df.columns
+                                                        if c != "Source"]]
+    print(f"FRC reconciliation: historic FRCs left out ({', '.join(FRC_RECON_EXCLUDE_PATTERNS) or 'none'}): "
+          f"{int(ref_hist.sum())} Reference row(s), {int(appian_hist.sum())} Appian row(s)")
+    ref_frc = ref_frc.where(~ref_hist, "")
+    appian_frc = appian_frc.where(~appian_hist, "")
+
     appian_frc_set = set(appian_frc) - {""}
     ref_frc_set = set(ref_frc) - {""}
 
@@ -4827,6 +4857,8 @@ if FRC_COL in updated_ref_df.columns and FRC_COL in appian_df.columns:
             "Matching FRC",
             "Appian FRC Not in Reference",
             "Reference FRC Not in Appian",
+            "Historic FRC rows left out (Reference)",
+            "Historic FRC rows left out (Appian)",
         ],
         "Count": [
             len(appian_frc_set),
@@ -4834,6 +4866,8 @@ if FRC_COL in updated_ref_df.columns and FRC_COL in appian_df.columns:
             len(appian_frc_set & ref_frc_set),
             len(appian_frc_set - ref_frc_set),
             len(ref_frc_set - appian_frc_set),
+            int(ref_hist.sum()),
+            int(appian_hist.sum()),
         ],
     })
 
@@ -4841,6 +4875,7 @@ if FRC_COL in updated_ref_df.columns and FRC_COL in appian_df.columns:
         control_summary_df.to_excel(writer, index=False, sheet_name="Control Summary")
         appian_not_in_ref.to_excel(writer, index=False, sheet_name="Appian_FRC_Not_in_Ref")
         ref_not_in_appian.to_excel(writer, index=False, sheet_name="Ref_FRC_Not_in_Appian")
+        excluded_frc_df.to_excel(writer, index=False, sheet_name="Excluded_Historic_FRC")
 
     format_excel(frc_reconciliation_file)
 else:
